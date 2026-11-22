@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { config } from '../lib/data.js';
+import { config, maDomy } from '../lib/data.js';
 import { hasStories } from '../lib/stories.js';
 import { maCasovouOsu } from '../lib/zivoty.js';
 import { maStatistiky } from '../lib/stats.js';
@@ -10,7 +10,7 @@ const path = Astro.url.pathname;
 const groups = [
   [['/', 'Úvod'], ...(hasStories ? [['/pribehy/', 'Příběhy']] : []), ['/zajimavosti/', 'Zajímavosti']],
   [['/rody/', 'Rody'], ['/predci/', 'Předci'], ['/strom/', 'Strom'], ['/cely-strom/', 'Celý strom'], ['/vejir/', 'Vějíř'], ...(maCasovouOsu ? [['/casova-osa/', 'Časová osa']] : []), ['/jmena/', 'Jména'], ...(maStatistiky ? [['/statistiky/', 'Statistiky']] : [])],
-  [['/mista/', 'Místa'], ['/mapa/', 'Mapa'], ['/doby/', 'Doby'], ['/kalendar/', 'Kalendář']],
+  [['/mista/', 'Místa'], ['/mapa/', 'Mapa'], ...(maDomy ? [['/domy/', 'Domy']] : []), ['/doby/', 'Doby'], ['/kalendar/', 'Kalendář']],
   [['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']],
   [['/hledat/', 'Hledat']],
 ];
