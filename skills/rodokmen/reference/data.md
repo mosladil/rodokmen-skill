@@ -34,6 +34,13 @@ P = {
   (`× 1919 Ústí nad Orlicí, Josefa Pokorná`, bez místa `× 1919 Josefa Pokorná`, další údaj za další čárkou
   `…, Josefa Pokorná, vdova`), u úmrtí příčina **vždy s „příčina:“** (`† 1850 Holice, příčina: cholera` – jen tak ji export GEDCOM dá do příčiny úmrtí, jiný doplněk jako věk je poznámka), u narození třeba `* 1890 Holice, nemanželský`.
   Poznámka ke zdroji do závorky. Bez čárky export GEDCOM u obce mimo `mista.json` nepozná, kde obec končí.
+  **Děti rodičů:** fakt `děti: Jan 1820, Marie 1822` (slovo „děti“, případně s upřesněním před dvojtečkou – `děti z 1. manželství:` –, pak
+  dvojtečka a děti oddělené čárkou, každé jako **křestní jméno a rok narození**; za rok smí následovat poznámka v závorce).
+  Stránka Statistiky (část „Děti v rodině“) počítá jen děti s rokem, rodinu od dvou dětí výš, a jen **první** fakt „děti“ osoby –
+  dvě manželství proto sluč do jednoho seznamu. Piš ho **jednomu z rodičů** (otci; nemá-li ho strom, matce), oba rodiče se počítají
+  jako jedna rodina. Do věty patří děti zemřelé v dětství i dospělé, ne žijící (soukromí). Větu nepiš z hlavy: `python3 -I
+  tools/deti.py <osoba>` ji navrhne z dítěte v přímé linii a ze sourozenců v `SIDE` (rok z jména v závorce nebo z křtu),
+  `--zapsat` ji zapíše přes `zapis.py fakt`; `kontrola.py` varuje před špatným tvarem.
   Starší zápisy bez čárky `kontrola.py` vypíše s opravou. Sňatek jmenuje partnera; `kontrola.py` hlásí, když žádný sňatek nejmenuje osobu
   na sousedním čísle (manžel 2k, manželka 2k+1, i přes `SAME`). U `doc` hlásí `čp.`, které není v žádném citovaném
   zápisu (`shrnuti`, přepis) jako číslo domu (`čp. 23`, `No 23`, `N. 23`, `[Dům] 23`, `z Ostřetína 23`; datum, věk ani
