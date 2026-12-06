@@ -240,3 +240,6 @@ main.full { max-width: none; padding: 0; }
 /* Grafické části (strom, časová osa, mapy): nadpis a texty drží šířku stránky, samotný obrázek se na širokém monitoru
    roztáhne přes celé okno (s okrajem 1 rem). --vw nastavuje Base.astro (šířka okna bez posuvníku). */
 .bleed { width: calc(var(--vw, 100vw) - 2rem); margin-left: calc((100% - var(--vw, 100vw)) / 2 + 1rem); max-width: none; }
+.fan-od { padding: 0.4rem 1rem; border-bottom: 1px solid var(--line); background: var(--paper); }
+.fan-od[hidden] { display: none; }
+.fan-od strong { font: 1.1rem var(--serif); color: #3b2e22; margin-right: 0.5rem; }
