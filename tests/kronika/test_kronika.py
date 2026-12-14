@@ -60,6 +60,7 @@ def main():
                     [dict(id="baroko", nazev="Baroko", roky="1600–1700", perex="Doba po válce.")], {"z_1698": "Úmrtí Matěje"})
     assert web.count('class="kr-ud kr-l"') == 2 and web.count('class="kr-ud kr-r"') == 2
     assert "--c:#123456" in web and 'href="/doby/baroko/"' in web and web.index("kr-doba") < web.index("kr-ud")
+    assert 'data-rod="Brokešové" data-st="17"' in web and 'data-st="dnes"' in web and K.stoleti(1700) == "17" and K.stoleti(9999) == "dnes"
     assert '<a href="/zdroj/z_1698/">Úmrtí Matěje</a>' in web and "### Narodil se Matěj" in web
     # příkaz kontrola čte data/zaznamy.json ve tvaru seznamu záznamů s „klic“
     import json, subprocess, sys

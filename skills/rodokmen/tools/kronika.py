@@ -102,6 +102,11 @@ def barva_rodu(rod, barvy):
     return PALETA[int(hashlib.md5(rod.encode("utf-8")).hexdigest(), 16) % len(PALETA)]
 
 
+def stoleti(rok):
+    """Číslo století pro filtr (1616 → 17); „dnes“ a bez roku → „dnes“."""
+    return "dnes" if not rok or rok >= 9999 else str((rok - 1) // 100 + 1)
+
+
 def _rok(s):
     m = re.findall(r"(\d{4})", str(s))
     return (int(m[0]), int(m[-1])) if m else None
@@ -123,12 +128,12 @@ def pro_web(path, barvy=None, doby=None, zaznamy=None):
             if rok and e["id"] not in vlozene and od <= rok:
                 vlozene.add(e["id"])
                 if rok <= do + 30:
-                    out.append(f'<a class="kr-doba" href="/doby/{html.escape(e["id"])}/"><b>{html.escape(e["nazev"])}</b> '
+                    out.append(f'<a class="kr-doba" data-st="{stoleti(od)}" href="/doby/{html.escape(e["id"])}/"><b>{html.escape(e["nazev"])}</b> '
                                f'<span>{html.escape(str(e["roky"]))}</span><small>{html.escape(e.get("perex", ""))}</small></a>\n')
         side = "kr-l" if strana % 2 == 0 else "kr-r"
         strana += 1
         c = barva_rodu(u["rod"], barvy)
-        out.append(f'<article class="kr-ud {side}" style="--c:{c}">\n<div class="kr-datum">{html.escape(u["datum"])}</div>\n'
+        out.append(f'<article class="kr-ud {side}" style="--c:{c}" data-rod="{html.escape(u["rod"])}" data-st="{stoleti(rok)}">\n<div class="kr-datum">{html.escape(u["datum"])}</div>\n'
                    f'<div class="kr-karta">\n' + (f'<div class="kr-rod">{html.escape(u["rod"])}</div>\n' if u["rod"] else "") + "\n")
         if u["titulek"]:
             out += [f"### {u['titulek']}", ""]

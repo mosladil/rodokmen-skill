@@ -54,6 +54,7 @@ Zápisy: hermanice_umrti_matej_brokes_1698
   které nejsou v `zaznamy.json`.
 - Rod pojmenuj stejně jako v `LINES` (pak dostane barvu rodu), jinak dostane barvu z palety.
 - `Zápisy:` udělá odkazy na stránky zápisů – místo citací v textu.
+- Na stránce jde filtrovat podle rodu a století (tlačítka nad osou); odkaz s výběrem: `/kronika/#rod=Novákové&st=18`.
 - Starší kronika po liniích (`## linie`, `### téma`) se zobrazí jako dřív; převod: projdi ji celou a přepiš do událostí
   bez ztráty jediného údaje.
 

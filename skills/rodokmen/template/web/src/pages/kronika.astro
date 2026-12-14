@@ -12,10 +12,65 @@ const osa = config.kronikaOsa;
   {osa
     ? <p class="lead">Příběh rodu v čase – od nejstaršího známého předka po současnost, napříč všemi rody. Barva karty říká, ke kterému rodu událost patří; na ose jsou i doby, které předci prožili. Podrobnosti ke každé události najdete v odkazovaných zápisech.</p>
     : <p class="lead">Co v zápisech stojí, po liniích a generacích od nejmladší do minulosti – se vším, co zápis uvádí: povolání, čísla domů, kmotři, svědci, víra, příčiny smrti, děti i ostatní členové rodu. Podklad pro další bádání; vyprávění je v <a href="/pribehy/">příbězích</a>.</p>}
+  {osa && config.maKroniku && (
+    <div class="kr-filtr" hidden>
+      <div class="kr-f-rady"><span class="kr-f-nadpis">Rod:</span><span class="kr-f-rod"></span></div>
+      <div class="kr-f-rady"><span class="kr-f-nadpis">Století:</span><span class="kr-f-st"></span></div>
+      <p class="small muted kr-f-info"></p>
+    </div>
+  )}
   {config.maKroniku ? <div class={osa ? 'kronika-osa' : 'prose'}><Content /></div> : <p class="muted">Kronika je zatím prázdná.</p>}
+  {osa && config.maKroniku && (
+    <script is:inline>
+      (() => {
+        // Filtr kroniky: rody a století se berou z karet (data-rod, data-st); volba se pamatuje v adrese (#rod=…&st=…).
+        const box = document.querySelector('.kr-filtr'); if (!box) return;
+        const ev = [...document.querySelectorAll('.kr-ud')], doby = [...document.querySelectorAll('.kr-doba')];
+        const rody = [...new Set(ev.map((e) => e.dataset.rod).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'cs'));
+        const st = [...new Set(ev.map((e) => e.dataset.st))].sort((a, b) => (a === 'dnes') - (b === 'dnes') || a - b);
+        const barva = Object.fromEntries(ev.map((e) => [e.dataset.rod, e.style.getPropertyValue('--c')]));
+        const sel = { rod: new Set(), st: new Set() };
+        const chip = (txt, typ, val, c) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'kr-chip'; b.textContent = txt;
+          b.setAttribute('aria-pressed', 'false'); if (c) b.style.setProperty('--c', c);
+          b.addEventListener('click', () => { sel[typ].has(val) ? sel[typ].delete(val) : sel[typ].add(val); apply(true); });
+          b.dataset.typ = typ; b.dataset.val = val; return b;
+        };
+        const all = (typ) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'kr-chip kr-vse'; b.textContent = 'vše';
+          b.addEventListener('click', () => { sel[typ].clear(); apply(true); }); b.dataset.typ = typ; b.dataset.val = ''; return b; };
+        const stNazev = (s) => (s === 'dnes' ? 'dnes' : `${s}. stol.`);
+        box.querySelector('.kr-f-rod').append(all('rod'), ...rody.map((r) => chip(r, 'rod', r, barva[r])));
+        box.querySelector('.kr-f-st').append(all('st'), ...st.map((s) => chip(stNazev(s), 'st', s)));
+        const fromHash = () => { const h = new URLSearchParams(location.hash.slice(1));
+          for (const t of ['rod', 'st']) { sel[t] = new Set((h.get(t) || '').split(',').filter(Boolean)); } };
+        function apply(save) {
+          let n = 0, side = 0;
+          for (const e of ev) {
+            const ok = (!sel.rod.size || sel.rod.has(e.dataset.rod)) && (!sel.st.size || sel.st.has(e.dataset.st));
+            e.hidden = !ok; if (ok) { n++; e.classList.toggle('kr-l', side % 2 === 0); e.classList.toggle('kr-r', side % 2 === 1); side++; }
+          }
+          for (const d of doby) d.hidden = sel.st.size > 0 && !sel.st.has(d.dataset.st);
+          box.querySelectorAll('.kr-chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.val ? sel[b.dataset.typ].has(b.dataset.val) : sel[b.dataset.typ].size === 0)));
+          box.querySelector('.kr-f-info').textContent = `Zobrazeno ${n} z ${ev.length} událostí.`;
+          if (save) { const h = new URLSearchParams(); for (const t of ['rod', 'st']) if (sel[t].size) h.set(t, [...sel[t]].join(','));
+            history.replaceState(null, '', h.toString() ? '#' + h.toString() : location.pathname); }
+        }
+        fromHash(); box.hidden = false; apply(false);
+      })();
+    </script>
+  )}
 </Base>
 
 <style is:global>
+  .kr-filtr { position: sticky; top: 0; z-index: 5; background: var(--bg, #faf7f2); padding: 0.5rem 0; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; }
+  .kr-f-rady { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0.15rem 0; }
+  .kr-f-rady > span { display: contents; }
+  .kr-f-nadpis { font-size: 0.8rem; font-weight: 700; color: var(--muted); min-width: 4rem; }
+  .kr-chip { font: inherit; font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; color: inherit; }
+  .kr-chip::before { content: ''; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--c, transparent); margin-right: .3rem; vertical-align: 0; }
+  .kr-vse::before, .kr-f-st .kr-chip::before { display: none; }
+  .kr-chip[aria-pressed="true"] { background: var(--accent, #7a5a3a); border-color: var(--accent, #7a5a3a); color: #fff; }
+  .kr-f-info { margin: 0.2rem 0 0; }
   .kronika-osa { --osa: #b9ab97; max-width: 70rem; margin: 0 auto; }
   .kronika-osa > p { max-width: 46rem; margin: 0 auto 1rem; }
   .kr-osa { position: relative; padding: 1rem 0 2rem; }
