@@ -24,6 +24,8 @@ ZDROJE = os.path.join(ROOT, "zdroje")      # tytéž výřezy v plném rozlišen
 
 LINE_COLORS = {8: "#EFB45F", 9: "#F09A78", 10: "#E58AA6", 11: "#B99AE0",
                12: "#86B8E8", 13: "#6FCBB9", 14: "#9CD17A", 15: "#D3D46A"}
+SUB_COLORS = ["#5B8DB8", "#C0784A", "#6A9F58", "#A45C8F", "#B8A040", "#4E9C9C", "#8C6D52", "#7B7FC4",
+              "#C46A6A", "#5F9E7F", "#9C7B3C", "#6C88A8"]   # rody ve větvích (LINES s číslem > 15)
 STATUS = {"doc": "doloženo matrikou", "prob": "pravděpodobné", "fam": "údaj od rodiny",
           "mh": "jen z cizího rodokmenu", "unk": "neznámé"}
 KINDS = {"N": "křest / narození", "O": "sňatek", "Z": "úmrtí", "I": "rejstřík", "S": "sčítání lidu", "J": "jiný pramen"}
@@ -412,22 +414,35 @@ def main():
         records.append(r)
 
     lines = {}
+    sub_i = 0
     for k, (name, desc) in sorted(LINES.items()):
-        if k not in LINE_COLORS:
-            continue
-        members = [(p["k"], p) for p in people.values() if p["line"] == k]
-        members += [(a["k"], p) for p in people.values() for a in p["also"] if a["line"] == k]
+        sub = k not in LINE_COLORS   # rod ve větvi (k > 15): předek k a jeho otcovská linie s manželkami
+        if sub:
+            if k < 16:
+                continue
+            def po_meci(m, k=k):   # m = k·2^j (otcové) nebo k·2^j + 1 (jejich manželky)
+                return any(m in (k << j, (k << j) + 1) for j in range(0, 24))
+            members = [(p["k"], p) for p in people.values() if po_meci(p["k"])]
+            hl_k = k
+            while hl_k > 15:
+                hl_k //= 2
+            color = SUB_COLORS[sub_i % len(SUB_COLORS)]
+            sub_i += 1
+        else:
+            members = [(p["k"], p) for p in people.values() if p["line"] == k]
+            members += [(a["k"], p) for p in people.values() for a in p["also"] if a["line"] == k]
         members.sort(key=lambda x: x[0])
         ls = slugify(name)
         if ls in lines:   # dva rody stejného jména (např. Novákové z obou stran) – jinak by jeden tiše zmizel
             print(f"POZOR: rody {lines[ls]['k']} a {k} mají stejný název „{name}“ – rozliš je v LINES (data/osoby.py)")
             ls = f"{ls}-{k}"
-        lines[ls] = dict(k=k, slug=ls, name=name, desc=desc, color=LINE_COLORS[k],
+        lines[ls] = dict(k=k, slug=ls, name=name, desc=desc, color=(color if sub else LINE_COLORS[k]), sub=sub,
+                         main=(hl_k if sub else k),
                                     root=slugs.get(k), people=[p["slug"] for _, p in members],
                                     gens={p["slug"]: gen(kk) for kk, p in members})
     lines = {s: l for s, l in lines.items() if l["root"]}
     for p in people.values():
-        p["lineSlug"] = next((l["slug"] for l in lines.values() if l["k"] == p["line"]), None)
+        p["lineSlug"] = next((l["slug"] for l in lines.values() if l["k"] == p["line"] and not l["sub"]), None)
 
     # Na mapu jen místa, kde předek žil nebo se narodil: bez míst sňatku (fakta „×“ – obec svatby,
     # původ nevěsty má nevěsta ve svých údajích) a bez míst pohřbu („pohřben v …“).
@@ -536,7 +551,8 @@ def main():
         doby_path = os.path.join(WEB, "src", "lib", "doby.json")
         epochy = json.load(open(doby_path, encoding="utf-8")).get("epochy", []) if os.path.exists(doby_path) else []
         nazvy = {r.get("key"): (r.get("title") or r.get("nazev") or r.get("key")) for r in records}
-        write(os.path.join(gen_dir, "kronika.md"), kron.pro_web(kronika_path, {l["name"]: l["color"] for l in lines.values()}, epochy, nazvy))
+        write(os.path.join(gen_dir, "kronika.md"), kron.pro_web(kronika_path, {l["name"]: l["color"] for l in lines.values()}, epochy, nazvy,
+                                                               {r.get("key"): r.get("kind") for r in records}))
     story = os.path.join(DATA, "pribeh.md")
     write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     extra_dir = os.path.join(gen_dir, "pribehy")

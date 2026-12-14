@@ -12,6 +12,7 @@ Kekulého čísla: 1 = výchozí osoba, otec osoby n = 2n, matka = 2n+1.
 | 2, 3 | otec, matka |
 | 4–7 | prarodiče (4, 5 otcovi rodiče; 6, 7 matčini) |
 | 8–15 | pradědečci a prababičky = **8 rodů** (`LINES`) |
+- **Rody ve větvích:** do `LINES` jde přidat i předka s číslem > 15 (např. `34: ("Kubelkové", "popis")` – otec prababičky); jeho rod po meči (k, 2k, 4k… a jejich manželky) dostane stránku a oddíl „Rody ve větvích“ na stránce Rody. Název rodu stejný jako v kronice (`## datum | Kubelkové | …`), aby se shodovaly barvy.
 | 16–31, 32–63 … | každá další generace dvojnásobek |
 
 Otec předka 22 je 44, matka 45; dítě předka 45 je 22 (45 // 2). Muži mají sudá čísla.

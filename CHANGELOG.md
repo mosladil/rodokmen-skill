@@ -12,6 +12,8 @@ Nové:
 - **Kronika jako časová osa** – `data/kronika.md` ve formátu `## datum | rod | titulek` se na stránce Kronika zobrazí
   jako osa uprostřed s daty a dobami (milníky z `doby.json`), události střídavě vlevo a vpravo, obarvené podle rodu;
   na mobilu jeden sloupec. Řádek `Zápisy:` dělá odkazy na zápisy. Starý formát (po liniích) funguje dál.
+- **Rody ve větvích** – `LINES` smí mít i čísla > 15 (předek, jehož dcera se přivdala do linie); rod po meči i s manželkami má vlastní stránku `/rod/<slug>/` a oddíl „Rody ve větvích“ na stránce Rody; barvu sdílí s kronikou a celým stromem. `kontrola.py` je přijímá.
+- Kronika: filtr i **podle typu události** (narození a křty, sňatky, úmrtí, ostatní – z titulku nebo druhu zápisu).
 - Kronika: **filtr podle rodu a století** (tlačítka nad osou, volba se pamatuje v adrese `#rod=…&st=…`, sudé/liché strany se přepočítají), datum `dnes` pro závěrečné „Co zatím nevíme“.
 - `tools/kronika.py kontrola` – pořadí událostí, chybějící rok, neznámé klíče zápisů; kontrolu spouští i `npm run data`.
 

@@ -1,7 +1,13 @@
 // Data exported from the research repo by tools/export_web.py (re-run `npm run data` after changes).
 import site from '../data/site.json';
 
-export const { people, families, lines, stats, issues, hypotheses, docs, config } = site;
+export const { people, families, stats, issues, hypotheses, docs, config } = site;
+/** Všechny rody včetně rodů ve větvích (LINES s číslem > 15, „sub“). */
+export const allLines = site.lines;
+/** Osm rodů pradědečků a prababiček (většina stránek pracuje jen s nimi). */
+export const lines = Object.fromEntries(Object.entries(site.lines).filter(([, l]) => !l.sub));
+/** Rody ve větvích: rod po meči od předka k (s manželkami), např. rod babiččiny matky. */
+export const subLines = Object.values(site.lines).filter((l) => l.sub).sort((a, b) => a.k - b.k);
 /** Žádosti archivům a úřadům (data/zadosti.md, tools/zadosti.py); prázdné, když web.json nemá "zadosti_na_webu": true. */
 export const requests = site.requests ?? [];
 export const requestsUpdated = site.requestsUpdated ?? '';
@@ -18,7 +24,7 @@ export const byK = Object.fromEntries([
   ...Object.values(people).map((p) => [p.k, p]),
   ...Object.entries(site.aliases ?? {}).map(([k, slug]) => [Number(k), people[slug]]),
 ]);
-export const lineByK = Object.fromEntries(Object.values(lines).map((l) => [l.k, l]));
+export const lineByK = Object.fromEntries(Object.values(allLines).map((l) => [l.k, l]));
 
 export const href = {
   person: (slug) => `/osoba/${slug}/`,

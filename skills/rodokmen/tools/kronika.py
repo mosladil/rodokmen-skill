@@ -102,6 +102,23 @@ def barva_rodu(rod, barvy):
     return PALETA[int(hashlib.md5(rod.encode("utf-8")).hexdigest(), 16) % len(PALETA)]
 
 
+TYPY = [("narozeni", r"narodil|narozen|pokřt|křest|křtin"), ("snatek", r"žení|vdává|svatb|sňat|oddán|bere si|berou|ženil|vdala"),
+        ("umrti", r"umírá|zemřel|úmrtí|smrt|pohřb|umřel")]
+DRUH_TYP = {"N": "narozeni", "O": "snatek", "Z": "umrti"}
+
+
+def typ_udalosti(u, druhy=None):
+    """narozeni / snatek / umrti / jine – podle titulku, jinak podle druhu prvního zápisu."""
+    t = (u.get("titulek") or "").lower()
+    for typ, vzor in TYPY:
+        if re.search(vzor, t):
+            return typ
+    for k in u.get("zapisy", []):
+        if (druhy or {}).get(k) in DRUH_TYP:
+            return DRUH_TYP[druhy[k]]
+    return "jine"
+
+
 def stoleti(rok):
     """Číslo století pro filtr (1616 → 17); „dnes“ a bez roku → „dnes“."""
     return "dnes" if not rok or rok >= 9999 else str((rok - 1) // 100 + 1)
@@ -112,8 +129,9 @@ def _rok(s):
     return (int(m[0]), int(m[-1])) if m else None
 
 
-def pro_web(path, barvy=None, doby=None, zaznamy=None):
-    """Markdown s HTML obálkou pro stránku Kronika (časová osa). barvy: {název rodu: barva}; doby: epochy z doby.json."""
+def pro_web(path, barvy=None, doby=None, zaznamy=None, druhy=None):
+    """Markdown s HTML obálkou pro stránku Kronika (časová osa). barvy: {název rodu: barva}; doby: epochy z doby.json;
+    zaznamy: {klíč: název}; druhy: {klíč: N/O/Z…} pro typ události."""
     barvy, zaznamy = barvy or {}, zaznamy or {}
     _, uvod, ud = nacti(path)
     epochy = sorted([(_rok(e.get("roky")), e) for e in (doby or []) if _rok(e.get("roky"))], key=lambda x: x[0])
@@ -133,7 +151,7 @@ def pro_web(path, barvy=None, doby=None, zaznamy=None):
         side = "kr-l" if strana % 2 == 0 else "kr-r"
         strana += 1
         c = barva_rodu(u["rod"], barvy)
-        out.append(f'<article class="kr-ud {side}" style="--c:{c}" data-rod="{html.escape(u["rod"])}" data-st="{stoleti(rok)}">\n<div class="kr-datum">{html.escape(u["datum"])}</div>\n'
+        out.append(f'<article class="kr-ud {side}" style="--c:{c}" data-rod="{html.escape(u["rod"])}" data-st="{stoleti(rok)}" data-typ="{typ_udalosti(u, druhy)}">\n<div class="kr-datum">{html.escape(u["datum"])}</div>\n'
                    f'<div class="kr-karta">\n' + (f'<div class="kr-rod">{html.escape(u["rod"])}</div>\n' if u["rod"] else "") + "\n")
         if u["titulek"]:
             out += [f"### {u['titulek']}", ""]

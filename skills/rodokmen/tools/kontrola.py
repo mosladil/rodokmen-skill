@@ -110,8 +110,10 @@ def main():
         elif not P[c].get("n") or P[c]["n"] in ("?",) or P[c]["n"].startswith(("otec neuveden", "matka neuvedena")):
             err.append(f"SAME: {a} -> {c}, ale osoba {c} je zástupná (bez jména) – alias musí ukazovat na skutečnou osobu")
     for k in LINES:
-        if k not in range(8, 16):
-            err.append(f"LINES: rod {k} – rody mají čísla 8 až 15 (pradědečci a prababičky)")
+        if k < 8:
+            err.append(f"LINES: rod {k} – rody mají čísla 8 až 15 (pradědečci a prababičky), rody ve větvích vyšší")
+        elif k > 15 and k not in P:
+            err.append(f"LINES: rod ve větvi {k} – osoba {k} v P není (rod začíná u předka s tímto číslem)")
     nazvy = {}
     for k, v in sorted(LINES.items()):
         nazvy.setdefault(str(v[0]).strip().lower(), []).append(k)

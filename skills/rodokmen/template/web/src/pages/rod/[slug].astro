@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
-import { lines, people, hypotheses, href, genName, statusClass, lineByK } from '../../lib/data.js';
+import { allLines as lines, people, hypotheses, href, genName, statusClass, lineByK } from '../../lib/data.js';
 import { storyByK } from '../../lib/stories.js';
 
 export function getStaticPaths() {
@@ -11,7 +11,8 @@ export function getStaticPaths() {
 const l = lines[Astro.params.slug];
 const members = l.people.map((s) => ({ ...people[s], gen: l.gens[s] }));
 const gens = [...new Set(members.map((p) => p.gen))].sort((a, b) => a - b);
-const partnerLine = lineByK[l.k ^ 1];
+const partnerLine = l.sub ? null : lineByK[l.k ^ 1];
+const hlavni = l.sub ? lineByK[l.main] : null;
 ---
 <Base title={`Rod ${l.name}`}>
   <p class="crumbs"><a href="/rody/">Rody</a></p>
@@ -24,7 +25,9 @@ const partnerLine = lineByK[l.k ^ 1];
         sousedního rodu <a href={href.line(partnerLine.slug)}>{partnerLine.name}</a>; jejich {people[people[l.root].child].sex === 'M' ? 'syn' : 'dcera'} <PersonLink slug={people[l.root].child} />.</>
     )}
   </p>
-  <p class="small muted">Rodokmen je rozdělený do osmi rodů podle osmi pradědečků a prababiček – každý manželský pár proto patří do dvou sousedních rodů.</p>
+  {l.sub
+    ? <p class="small muted">Rod ve větvi: předek a jeho otcovská linie (otec, děd…) i s manželkami. Patří do rodu <a href={href.line(hlavni.slug)}>{hlavni.name}</a>.</p>
+    : <p class="small muted">Rodokmen je rozdělený do osmi rodů podle osmi pradědečků a prababiček – každý manželský pár proto patří do dvou sousedních rodů.</p>}
 
   {gens.map((g) => (
     <>
