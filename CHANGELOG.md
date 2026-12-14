@@ -6,6 +6,28 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.3 – 14. 12. 2026
+
+Další převzaté PR z originálu.
+
+**Nové**
+- Žádosti archivům a úřadům (#87): Claude napíše koncept žádosti, `tools/mailto.py` z něj udělá odkaz, který otevře hotový
+  e-mail (Gmail, Outlook, Seznam; nic sám neodesílá); přehled poslaných žádostí v `data/zadosti.md` a připomenutí
+  žádostí bez odpovědi po 30 dnech. Návod `reference/zadosti.md`.
+- `tools/zayt.py` (#291): židovské a kontrolní matriky a familiantské knihy ze zayt.org – knihy podle obce, snímek, přehled jmen.
+- AHMP (#285): nový tvar trvalých odkazů `permalink/<kniha>/<uuid snímku>` a převod starých (`tools/ahmp_odkaz.py`).
+
+**Opravy**
+- ARON (#284): odkaz na snímek otevře správný snímek (ID v pořadí TILE > PUBLISHED > THUMBNAIL).
+- Export GEDCOM (#251): předek zapsaný jen v `SAME` bez vlastního řádku už export neshodí.
+- `kramerius.py` (#168) hledá jen veřejná díla, `--vse` ukáže i neveřejná.
+- Vějíř (#197) zůstane při přiblížení vycentrovaný.
+- Překlep (#277).
+
+**Návody**
+- SOA Třeboň: čtení v přiblížení a varování „Příliš mnoho požadavků“ (#265); sporná čtení nejdřív projde silnější model
+  (#279); Slovakiana – sčítací hárky 1930–1940 (#199).
+
 ## 0.12.3+mos.2 – 14. 12. 2026
 
 Převzaté PR z originálu od Arcaa (stránky Jména #237, Časová osa #241 a Statistiky #243 už fork měl od Albi83).
