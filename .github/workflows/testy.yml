@@ -1,0 +1,68 @@
+# Testy skillu u každého PR do main (fork): regresní testy tests/ a sestavení webu z ukázkových dat.
+# Nic nestahuje z archivů; testy brzdy běží jen proti lokálním serverům.
+name: Testy skillu
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: testy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: ImageMagick (convert) a bez PowerShellu
+        # Hook hlídače spouštěný přes pwsh mimo Windows je známá chyba skillu (hlavička tests/brzda/test_hlidac.py);
+        # hlídač nepoužíváme, proto se pwsh z runneru odebere a testuje se varianta bez shellu a přes bash.
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          sudo rm -f "$(command -v pwsh)"
+
+      - name: Testy
+        run: |
+          S=skills/rodokmen; T=$S/tools; rc=0
+          zkus() { echo "::group::$*"; if "$@"; then echo "::endgroup::"; else echo "::endgroup::"; echo "::error::Selhalo: $*"; rc=1; fi; }
+          zkus python3 -I tests/aktualizace/test_aktualizace.py $S
+          zkus python3 -I tests/anno/test_ztraty.py $T
+          zkus python3 -I $T/slusne.py tests/brzda/test_brzda.py $T/slusne.py
+          zkus python3 -I $T/slusne.py tests/brzda/test_hlidac.py $S
+          zkus python3 -I $T/slusne.py tests/brzda/test_mezipamet.py $T
+          zkus python3 -I tests/brzda/test_curl.py $T/slusne.py
+          zkus python3 -I tests/brzda/test_prohlizec.py $T
+          zkus python3 -I tests/brzda/test_hook_windows.py $S
+          zkus python3 -I tests/folio/test_folio.py $T
+          zkus python3 -I tests/gedcom/test_ged_export.py
+          zkus python3 -I tests/gedcom/test_ged_vazba.py
+          zkus python3 -I tests/kontrola/test_cisla.py $T/kontrola.py
+          zkus python3 -I tests/mapa/test_sloupce.py $T
+          zkus python3 -I tests/mista/test_mista.py
+          zkus python3 -I tests/portafontium/test_obec.py $T
+          zkus python3 -I tests/verze/test_verze.py $S
+          zkus python3 -I tests/vyrez/test_kontrast.py $T
+          zkus python3 -I tests/web/test_apache.py $S
+          zkus python3 -I tests/web/test_cloudflare.py $S
+          zkus python3 -I tests/web/test_nginx.py $S
+          zkus python3 -I tests/web/test_overit.py $S
+          exit $rc
+
+      - name: Ukázkový web (novy_projekt --ukazka, data, build)
+        run: |
+          P=$RUNNER_TEMP/ukazka
+          python3 -I skills/rodokmen/tools/novy_projekt.py "$P" --ukazka --bez-hlidace
+          cd "$P/web" && npm ci --no-audit --no-fund && npm run data && npm run build
+          test -s dist/index.html

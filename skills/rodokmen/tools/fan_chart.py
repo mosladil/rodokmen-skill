@@ -9,7 +9,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # RODOKMEN_PROJEKT = složka projektu, když nástroje leží jinde
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, "vystupy")
 WEB = "--web" in sys.argv
 HREFS = {int(k): v for k, v in json.load(open(sys.argv[sys.argv.index("--web") + 1])).items()} if WEB else {}
@@ -61,7 +61,7 @@ def years(y):
         return "* " + ys[0]
     if len(ys) == 1:
         return approx + ys[0] + ("–?" if dash else "")
-    second = "?" if "před" in tail else ("po " if re.search(r"\bpo\b", tail) else "") + \
+    second = "před " + ys[-1] if "před" in tail else ("po " if re.search(r"\bpo\b", tail) else "") + \
         ("≈" if re.search(r"(asi|≈)", tail) else "") + ys[-1]
     return f"{approx}{ys[0]}–{second}"
 
@@ -188,7 +188,8 @@ for k in slots:
         f2 = fit(yrs, depth, MAXF[g] * 0.85, MINF[g] * 0.9) if yrs else 0
         two = yrs and arc >= (f1 + f2) * 1.15
         if not two:
-            f1 = min(f1, arc / 1.25)
+            # úzká výseč: roky za jméno na tentýž řádek (menší písmo), aby nezmizely
+            f1 = min(fit(f"{name} {yrs}", depth, MAXF[g], 1) if yrs else f1, arc / 1.25)
         rot = am - 90 if (am % 360) < 180 else am + 90
         x, y = pt(rm, am)
         tw = f'transform="translate({x:.1f},{y:.1f}) rotate({rot:.2f})"'
@@ -197,7 +198,8 @@ for k in slots:
             texts.append(f'<g {tw}><text y="{-h / 2 + f1 * 0.85:.1f}" text-anchor="middle" font-size="{f1:.1f}" font-weight="600" {style}>{html.escape(name)}</text>'
                          f'<text y="{h / 2 - f2 * 0.15:.1f}" text-anchor="middle" font-size="{f2:.1f}" {style}>{html.escape(yrs)}</text></g>')
         else:
-            texts.append(f'<g {tw}><text y="{f1 * 0.35:.1f}" text-anchor="middle" font-size="{f1:.1f}" font-weight="600" {style}>{html.escape(name)}</text></g>')
+            texts.append(f'<g {tw}><text y="{f1 * 0.35:.1f}" text-anchor="middle" font-size="{f1:.1f}" font-weight="600" {style}>{html.escape(name)}'
+                         + (f'<tspan font-weight="400"> {html.escape(yrs)}</tspan>' if yrs else '') + '</text></g>')
 
 # statistics
 known = [k for k in VLASTNI if k > 1 and not P[k]["n"].startswith("otec neuveden")]
@@ -209,7 +211,7 @@ maxg = max(gen(k) for k in P)
 title = (f'<text x="{W / 2}" y="250" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="128" fill="#3B2E22">{html.escape(WEBCFG.get("nazev", "Rodokmen"))}</text>'
          f'<text x="{W / 2}" y="370" text-anchor="middle" font-size="50" fill="#6B5A48">{len(known)} známých předků v {maxg + 1} generacích · {len(doc)} doloženo matrikou · {len(recs)} matričních zápisů</text>')
 
-lx, ly = 300, CY + 2240 + 170
+lx, ly = 300, CY + RINGS[-1][1] + 170
 legend = []
 items = [(k, LINES[k][0]) for k in range(8, 16) if k in LINES]
 def popis_rodu(text, jmeno):

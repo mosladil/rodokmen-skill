@@ -6,6 +6,8 @@ Použití (z kořene projektu):
   zapis.py <soubor> <klíč> <vstup.json> [--sloucit | --prepsat]
     soubor     zaznamy | svazky | prepisy | zvyrazneni | mista | dokumenty   (= data/<soubor>.json)
     klíč       zaznamy: „klic“ zápisu; dokumenty: „img“; ostatní: klíč ve slovníku (id svazku, klíč zápisu, obec)
+               u zaznamy a dokumenty ho lze vynechat, když ho vstup obsahuje: zapis.py zaznamy pracovni/z.json
+               (klíč se vždy zapíše jako první pole položky)
     vstup.json soubor s jedním objektem JSON (napiš ho nástrojem Write do pracovni/), „-“ = ze vstupu
     --sloucit  jen změní / doplní uvedená pole, ostatní pole položky nechá
     --prepsat  nahradí položku celou, i když nový vstup některá dosavadní pole nemá (ta se ztratí)
@@ -27,7 +29,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 if hasattr(sys.stdin, "reconfigure"):   # vstup „-“ (roura, heredoc) je UTF-8; na Windows by se jinak četl v cp1250
     sys.stdin.reconfigure(encoding="utf-8-sig")
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # RODOKMEN_PROJEKT = složka projektu, když nástroje leží jinde
 SEZNAMY = {"zaznamy": "klic", "dokumenty": "img"}   # soubory se seznamem: pole, podle kterého se položka pozná
 SLOVNIKY = {"svazky", "prepisy", "zvyrazneni", "mista"}
 WS = re.compile(r"\s*")
@@ -248,6 +250,8 @@ def main():
     sloucit, prepsat = "--sloucit" in sys.argv, "--prepsat" in sys.argv
     if sloucit and prepsat:
         sys.exit("--sloucit a --prepsat nejdou spolu – vyber jedno.")
+    if len(args) == 2 and args[0] in SEZNAMY:   # zaznamy, dokumenty: klíč stačí ve vstupu („klic“, „img“)
+        args = [args[0], None, args[1]]
     if len(args) != 3 or args[0] not in {*SEZNAMY, *SLOVNIKY}:
         sys.exit(__doc__)
     nazev, klic, vstup = args
@@ -259,8 +263,15 @@ def main():
     if not isinstance(obj, dict):
         sys.exit("Vstup musí být jeden objekt JSON ({…}).")
     seznam = nazev in SEZNAMY
+    if seznam and klic is None:
+        klic = obj.get(SEZNAMY[nazev])
+        if not klic:
+            sys.exit(f"Bez klíče v příkazu musí vstup mít pole „{SEZNAMY[nazev]}“ – nebo zadej klíč: "
+                     f"zapis.py {nazev} <klíč> {vstup}")
     if seznam and obj.setdefault(SEZNAMY[nazev], klic) != klic:
         sys.exit(f"Klíč „{klic}“ nesedí s „{SEZNAMY[nazev]}“ ve vstupu („{obj[SEZNAMY[nazev]]}“).")
+    if seznam:   # klíč vždy jako první pole položky, ať je zápis v souboru čitelný
+        obj = {SEZNAMY[nazev]: klic, **{k: v for k, v in obj.items() if k != SEZNAMY[nazev]}}
     text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
     try:
         data = json.loads(text) if text.strip() else ([] if seznam else {})

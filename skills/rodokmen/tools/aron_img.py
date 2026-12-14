@@ -24,7 +24,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 API = "https://aron.vychodoceskearchivy.cz/api/aron"
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # RODOKMEN_PROJEKT = složka projektu, když nástroje leží jinde
 CACHE = os.path.join(ROOT, "pracovni", ".cache_aron")
 
 
@@ -203,7 +203,7 @@ if __name__ == "__main__":
         print("scans:", len(tiles))
         sys.exit(0)
     if sys.argv[2] == "svazek":
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        root = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         path = os.path.join(root, "data", "svazky.json")
         sv = json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else {}
         fond, _, rest = vol["name"].partition(": ")

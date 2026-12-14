@@ -36,7 +36,7 @@ Na konci vypíše souhrn: co v exportu je, co vynechal a co se nepodařilo přev
 import calendar, datetime, json, os, re, shutil, sys, unicodedata, zipfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(TOOLS)
+ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(TOOLS)   # RODOKMEN_PROJEKT = složka projektu, když nástroje leží jinde
 DATA = os.path.join(ROOT, "data")
 VYREZY = os.path.join(ROOT, "vyrezy")
 ZDROJE = os.path.join(ROOT, "zdroje")

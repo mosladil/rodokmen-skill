@@ -19,7 +19,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATE = r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})"
 EPIDEMIE = {1771: "hladomor", 1772: "hladomor a tyfus", 1805: "tyfus", 1831: "cholera", 1832: "cholera", 1836: "cholera",
             1849: "cholera", 1850: "cholera", 1855: "cholera", 1866: "cholera a prusko-rakouská válka",

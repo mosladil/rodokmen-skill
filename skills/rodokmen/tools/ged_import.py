@@ -205,7 +205,7 @@ def same_name(project_name, tree_name, married=()):
 
 def ged_id(recs, tree, write):
     """Vazba existujícího data/osoby.py na strom: stejné Kekulé číslo = stejná osoba, ověří jméno a rok narození."""
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    root = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ns = {}
     try:
         exec(open(os.path.join(root, "data", "osoby.py"), encoding="utf-8-sig").read(), ns)

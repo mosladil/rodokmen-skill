@@ -9,6 +9,9 @@ Použití:
       "Podolí, Odlochovice" – a ve výpisu vždy zkontroluj okres
   mista.py pridej "Název" --souradnice 49.6512,15.2031
       malá osada, kterou OpenStreetMap nenajde: souřadnice zadáš sám (zjistíš je na mapy.cz nebo openstreetmap.org)
+  mista.py navrhni "<čtení>" --okoli "<známá obec poblíž>" [--km 15]
+      nejisté čtení obce z matriky (Wrbic, Lhotky) → nejpodobnější skutečná sídla v okolí (OpenStreetMap
+      Overpass, jeden dotaz přes brzdu); porovnává bez diakritiky a starého pravopisu (w→v, cz→c, sch→s) i 2. pád
   mista.py
       dohledá souřadnice u míst, která je ještě nemají (OpenStreetMap Nominatim, 1 dotaz za sekundu),
       a vypíše seznam. Když bod nesedí, opravte lat/lon v data/mista.json ručně.
@@ -27,7 +30,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # RODOKMEN_PROJEKT = složka projektu, když nástroje leží jinde
 OUT = os.path.join(ROOT, "data", "mista.json")
 
 
@@ -113,9 +116,74 @@ def nejblizsi(name, cache):
     return min(d) if d else None
 
 
+PREPIS = [("sch", "s"), ("cz", "c"), ("ss", "s"), ("w", "v"), ("y", "i"), ("th", "t"), ("ie", "e")]   # starý pravopis
+
+
+def zaklad(s):
+    """Název bez diakritiky a starého pravopisu, malými písmeny (Wrbic → vrbic)."""
+    import unicodedata
+    s = "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+    for a, b in PREPIS:
+        s = s.replace(a, b)
+    return re.sub(r"[^a-z ]", "", s)
+
+
+def podobnost(cteni, nazev):
+    """0–1: shoda čtení (často ve 2. pádě: Lhotky, Vrbic) s názvem obce; bere i začátek názvu stejné délky."""
+    import difflib
+    a, b = zaklad(cteni), zaklad(nazev)
+    return max(difflib.SequenceMatcher(None, a, b).ratio(), difflib.SequenceMatcher(None, a, b[:len(a)]).ratio())
+
+
+def navrhni(argv, cache):
+    """mista.py navrhni "<čtení>" (--okoli "<obec>" | --souradnice lat,lon) [--km 15]"""
+    km, stred = 15.0, None
+    if "--km" in argv:
+        i = argv.index("--km"); km = float(argv[i + 1]); argv = argv[:i] + argv[i + 2:]
+    if "--souradnice" in argv:
+        i = argv.index("--souradnice"); stred = tuple(float(x) for x in argv[i + 1].split(",")); argv = argv[:i] + argv[i + 2:]
+    if "--okoli" in argv:
+        i = argv.index("--okoli"); okoli = argv[i + 1]; argv = argv[:i] + argv[i + 2:]
+        stred = bod(cache.get(okoli, {}))
+        if not stred:
+            g = geocode(f"{okoli}, Česko")
+            stred = g[:2] if g else None
+        if not stred:
+            sys.exit(f"Obec „{okoli}“ jsem nenašel – zadej --souradnice lat,lon")
+    if len(argv) != 1 or not stred:
+        sys.exit('mista.py navrhni "<čtení>" --okoli "<známá obec poblíž>" [--km 15]   (nebo --souradnice 49.31,13.59)')
+    cteni = argv[0]
+    q = (f'[out:json][timeout:60];node["place"~"^(city|town|village|hamlet|isolated_dwelling|suburb|neighbourhood)$"]'
+         f'(around:{int(km * 1000)},{stred[0]},{stred[1]});out;')
+    req = urllib.request.Request("https://overpass-api.de/api/interpreter?" + urllib.parse.urlencode({"data": q}),
+                                 headers={"User-Agent": "rodokmen-skill/1.0 (family genealogy, occasional lookup)"})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            prvky = json.load(r).get("elements", [])
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        kod = f" {e.code}" if isinstance(e, urllib.error.HTTPError) else ""
+        sys.exit(f"OpenStreetMap (Overpass) teď neodpovídá ({type(e).__name__}{kod}) – zkus to za chvíli.")
+    vysl = {}
+    for e in prvky:
+        t = e.get("tags", {})
+        for jm in {t.get("name"), t.get("old_name"), t.get("name:de"), t.get("alt_name")} - {None}:
+            p = podobnost(cteni, jm)
+            nazev = t.get("name") or jm
+            if p > vysl.get(nazev, (0,))[0]:
+                vysl[nazev] = (p, jm, vzdalenost_km(stred, (e["lat"], e["lon"])), t.get("place"), (e["lat"], e["lon"]))
+    poradi = sorted(vysl.items(), key=lambda x: -x[1][0])[:10]
+    print(f"Obce do {km:g} km podobné čtení „{cteni}“ ({len(vysl)} sídel v okolí):")
+    for nazev, (p, jm, d, typ, (lat, lon)) in poradi:
+        print(f"  {p:4.2f}  {nazev:24} {d:5.1f} km  {typ}" + (f"  (podle názvu {jm})" if jm != nazev else "")
+              + ("  [už v mista.json]" if nazev in cache else ""))
+    print("Shoda je jen vodítko: čtení ověř na snímku (číslo domu, panství, farnost) a teprve pak obec zapiš.")
+
+
 def main():
     cache = json.load(open(OUT, encoding="utf-8-sig")) if os.path.exists(OUT) else {}
     argv = sys.argv
+    if argv[1:2] == ["navrhni"]:
+        return navrhni(argv[2:], cache)
     souradnice = None
     if "--souradnice" in argv:
         i = argv.index("--souradnice")

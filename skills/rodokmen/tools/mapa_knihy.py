@@ -31,7 +31,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(TOOLS)
+ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(TOOLS)   # RODOKMEN_PROJEKT = složka projektu, když nástroje leží jinde
 VYSKA_DILU = 1500 # sloupce: nejvyšší díl pruhu v px (víc Claude zmenší a drobné písmo se ztratí)
 PREKRYV = 80      # sloupce: překryv dílů a pruhů v px
 NA_OBRAZEK = 15   # výřezů pod sebou na jeden obrázek (víc už Claude nepřečte)

@@ -72,27 +72,21 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 - **Každé zobrazení snímku stáhne všechny dlaždice znovu** – i šipka zpět na snímek, který byl právě na obrazovce
   (rám se načte znovu s novým tokenem, mezipaměť prohlížeče nepomůže). Na snímku proto vyřiď všechno najednou: přibliž
   a přečti všechny zápisy, které můžeš potřebovat, než přejdeš dál.
-- Prohlížeč je Zoomify v rámci `ram_obsah`. Postup: snímek okna (scale css) → odečti rohy zápisu → úryvek níže
-  (browser_evaluate) schová panely Navigátor a Náhledy, přiblíží zápis a vrátí odkaz `/<kniha>/<snímek>/<x>/<y>/<zoom>/0`
-  přímo na zápis (do `odkaz`) → snímek okna v rozlišení zařízení do `pracovni/trebon_<kniha>_<snímek>.png` → `vyrez.py`
-  (ořízni lištu nahoře a dole):
-  ```js
-  async () => {
-    const [x0, y0, x1, y1] = [185, 688, 590, 795];   // rohy zápisu na snímku okna (CSS px)
-    const f = document.querySelector('iframe[name=ram_obsah]'), d = f.contentDocument, vp = f.contentWindow.Z.Viewport;
-    if (!d.getElementById('rodokmen-skryj')) d.head.insertAdjacentHTML('beforeend',
-      '<style id="rodokmen-skryj">#navigat_b,#thumbs_b{display:none!important}</style>');
-    const r = f.getBoundingClientRect(), z = vp.getZoom(), c = vp.calculateCurrentCenterCoordinates();
-    const W = vp.getViewW(), H = vp.getViewH();
-    const obr = (x, y) => ({x: (x - r.left - W / 2) / z + c.x, y: (y - r.top - H / 2) / z + c.y});
-    const a = obr(x0, y0), b = obr(x1, y1);
-    vp.zoomAndPanToView((a.x + b.x) / 2, (a.y + b.y) / 2, Math.min(W / (b.x - a.x), H / (b.y - a.y)));
-    await new Promise(ok => setTimeout(ok, 6000));
-    return location.href;
-  }
-  ```
-  Souřadnice ber vždy z aktuálního snímku okna (po načtení stránky nebo `vp.reset()`), ne ze staršího. V Claude in
-  Chrome má snímek obrazovky jiné měřítko než CSS px – souřadnice z něj vynásob `innerWidth / šířka snímku`.
+- Prohlížeč je Zoomify v rámci `ram_obsah`. **Pomocník `tools/digiarchiv.js`:** celý soubor vlož jednou do nástroje pro
+  JavaScript v prohlížeči (browser_evaluate / javascript_tool) na stránce digi.ceskearchivy.cz – uloží se do
+  `localStorage`, po každé navigaci pak stačí `eval(localStorage.rodokmenDA)` (funkce se navigací ztratí, kód ne).
+  - `await zz(x0, y0, x1, y1, m)` přiblíží zápis: rohy odečti ze snímku okna (po načtení nebo po `await rs()`), `m` =
+    `innerWidth / šířka snímku okna`, když snímek není v CSS px (Claude in Chrome, zmenšený snímek). Počká na načtení
+    prohlížeče snímku, schová panely Navigátor a Náhledy a vrátí trvalý odkaz `/<kniha>/<snímek>/<x>/<y>/<zoom>/0`
+    přímo na zápis (do `odkaz`). Pak snímek okna v rozlišení zařízení do `pracovni/trebon_<kniha>_<snímek>.png` →
+    `vyrez.py` (ořízni lištu nahoře a dole).
+  - `poznamky()` vrátí panel „Index | Poznámky uživatelů“ – dobrovolníci tam píšou **rozpis vsí po snímcích** a výpisy
+    rejstříků. `oddily()` z něj rovnou udělá příkazy `mapa_svazku.py oddil …` – spusť je, ať se oddíl vsi už nehledá.
+    Poznámky čti u knih po vsích vždy jako první, ještě před zkušebními snímky.
+  - `pocet()` = počet snímků knihy, `knihy()` = na stránce obce seznam knih (id | text řádku).
+- **Co o knize víš, zapiš do mapy svazku** (`tools/mapa_svazku.py`, data/mapy_svazku.json): rok na každém otevřeném
+  snímku (`bod`), oddíly vsí (`oddil`), prohledaný rozsah i s negativním výsledkem (`proslo`). Než knihu otevřeš,
+  `mapa_svazku.py kde trebon_<kniha> <rok> --obec <obec>` odhadne snímek a upozorní na rozsah, který už někdo prošel.
 - Svazek do `svazky.json` přes `zapis.py` (Ostatní portály, krok 4, klíč `trebon_<kniha>`).
 - Některé fary mají knihy po vesnicích, které nejsou v seznamu knih místa (Vacov → Žár) – hledej podle titulků knih fary.
 - **Civilní matriky (1920–1945) lidí bez vyznání** jsou v knihách okresních úřadů (např. Tábor, kniha 12304) a mají
@@ -114,6 +108,11 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
   (`dolni-bela-17_0951` = fol. 95), takže u knih se souvislou foliací je **snímek ≈ folio**.
   Odkaz z cizího rodokmenu (MyHeritage) s `…_0450` v adrese je proto folio 45, ne snímek – stáhni i sousední snímek.
 - `link <kniha> <snímek>` → trvalý odkaz, `svazek <kniha>` → `svazky.json` (klíč `pf_<kniha>`).
+- **Listování víc snímků** (hledaný zápis bez rejstříku): `tools/listovani.py <kniha> <od> <do> [--ctvrtiny]` stáhne
+  snímky přes brzdu a rozřeže je na dlaždice (levá/pravá strana, s `--ctvrtiny` i horní/dolní půlka) – 0 tokenů.
+  Dlaždice pak projde pomocník `listovani-matrik` (`agents/listovani-matrik.md` v pluginu) a vrátí jen krátkou
+  tabulku kandidátů; přesný přepis dělá hlavní relace. Vyplatí se zhruba nad 6 snímků. Kromě matrik umí i úřední
+  knihy, sčítání a kroniky (`chronicle/…`).
 - **Tempo:** portál žádá 10 s mezi dotazy (robots.txt „Crawl-delay: 10“) – brzda to drží sama, i u snímků.
 - Bez prohlížečového User-Agentu portál vrací 403 (nástroj ho posílá). Jmenné hledání portál nemá – indexy jsou jen uvnitř knih
   (`*i`, `ooi`, `+i` v seznamu knih fary).
@@ -509,13 +508,17 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
 - **Soupis poddaných podle víry 1651** – celé rodiny s věkem, po krajích; edice Národního archivu jako PDF
   (nacr.cz, hledej „Soupis poddaných podle víry“ + kraj). Fulltext v PDF, příjmení často bez diakritiky / s jinou ortografií
   (Šaršoun → „Šaroun“, dlouhé ſ jako f). Ves je v rámci panství; poznamenej si stránku edice.
-- **Berní rula 1654** – jen hospodáři s půdou; edice a rejstříky v knihovnách (Kramerius/DNNT).
+- **Berní rula 1654** – jen hospodáři s půdou; edice a rejstříky v knihovnách (Kramerius/DNNT). Fulltext edice prohledá
+  `tools/bernirula.py` (`svazky`, `hledej '<výraz>' [svazek]`, `obec "<Obec>"`, `davka`) – jen úryvky z veřejného vyhledávání
+  Krameria (obrázky stránek DNNT jsou jen pro přihlášené), přes brzdu a mezipaměť.
 - **Gruntovní (pozemkové) knihy** – převody domů z otce na syna; online jen část: SOA Plzeň téměř vše (`portafontium.py`, viz výše), SOA Praha část,
   **SOA Třeboň** pozemkové knihy velkostatků (jen v prohlížeči: stránka obce → „Pozemkové knihy“; kniha je vidět jen
   u obce, ke které je přiřazená – hledej i u sídla panství), **ZA Opava** urbáře a pozemkové knihy v Digitální
   badatelně (snímky na stejném serveru jako matriky). Část knih z Třeboně a Opavy je i na FamilySearch („Czech Republic,
   Land Records, 1450–1889“). Ostatní archivy spíš badatelna. Fond „Velkostatek <panství>“.
 - **Mapy stabilního katastru (1824–43)** – kde stál dům s číslem popisným: ags.cuzk.gov.cz/archiv (Archiv ČÚZK; stará adresa archivnimapy.cuzk.cz už nefunguje).
+  Uložené výřezy map úsporně čte `tools/mapa.py`: `prehled` (zmenšenina s očíslovanou mřížkou), `vyrez` (buňka, rozsah,
+  `--cervena` = jen červený inkoust – čísla popisná), `body` (převod dnešní polohy z RÚIAN na starou mapu přes vlícovací body).
   Na **císařských otiscích** chybí u části listů barvy a čísla domů. Lepší jsou **indikační skici**: mají čísla domů
   a u pozemků jméno majitele („N. 13“ = patří k domu čp. 13). Dům bez pozemků mimo ves = domkář bez polí.
   Jméno majitele samotného domu bývá jen v písemném operátu (archiv, ne online). Výřezy map patří na web k rodině.

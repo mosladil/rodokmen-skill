@@ -36,7 +36,12 @@ zhruba po roce 1910 často online nebudou (kniha pokračuje za rok 1926, lhůta 
 2. **Svazek podle roku a druhu.** Pozor na překryvy: jedna kniha pro více obcí, zvláštní knihy pro jednotlivé obce.
    **Druhopisy** (duplikáty pro děkanát nebo úřad, např. „T“ svazky v ZA Opava) mívají N, O a Z jednoho roku u sebe –
    hodí se, když originál chybí, je nečitelný nebo velký.
-3. **Index, pak kniha.** Index řazený po písmenech a letech dá stránku/folio; snímek odhadni (snímek ≈ folio × 1 až 2) a dolaď.
+3. **Index, pak kniha.** Než knihu otevřeš, zeptej se mapy svazku, co už o ní víme:
+   `python3 -I tools/mapa_svazku.py kde <svazek> <rok[-měsíc]> [--obec <obec>]` odhadne snímek z dřív zapsaných bodů
+   a upozorní na rozsah, který už někdo prošel bez výsledku (`… hledano <text>` prohledá i deník). Každý rok, který na
+   snímku přečteš, hned zapiš (`… bod <svazek> <snímek> 1844-12`), oddíl vsi (`… oddil`) a prohledaný rozsah i s negativním
+   výsledkem (`… proslo`) – příští pátrání už nehádá.
+   Index řazený po písmenech a letech dá stránku/folio; snímek odhadni (snímek ≈ folio × 1 až 2) a dolaď.
    Když posun mezi foliem a snímkem v knize kolísá (knihy po vsích, vlepené listy), zapiš si ze 2–3 otevřených snímků
    dvojice snímek=folio a `python3 -I tools/folio.py 14=5r 31=13v 52=24r 20r` dopočítá snímek (`--pagina` pro strany).
    Starší rejstříky (18. stol.) občas ukazují o 1–4 strany vedle – když zápis na udané straně není, listuj kolem.
@@ -86,7 +91,11 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
 3. **Mapa knihy:** z každého 5.–30. snímku jen horní pruh (název vsi, rok) v malém rozlišení, slepit pod sebe s číslem
    snímku → stavba celé knihy na jednom obrázku: `python3 -I tools/mapa_knihy.py aron|pf|ahmp <kniha> <od> <do> [krok]`
    (u archivů jen v prohlížeči z uložených snímků obrazovky: `mapa_knihy.py soubory pracovni/x_*.png`). Pak v plném
-   rozlišení jen oddíl hledané vsi. Mapu oddílů zapiš do deníku.
+   rozlišení jen oddíl hledané vsi. Oddíly zapiš do mapy svazku (`mapa_svazku.py oddil <svazek> <obec> <od>-<do>`).
+   V DigiArchivu (SOA Třeboň) mívají knihy po vsích rozpis oddílů v poznámkách dobrovolníků – přečti ho dřív než
+   zkušební snímky (`tools/digiarchiv.js`, funkce `oddily()`, `portaly.md`).
+   U Porta fontium je i chronologická kniha rychlejší přes pás náhledů než po jednom snímku: `mapa_knihy.py pf <kniha>
+   <od> <do> 1 --vedle --vyrez 0,0,0.5,1` (levý sloupec s datem, domem a jménem z 3–6 snímků na jednom obrázku).
 4. **Montáž sloupců:** uvnitř oddílu vyřízni sloupec se jmény (ženich/nevěsta, dítě, ves na okraji – aspoň 35 % šířky
    strany, užší usekne jména) ze 4–8 snímků a slep vedle sebe (`mapa_knihy.py … <od> <do> 1 --vedle --ostre --vyrez
    x0,y0,x1,y1`); celý zápis čti jen u kandidátů. U vybledlých knih se

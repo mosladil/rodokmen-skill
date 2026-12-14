@@ -12,7 +12,10 @@ if (maj < 22 || (maj === 22 && min < 12)) {
   process.exit(1);
 }
 
-const script = fileURLToPath(new URL("../../tools/export_web.py", import.meta.url));
+// RODOKMEN_TOOLS = složka nástrojů, když web neleží ve složce projektu (sestavení mimo projekt, viz export_web.py).
+const script = process.env.RODOKMEN_TOOLS
+  ? `${process.env.RODOKMEN_TOOLS.replace(/\/$/, "")}/export_web.py`
+  : fileURLToPath(new URL("../../tools/export_web.py", import.meta.url));
 const candidates = process.platform === "win32"
   ? [["python"], ["py", "-3"], ["python3"]]
   : [["python3"], ["python"]];
