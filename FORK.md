@@ -1,30 +1,38 @@
-# Fork jandadik/rodokmen-skill
+# Fork mosladil/rodokmen-skill
 
-Základ je [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (větev `main` = jeho vydání), naše úpravy
-jsou ve větvi **`jan`** jako samostatné commity nad ním. Verze forku: `<verze sarsonje>+jan.<N>` (soubor `skills/rodokmen/VERZE`).
+Základ je [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (verze 0.12.3). Navíc jsou v něm sloučená
+rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubor `skills/rodokmen/VERZE`).
 
-## Co je navíc
-- **Pravidla uživatele** (pracuj sám, vytěžení všeho od uživatele, slepá ulice, prameny mimo matriky, pomocníci souběžně)
-  – převzato z [micl79/rodokmen-skill](https://github.com/micl79/rodokmen-skill), upraveno na brzdu `slusne.py`.
-  Blok na začátku `SKILL.md`, podrobnosti `reference/rozsireni.md`, `reference/pomocnici.md`, `reference/souvislosti.md`.
-- **Lokální knihovna svazků** – celé svazky stažené z archivu na disku: `tools/knihovna.py`, `reference/lokalni_knihovna.md`,
-  pole `lokalne` u zápisu.
-- Nástroje `fronta.py`, `kmotri.py`, `oprav_odkazy.py` (z micl79).
-- Web: stránka **Celý strom** (z micl79), **více příběhů** (`web.json → dalsi_pribehy`) s rozcestníkem `/pribehy/`,
-  **portrét** osoby (`dokumenty.json → portret`), úvodní box se seznamem příběhů a fotkou.
-- `verze.py` a `novy_projekt.py` rozumí verzi `x.y.z+jan.N`; u forku v gitu radí rebase.
+## Co je odkud
 
-## Instalace (Windows)
-Klon do `D:\ClaudeCowork\Skills\rodokmen-skill`, větev `jan`; Claude Code ho čte přes odkaz (junction)
-`%USERPROFILE%\.claude\skills\rodokmen2` → `…\rodokmen-skill\skills\rodokmen`.
+| Zdroj | Co přináší |
+|---|---|
+| [ochaloup](https://github.com/ochaloup/rodokmen-skill), větev `opravy-pro-upstream` | opravy `kontrola.py` (prohozený otec a matka, osoba zapsaná dvakrát, čp. z pozemkové knihy, Mirka), vějíř do 13. generace, strom u předků zapsaných dvakrát (SAME), poznámky k SOA Litoměřice |
+| [ochaloup](https://github.com/ochaloup/rodokmen-skill), `main` | jen skill **rodokmen-podcast** (`skills/rodokmen-podcast/`, verze 0.3.11) |
+| [jandadik](https://github.com/jandadik/rodokmen-skill), větev `jan` | pravidla uživatele a pomocníci (z micl79), lokální knihovna svazků (`knihovna.py`), nástroje `fronta.py`, `kmotri.py`, `oprav_odkazy.py`, stránka **Celý strom** (`/cely-strom/`), **další příběhy** (`web.json → dalsi_pribehy`), portréty osob, přísnější hlídač sítě u WebFetch |
+| [miloslavPansky](https://github.com/miloslavPansky/rodokmen-skill), větev `nastroje/mapa-svazku` | `mapa.py` (staré mapy), `listovani.py` + pomocník listovani-matrik, `bernirula.py` (fulltext Berní ruly), `mapa_svazku.py`, `digiarchiv.js`, nástroje a web mimo složku projektu (`RODOKMEN_PROJEKT`…), Porta fontium: sčítání lidu (`portafontium.py scitani`) a kroniky, příběhy rodin z `data/rodiny.md` na stránkách rodů |
+| [Albi83](https://github.com/Albi83/rodokmen-skill), `main` | **web**: stránky Strom (vývod a rozrod), Místa (z lunashirley/rodokmen-matrika, MIT), stránka každé obce, Osm rodů, rozcestník Příběhy, Kalendář, Jména, Časová osa, Statistiky, Doby a události, přepínač žijících; nástroje `mezery.py`, `dnes_domy.py` |
 
-## Aktualizace ze sarsonje
+## Jak jsou spojené překryvy
+
+- **Web** má za základ Albi83. Strom od jandadika je jako **Celý strom** na `/cely-strom/` a v menu je hned za Stromem.
+- **Příběhy**: hlavní příběh má stránku `/pribehy/<rod>/` (Albi83). Další příběhy z `web.json → dalsi_pribehy` (jandadik)
+  mají stránku `/pribehy/<slug>/`. Příběh s polem `rod` se ukáže v kartě svého rodu na `/pribehy/`, pokud ji nezabral jiný
+  příběh, ostatní jsou pod kartami.
+- **Porta fontium**: úřední knihy se zadávají jako v originálu (`soap-kt/am-kolinec/k05` nebo celá adresa …/amtsbuch/…).
+  Navíc jde zadat sčítání lidu (`iipimage/<id>`, `census/…`) a kroniky (`chronicle/…`) z forku miloslavPansky.
+- **Vějíř**: 13 generací na webu (ochaloup). Úprava roků ve výseči je od miloslavPansky.
+
+## Aktualizace
+
+```bash
+git remote add upstream https://github.com/sarsonj/rodokmen-skill.git      # jednou
+git remote add Albi83 https://github.com/Albi83/rodokmen-skill.git         # a další forky podle tabulky
+git config rerere.enabled true
+git fetch --all
+git merge upstream/main          # nová verze originálu
+git merge Albi83/main            # nové úpravy forku (stejně u ostatních větví z tabulky)
 ```
-git fetch upstream
-git checkout jan
-git rebase upstream/main          # střety vyřešit, úpravy forku zachovat
-# VERZE: <nová verze>+jan.1, testy: tests/aktualizace, tests/verze, tests/kontrola, ukázkový projekt + npm run build
-git push --force-with-lease origin jan
-```
-Pak v projektu `python -I -X utf8 <skill>/tools/novy_projekt.py <projekt>` (data zůstanou, úpravy webu se sloučí),
-`cd web && npm install && npm run data && npm run build`.
+
+Po sloučení zvyš `skills/rodokmen/VERZE` (např. `0.12.4+mos.1`) a spusť testy (`tests/*/test_*.py`, argumenty jsou
+v hlavičce každého testu).

@@ -372,7 +372,7 @@ def nastaveni(dst, hlidac):
 
 
 def _verze(text):
-    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:\+jan\.(\d+))?", (text or "").strip())   # fork: 0.10.2+jan.1
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:\+[a-z]+\.(\d+))?", (text or "").strip())   # fork: 0.10.2+jan.1, 0.12.3+mos.1
     return tuple(int(x or 0) for x in m.groups()) if m else None
 
 

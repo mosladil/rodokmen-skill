@@ -34,7 +34,7 @@ DEN = 24 * 3600
 
 def cislo(v):
     """„v0.10.0“ → (0, 10, 0); nesrozumitelná verze → None."""
-    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:\+jan\.(\d+))?", (v or "").strip())   # fork: 0.10.2+jan.1
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:\+[a-z]+\.(\d+))?", (v or "").strip())   # fork: 0.10.2+jan.1, 0.12.3+mos.1
     return tuple(int(x or 0) for x in m.groups()) if m else None
 
 
@@ -144,10 +144,10 @@ def main():
             jak = ("jako plugin: `claude plugin marketplace update rodokmen-skill` a `claude plugin update\n"
                    "  rodokmen@rodokmen-skill`, pak restart Claude Code (natrvalo: v /plugin zapnout automatické aktualizace;\n"
                    "  když příkaz `claude` nejde spustit, stejné příkazy jdou v Claude Code přes /plugin)")
-        elif os.path.isdir(os.path.join(os.path.realpath(SKILL), "..", "..", ".git")):   # fork v gitu (jandadik)
+        elif os.path.isdir(os.path.join(os.path.realpath(SKILL), "..", "..", ".git")):   # fork v gitu (mosladil, jandadik)
             jak = (f"fork v gitu ({os.path.realpath(os.path.join(os.path.realpath(SKILL), '..', '..'))}): "
-                   "`git fetch upstream && git rebase upstream/main`,\n  vyřešit případné střety s úpravami forku, "
-                   "zvýšit VERZE na <nová verze>+jan.1 a restartovat Claude Code")
+                   "`git fetch upstream && git merge upstream/main`,\n  vyřešit případné střety s úpravami forku, "
+                   "zvýšit VERZE na <nová verze>+mos.1 a restartovat Claude Code")
         else:                                       # nakopírovaný ručně (~/.claude/skills/rodokmen …)
             jak = (f"ručně nakopírovaný skill ({SKILL}): stáhnout novou verzi z https://github.com/sarsonj/rodokmen-skill\n"
                    "  (Code → Download ZIP), složkou skills/rodokmen nahradit tu stávající a restartovat Claude")
