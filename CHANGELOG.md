@@ -6,6 +6,17 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.2 – 14. 12. 2026
+
+Převzaté PR z originálu od Arcaa (stránky Jména #237, Časová osa #241 a Statistiky #243 už fork měl od Albi83).
+
+**Nové**
+- Web: stránka **Domy předků** (`/domy/` a `/dum/<obec>-<čp>/`, #242) – číslo popisné, ke kterému se váží aspoň 3 předci,
+  kdo tu žil a časová osa domu; volitelná, v menu u Míst. Statistiky pak ukazují i část „Rodové domy“.
+- Statistiky – počet dětí v rodině z faktu **`děti: Jan 1820, Marie 1822`** (#243). Nástroj `tools/deti.py <osoba>`
+  větu navrhne z dětí a sourozenců v datech (`--zapsat`, `--vse`), `zapis.py fakt` přidá fakt k osobě,
+  `kontrola.py` varuje před špatným tvarem.
+
 ## 0.12.3+mos.1 – 14. 12. 2026
 
 Fork mosladil nad 0.12.3 se sloučenými rozšířeními z dalších forků (podrobně ve [FORK.md](FORK.md)).
