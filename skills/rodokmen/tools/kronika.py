@@ -149,6 +149,10 @@ def main(argv):
     path = argv[2] if len(argv) > 2 else os.path.join("data", "kronika.md")
     zp = os.path.join(os.path.dirname(path) or ".", "zaznamy.json")
     zaz = json.load(open(zp, encoding="utf-8")) if os.path.exists(zp) else None
+    if isinstance(zaz, list):   # zaznamy.json je seznam záznamů s klíčem „klic“
+        zaz = {r.get("klic") or r.get("key") for r in zaz if isinstance(r, dict)}
+    elif isinstance(zaz, dict):
+        zaz = set(zaz)
     text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
     if not je_osa(text):
         print("Kronika není ve formátu časové osy (## datum | rod | titulek) – zobrazí se po starém.")

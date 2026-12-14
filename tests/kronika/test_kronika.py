@@ -61,6 +61,12 @@ def main():
     assert web.count('class="kr-ud kr-l"') == 2 and web.count('class="kr-ud kr-r"') == 2
     assert "--c:#123456" in web and 'href="/doby/baroko/"' in web and web.index("kr-doba") < web.index("kr-ud")
     assert '<a href="/zdroj/z_1698/">Úmrtí Matěje</a>' in web and "### Narodil se Matěj" in web
+    # příkaz kontrola čte data/zaznamy.json ve tvaru seznamu záznamů s „klic“
+    import json, subprocess, sys
+    open(os.path.join(d, "zaznamy.json"), "w", encoding="utf-8").write(json.dumps([{"klic": "z_1698"}]))
+    out = subprocess.run([sys.executable, "-I", os.path.join(KOREN, "skills", "rodokmen", "tools", "kronika.py"), "kontrola", p],
+                         capture_output=True, text=True).stdout
+    assert "z_1698" not in out and "neni_v_datech" in out, out
     print("kronika: všechny testy prošly")
 
 
