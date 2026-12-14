@@ -106,8 +106,19 @@ def python_kod(cmd, od):
 def posoudit(tool, cmd, cwd, url=""):
     """Vrátí důvod zamítnutí, nebo None (pustit)."""
     if tool == "WebFetch":
-        m = URL.match(url.strip())
-        return f"WebFetch na web archivu ({m.group(1)})" if m and archiv(m.group(1)) else None
+        # Hostitele bere urlsplit (zahodí „uživatel@“ a port, zmenší písmena), ne regulární výraz – jinak by
+        # „https://x@mza.cz/“ nebo adresa bez „https://“ hlídačem prošla. Nečitelnou adresu zamítne.
+        from urllib.parse import urlsplit
+        u = url.strip().replace("\\", "/")
+        if not re.match(r"[a-z][a-z0-9+.-]*://", u, re.I):
+            u = "https://" + u.lstrip("/")
+        try:
+            host = urlsplit(u).hostname
+        except ValueError:
+            host = None
+        if not host:
+            return "WebFetch s adresou, ze které nejde přečíst web"
+        return f"WebFetch na web archivu ({host})" if archiv(host) else None
     if tool == "Monitor":   # spouští příkaz v bashi stejně jako Bash
         tool = "Bash"
     if tool == "PowerShell":
