@@ -232,10 +232,13 @@ Co jde jen přes úřad nebo badatelnu (mladší zápisy, pozemkové knihy, evid
 1. Nejdřív se podívej do `data/zadosti.md`, jestli už na totéž nečekáte. Na jeden archiv nanejvýš jedna otevřená
    žádost (odpoví na všechno najednou, druhá žádost zdržuje první); další dotaz připiš k ní, nebo ho odlož.
 2. Adresu instituce ověř na jejím oficiálním webu. Koncept napiš do `pracovni/zadosti/<instituce>_<co>.md`
-   (formát v `reference/zadosti.md`), spusť `python3 -I tools/mailto.py <koncept.md>` a dej uživateli odkaz
-   a text ke kontrole. Adresu a kontakty uživatele piš jen do konceptu, nikdy do `data/`.
-3. **Nic sám neposílej.** Do `data/zadosti.md` přidej řádek se stavem „koncept“. Až uživatel řekne, že poslal,
-   doplň datum a „odesláno“.
+   (formát v `reference/zadosti.md`) a dej uživateli text ke kontrole. Posílá-li e-mailem, spusť
+   `python3 -I tools/mailto.py <koncept.md>` a dej mu odkaz; preferuje-li datovou schránku, napiš do konceptu ID
+   schránky z oficiálního seznamu (sloupec Kanál). Adresu a kontakty uživatele piš jen do konceptu, nikdy do `data/`.
+3. **Nic sám neposílej.** Do `data/zadosti.md` přidej řádek se stavem „koncept“ (s kanálem; závisí-li žádost na
+   odpovědi jiné, čísla do „Čeká na“; podrobnosti do oddílu Podrobnosti). Až uživatel řekne, že poslal, doplň datum
+   a „odesláno“. Pak `python3 -I tools/zadosti.py kontrola`; chce-li uživatel přehled na webu (stránka Žádosti
+   s plánem a závislostmi), `web.json` → `"zadosti_na_webu": true` – stránku obnovuj s každou změnou žádostí.
 4. Když přijde odpověď, shrň ji. Je-li ještě co udělat (úhrada, doklady, doplnění), žádost zůstává otevřená a do
    Stavu přijde další krok. Vyřízenou, zamítnutou nebo opuštěnou zapiš do dat a do `research_log.md` a řádek přesuň
    do Uzavřených.
@@ -295,7 +298,7 @@ připomeň uživateli, že je může poslat správci skillu:
 
 ## Soubory projektu
 `data/`: `STAV.md` (vstupní bod), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
-`svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`, `zadosti.md` (poslané žádosti archivům a úřadům, nejde na web), `kronika.md` (volitelná kronika rodu),
+`svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`, `zadosti.md` (žádosti archivům a úřadům; na web jen při `"zadosti_na_webu": true`), `kronika.md` (volitelná kronika rodu),
 `zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
 a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
 `poznamky_pro_skill.md`, `tools/` (kopie ze skillu – aktualizuje se celý projekt přes `novy_projekt.py`), `web/`.

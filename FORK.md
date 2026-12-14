@@ -15,6 +15,7 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
 | PR originálu #87, #168, #197, #199, #251, #265, #277, #279, #284, #285, #291 | žádosti archivům (`mailto.py`, `data/zadosti.md`), `zayt.py`, nové odkazy AHMP, opravy odkazů ARON, GEDCOM se SAME, Kramerius jen veřejná díla, vějíř, návody (Třeboň, sporná čtení, Slovakiana). #66 (odpověď z interpunkce) vynechán – neladí s branami Apache a Cloudflare |
 | [Albi83](https://github.com/Albi83/rodokmen-skill), `main` | **web**: stránky Strom (vývod a rozrod), Místa (z lunashirley/rodokmen-matrika, MIT), stránka každé obce, Osm rodů, rozcestník Příběhy, Kalendář, Jména, Časová osa, Statistiky, Doby a události, přepínač žijících; nástroje `mezery.py`, `dnes_domy.py` |
 | mosladil (vlastní) | stránka **Kronika** (`/kronika/` z `data/kronika.md`) |
+| mosladil (vlastní) | žádosti nad #87: sloupce Kanál a Čeká na, oddíl Podrobnosti, `zadosti.py` (kontrola, přehled), volitelná stránka **Žádosti** s plánem a závislostmi |
 
 ## Jak jsou spojené překryvy
 

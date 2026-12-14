@@ -2,6 +2,9 @@
 import site from '../data/site.json';
 
 export const { people, families, lines, stats, issues, hypotheses, docs, config } = site;
+/** Žádosti archivům a úřadům (data/zadosti.md, tools/zadosti.py); prázdné, když web.json nemá "zadosti_na_webu": true. */
+export const requests = site.requests ?? [];
+export const requestsUpdated = site.requestsUpdated ?? '';
 /** Domy předků (web/src/data/domy.json vyrábí tools/export_domy.py; chybí-li soubor nebo je prázdný, stránka Domy se nevytvoří). */
 const domyFile = import.meta.glob('../data/domy.json', { eager: true });
 export const domy = Object.values(domyFile)[0]?.default ?? [];

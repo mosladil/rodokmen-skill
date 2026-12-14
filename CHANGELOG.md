@@ -6,6 +6,21 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.5 – 14. 12. 2026
+
+Rozšíření žádostí z PR originálu #87 (nabídnuto autorovi #87).
+
+**Nové**
+- `data/zadosti.md` má navíc sloupce **Kanál** (datová schránka, e-mail, pošta) a **Čeká na** (žádost se posílá až po
+  odpovědi na jinou) a volitelný oddíl **Podrobnosti** (proč, co žádáme, souvisí, lhůta, poplatek, přílohy, nahrazeno).
+  Starý formát tabulky funguje dál.
+- `tools/zadosti.py`: `kontrola` (dvojí čísla, neexistující odkazy, e-mail a telefon v souboru, připomínka po 30 dnech, dvě otevřené
+  žádosti na tutéž instituci bez vazby Čeká na)
+  a `prehled` (poslat hned / čeká na jinou odpověď / odesláno).
+- Volitelná stránka **Žádosti** (plán, závislosti, karty) při `web.json` → `"zadosti_na_webu": true`; koncepty,
+  e-maily a telefony na web nejdou, žijící osoby bez jména.
+- Návod: datová schránka jako rovnocenný kanál k e-mailu (koncept je pak čistý text, `mailto.py` netřeba).
+
 ## 0.12.3+mos.4 – 14. 12. 2026
 
 Vlastní rozšíření forku (mosladil).

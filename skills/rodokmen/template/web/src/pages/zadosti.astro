@@ -1,0 +1,143 @@
+---
+// Žádosti archivům a úřadům z data/zadosti.md (tools/zadosti.py → export_web.py). Stránka vznikne jen při
+// web.json "zadosti_na_webu": true; bez žádostí ukáže jen krátkou zprávu a v menu není.
+import Base from '../layouts/Base.astro';
+import { requests, requestsUpdated, href } from '../lib/data.js';
+
+const LABEL = {
+  koncept: 'připraveno k odeslání',
+  blok: 'čeká na jinou odpověď',
+  odeslano: 'odesláno – čeká se',
+  krok: 'odpověď – další krok',
+  odlozeno: 'odloženo',
+  uzavrena: 'uzavřeno',
+};
+const byId = Object.fromEntries(requests.map((r) => [r.id, r]));
+const state = (r) => (r.druh === 'koncept' && r.blokuje?.length ? 'blok' : r.druh);
+const unlocks = (id) => requests.filter((r) => (r.ceka_na || []).includes(id) && r.druh !== 'uzavrena').map((r) => r.id);
+const title = (r) => r.nazev || r.co || `Žádost ${r.id}`;
+const iso = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.split('-').reverse().map(Number).join('. ') : d || '');
+
+const groups = [
+  ['ted', 'Poslat hned', 'Nic je neblokuje – můžete je poslat kdykoli.', 'koncept'],
+  ['blok', 'Čeká na odpověď jiné žádosti', 'Posílat až po odpovědi, ze které se doplní údaje.', 'blok'],
+  ['odeslano', 'Odesláno – čeká se na odpověď', '', 'odeslano'],
+  ['krok', 'Odpověď přišla – je co udělat', 'Zaplatit, doplnit doklady nebo zpracovat do rodokmenu.', 'krok'],
+  ['odlozeno', 'Odloženo', '', 'odlozeno'],
+].map(([id, name, desc, s]) => ({ id, name, desc, items: requests.filter((r) => state(r) === s) }));
+const closed = requests.filter((r) => r.druh === 'uzavrena');
+const counts = Object.entries(LABEL).map(([k, l]) => [k, l, requests.filter((r) => state(r) === k).length]).filter(([, , n]) => n > 0);
+const deps = requests.filter((r) => r.druh !== 'uzavrena' && unlocks(r.id).length);
+const tip = (id) => (byId[id] ? title(byId[id]) : '');
+---
+<Base title="Žádosti" wide>
+  <h1>Žádosti archivům a úřadům</h1>
+  <p class="lead">Co je potřeba poslat, na co se čeká a co na čem závisí. Stránka vzniká z <code>data/zadosti.md</code>; texty žádostí jsou v <code>pracovni/zadosti/</code>.</p>
+  {requestsUpdated && <p class="small muted">Stav k {iso(requestsUpdated)}.</p>}
+
+  {requests.length === 0 ? <p class="muted">Zatím žádné žádosti.</p> : (
+    <>
+      <div class="req-counts">{counts.map(([k, l, n]) => <span class={`chip s-${k}`}><strong>{n}</strong> {l}</span>)}</div>
+
+      <h2>Plán</h2>
+      <ol class="plan">
+        {groups[0].items.length > 0 && <li><strong>Teď:</strong> poslat <span class="ids">{groups[0].items.map((r) => <a class="rid" href={`#z-${r.id}`} title={tip(r.id)}>{r.id}</a>)}</span></li>}
+        {groups[1].items.length > 0 && (
+          <li><strong>Po odpovědích:</strong>
+            <ul>
+              {[...new Set(groups[1].items.flatMap((r) => r.blokuje))].map((b) => (
+                <li>až přijde odpověď na <a class="rid" href={`#z-${b}`} title={tip(b)}>{b}</a> ({byId[b] ? title(byId[b]) : ''}), poslat <span class="ids">{groups[1].items.filter((r) => r.blokuje.includes(b)).map((r) => <a class="rid" href={`#z-${r.id}`} title={tip(r.id)}>{r.id}</a>)}</span></li>
+              ))}
+            </ul>
+          </li>
+        )}
+        {groups[2].items.length > 0 && <li><strong>Čeká se na odpověď:</strong> <span class="ids">{groups[2].items.map((r) => <a class="rid" href={`#z-${r.id}`} title={tip(r.id)}>{r.id}</a>)}</span></li>}
+        {groups[3].items.length > 0 && <li><strong>Udělat po odpovědi:</strong> <span class="ids">{groups[3].items.map((r) => <a class="rid" href={`#z-${r.id}`} title={tip(r.id)}>{r.id}</a>)}</span></li>}
+      </ol>
+
+      {deps.length > 0 && (
+        <>
+          <h2>Závislosti</h2>
+          <div class="deps">
+            {deps.map((r) => (
+              <div class="dep-row">
+                <a class={`dep-node s-${state(r)}`} href={`#z-${r.id}`}><b>{r.id}</b> {title(r)}</a>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="dep-targets">{unlocks(r.id).map((t) => <a class={`dep-node s-${state(byId[t])}`} href={`#z-${t}`}><b>{t}</b> {title(byId[t])}</a>)}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {groups.filter((g) => g.items.length).map((g) => (
+        <section>
+          <h2>{g.name} <span class="muted">({g.items.length})</span></h2>
+          {g.desc && <p class="small muted">{g.desc}</p>}
+          <div class="grid2">
+            {g.items.map((r) => (
+              <article class="card req" id={`z-${r.id}`}>
+                <div class="req-head"><span class="req-id">{r.id}</span><h3>{title(r)}</h3></div>
+                <p><span class={`chip s-${state(r)}`}>{LABEL[state(r)]}</span>{r.stav && <span class="chip">{r.stav}</span>}</p>
+                <p class="small">{r.komu && <><b>Komu:</b> {r.komu}<br /></>}{r.kanal && <><b>Jak:</b> {r.kanal}</>}</p>
+                {r.zadame?.length > 0 && (<><p class="small lbl">Žádáme:</p><ul class="small">{r.zadame.map((t) => <li>{t}</li>)}</ul></>)}
+                {r.proc && <p class="small"><b>Co to rozhodne:</b> {r.proc}</p>}
+                {r.blokuje?.length > 0 && <p class="small warn"><b>Čeká na odpověď:</b> {r.blokuje.map((x) => <a class="rid" href={`#z-${x}`} title={tip(x)}>{x}</a>)}</p>}
+                {unlocks(r.id).length > 0 && <p class="small"><b>Po odpovědi lze poslat:</b> {unlocks(r.id).map((x) => <a class="rid" href={`#z-${x}`} title={tip(x)}>{x}</a>)}</p>}
+                {r.souvisi?.length > 0 && <p class="small"><b>Souvisí s:</b> {r.souvisi.map((x) => <a class="rid" href={`#z-${x}`} title={tip(x)}>{x}</a>)}</p>}
+                {r.osoby?.length > 0 && <p class="small"><b>Týká se:</b> {r.osoby.map((o, i) => <>{i > 0 && ', '}{o.slug ? <a href={href.person(o.slug)}>{o.name}</a> : o.name}</>)}</p>}
+                <p class="small muted">
+                  {r.odeslano && <>Odesláno {r.odeslano}. </>}
+                  {r.lhuta && <>Lhůta: {r.lhuta}. </>}
+                  {r.poplatek && <>Poplatek: {r.poplatek}. </>}
+                  {r.prilohy?.length > 0 && <>Přílohy: {r.prilohy.join(', ')}.</>}
+                </p>
+                {r.poznamky?.length > 0 && <ul class="small notes">{r.poznamky.map((t) => <li>{t}</li>)}</ul>}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {closed.length > 0 && (
+        <details class="archive">
+          <summary>Uzavřené žádosti ({closed.length})</summary>
+          <ul class="small">
+            {closed.map((r) => <li id={`z-${r.id}`}><b>{r.id}</b> {title(r)}{r.stav && <> – {r.stav}</>}{r.nahrazeno && <> → <a class="rid" href={`#z-${r.nahrazeno}`} title={tip(r.nahrazeno)}>{r.nahrazeno}</a></>}</li>)}
+          </ul>
+        </details>
+      )}
+    </>
+  )}
+</Base>
+
+<style>
+  .muted { color: var(--muted); font-weight: normal; }
+  .req-counts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 1rem; }
+  .plan li { margin: 0.35rem 0; }
+  .ids { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; vertical-align: middle; }
+  .rid { display: inline-block; min-width: 2.1rem; text-align: center; font-size: 0.8rem; font-weight: 600; padding: 0.05rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); text-decoration: none; margin-right: 0.15rem; }
+  .rid:hover { border-color: var(--accent); }
+  .req { scroll-margin-top: 5rem; }
+  .req:target { outline: 3px solid #e0952f; outline-offset: 2px; }
+  .req-head { display: flex; gap: 0.6rem; align-items: baseline; }
+  .req-head h3 { margin: 0; font-size: 1.02rem; }
+  .req-id { font-weight: 700; color: var(--accent); font-size: 1.1rem; min-width: 2rem; }
+  .req .chip { margin-right: 0.3rem; }
+  .lbl { margin-bottom: 0.1rem; font-weight: 600; }
+  .req ul { margin-top: 0.1rem; padding-left: 1.1rem; }
+  .notes { color: var(--muted); }
+  .warn { color: #8a4b12; }
+  .s-koncept { background: #e4ecf8; color: #2d4f86; }
+  .s-blok, .s-odlozeno, .s-uzavrena { background: #eeeae3; color: var(--unk); }
+  .s-odeslano { background: #f8ecd2; color: var(--prob); }
+  .s-krok { background: #e3f0e3; color: var(--doc); }
+  .deps { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+  .dep-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .dep-targets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .dep-node { display: inline-block; padding: 0.35rem 0.6rem; border-radius: 8px; font-size: 0.85rem; text-decoration: none; border: 1px solid var(--line); max-width: 22rem; }
+  .arrow { font-size: 1.3rem; color: var(--muted); }
+  .archive { margin-top: 1.5rem; }
+  .archive summary { cursor: pointer; color: var(--muted); }
+  @media (max-width: 640px) { .dep-row { flex-direction: column; align-items: flex-start; } .arrow { transform: rotate(90deg); } }
+</style>

@@ -488,6 +488,23 @@ def main():
         l["rodiny"] = [s.splitlines()[0][3:].strip() for s in secs[1:]]
         l["maPribeh"] = bool(secs)
     public_cfg["zijici"] = zijici
+    # Žádosti (data/zadosti.md, tools/zadosti.py) – stránka /zadosti/ jen při web.json "zadosti_na_webu": true.
+    requests, requests_updated = [], ""
+    if cfg.get("zadosti_na_webu"):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("zadosti", os.path.join(TOOLS, "zadosti.py"))
+        zad = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(zad)
+        osoby_web = {}
+        for k, sl in slugs.items():
+            pp = people.get(sl)
+            if not pp:
+                continue
+            if not zijici and (pp.get("living") or "Žijící" in (pp.get("note") or "")):
+                osoby_web[k] = ("", "žijící osoba")   # žijící bez jména, jako jinde na webu
+            else:
+                osoby_web[k] = (sl, pp["name"] + (f" ({pp['years']})" if pp.get("years") else ""))
+        requests, requests_updated = zad.pro_web(os.path.join(DATA, "zadosti.md"), osoby_web)
     # Kronika (data/kronika.md) – stránka /kronika/ a položka v menu, jen když soubor má obsah.
     kronika_path = os.path.join(DATA, "kronika.md")
     kronika_text = open(kronika_path, encoding="utf-8-sig").read() if os.path.exists(kronika_path) else ""
@@ -497,7 +514,7 @@ def main():
                 families=families, records=records, lines=lines, events=events, houses=houses,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
-                stats=stats, hypotheses=hypotheses,
+                stats=stats, hypotheses=hypotheses, requests=requests, requestsUpdated=requests_updated,
                 docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs])
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 

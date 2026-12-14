@@ -140,9 +140,11 @@ náhled. Řekni to uživateli hned při prvním zveřejnění.
 
 **Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
 
-## Stránka Kronika (volitelná)
-`/kronika/` vykreslí `data/kronika.md`; v menu a na rozcestníku Příběhy jen když soubor má obsah. Co do kroniky
-patří: `reference/pribehy.md` → Kronika.
+## Stránky Kronika a Žádosti (volitelné)
+- **Kronika** (`/kronika/`): vykreslí `data/kronika.md`; v menu jen když soubor má obsah. Co do kroniky patří:
+  `reference/pribehy.md` → Kronika.
+- **Žádosti** (`/zadosti/`): plán, závislosti a karty žádostí z `data/zadosti.md`; jen při `web.json` →
+  `"zadosti_na_webu": true` (výchozí vypnuto). Formát a co na web nejde: `reference/zadosti.md`.
 
 ## Stránka Domy předků (volitelná)
 `/domy/` (mapa a seznam) a `/dum/<obec>-<čp>/` (kdo tu žil, časová osa domu, zápisy). Dům je číslo popisné, ke kterému se

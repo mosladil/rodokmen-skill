@@ -115,3 +115,28 @@ Shrň uživateli, co přišlo. Ne každá odpověď žádost uzavírá:
   připomínce bez odpovědi). Nové údaje zapiš do dat (`osoby.py`, matriční doklad jako dokument do `dokumenty.json`)
   a do `research_log.md`, řádek v `data/zadosti.md` přesuň do Uzavřených. U zamítnuté napiš do Stavu i důvod,
   ať se žádost neopakuje.
+
+## Evidence, závislosti a stránka na webu
+`data/zadosti.md` má v tabulkách sloupce `# | Komu | Co | Pro koho | Kanál | Odesláno | Stav | Čeká na | Koncept / podklady`
+(starší soubor bez Kanálu a Čeká na funguje dál).
+- **Kanál:** „datová schránka <ID>“, „e-mail“, „pošta“. Kdo preferuje datovou schránku, má ji u každé žádosti, kde ji
+  instituce má; koncept je pak čistý text k vložení do zprávy, `mailto.py` netřeba.
+- **Čeká na:** čísla žádostí, z jejichž odpovědi se tahle doplní (třeba číslo zápisu, datum). Takovou žádost neposílej,
+  dokud odpověď nepřijde – `zadosti.py prehled` ji ukáže zvlášť.
+- **Pro koho:** jména, nebo čísla osob z `osoby.py` („4, 8, 9“) – na webu z nich jsou odkazy (žijící bez jména).
+- **Podrobnosti** (volitelné, oddíl `## Podrobnosti` na konci souboru): `### <#> <název>` a řádky `- **Proč:**`,
+  `- **Žádáme:**` (víckrát), `- **Souvisí:**`, `- **Lhůta:**`, `- **Poplatek:**`, `- **Přílohy:**`,
+  `- **Poznámka:**` (víckrát), `- **Nahrazeno:** <#>` (žádost sloučená do jiné; řádek pak do Uzavřených se stavem
+  „nahrazeno“).
+- Sloučení: víc dotazů na tutéž instituci spoj do jedné žádosti (jedna otevřená na archiv); původní řádky uzavři
+  jako „nahrazeno“ s odkazem. Je-li první žádost už odeslaná, sloučit nejde: nový dotaz dostane vlastní řádek
+  v Odloženo s „Čeká na“ = číslo první žádosti (nebo jde hned jako doplnění s odkazem na číslo jednací – i pak vlastní
+  řádek). `zadosti.py kontrola` upozorní na dvě otevřené žádosti na tutéž instituci bez této vazby.
+
+`python3 -I tools/zadosti.py kontrola` hlídá dvojí čísla, odkazy na neexistující žádost, e-mail či telefon v souboru
+a odeslané bez odpovědi déle než 30 dní; `prehled` vypíše, co poslat hned, co čeká na jinou odpověď a co je odesláno.
+
+**Web (volitelné):** `web.json` → `"zadosti_na_webu": true` přidá stránku Žádosti (plán, závislosti, karty žádostí)
+a položku v menu. Na web jdou jen údaje z tabulky a Podrobností; koncepty, e-maily a telefony nikdy. Web je jen
+pro rodinu – přesto se uživatele zeptej, než to zapneš.
+
