@@ -140,6 +140,7 @@ def house_data(domy, dnes, slugs, places):
 
 
 def slugify(text):
+    text = text.replace("ß", "ss").replace("ẞ", "SS")   # Rißner → rissner (NFKD by ß zahodil)
     t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 

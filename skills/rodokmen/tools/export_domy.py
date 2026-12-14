@@ -21,6 +21,7 @@ CP = r"(?:\s*\([^)]{1,40}\))?\s*(?:č\.\s*p\.|čp\.?|č\.)\s*(\d{1,4})\b"
 
 
 def slugify(s):
+    s = s.replace("ß", "ss").replace("ẞ", "SS")   # stejně jako export_web.slugify
     s = unicodedata.normalize("NFKD", s)
     s = "".join(c for c in s if not unicodedata.combining(c)).lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
