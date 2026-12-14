@@ -6,6 +6,17 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.6 – 14. 12. 2026
+
+Nové:
+- **Kronika jako časová osa** – `data/kronika.md` ve formátu `## datum | rod | titulek` se na stránce Kronika zobrazí
+  jako osa uprostřed s daty a dobami (milníky z `doby.json`), události střídavě vlevo a vpravo, obarvené podle rodu;
+  na mobilu jeden sloupec. Řádek `Zápisy:` dělá odkazy na zápisy. Starý formát (po liniích) funguje dál.
+- `tools/kronika.py kontrola` – pořadí událostí, chybějící rok, neznámé klíče zápisů; kontrolu spouští i `npm run data`.
+
+Návody:
+- `reference/pribehy.md` – Kronika: formát časové osy a převod staré kroniky.
+
 ## 0.12.3+mos.5 – 14. 12. 2026
 
 Rozšíření žádostí z PR originálu #87 (nabídnuto autorovi #87).

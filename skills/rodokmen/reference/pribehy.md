@@ -33,13 +33,29 @@ Nejlepší 2–4 dej i na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
 Citlivé věci z 20. století (sebevraždy, nemoci, rozvody, nemanželské děti u nedávno žijících) piš jen se souhlasem
 uživatele (`reference/soukromi.md`). `kontrola.py` je hlídá.
 
-## Kronika (volitelné) – všechny detaily ze zápisů
-`data/kronika.md` je pracovní kronika rodu: po liniích a generacích od nejmladší do minulosti, ke každému nálezu všechno,
-co zápis uvádí (povolání, čísla domů, kmotři, svědci, víra, příčiny smrti, sourozenci, ostatní členové rodu) a co
-zatím chybí. Není to vyprávění (to je Příběh) ani výběr (to jsou Zajímavosti) – je to podklad pro obojí a pro další
-hledání. Vede se, jen když si ji uživatel přeje; pak ji doplňuj s každým nálezem. Stránka **Kronika** a položka v menu
-se ukáží samy, jakmile má soubor obsah (`npm run data`). Formát: `# Kronika …`, `## <linie / pár, obec, roky>`,
-`### <téma>` a odrážky; odkazy na osoby `/osoba/<slug>/` jako v příběhu.
+## Kronika (volitelné) – časová osa napříč rody
+`data/kronika.md` je kronika rodu **v čase**: od nejstaršího známého předka po současnost, napříč všemi rody. Na webu
+je to stránka **Kronika** s časovou osou uprostřed (data a doby z `doby.json` jako milníky) a událostmi střídavě
+vlevo a vpravo, obarvenými podle rodu; na mobilu jeden sloupec. Ke každé události všechno, co zápis uvádí (povolání,
+čísla domů, kmotři, svědci, příčiny smrti, nejistoty „(?)“) a co zatím chybí. Vede se, jen když si ji uživatel přeje;
+pak ji doplňuj s každým nálezem **na správné místo v čase**. Stránka a položka v menu se ukáží samy (`npm run data`).
+
+Formát (kontroluje `python3 -I tools/kronika.py kontrola`):
+```
+# Kronika rodu Novákových
+Krátký úvod.
+
+## 24. 7. 1698 | Brokešové | Matěj Brokeš umírá v osmdesáti
+Vyprávění v markdownu, odkazy [Jméno](/osoba/<slug>/), odrážky s detaily.
+Zápisy: hermanice_umrti_matej_brokes_1698
+```
+- Nadpis události: `datum | rod | titulek` (rod a titulek nepovinné; místo `|` jde i `·`). Datum: `1618`, `asi 1618`,
+  `1666–1669`, `VII 1698`, `24. 7. 1698`, `dnes` (konec osy, např. „Co zatím nevíme“). Události jdou od nejstarší; kontrola hlásí přeházené pořadí a zápisy,
+  které nejsou v `zaznamy.json`.
+- Rod pojmenuj stejně jako v `LINES` (pak dostane barvu rodu), jinak dostane barvu z palety.
+- `Zápisy:` udělá odkazy na stránky zápisů – místo citací v textu.
+- Starší kronika po liniích (`## linie`, `### téma`) se zobrazí jako dřív; převod: projdi ji celou a přepiš do událostí
+  bez ztráty jediného údaje.
 
 ## Příběh hlavního rodu
 **Hlavní rod** je rod výchozí osoby (rodné příjmení, většinou rod č. 8 v `LINES`). Když uživatel chce jiný, nastav

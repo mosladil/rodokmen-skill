@@ -1,12 +1,49 @@
 ---
 // Kronika rodu z data/kronika.md (export_web.py → src/generated/kronika.md); v menu jen když soubor má obsah.
-// Kronika = všechny detaily ze zápisů po liniích a generacích; vyprávění je v Příbězích, drobné objevy v Zajímavostech.
+// Nový formát (## datum | rod | titulek, tools/kronika.py): časová osa napříč rody – uprostřed osa s daty a dobami,
+// události střídavě vlevo a vpravo; na mobilu jeden sloupec s osou vlevo. Starý formát (po liniích) se zobrazí jako text.
 import Base from '../layouts/Base.astro';
 import { Content } from '../generated/kronika.md';
 import { config } from '../lib/data.js';
+const osa = config.kronikaOsa;
 ---
-<Base title="Kronika">
+<Base title="Kronika" wide={osa}>
   <h1>Kronika</h1>
-  <p class="lead">Co v zápisech stojí, po liniích a generacích od nejmladší do minulosti – se vším, co zápis uvádí: povolání, čísla domů, kmotři, svědci, víra, příčiny smrti, děti i ostatní členové rodu. Podklad pro další bádání; vyprávění je v <a href="/pribehy/">příbězích</a>.</p>
-  {config.maKroniku ? <div class="prose"><Content /></div> : <p class="muted">Kronika je zatím prázdná.</p>}
+  {osa
+    ? <p class="lead">Příběh rodu v čase – od nejstaršího známého předka po současnost, napříč všemi rody. Barva karty říká, ke kterému rodu událost patří; na ose jsou i doby, které předci prožili. Podrobnosti ke každé události najdete v odkazovaných zápisech.</p>
+    : <p class="lead">Co v zápisech stojí, po liniích a generacích od nejmladší do minulosti – se vším, co zápis uvádí: povolání, čísla domů, kmotři, svědci, víra, příčiny smrti, děti i ostatní členové rodu. Podklad pro další bádání; vyprávění je v <a href="/pribehy/">příbězích</a>.</p>}
+  {config.maKroniku ? <div class={osa ? 'kronika-osa' : 'prose'}><Content /></div> : <p class="muted">Kronika je zatím prázdná.</p>}
 </Base>
+
+<style is:global>
+  .kronika-osa { --osa: #b9ab97; max-width: 70rem; margin: 0 auto; }
+  .kronika-osa > p { max-width: 46rem; margin: 0 auto 1rem; }
+  .kr-osa { position: relative; padding: 1rem 0 2rem; }
+  .kr-osa::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: var(--osa); border-radius: 2px; }
+  .kr-ud { position: relative; width: 50%; box-sizing: border-box; margin: 0 0 1.4rem; }
+  .kr-ud.kr-l { padding-right: 2.4rem; }
+  .kr-ud.kr-r { margin-left: 50%; padding-left: 2.4rem; }
+  .kr-ud + .kr-ud { margin-top: -2.2rem; }
+  .kr-datum { position: absolute; top: 0.6rem; z-index: 1; background: var(--c); color: #fff; font-weight: 700; font-size: 0.82rem; padding: 0.2rem 0.6rem; border-radius: 999px; white-space: nowrap; box-shadow: 0 0 0 4px var(--bg, #fff); text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+  .kr-l .kr-datum { right: 0; transform: translateX(50%); }
+  .kr-r .kr-datum { left: 0; transform: translateX(-50%); }
+  .kr-karta { position: relative; margin-top: 2.3rem; background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: var(--radius, 10px); padding: 0.7rem 1rem 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .kr-karta h3 { margin: 0.1rem 0 0.4rem; font-size: 1.05rem; }
+  .kr-karta p, .kr-karta ul { font-size: 0.95rem; margin: 0.3rem 0; }
+  .kr-karta ul { padding-left: 1.1rem; }
+  .kr-rod { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .kr-rod::before { content: ''; display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); margin-right: .35rem; vertical-align: -1px; }
+  .kr-zapisy { font-size: 0.8rem !important; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 0.35rem; }
+  .kr-doba { display: block; position: relative; z-index: 1; width: min(30rem, 90%); margin: 1.2rem auto 1.6rem; text-align: center; background: var(--paper); border: 2px solid var(--osa); border-radius: 10px; padding: 0.5rem 0.8rem; text-decoration: none; color: inherit; }
+  .kr-doba b { display: block; font-size: 1rem; }
+  .kr-doba span { font-size: 0.8rem; color: var(--muted); }
+  .kr-doba small { display: block; font-size: 0.82rem; margin-top: 0.2rem; }
+  .kr-doba + .kr-ud { margin-top: 0; }
+  @media (max-width: 760px) {
+    .kr-osa::before { left: 0.9rem; }
+    .kr-ud, .kr-ud.kr-r { width: 100%; margin-left: 0; padding: 0 0 0 2.4rem; }
+    .kr-ud + .kr-ud { margin-top: 0; }
+    .kr-l .kr-datum, .kr-r .kr-datum { left: 0.9rem; right: auto; transform: translateX(-0.4rem); }
+    .kr-doba { width: auto; margin-left: 2.4rem; }
+  }
+</style>

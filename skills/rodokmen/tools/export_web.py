@@ -509,6 +509,14 @@ def main():
     kronika_path = os.path.join(DATA, "kronika.md")
     kronika_text = open(kronika_path, encoding="utf-8-sig").read() if os.path.exists(kronika_path) else ""
     public_cfg["maKroniku"] = bool(re.sub(r"^# .*\n", "", strip_comments(kronika_text), count=1).strip())
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("kronika", os.path.join(TOOLS, "kronika.py"))
+    kron = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(kron)
+    public_cfg["kronikaOsa"] = kron.je_osa(kronika_text)   # nový formát: časová osa napříč rody
+    if public_cfg["kronikaOsa"]:
+        for lvl, z in kron.kontrola(kronika_path, {r["key"] for r in records} if records and "key" in records[0] else None):
+            print(f"POZOR (kronika): {z}" if lvl == "chyba" else f"kronika – {lvl}: {z}")
     public_cfg.pop("zijici_lokalne", None)
     site = dict(config=public_cfg, places=places, root=slugs[1], aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, records=records, lines=lines, events=events, houses=houses,
@@ -524,6 +532,11 @@ def main():
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
         write(os.path.join(gen_dir, dst), strip_comments(re.sub(r"^# .*\n", "", text, count=1)))
+    if public_cfg["kronikaOsa"]:   # časová osa: události jako karty vlevo/vpravo od osy, doby jako milníky
+        doby_path = os.path.join(WEB, "src", "lib", "doby.json")
+        epochy = json.load(open(doby_path, encoding="utf-8")).get("epochy", []) if os.path.exists(doby_path) else []
+        nazvy = {r.get("key"): (r.get("title") or r.get("nazev") or r.get("key")) for r in records}
+        write(os.path.join(gen_dir, "kronika.md"), kron.pro_web(kronika_path, {l["name"]: l["color"] for l in lines.values()}, epochy, nazvy))
     story = os.path.join(DATA, "pribeh.md")
     write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     extra_dir = os.path.join(gen_dir, "pribehy")
