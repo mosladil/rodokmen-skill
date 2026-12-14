@@ -140,6 +140,10 @@ náhled. Řekni to uživateli hned při prvním zveřejnění.
 
 **Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
 
+## Stránka Kronika (volitelná)
+`/kronika/` vykreslí `data/kronika.md`; v menu a na rozcestníku Příběhy jen když soubor má obsah. Co do kroniky
+patří: `reference/pribehy.md` → Kronika.
+
 ## Stránka Domy předků (volitelná)
 `/domy/` (mapa a seznam) a `/dum/<obec>-<čp>/` (kdo tu žil, časová osa domu, zápisy). Dům je číslo popisné, ke kterému se
 v textech faktů osob nebo v zápisech váží **aspoň 3 předci**. Čísla se čtou z textů ve tvaru „Holice čp. 112“, „Holice č. 112“,

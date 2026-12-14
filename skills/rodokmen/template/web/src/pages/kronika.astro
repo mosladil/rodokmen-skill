@@ -1,0 +1,12 @@
+---
+// Kronika rodu z data/kronika.md (export_web.py → src/generated/kronika.md); v menu jen když soubor má obsah.
+// Kronika = všechny detaily ze zápisů po liniích a generacích; vyprávění je v Příbězích, drobné objevy v Zajímavostech.
+import Base from '../layouts/Base.astro';
+import { Content } from '../generated/kronika.md';
+import { config } from '../lib/data.js';
+---
+<Base title="Kronika">
+  <h1>Kronika</h1>
+  <p class="lead">Co v zápisech stojí, po liniích a generacích od nejmladší do minulosti – se vším, co zápis uvádí: povolání, čísla domů, kmotři, svědci, víra, příčiny smrti, děti i ostatní členové rodu. Podklad pro další bádání; vyprávění je v <a href="/pribehy/">příbězích</a>.</p>
+  {config.maKroniku ? <div class="prose"><Content /></div> : <p class="muted">Kronika je zatím prázdná.</p>}
+</Base>

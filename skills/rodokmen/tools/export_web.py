@@ -488,6 +488,10 @@ def main():
         l["rodiny"] = [s.splitlines()[0][3:].strip() for s in secs[1:]]
         l["maPribeh"] = bool(secs)
     public_cfg["zijici"] = zijici
+    # Kronika (data/kronika.md) – stránka /kronika/ a položka v menu, jen když soubor má obsah.
+    kronika_path = os.path.join(DATA, "kronika.md")
+    kronika_text = open(kronika_path, encoding="utf-8-sig").read() if os.path.exists(kronika_path) else ""
+    public_cfg["maKroniku"] = bool(re.sub(r"^# .*\n", "", strip_comments(kronika_text), count=1).strip())
     public_cfg.pop("zijici_lokalne", None)
     site = dict(config=public_cfg, places=places, root=slugs[1], aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, records=records, lines=lines, events=events, houses=houses,
@@ -499,7 +503,7 @@ def main():
 
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))
     gen_dir = os.path.join(WEB, "src", "generated")
-    for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):
+    for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md"), ("kronika.md", "kronika.md")):
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
         write(os.path.join(gen_dir, dst), strip_comments(re.sub(r"^# .*\n", "", text, count=1)))

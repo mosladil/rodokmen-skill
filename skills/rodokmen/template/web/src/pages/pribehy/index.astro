@@ -2,7 +2,7 @@
 // Příběhy: rozcestník – za každý rod jedna karta s jeho příběhem (nebo „zatím nenapsáno“ a odkaz na data rodu),
 // pod nimi zajímavosti a rodinné dokumenty. Příběhy v lib/stories.js (hlavní + web.json → pribehy_rodu).
 import Base from '../../layouts/Base.astro';
-import { docs, lines, people, href } from '../../lib/data.js';
+import { config, docs, lines, people, href } from '../../lib/data.js';
 import { storyByK, extraStories } from '../../lib/stories.js';
 
 const list = Object.values(lines).sort((a, b) => a.k - b.k);
@@ -15,6 +15,7 @@ const written = Object.keys(storyByK).length;
   <h1>Příběhy</h1>
   <p class="lead">Za každý z {list.length ? `${list.length} rodů` : 'rodů'} jeden příběh – odkud rod přišel, čím se živil a co ho potkalo.{' '}
     {list.length > 0 && <>Napsané jsou zatím {written} z {list.length}; ostatní přibudou, jak bude hledání pokračovat.</>}</p>
+  {config.maKroniku && <p class="small">Všechny detaily ze zápisů, rod po rodu, jsou v <a href="/kronika/">kronice</a>.</p>}
 
   {groups.map(([title, ls]) => (
     <section>

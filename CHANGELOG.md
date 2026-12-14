@@ -6,6 +6,14 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.4 – 14. 12. 2026
+
+Vlastní rozšíření forku (mosladil).
+
+**Nové**
+- Stránka **Kronika** (`/kronika/`) z `data/kronika.md` – všechny detaily ze zápisů po liniích a generacích; v menu
+  a na rozcestníku Příběhy jen když kronika má obsah. Návod `reference/pribehy.md` → Kronika.
+
 ## 0.12.3+mos.3 – 14. 12. 2026
 
 Další převzaté PR z originálu.

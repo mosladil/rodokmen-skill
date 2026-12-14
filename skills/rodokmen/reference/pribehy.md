@@ -33,6 +33,14 @@ Nejlepší 2–4 dej i na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
 Citlivé věci z 20. století (sebevraždy, nemoci, rozvody, nemanželské děti u nedávno žijících) piš jen se souhlasem
 uživatele (`reference/soukromi.md`). `kontrola.py` je hlídá.
 
+## Kronika (volitelné) – všechny detaily ze zápisů
+`data/kronika.md` je pracovní kronika rodu: po liniích a generacích od nejmladší do minulosti, ke každému nálezu všechno,
+co zápis uvádí (povolání, čísla domů, kmotři, svědci, víra, příčiny smrti, sourozenci, ostatní členové rodu) a co
+zatím chybí. Není to vyprávění (to je Příběh) ani výběr (to jsou Zajímavosti) – je to podklad pro obojí a pro další
+hledání. Vede se, jen když si ji uživatel přeje; pak ji doplňuj s každým nálezem. Stránka **Kronika** a položka v menu
+se ukáží samy, jakmile má soubor obsah (`npm run data`). Formát: `# Kronika …`, `## <linie / pár, obec, roky>`,
+`### <téma>` a odrážky; odkazy na osoby `/osoba/<slug>/` jako v příběhu.
+
 ## Příběh hlavního rodu
 **Hlavní rod** je rod výchozí osoby (rodné příjmení, většinou rod č. 8 v `LINES`). Když uživatel chce jiný, nastav
 `web.json` → `pribeh.rod`. Příběh se jmenuje **„Příběh <rodu ve 2. pádě>“** (Příběh Novákových, Příběh Dvořáků).
