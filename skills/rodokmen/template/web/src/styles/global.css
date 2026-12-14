@@ -31,12 +31,12 @@ img { max-width: 100%; height: auto; }
 .site-header nav a { color: #e8dccb; text-decoration: none; font-size: 0.95rem; padding: 0.15rem 0; border-bottom: 2px solid transparent; }
 .site-header nav a:hover, .site-header nav a[aria-current='page'] { color: #fff; border-bottom-color: #efb45f; }
 
-main { max-width: 1040px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }   /* stejná šířka jako úvod; užší okno stránku zúží samo */
 main.wide { max-width: 1400px; }
 main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a Slovensko jsou široké); text drží .lead/.prose */
 .site-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem; border-top: 1px solid var(--line); }
 
-.lead { font-size: 1.1rem; color: var(--muted); max-width: 46rem; }
+.lead { font-size: 1.1rem; color: var(--muted); max-width: 56rem; }
 .muted { color: var(--muted); }
 .small { font-size: 0.88rem; }
 .crumbs { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.2rem 0.4rem; }
@@ -80,7 +80,8 @@ main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a S
 .pedigree .box.self { font-weight: 600; }
 
 /* tables */
-.table-box { overflow-x: auto; }
+.table-box { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }   /* tabulka jako karta: stejné zaoblení jako zbytek webu */
+.table-box tr:last-child td { border-bottom: 0; }
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--paper); }
 th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
@@ -99,7 +100,8 @@ th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
 .stats strong { display: block; font: 1.8rem var(--serif); color: #3b2e22; }
 
 .line-card { border-top: 6px solid var(--c); }
-.prose { max-width: 46rem; }
+.prose { max-width: 56rem; }   /* sloupec dlouhého textu – širší řádky se špatně čtou */
+.prose-full, .lead-full { max-width: none; }   /* Zajímavosti: přes celou šířku jako úvod */
 .prose p { margin: 0.6rem 0; }
 .prose figure { margin: 1.2rem 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem; }
 .prose figure img { display: block; max-width: 100%; height: auto; border-radius: calc(var(--radius) / 2); }
@@ -109,7 +111,9 @@ th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
 .portret { float: right; margin: 0 0 0.8rem 1rem; }
 .portret img { width: 150px; max-height: 200px; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); padding: 0.3rem; }
 @media (max-width: 640px) { .portret img { width: 100px; } }
-.docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }   /* jako karty rodů: 4 / 2 / 1 */
+@media (max-width: 1000px) { .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .docs { grid-template-columns: 1fr; } }
 .docs figure { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem; }
 .docs figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
 
@@ -180,17 +184,17 @@ main.full { max-width: none; padding: 0; }
 /* menu in three groups: for everyone | deeper research | search */
 .site-header nav { flex: 1; align-items: center; }
 .nav-group { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; align-items: center; }
-.nav-group-2 { padding-left: 1rem; border-left: 1px solid #6b5846; }
-.nav-group-3 { margin-left: auto; }
-.nav-group-3 a::before { content: '⌕ '; }
+.nav-group + .nav-group:not(.nav-search) { padding-left: 1rem; border-left: 1px solid #6b5846; }
+.nav-search { margin-left: auto; }
+.nav-search a::before { content: '⌕ '; }
 @media (max-width: 760px) {
   .nav-group { flex-direction: column; align-items: stretch; gap: 0; width: 100%; }
-  .nav-group-2 { padding-left: 0; border-left: 0; border-top: 2px solid #6b5846; margin-top: 0.3rem; }
-  .nav-group-3 { margin-left: 0; border-top: 2px solid #6b5846; margin-top: 0.3rem; }
+  .nav-group + .nav-group:not(.nav-search) { padding-left: 0; border-left: 0; border-top: 2px solid #6b5846; margin-top: 0.3rem; }
+  .nav-search { margin-left: 0; border-top: 2px solid #6b5846; margin-top: 0.3rem; }
 }
 
 /* "what next" box at the end of a page */
-.next-step { max-width: 46rem; margin: 2.5rem 0 1rem; padding: 1.1rem 1.3rem; background: var(--accent-soft); border-left: 4px solid #e0952f; border-radius: 8px; }
+.next-step { margin: 2.5rem 0 1rem; padding: 1.1rem 1.3rem; background: var(--accent-soft); border-left: 4px solid #e0952f; border-radius: 8px; }
 .next-step p { margin: 0.3rem 0; }
 .next-step .btn { margin: 0.4rem 0.4rem 0 0; }
 
@@ -232,3 +236,7 @@ main.full { max-width: none; padding: 0; }
 .pribeh-karta h2 { border: 0; margin: 0 0 0.3rem; }
 .pribeh-karta p { margin: 0.3rem 0 0.6rem; }
 .pribeh-karta .btn { align-self: flex-start; width: fit-content; }
+.zijici-pruh { margin: 0; padding: .35rem 1rem; background: #fff3cd; color: #6b4e00; border-bottom: 1px solid #e8d39a; font-size: .85rem; text-align: center; }
+/* Grafické části (strom, časová osa, mapy): nadpis a texty drží šířku stránky, samotný obrázek se na širokém monitoru
+   roztáhne přes celé okno (s okrajem 1 rem). --vw nastavuje Base.astro (šířka okna bez posuvníku). */
+.bleed { width: calc(var(--vw, 100vw) - 2rem); margin-left: calc((100% - var(--vw, 100vw)) / 2 + 1rem); max-width: none; }

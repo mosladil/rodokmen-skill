@@ -1,7 +1,8 @@
 ---
-// Jeden příběh (hlavní i další) – seznam v lib/pribehy.js
+// Další příběh – seznam v lib/pribehy.js (hlavní příběh je v [rod].astro)
 import Base from '../../layouts/Base.astro';
-import { docs, lineByK, href } from '../../lib/data.js';
+import { config, docs, lineByK, href } from '../../lib/data.js';
+import { mainHref } from '../../lib/stories.js';
 import { pribehy } from '../../lib/pribehy.js';
 
 export function getStaticPaths() {
@@ -12,6 +13,7 @@ const p = pribehy.find((x) => x.slug === Astro.props.slug);
 const { Content, frontmatter } = p.mod;
 const line = lineByK[p.rod];
 const ostatni = pribehy.filter((x) => x.slug !== p.slug);
+if (mainHref) ostatni.unshift({ url: mainHref, title: config.pribeh?.tlacitko || 'Hlavní příběh' });
 ---
 <Base title={frontmatter.title}>
   <p class="crumbs"><a href="/pribehy/">všechny příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">zajímavosti</a></p>

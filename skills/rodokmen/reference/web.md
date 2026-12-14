@@ -2,7 +2,7 @@
 
 Web je statický (Astro + vyhledávání Pagefind), data bere z `data/` přes `tools/export_web.py`.
 Stránky: úvod (lákadlo, statistiky, zajímavosti, mapa, rody, vějíř), příběh, zajímavosti, rody, stránka rodu,
-mapa (OpenStreetMap), vějíř přes celou obrazovku s hledáním, seznam předků, zápisy (s výřezem, rámečkem, přepisem
+mapa (OpenStreetMap), Místa a stránka každé obce (okolí, kdo tu žil, události, domy předků na mapě stabilního katastru s posuvníkem tehdy/dnes), Doby a události (co se dělo v českých zemích a kdo z rodiny to zažil, texty v `web/src/lib/doby.json`), Kalendář (výročí podle dne), Místa (schéma obcí s rody, oblouky z místa narození do místa sňatku a časovou osou po desetiletích; z webu Matrika), vějíř přes celou obrazovku s hledáním, seznam předků, zápisy (s výřezem, rámečkem, přepisem
 a překladem), stránka osoby, rodiny, „Co hledáme“, výzkumný deník, hledání.
 
 ## Příkazy (ve složce `web/`)
@@ -33,6 +33,14 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší předek", "text": "Kovář Jan, asi 1825."}]
 }
 ```
+- **Strom (`/strom/`):** Vývod (předci vybrané osoby, 4 generace, na mobilu 3) a Rozrod (děti a vnoučata); kliknutí na osobu
+  strom „přelistuje“, druhé kliknutí otevře její stránku, adresa `#vyvod/<slug>` / `#rozrod/<slug>`. Rozrod ukazuje plně jen dítě
+  v linii; ostatní děti jsou šedé kartičky z bočních příbuzných rodiny (`families[ownFamily].side`), u výchozí osoby její sourozenci.
+- **Žijící jen na webu u sebe:** `"zijici_lokalne": true` ve `web.json` ukáže žijící lidi ve všech přehledech (Jména, Kalendář,
+  Časová osa, Statistiky, Doby, Místa, Osm rodů) a nahoře žlutý pruh „Místní náhled“. Platí jen pro `npm run data` u uživatele:
+  nasazení (`nasadit`, `nasadit-cloudflare`, `pripravit-apache`, `deploy-caprover` volají `data -- --nasazeni`) žijící vždy
+  vynechá, ať je přepínač jakkoli. Kdo je žijící: poznámka „Žijící…“, nebo bez úmrtí a narozen v posledních 110 letech
+  (`web/src/lib/zivoty.js`); u předků bez zapsaného úmrtí se zeptej, jestli žijí, a poznámku doplň.
 - `kontakt.jmeno` je ve 3. pádě („Napište Petrovi na …“).
 - **Přihlášení:** otázka, na kterou zná odpověď jen rodina (ne snadno dohledatelná na sociálních sítích).
   Odpověď se porovnává bez diakritiky a velkých písmen a musí obsahovat písmena nebo číslice z latinky (azbuka
@@ -43,6 +51,13 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
 - `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
+- Úvod ukazuje **Osm rodů** (`components/OsmRodu.astro`): kartu za každého pradědečka a prababičku s monogramem, nebo
+  fotkou, když je ve výřezech obrázek jen té osoby (`docs` s jedinou osobou); počet předků a generací, nejstarší stopa
+  rodu (obec a rok) a odkaz na příběh rodu. Další příběhy rodů (vlastní stránky) přidej do `web.json`:
+  `"pribehy_rodu": [{"rod": 12, "odkaz": "/pribehy/homolkovi/", "nazev": "Příběh Homolků", "perex": "jedna věta"}]`.
+- **Příběhy** v menu = rozcestník `/pribehy/` (karta za každý rod: jeho příběh, nebo „příběh se teprve píše“ s odkazem
+  na data rodu; pod tím zajímavosti a rodinné dokumenty). Hlavní příběh (`pribeh.md`) má stránku `/pribehy/<rod>/`
+  (např. `/pribehy/novakovi/`). Seznam příběhů je v `src/lib/stories.js`; stránka rodu má tlačítko na svůj příběh.
   Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
 - Šablona `web.json` je prázdná – název nastav hned, jak znáš příjmení výchozí osoby (`kontrola.py` hlásí zbytky ukázky).
 - `citlive_schvaleno`: seznam úryvků textu, které uživatel na webu schválil (např. `["oběsil se ve stodole"]`) –
@@ -197,3 +212,45 @@ nebo složku na místě zálohy skript odmítne s hláškou POZOR a soubory za n
 3. **Sloučeno:** prohlédni výsledek (`git diff`), jestli dává smysl.
 4. Ve `web/` `npm install`, `npm run data` a `npm run build`, pak `python3 -I tools/kontrola.py`.
 Starou šablonu přihlášení `export_web.py` odmítne s výzvou k aktualizaci.
+
+## Jména a Časová osa
+`/jmena/`: která křestní jména se v rodě dědí – počet osob a rozpad po rodech, rozkliknutím konkrétní lidé (PR #237, arcao).
+`/casova-osa/`: pruh života každého předka od narození do smrti; chybějící roky se odhadnou (z dětí, sňatku, rodičů) a pruh
+bledne (PR #241, arcao). Žijící osoby obě stránky vynechávají (`web/src/lib/zivoty.js`, stejně jako Kalendář).
+
+## Stránka Statistiky (volitelná)
+`/statistiky/`: čím se předci živili, věk při svatbě a při narození dítěte, kdy se brali, délka života, dědění jmen, rodové
+obce a domy, kolik předků v které generaci známe. Počítá se jen z doložených údajů, žijící osoby se nevyužívají
+(stejné pravidlo jako u stránky Jména, `web/src/lib/zivoty.js`). Stránka **vznikne a v menu je jen tehdy**, když je
+v rodokmenu aspoň **15 zemřelých osob s doloženým rokem narození** (`MIN_OSOB` v `web/src/lib/stats.js`); jinak se
+nevygeneruje vůbec. Jednotlivé části (svatby, rodiče, děti, délka života, jména, obce) se ukážou, jen když mají aspoň
+**5 údajů** (`MIN_ROW`). Počet dětí se čte z faktu ve tvaru
+`děti: Jan 1820, Marie 1822` (rodina se počítá jednou, i když fakt mají oba rodiče); bez něj se část „Děti v rodině“
+nezobrazí. (Nástroj deti.py z PR #243 zatím převzatý není.)
+
+**Povolání („Čím se živili“).** Skupiny a klíčová slova jsou v `web/src/lib/povolani.js` (24 širokých skupin inspirovaných
+hlavními skupinami klasifikace HISCO: zemědělci, drobní držitelé, nádeníci a čeleď, řemesla po oborech, hostinští a obchod,
+úředníci, učitelé a duchovní, vojáci, horníci a dělníci, lesníci, pastýři, doprava, lékaři a porodní báby, měšťané, chudí).
+Slova jsou **česky, německy i latinsky**, protože matriky píšou všemi třemi (např. kovář / Schmied / faber ferrarius,
+mlynář / Müller / molitor, chalupník / Häusler, nádeník / Tagelöhner / inquilinus). Sestavená jsou z veřejných slovníků
+(WikiTree Help:Glossary Czech, FEEFHS Czech word list), z terminologie matrik a z hlavních skupin HISCO
+(iisg.amsterdam, History of Work); v souboru jsou zdroje v komentáři. Slovo se hledá od začátku slova (pády se chytí),
+`*schmied` i uvnitř složenin (Hufschmied), `magd$` jen jako celé slovo, `/regex/` je vlastní výraz.
+Co se počítá: fakty osoby kromě `* † × ⚭` a vět o rodině (`pomáhal`, `děti`, `otec`, `svědek` …); kdo měl víc živností, je
+ve všech svých skupinách. **Povolání, které žádná skupina nezná, se neztratí:** fakt `povolání: Kolovrátkář` dá vlastní
+řádek „Kolovrátkář“ (víc povolání v jednom faktu se dělí čárkou nebo středníkem).
+
+Skupiny si projekt smí upravit v `data/web.json`, položka `povolani` (`export_web.py` ji předá do `site.json`, jinak platí
+výchozí skupiny):
+```json
+"povolani": {
+ "skupiny": [
+  {"nazev": "Kolovrátkáři", "slova": ["kolovrátkář", "Drehorgelspieler"]},
+  {"nazev": "Mlynáři", "slova": ["moučník"]},
+  {"nazev": "Vojáci a četníci", "slova": ["legionář"], "nahradit": true}
+ ],
+ "odstranit": ["Žebráci a chudí"]
+}
+```
+Nový `nazev` = nová skupina; název výchozí skupiny (bez ohledu na velikost písmen) slova **doplní**, s `"nahradit": true`
+je **nahradí**; `odstranit` skupinu vypustí. Test: `node tests/povolani/test_povolani.mjs`.

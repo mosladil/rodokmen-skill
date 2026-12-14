@@ -1,12 +1,17 @@
 ---
 import '../styles/global.css';
 import { config } from '../lib/data.js';
+import { hasStories } from '../lib/stories.js';
+import { maCasovouOsu } from '../lib/zivoty.js';
+import { maStatistiky } from '../lib/stats.js';
 const siteName = config.nazev || 'Rodokmen';
 const { title, description = config.popis || siteName, wide = false, wider = false, full = false } = Astro.props;
 const path = Astro.url.pathname;
 const groups = [
-  [['/', 'Úvod'], ...(config.maPribeh || config.dalsi_pribehy?.length ? [['/pribehy/', 'Příběhy']] : []), ['/zajimavosti/', 'Zajímavosti']],
-  [['/rody/', 'Rody'], ['/mapa/', 'Mapa'], ['/strom/', 'Celý strom'], ['/vejir/', 'Vějíř'], ['/predci/', 'Předci'], ['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']],
+  [['/', 'Úvod'], ...(hasStories ? [['/pribehy/', 'Příběhy']] : []), ['/zajimavosti/', 'Zajímavosti']],
+  [['/rody/', 'Rody'], ['/predci/', 'Předci'], ['/strom/', 'Strom'], ['/cely-strom/', 'Celý strom'], ['/vejir/', 'Vějíř'], ...(maCasovouOsu ? [['/casova-osa/', 'Časová osa']] : []), ['/jmena/', 'Jména'], ...(maStatistiky ? [['/statistiky/', 'Statistiky']] : [])],
+  [['/mista/', 'Místa'], ['/mapa/', 'Mapa'], ['/doby/', 'Doby'], ['/kalendar/', 'Kalendář']],
+  [['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']],
   [['/hledat/', 'Hledat']],
 ];
 const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 'page' : undefined);
@@ -20,6 +25,11 @@ const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 
     <meta name="description" content={description} />
     <title>{title ? `${title} · ${siteName}` : siteName}</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%235B4A3A'/><path d='M16 8v16M9 14l7-6 7 6' stroke='%23FBF8F2' stroke-width='2.5' fill='none'/></svg>" />
+    <script is:inline>
+      // --vw = šířka okna bez posuvníku; podle ní se grafické části (.bleed) roztáhnou přes celou šířku okna
+      (function () { var d = document.documentElement, f = function () { d.style.setProperty('--vw', d.clientWidth + 'px'); };
+        f(); addEventListener('resize', f); addEventListener('DOMContentLoaded', f); if (window.ResizeObserver) new ResizeObserver(f).observe(d); })();
+    </script>
   </head>
   <body>
     <header class="site-header">
@@ -27,7 +37,7 @@ const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav">
         {groups.map((g, i) => (
-          <div class={`nav-group nav-group-${i + 1}`}>
+          <div class={`nav-group nav-group-${i + 1}${i === groups.length - 1 ? ' nav-search' : ''}`}>
             {g.map(([url, label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
           </div>
         ))}
@@ -40,6 +50,7 @@ const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 
         btn.setAttribute('aria-expanded', String(open));
       });
     </script>
+    {config.zijici && <p class="zijici-pruh">Místní náhled: na webu jsou i žijící lidé. Při nasazení na internet se vynechají.</p>}
     <main class={full ? 'full' : wider ? 'wider' : wide ? 'wide' : ''} data-pagefind-body>
       <slot />
     </main>
