@@ -10,9 +10,10 @@ Soubor domy.json se píše vždy (bez domů jako []), web pak stránku Domy nevy
 import datetime, json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-SITE = os.path.join(ROOT, "web", "src", "data", "site.json")
-OUT = os.path.join(ROOT, "web", "src", "data", "domy.json")
+ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(HERE)   # stejně jako export_web.py: projekt a web
+WEB = os.environ.get("RODOKMEN_WEB") or os.path.join(ROOT, "web")      # mohou ležet mimo složku nástrojů
+SITE = os.path.join(WEB, "src", "data", "site.json")
+OUT = os.path.join(WEB, "src", "data", "domy.json")
 
 MIN_PREDKU = 3
 # „čp. 12“, „č. p. 12“, „č. 12“, před číslem případně doplněk v závorce: „Holice (mlýn) č. 12“
