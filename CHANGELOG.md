@@ -6,6 +6,25 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.1 – 14. 12. 2026
+
+Fork mosladil nad 0.12.3 se sloučenými rozšířeními z dalších forků (podrobně ve [FORK.md](FORK.md)).
+
+**Nové**
+- Web (Albi83): stránky Strom (vývod a rozrod), Místa, stránka každé obce, Osm rodů, rozcestník Příběhy, Kalendář, Jména,
+  Časová osa, Statistiky, Doby a události, přepínač žijících; nástroje `mezery.py`, `dnes_domy.py`
+- Celý strom na `/cely-strom/`, další příběhy (`web.json → dalsi_pribehy`), portréty osob, lokální knihovna svazků,
+  `fronta.py`, `kmotri.py`, `oprav_odkazy.py` (jandadik)
+- `mapa.py`, `listovani.py`, `bernirula.py`, `mapa_svazku.py`, `digiarchiv.js`; Porta fontium: sčítání lidu
+  (`portafontium.py scitani`) a kroniky; příběhy rodin z `data/rodiny.md` (miloslavPansky)
+- Skill rodokmen-podcast 0.3.11 (ochaloup)
+
+**Opravy**
+- `kontrola.py`: prohozený otec a matka, osoba zapsaná dvakrát, čp. z pozemkové knihy; vějíř do 13. generace,
+  strom u předků zapsaných dvakrát (ochaloup)
+- Hlídač sítě u WebFetch čte adresu přes urlsplit (jandadik)
+- Verze forku s libovolnou příponou (`+mos.N`); u forku v gitu rada k aktualizaci přes `git merge upstream/main`
+
 ## 0.12.3 – 9. 12. 2026
 
 **Nové**
