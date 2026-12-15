@@ -11,6 +11,7 @@ export function getStaticPaths() {
 }
 const p = people[Astro.params.slug];
 const line = p.line ? lineByK[p.line] : null;
+const subLine = p.rod && p.rod !== p.line ? lineByK[p.rod] : null;   // rod ve větvi (Kubelkové v rodu Osladilů)
 const recs = [...new Set(p.records)].filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
 const path = [...p.path].reverse().filter(Boolean);
 ---
@@ -23,6 +24,7 @@ const path = [...p.path].reverse().filter(Boolean);
   <div class="chips">
     {p.years && <span class="chip">{p.years}</span>}
     <span class="chip">{p.rel}</span>
+    {subLine && <a class="chip" href={href.line(subLine.slug)}><span class="dot" style={`background:${subLine.color}`}></span>rod {subLine.name}</a>}
     {line && <a class="chip" href={href.line(line.slug)}><span class="dot" style={`background:${line.color}`}></span>rod {line.name}</a>}
     <span class={`chip ${statusClass(p.st)}`}>{p.status}</span>
   </div>

@@ -7,7 +7,7 @@ import { decadeOf, DECADES, setup, type Cluster, type MapData, type MapPlace, ty
 interface RawPlace { name: string; slug?: string; lat: number; lon: number; years?: [number, number] | null; hypothesis?: boolean;
   lines: { k: number; people: string[] }[] }
 interface RawEvent { p: string; pl: string; y: number; t: 'birth' | 'marriage' | 'death' | 'residence' }
-interface RawPerson { slug: string; name: string; years?: string; line?: number | null; living?: boolean; note?: string }
+interface RawPerson { slug: string; name: string; years?: string; line?: number | null; rod?: number | null; living?: boolean; note?: string }
 
 const S = site as unknown as {
   places: RawPlace[]; events?: RawEvent[]; people: Record<string, RawPerson>;
@@ -50,7 +50,7 @@ export function mapData(): MapData {
     if (!peopleIx.has(slug)) {
       const w = S.people[slug];
       peopleIx.set(slug, people.length);
-      people.push({ slug, name: w?.name ?? slug, yrs: w?.years ?? '', k: w?.line ?? 0, places: [] });
+      people.push({ slug, name: w?.name ?? slug, yrs: w?.years ?? '', k: w?.rod ?? w?.line ?? 0, places: [] });
     }
     return peopleIx.get(slug)!;
   };
@@ -62,7 +62,7 @@ export function mapData(): MapData {
     const who = pres.length ? [...new Set(pres.map((x) => x.p))] : p.lines.flatMap((l) => l.people).filter((s) => !living(s));
     const byLine = new Map<number, number[]>();
     for (const s of who) {
-      const k = S.people[s]?.line ?? 0;
+      const k = S.people[s]?.rod ?? S.people[s]?.line ?? 0;   // rod ve větvi, jinak hlavní rod
       if (!byLine.has(k)) byLine.set(k, []);
       byLine.get(k)!.push(pIx(s));
     }
@@ -90,7 +90,7 @@ export function mapData(): MapData {
     const birth = evs.find((e) => e.t === 'birth');
     if (!birth) continue;
     for (const m of evs.filter((e) => e.t === 'marriage' && e.pl !== birth.pl)) {
-      const k = S.people[slug]?.line ?? 0;
+      const k = S.people[slug]?.rod ?? S.people[slug]?.line ?? 0;
       const key = `${birth.pl}>${m.pl}>${k}`;
       let r = byKey.get(key);
       if (!r) { r = { from: placeIx.get(birth.pl)!, to: placeIx.get(m.pl)!, k, ys: [], who: [], idx: 0, sign: 1 }; byKey.set(key, r); routes.push(r); }

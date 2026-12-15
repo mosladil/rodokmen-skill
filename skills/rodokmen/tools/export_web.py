@@ -450,6 +450,15 @@ def main():
     lines = {s: l for s, l in lines.items() if l["root"]}
     for p in people.values():
         p["lineSlug"] = next((l["slug"] for l in lines.values() if l["k"] == p["line"] and not l["sub"]), None)
+    # „rod“ osoby pro stránky, které lidi barví a třídí podle rodu (Jména, Místa, Domy, Doby, časová osa):
+    # nejužší rod ve větvi, do kterého osoba patří (po meči nebo jako manželka), jinak jeden z osmi hlavních rodů.
+    sub_ks = sorted((l["k"] for l in lines.values() if l["sub"]), reverse=True)
+    def rod_of(kk, main):
+        return next((f for f in sub_ks if any(kk in (f << j, (f << j) + 1) for j in range(0, 24))), main)
+    for p in people.values():
+        p["rod"] = rod_of(p["k"], p["line"])
+        for a in p["also"]:
+            a["rod"] = rod_of(a["k"], a.get("line"))
 
     # Na mapu jen místa, kde předek žil nebo se narodil: bez míst sňatku (fakta „×“ – obec svatby,
     # původ nevěsty má nevěsta ve svých údajích) a bez míst pohřbu („pohřben v …“).
@@ -464,7 +473,7 @@ def main():
         hits = [p for p in people.values() if rx.search(life_text(p))]
         byline = {}
         for p in sorted(hits, key=lambda p: p["k"]):
-            byline.setdefault(p["line"] or 0, []).append(p["slug"])
+            byline.setdefault(p["rod"] or 0, []).append(p["slug"])
         if e.get("hypoteza"):
             byline = {e.get("rod", 0): []}
         if not byline:

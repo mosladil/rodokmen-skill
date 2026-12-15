@@ -14,7 +14,7 @@ const ppl = Object.keys(h.people).map((s) => people[s]).filter(Boolean).sort((a,
 const recs = h.records.map((k) => records[k]).filter(Boolean);
 const years = [...h.facts.map((f) => f.year), ...recs.map((r) => yearOf(r.date))].filter((y) => y > 1500);
 const from = Math.min(...years), to = Math.max(...years);
-const lineK = [...new Set(ppl.map((p) => p.line).filter((k) => k && lineByK[k]))];
+const lineK = [...new Set(ppl.map((p) => p.rod ?? p.line).filter((k) => k && lineByK[k]))];
 const ZNAK = { N: '*', O: '×', Z: '†', S: '⌂', J: '§' };
 const events = [
   ...recs.map((r) => ({ key: dateKey(r.date), year: yearOf(r.date), znak: ZNAK[r.kind] ?? '·', title: r.kindName, text: r.title, href: href.record(r.key), meta: `${r.kindName ?? ''} · ${r.date}` })),

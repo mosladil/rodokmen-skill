@@ -180,7 +180,8 @@ export function timelineRows() {
     const spread = (q) => (q === 'est' ? 12 : q === 'approx' ? 4 : q === 'before' ? 8 : 0);
     const x0 = o.b - spread(o.bq), x1 = o.d + spread(o.dq);
     const w = Math.max(1, x1 - x0);
-    const line = p.line ? lineByK[p.line] : null;
+    const rk = p.rod ?? p.line;   // rod ve větvi, jinak hlavní rod
+    const line = rk ? lineByK[rk] : null;
     rows.push({
       s: p.slug, n: p.name, k: p.k, g: p.gen, b: o.b, bq: o.bq, d: o.d, dq: o.dq, x0, x1,
       sl: +(spread(o.bq) / w).toFixed(3) || 0, sr: +(spread(o.dq) / w).toFixed(3) || 0,
@@ -206,9 +207,10 @@ export function firstNames(p) {
   return toks.slice(0, -1);
 }
 
-/** Čísla rodů, do kterých osoba patří (i přes „také“ – předek v rodokmenu vícekrát); null = nejbližší rodina mimo rody. */
+/** Čísla rodů, do kterých osoba patří (i přes „také“ – předek v rodokmenu vícekrát); null = nejbližší rodina mimo rody.
+ *  Rod ve větvi (p.rod, např. Kubelkové v rodu Osladilů) má přednost před hlavním rodem (p.line). */
 export function personLines(p) {
-  const ks = [p.line, ...(p.also || []).map((a) => a.line)].filter((k) => k != null);
+  const ks = [p.rod ?? p.line, ...(p.also || []).map((a) => a.rod ?? a.line)].filter((k) => k != null);
   return [...new Set(ks.length ? ks : [null])];
 }
 

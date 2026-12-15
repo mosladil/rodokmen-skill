@@ -38,14 +38,14 @@ export const ERAS = doby.epochy.map((e) => {
   const y = Number(String(e.d).slice(0, 4)) || Math.round((a + b) / 2);
   const alive = LIVES
     .filter((x) => x.b <= y && (x.dKnown ? x.d >= y : y - x.b <= 75))
-    .map((x) => ({ slug: x.p.slug, name: x.p.name, years: x.p.years, line: x.p.line ?? 0, gen: x.p.gen, age: y - x.b,
+    .map((x) => ({ slug: x.p.slug, name: x.p.name, years: x.p.years, line: x.p.rod ?? x.p.line ?? 0, gen: x.p.gen, age: y - x.b,
       approx: x.bApprox || !x.dKnown }))
     .sort((m, n) => (m.line - n.line) || (n.age - m.age));
   const events = [];
   for (const x of LIVES) {
     for (const f of x.p.facts) {
       const r = parseFact(f);
-      if (r && r.y >= a && r.y <= b) events.push({ slug: x.p.slug, name: x.p.name, line: x.p.line ?? 0, t: r.t, y: r.y, text: f });
+      if (r && r.y >= a && r.y <= b) events.push({ slug: x.p.slug, name: x.p.name, line: x.p.rod ?? x.p.line ?? 0, t: r.t, y: r.y, text: f });
     }
   }
   events.sort((m, n) => m.y - n.y);
