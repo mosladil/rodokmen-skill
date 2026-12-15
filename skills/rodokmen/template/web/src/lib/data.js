@@ -35,6 +35,8 @@ export const href = {
 
 /** Sortable number from dates like "12. 5. 1811", "3/1867", "12/1790", "1797". */
 export function dateKey(date) {
+  const iso = date.match(/(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/);   // 1856-09-21: měsíc je druhý, ne poslední
+  if (iso) return Number(iso[1]) * 10000 + Number(iso[2]) * 100 + Number(iso[3]);
   const y = (date.match(/\d{4}/) || ['9999'])[0];
   const parts = date.replace(y, '').match(/\d+/g) || [];
   const [d, m] = parts.length >= 2 ? [parts[0], parts[1]] : [0, parts[0] || 0];

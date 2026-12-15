@@ -17,7 +17,7 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
       <button type="button" data-z="0.667" aria-label="Oddálit">−</button>
       <button type="button" data-z="0">Celý</button>
     </span>
-    <span class="small muted fan-hint">Kolečkem myši přibližujte, tažením posouvejte, klepnutím na jméno otevřete stránku (na stránce osoby je tlačítko „ve vějíři“ – vějíř od ní).</span>
+    <span class="small muted fan-hint">Kolečkem myši přibližujte, tažením posouvejte, klepnutím na jméno otevřete stránku (tlačítko „vějíř předků“ tam ukáže vějíř jen od té osoby).</span>
   </div>
   <div class="fan-od" hidden>Vějíř od: <strong class="fan-od-jmeno"></strong> <a class="fan-od-zpet" href="/vejir/">← zpět na celý rodokmen</a></div>
   <div class="fan-stage" set:html={fan} />
@@ -29,6 +29,9 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
     let svg = stage.querySelector('svg')!;
     let home = { x: 0, y: 0, w: 0, h: 0 };
     let vb = { ...home };
+    // výška podle skutečného místa pod menu (menu může mít dva řádky, u vějíře od osoby je lišta navíc)
+    const vyska = () => { stage.style.height = `${Math.max(320, innerHeight - stage.getBoundingClientRect().top - scrollY)}px`; };
+    vyska();
     const nastav = () => {
       svg = stage.querySelector('svg')!;
       const full = svg.viewBox.baseVal;
@@ -114,6 +117,7 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
       if (!q) return;
       show([...svg.querySelectorAll<SVGAElement>('.fan-links a')].filter((a) => norm(a.querySelector('title')?.textContent ?? '').includes(q)));
     });
+    addEventListener('resize', () => { vyska(); apply(); });
     // /vejir/?od=<slug>: vějíř, v jehož středu je ta osoba (kreslí se tady v prohlížeči z fan_data.json)
     const od = new URLSearchParams(location.search).get('od');
     if (od) {
@@ -126,6 +130,7 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
         lista.querySelector('.fan-od-jmeno')!.textContent = `${p.n} ${p.y}`.trim();
         lista.hidden = false;
         document.title = `Vějíř od: ${p.n}`;
+        vyska();
         apply();
       }
     }

@@ -13,7 +13,7 @@ const SIDE = { 0: '#E9DFCF', 1: '#D6E2EC' };
 const EMPTY = '#ECE8E0';
 const MINF = { 5: 15, 6: 13, 7: 11, 8: 9.5, 9: 8.5, 10: 7.5, 11: 6.5, 12: 6, 13: 5.5, 14: 5 };
 const MAXF = { 5: 26, 6: 22, 7: 18, 8: 15, 9: 14, 10: 13, 11: 12, 12: 11, 13: 10.5, 14: 10 };
-const MINARC = { 4: [190, 110] };   // nejmenší šířka oblouku (známý, neznámý) v px; jinde [26, 7]
+const MINARC = { 3: [230, 130], 4: [190, 110] };   // nejmenší šířka oblouku (známý, neznámý) v px; jinde [26, 7]
 
 const gen = (k) => 31 - Math.clz32(k);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -39,7 +39,7 @@ function fill(k, relGen, p) {
   if (relGen === 0) return '#5B4A3A';
   const g = gen(k);
   if (g <= 2) return SIDE[(k >> (g - 1)) & 1];
-  const c = mix(BASE[k >> (g - 3)], LIGHT[g] ?? 0.88);
+  const c = mix(BASE[k >> (g - 3)], LIGHT[Math.min(g, relGen + 2)] ?? 0.88);   // sytost podle vzdálenosti od středu, ať není vějíř hlubokého předka bílý
   return p.st === 'prob' || p.st === 'mh' ? mix(c, 0.45) : c;
 }
 
@@ -64,7 +64,7 @@ export function vejirOd(people, root = 1, lines = {}) {
   // potřebný úhel: políčko musí být aspoň tak široké, aby se do něj vešel text
   const minAngle = (r) => {
     const g = gen(r);
-    if (g < 4) return 0;
+    if (g < 3) return 0;
     const [a, b] = RINGS[g];
     const p = P(r);
     const ok = p && p.st !== 'unk';

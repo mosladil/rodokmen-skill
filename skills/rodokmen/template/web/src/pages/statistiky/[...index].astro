@@ -112,14 +112,14 @@ const toc = [
 
   {show.rozdil && <>
   <h2 id="rozdil">Věkový rozdíl manželů</h2>
-  <p>U {gaps.length} manželských párů známe rok narození obou. Muž byl v průměru o {cs(avg(gaps.map((g) => g.gap)))} let starší než žena; u {gaps.filter((g) => g.gap < 0).length} párů ({Math.round((gaps.filter((g) => g.gap < 0).length / gaps.length) * 100)} %) byla žena starší než muž. Nejčastější rozdíl: {(() => { const c = {}; gaps.forEach((g) => { c[g.gap] = (c[g.gap] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return `${t[0]} ${Math.abs(t[0]) === 1 ? 'rok' : 'let'} (${t[1]}×)`; })()}.</p>
+  <p>U {gaps.length} manželských párů známe rok narození obou. Muž byl v průměru o {cs(avg(gaps.map((g) => g.gap)))} let starší než žena; párů, kde byla starší žena: {gaps.filter((g) => g.gap < 0).length}.</p>
   <Hist rows={(() => { const out = []; for (let a = -10; a <= 20; a += 2) { const m = gaps.filter((g) => Math.max(-10, Math.min(22, g.gap)) >= a && Math.max(-10, Math.min(22, g.gap)) < a + 2); out.push({ label: a === -10 ? '−10 a méně' : a === 20 ? '20 a více' : `${a}`, vals: [m.length], who: m.map((g) => g.m.father.slug) }); } return out; })()} />
   <p class="small muted">Hodnota je rozdíl roků narození: kladná = muž starší, záporná = žena starší.</p>
   </>}
 
   {show.vzdalenost && <>
   <h2 id="vzdalenost">Jak daleko si brali partnera</h2>
-  <p>Vzdušná čára mezi rodnými obcemi ženicha a nevěsty u {dist.length} párů, kde známe obě. Polovina párů se vzala do <strong>{medianCs(dist.map((d) => d.km))} km</strong> od sebe, {Math.round((dist.filter((d) => d.same).length / dist.length) * 100)} % ze stejné obce. Vzdálenost je jen přibližná (podle obcí z mapy).</p>
+  <p>Vzdušná čára mezi rodnými obcemi ženicha a nevěsty u {dist.length} párů, kde známe obě. Párů ze stejné obce: <strong>{dist.filter((d) => d.same).length}</strong>.{S.median(dist.map((d) => d.km)) > 0 && <> Polovina párů měla rodné obce nejvýš <strong>{medianCs(dist.map((d) => d.km))} km</strong> od sebe.</>} Vzdálenost je jen přibližná (podle obcí z mapy).</p>
   <Hist rows={[['stejná obec', 0, 0], ['do 5 km', 0.001, 5], ['5–10 km', 5, 10], ['10–20 km', 10, 20], ['20–50 km', 20, 50], ['50–100 km', 50, 100], ['přes 100 km', 100, 1e9]].map(([label, lo, hi]) => { const m = dist.filter((d) => (lo === 0 && hi === 0 ? d.same : !d.same && d.km >= lo && d.km < hi)); return { label, vals: [m.length], who: m.map((d) => d.father.slug) }; })} labelW="7rem" />
   {(() => { const cents = [...new Set(dist.filter((d) => d.cent).map((d) => d.cent))].sort((a, b) => a - b).filter((c) => dist.filter((d) => d.cent === c).length >= 3); return cents.length >= 2 && (
   <div class="table-box"><table class="stat-table">
@@ -153,7 +153,7 @@ const toc = [
   <p>U {kids.length} rodin předků známe z rejstříků aspoň dvě děti – průměrně {cs(avg(kids.map((k) => k.n)))} dítěte na rodinu. Skutečně jich bylo víc: známe jen ty, které jsme potkali v rejstřících, a mrtvě narozené nebo hned zemřelé děti se do nich často nedostaly.</p>
   <Hist rows={kidsRows} />
   {bigFam.length >= 3 && <>
-  <p>Nejpočetnější známé rodiny: {bigFam.slice(0, 5).map((r, i) => <>{i > 0 && '; '}<PersonLink slug={r.p.slug} />{r.partner && <> a <PersonLink slug={r.partner.slug} /></>} ({r.n} {r.n >= 5 ? 'dětí' : 'děti'})</>)}. Aspoň 8 dětí mělo {bigFam.filter((r) => r.n >= 8).length} rodin.</p>
+  <p>Nejpočetnější známé rodiny: {bigFam.slice(0, 5).map((r, i) => <>{i > 0 && '; '}<PersonLink slug={r.p.slug} />{r.partner && <> a <PersonLink slug={r.partner.slug} /></>} ({r.n} {r.n >= 5 ? 'dětí' : 'děti'})</>)}. Rodin s aspoň 8 známými dětmi: {bigFam.filter((r) => r.n >= 8).length}.</p>
   </>}
   </>}
 
