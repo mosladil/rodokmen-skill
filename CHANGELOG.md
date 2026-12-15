@@ -6,6 +6,25 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.7 – 15. 12. 2026
+
+Nové:
+- **Rody ve větvích i na dalších stránkách** – každá osoba má na webu svůj nejužší rod ve větvi (po meči nebo jako
+  manželka); podle něj třídí a barví stránky Jména, Místa a stránka obce, Domy, Doby a Časová osa. Na stránce osoby je
+  štítek rodu ve větvi vedle hlavního rodu. Strom a vějíř zůstávají u hlavních rodů.
+- Stránka Hledáme odkazuje na stránku Žádosti, když jsou v datech žádosti.
+
+Opravy:
+- **Statistiky – povolání:** přibyla slova obuvník, fotograf, elektrikář a latinské gazarius (chalupník); povolání se
+  hledá i v zápisu o úmrtí („† 1778 …, sedlák“); osobě se už nepřipisuje povolání otce, manžela, syna ani hostitele
+  (citace z matriky, text za „×“, „manželka sedláka“, „vdova po sedlákovi“, „podruhem u …“) ani „měšťanská škola“.
+  Navrženo i do PR originálu (arcao/rodokmen-skill#1 → #243).
+- **Roky osob:** „* asi 1700“ se ukáže jako „* ≈1700“ (dřív jako přesný rok, Statistiky ho počítaly jako doložený),
+  „* asi 1633 – † 1716“ už neztratí rok úmrtí – `export_web.py` i vějíř. Navrženo do originálu (#297).
+
+Návody:
+- `reference/data.md` – tvar `"* asi 1700"` v poli `y`.
+
 ## 0.12.3+mos.6 – 14. 12. 2026
 
 Nové:
