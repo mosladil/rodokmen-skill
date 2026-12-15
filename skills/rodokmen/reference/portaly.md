@@ -468,10 +468,17 @@ nic nezakazuje (prosinec 2026) – kdyby se to změnilo nebo web odmítal, přes
 - Užitečné na indexy matrik a hroby (BillionGraves, Find a Grave). Výsledek je vodítko – ověř v matrice.
 - Neměň uživateli otevřené karty (po hledání vrať původní adresu). Stránky za Cloudflare neobcházej – ať je uživatel
   otevře sám a pošle snímek obrazovky.
-- Snímky filmu (DGS): seznam přes `POST /search/filmdatainfo/image-data` s `{"type":"film-data","args":{"dgsNum":"00…","state":{"i":"0"},"locale":"cs"}}`
-  (`images[]` = ARK). Snímek: `https://www.familysearch.org/service/records/storage/deepzoomcloud/dz/v1/<ARK 3:1:…>/$dist`
-  (plné rozlišení), malé náhledy `…/image_files/8/0_0.jpg`. **Po ~1000 rychlých požadavcích přijde HTTP 429** a blokace
-  na desítky minut – stahuj jen konkrétní snímky, nanejvýš pár za sekundu, hromadné procházení knih nedělej.
+- Snímky filmu (DGS): seznam jedním voláním `POST /search/filmdatainfo/image-data` s `{"type":"film-data","args":{"dgsNum":"00…","state":{"i":"0"},"locale":"cs"}}`
+  (`images[]` = ARK), nikdy snímek po snímku. **Snímky čti jen v běžném prohlížeči FamilySearch se zvětšením** – skriptem
+  (`fetch`, vykreslení plného rozlišení do vlastní stránky) je nestahuj, knihy hromadně neprocházej.
+- **Limit je denní, ne jen za sekundu** – počítají se všechny požadavky, i hledání a seznamy. Oficiální číslo není;
+  jednomu badateli FamilySearch zablokoval účet zhruba po 100 snímcích za den. Počítej s nejvýš **~90 snímky denně**,
+  30–60 s mezi snímky a jedním dotazem do indexu za ~15 s. Brzda `slusne.py` to v prohlížeči nehlídá. Při 401, 403, 429,
+  stránce „Pardon Our Interruption“ nebo CAPTCHA skonči (`SKILL.md` → brzda).
+- **Najdi správný snímek bez listování:** otevři 2–5 vzorových snímků, spočítej vztah číslo snímku → strana nebo rok
+  (`tools/folio.py`) a otevři jen vypočítaný úsek. Pod snímkem bývá tabulka „Image Index“ se jmény a rokem celé strany.
+- **Zvláštnosti indexu:** rozsah let se ignoruje; výsledků je nejvýš 1000 (dotaz zpřesni jménem rodičů); pohřby a sňatky
+  bez místa při filtru místa zmizí, hledej je zvlášť.
 - **Slovensko** (sbírka „Slovakia Church and Synagogue Books 1592–1935“; bez účtu FamilySearch to nejde):
   1. **Fara:** katalog `https://www.familysearch.org/search/catalog/results?q.keywords=Farský úrad <obec>` (také
      „Grécko-katolícka …“, „Evanjelická …“). Najde i fary celého okolí – v závorce za farou je obec, pod kterou je
@@ -487,25 +494,9 @@ nic nezakazuje (prosinec 2026) – kdyby se to změnilo nebo web odmítal, přes
   4. **1900–1940:** doklady od rodiny (rodné listy dětí uvádějí i prarodiče), náhrobky a evidence hrobů (Košice:
      gisplan.kosice.sk; cintoriny.sk jen část obcí). Rusíni vedení po 1950 jako pravoslavní mají starší zápisy
      v řeckokatolických knihách.
-- **Snímek do projektu (Playwright):** nástroje dostanou od FamilySearch 403, snímek vydá jen přihlášený prohlížeč.
-  Uživatel se jednou přihlásí v okně Playwrightu (přihlášení zůstane). ARK snímku je v adrese prohlížeče
-  (`/ark:/61903/3:1:…`) i ve výsledcích hledání. Nejdřív `python3 -I tools/cache.py najdi <adresa nebo ark>
-  --nahled pracovni/nahled.jpg` – je-li snímek už uložený, prohlížeč nepotřebuješ. Jinak `browser_evaluate`
-  s `filename: "pracovni/fs.json"`:
-  ```js
-  async () => {
-    const ark = '3:1:XXXX-XXXX-XXX';
-    const adresa = `https://www.familysearch.org/service/records/storage/deepzoomcloud/dz/v1/${ark}/$dist`;
-    const r = await fetch(adresa, {credentials: 'include'});
-    if (!r.ok) return `HTTP ${r.status} – snímek nejde stáhnout (přihlášení? omezený snímek?)`;
-    const b = await r.blob(), bm = await createImageBitmap(b);
-    const data = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); });
-    return JSON.stringify({w: bm.width, h: bm.height, adresa, data});
-  }
-  ```
-  a `python3 -I tools/cache.py uloz pracovni/fs.json pracovni/fs_<ark>.jpg --nahled pracovni/nahled.jpg` (snímek
-  v plném rozlišení do mezipaměti i do `pracovni/`, json smaže). Dál `vyrez.py` jako u jiných archivů.
-- **Bez Playwrightu (Claude in Chrome neumí ukládat do souboru):** ať uživatel snímek stáhne tlačítkem Download
+- **Snímek do projektu:** nejdřív `python3 -I tools/cache.py najdi <adresa nebo ark> --nahled pracovni/nahled.jpg` (ARK je
+  v adrese prohlížeče, `/ark:/61903/3:1:…`) – je-li už uložený, prohlížeč nepotřebuješ. Jinak ať uživatel snímek, který
+  opravdu potřebujete, stáhne tlačítkem Download
   (nebo ho se souhlasem stáhneš ty) – soubor přijde do `~/Downloads` jako `<id snímku>.jpg`, chvíli může mít
   příponu `.tmp`. Přesuň **jen soubor s očekávaným názvem**, nikdy „nejnovější soubor ve Stažených“ (je tam i cizí).
   Žádné vlastní přijímače na localhostu ani jiné obcházení ochran prohlížeče.

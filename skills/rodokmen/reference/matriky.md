@@ -191,6 +191,12 @@ a zvětšením, při kterém se má číst – ne jako otázku pro uživatele.
   (*feria 2da* = pondělí), neděle se jmenují podle introitu (*Dominica Laetare* = 4. neděle postní), takže
   „feria 2da post Dominicam Laetare“ = pondělí po 4. neděli postní; přesné datum dá věčný (liturgický) kalendář pro
   daný rok (Velikonoce se mění).
+- **Nejdřív mapa stránky, pak slova:** sloupce, pásy řádků, opakovací značky („detto“, uvozovky), prázdná pole. Když se
+  změní hlavičky sloupců, znovu se zorientuj.
+- **Krátká slova s velkým dopadem čti dvakrát:** *filius / filia, uxor, vidua / viduus, gener, socer, privignus,
+  defunctus, legitimus* (slovníček níže).
+- **Popisku svazku nevěř naslepo:** jeden film nebo svazek mívá víc knih a roky v katalogu nesedí – ověř je na snímku.
+- Řádek seznamu (rejstřík, sčítací arch) čti **i s druhou stranou nebo pokračovacím listem**.
 
 ### Slovníček (lat. / něm. → česky)
 | výraz | význam |
@@ -241,7 +247,7 @@ a zvětšením, při kterém se má číst – ne jako otázku pro uživatele.
 | *Grund*, *Kaufbrief*, *Waisenbuch*, *Heiratsvertrag*, *Verlassenschaft* | grunt (usedlost), trhová smlouva, sirotčí kniha, svatební smlouva, pozůstalost |
 | *Heimatrecht, Heimatschein*, *Entlassungsschein* | domovské právo, domovský list; výhostní list (propuštění z poddanství) |
 | *vulgo / genannt*, *olim / ehemals* | řečený (jméno po chalupě), dříve |
-| *quondam (q.) / weiland, verstorben*, *hujas / hiesig* | nebožtík (zesnulý), zdejší |
+| *quondam (q.), defunctus / weiland, verstorben*, *hujas / hiesig* | nebožtík (zesnulý), zdejší |
 | *annorum 40 / alt 40 J.*, *eodem*, *ut supra (u. s.)*, *anno currente* | 40 let, téhož dne, jako výše, letošního roku |
 | *7bris, 8bris, 9bris, Xbris* | září, říjen, listopad, prosinec (ne 7.–10. měsíc!) |
 | *febris*, *hydrops / Wassersucht*, *apoplexia / Schlagfluss*, *marasmus senilis / Altersschwäche* | horečka, vodnatelnost, mrtvice, sešlost věkem |
@@ -260,6 +266,17 @@ a zvětšením, při kterém se má číst – ne jako otázku pro uživatele.
 - Věk při úmrtí/sňatku je často zaokrouhlený o ±2–5 let. Uváděj „asi 1756“ a hledej křest v širším okně.
   I přesné datum narození v oddacím zápisu mívá špatný měsíc: když křest v něm není, projdi celý rok ±1 a farnost
   matky (dítě se často narodilo u jejích rodičů).
+- **Věk starých lidí při úmrtí bývá spíš vyšší než skutečný,** často o 5–10 let, výjimečně o 15–20. Okno pro křest
+  proto rozšiř hlavně **k pozdějším rokům**, ne souměrně. Občas se ale zaokrouhlovalo i dolů.
+- **Pořadí spolehlivosti:** datum křtu > věk při sňatku > sčítání > věk při úmrtí. Okno počítej nejdřív z věku při sňatku.
+- **Rodinná odchylka:** u členů domácnosti, jejichž křest znáš, změř, o kolik se uváděné věky liší, a okno o to posuň.
+  Tři nezávislé shodné zápisy mají přednost před odchylkou.
+- **Počítání okna:** věk `a` v roce `y` → narozen `y−a−1` až `y−a`, pak rozšiř na −3/+2; nejstarší dítě v roce `y` →
+  matka narozena asi `y−45` až `y−18` (otec i dřív); první sňatek v roce `y` → asi `y−35` až `y−16`. Je to okno pro
+  hledání, ne důkaz: okna z víc zápisů prolni a výsledek piš „asi“ nebo „mezi … a …“. Nemožné hodnoty u přímých předků
+  hlídá `tools/chronologie.py`.
+- **Dva sourozenci stejného jména** narození krátce po sobě: starší nejspíš zemřel, hledej jeho pohřeb. Není-li, prověř,
+  jestli nejde o děti dvou párů.
 - Nevěsta mívala 18–28, ženich 22–32; děti po 1,5–3 letech.
 - „Vdovec“ u ženicha = hledej první manželství a děti z něj.
 
@@ -271,6 +288,15 @@ a zvětšením, při kterém se má číst – ne jako otázku pro uživatele.
 | `fam` | od rodiny / z rodinného dokumentu |
 | `mh` | jen z cizího stromu na internetu |
 | `unk` | známe jen místo v rodokmenu |
+
+- **Hodnotí se i vazba na rodiče, ne jen osoba.** Předek patří do rodokmenu jen tak jistě jako nejslabší článek řetězu
+  k výchozí osobě. `doc` říká, že jsi četl jeho vlastní zápis; visí-li nad článkem `prob`, napiš do `note`, který článek
+  je nejistý a co ho rozhodne, a uživateli ho nehlas jako jistého předka.
+- **Slabá shoda:** `prob` s jediným měkkým argumentem (věk o 2 a víc let jinak, jediný pár kmotrů, nevyloučený jmenovec,
+  nedočtené roky) začni v `note` slovy „Slabá shoda:“ a napiš, který jmenovec nebo mezera zbývá a co by to rozhodlo.
+  Povýší ji až **nezávislá** druhá stopa (`metodika.md` → Ztotožnění), na `doc` přečtený zápis, který vztah uvádí.
+- **Zrušené spojení:** důvod nech v `note` („zrušeno: jmenovec …“), předky, kteří tím odpadli, odeber z `P` a jejich
+  jména, zápisy a důvod zapiš do deníku. Do `SIDE` nepatří – web by je ukázal jako příbuzné.
 
 ## Typické pasti (ze skutečného výzkumu)
 - Písař spletl jméno dědečka (Josef místo Václava) – rozhodne více zápisů téže rodiny.

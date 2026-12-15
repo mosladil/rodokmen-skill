@@ -14,6 +14,14 @@ ověření `overit.py`, brzda) jsou v `SKILL.md` → Pomocníci; tady jsou zkuš
   v lokální knihovně, co je už doloženo (jména, data, domy), úkoly v pořadí od nejdůležitějšího a formát výsledku.
 - Chtěj u neúspěchů **rozsah a co na snímcích skutečně bylo** (první a poslední jméno a data z každého snímku) –
   „nenalezeno“ od pomocníka je jen upozornění, ne důkaz.
+- **Nejvýš 9 snímků (dvojstran) na pomocníka,** který čte celé zápisy. Pomocník s ~20 dvojstranami v půlce ztratil
+  přístup ke snímkům a polovinu tiše přeskočil. Co nestihne, označí „nedočteno“. (Hledání kandidátů přes `listovani-matrik`
+  má vlastní postup.)
+- **Důkaz čtení** píše do `pracovni/pom_<větev>/prubeh.txt`, řádek na snímek: `snímek | první – poslední datum | první
+  přečtené jméno | přečteno celé / duplicitní snímek / nedočteno`. Snímek bez řádku se nepočítá jako prošlý.
+- **Celý rejstřík klíčové knihy:** máš-li knihu, ke které se vracíš, celou **na disku** (lokální knihovna), nech pomocníky
+  sepsat rejstřík do `pracovni/pom_<kniha>_rejstrik/` (místo, dům, datum, jméno, stav, věk, snímek) a další otázky hledej
+  v něm. Kvůli rejstříku knihu z archivu nestahuj. Vybíral-li pomocník jen část, napiš filtr na začátek souboru.
 - Pomocník v malém okně prohlížeče čte hůř – v prohlížeči mu napiš, ať čte malé výřezy.
 - Pomocník občas omylem zavolá `… svazek` (zapisuje do data/svazky.json) – v zadání to výslovně zakaž; po návratu zkontroluj `git status data`.
 - **Zakaž pomocníkům příkazy na pozadí a čekání (sleep, hromadné stahování).** Jednou se takhle zasekli všichni čtyři najednou
@@ -47,7 +55,8 @@ Doloženo: <osoby, data, čísla domů, rodiče>.
 Knihy: <signatura / apu – druh – roky – složka na disku – kde je který rok>.
 Úkoly (v pořadí): 1. … 2. … 3. …
 Ke každému nálezu do vysledky.md: kniha, snímek, datum, úplný přepis (jména, stavy, domy, rodiče, prarodiče, kmotři/svědci),
-„(?)“ u nejistot, souřadnice zápisu (zlomky 0–1). U neúspěchů rozsah a u každého snímku první a poslední jméno a data.
+„(?)“ u nejistot, souřadnice zápisu (zlomky 0–1). U neúspěchů rozsah. Ke KAŽDÉMU snímku řádek do prubeh.txt: snímek | první – poslední datum | první přečtené jméno |
+přečteno celé / duplicitní snímek / nedočteno. Co nestihneš, označ „nedočteno“, neprolistuj.
 Nic nevymýšlej. Na konci krátké shrnutí.
 ```
 
