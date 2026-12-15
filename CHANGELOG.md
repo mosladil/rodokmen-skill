@@ -6,6 +6,28 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.10 – 15. 12. 2026
+
+Výzkumné postupy z forku borisbosiak/rodokmen-skill („rodokmen v2“, zčásti podle sliday/genealogy-research), český překlad
+zčásti od lunashirley/rodokmen-matrika 1.1.0, upravené pro tento fork.
+
+Nové:
+- **`tools/pribuznost.py`** – stupeň příbuzenství manželů ve stromu (k dispensům); ztotožnění dvou osob jde vyzkoušet
+  předem, bez zápisu do dat.
+
+Návody:
+- Kdy je „nenalezeno“ opravdu nenalezeno, pořadí kroků u zaseknuté větve, cesty k rodičům, podmínka domněnky předem
+  (`metodika.md`).
+- Jistota vazby na rodiče, „Slabá shoda“, zrušená spojení, věk starých lidí a okna pro hledání (`matriky.md`).
+- Pomocníci: nejvýš 9 snímků a důkaz čtení (`pomocnici.md`). Další znaky blokace archivu (`SKILL.md`).
+
+Opravy:
+- FamilySearch: návod si odporoval – snímky se čtou jen v běžném prohlížeči, stahování skriptem z návodu zmizelo; přibyl
+  opatrný denní limit (zkušenost jednoho badatele, ne oficiální číslo).
+
+Nepřevzato: stahování celých knih kvůli rejstříku, obcházení limitu výsledků FamilySearch, `ledger.py`, práce ve více
+konverzacích.
+
 ## 0.12.3+mos.9 – 15. 12. 2026
 
 Nové (z PR originálu #201, Jiří Hájek; pravidla původně z #76/#77):

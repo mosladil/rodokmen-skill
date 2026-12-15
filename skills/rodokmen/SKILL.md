@@ -16,7 +16,7 @@ uživatel dodává znalost rodiny, rozhoduje sporná místa a schvaluje, co jde 
 **Složka tohoto skillu** (dále `SKILL_DIR`) je ta, kterou ti systém ukázal při načtení skillu („Base directory“).
 Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `reference/` (podrobné návody – čti je, až je potřebuješ):
 `instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `metodika.md`
-(spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR), `data.md` (formát dat, import stromu), `pribehy.md`,
+(spojování záznamů, ztotožnění, kdy platí „nenalezeno“, zaseknutá větev, mrtvé body, prameny mimo ČR), `data.md` (formát dat, import stromu), `pribehy.md`,
 `web.md`, `soukromi.md`; navíc ve forku `rozsireni.md` (podrobnosti k pravidlům níže), `lokalni_knihovna.md`
 (svazky stažené na disk), `pomocnici.md` (hotová zadání pomocníků), `souvislosti.md` (kde hledat, když matrika mlčí).
 
@@ -159,6 +159,8 @@ Pravidla, která chrání kvalitu:
   `tools/zapis.py odkaz` (ohlídá uvozovky a čárky), ostatní úpravy `osoby.py` a markdown nástrojem pro úpravu souborů.
   Nikdy `sed -i` ani skript, který soubor přepíše celý – rozbije formát a v historii je pak změněný celý soubor.
 - **`doc` jen to, co jsi četl přímo na snímku.** Shoda jména a doby bez přímého dokladu = `prob` + poznámka proč.
+- **Řetěz je tak silný jako nejslabší článek:** `doc` nad článkem `prob` nehlas jako jistého předka (`matriky.md` → Stavy
+  údajů). Záporný výsledek zapiš až po kontrolách v `metodika.md` → Kdy je „nenalezeno“ opravdu nenalezeno.
 - **Nic nedomýšlej.** Nejisté čtení „(?)“, rozpory zapiš do `ISSUES`. Písaři se pletli (jména sourozenců, věk, Anna/Františka).
 - **Když čtení nejde** (hodně „[…]“, nečteš jména a obce) – i u jediného obrázku od uživatele – zjisti příčinu
   (rozlišení, kontrast, písmo, kontext), zkus ji odstranit a uživateli napiš proč a co pomůže
@@ -204,7 +206,9 @@ pro každý web pro všechny procesy na počítači.
 - **Archiv může zablokovat i prohlížeč** (403 po stovkách snímků za den). Když se snímek nenačte nebo stránka hlásí
   chybu, podívej se do síťových požadavků prohlížeče. Při 403, 429 nebo 503 hned skonči, zapiš to brzdě
   (`python3 -I tools/slusne.py zastav <web> "HTTP 403 v prohlížeči"` – zastaví i skripty a pomocníky), řekni to
-  uživateli a na tom archivu ten den už nepokračuj (ani z jiné sítě). Když nejde ani prohlížeč, ať uživatel snímek
+  uživateli a na tom archivu ten den už nepokračuj (ani z jiné sítě). Blokace je i stránka „Pardon Our Interruption“,
+  CAPTCHA, odpověď s `incidentId`, opakované odhlašování a „obrázek“, který je ve skutečnosti HTML (`file <snímek>`).
+  Pokračuj, až uživatel řekne, že ho stránka zase pustí – nikdy to nezkoušej sám od sebe. Když nejde ani prohlížeč, ať uživatel snímek
   uloží sám do `pracovni/` a pošle adresu stránky (z ní je kniha a číslo snímku pro `odkaz`).
 - **Na jeden archiv nejvýš jeden pomocník.** Víc projektů na jednom počítači má jednu IP adresu.
 - **Mezipaměť obrázků:** co se stáhne přes brzdu, uloží se a příště se vezme z disku (`tools/cache.py`, společná pro
@@ -221,6 +225,7 @@ tolik neubývají.
   a ohlásit). Ať u každého prošlého snímku napíše, co na něm skutečně přečetl (rok, první jméno), a zmíní i zjevně
   související výskyty. Rejstřík ať čte po sloupcích (`mapa_knihy.py … --sloupce`, `reference/matriky.md` → Čtení
   písma) – jeho „v rejstříku není“ bez toho neber jako výsledek.
+- **Nejvýš 9 snímků na pomocníka** a ke každému řádek v `prubeh.txt` jako důkaz čtení (`pomocnici.md`).
 - Pomocník píše jen do `pracovni/pom_<větev>/`, **do `data/` nikdy**. Zapisuješ ty; výstupy nemaž, dokud nejsou vytěžené.
 - **Záporný výsledek pomocníka („prošel jsem snímky 20–60, není tam“) není hotový výsledek** – chybné „není“ schová
   předka natrvalo. Přijmi ho jen s dokladem: u každého snímku první a poslední jméno a rozsah dat, čtené ve zvětšení
@@ -350,6 +355,7 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `kontrola_dat.py` | obsahové kontroly (y × fakta, cizí stromy u `doc`, kandidáti v `r`, zastaralé věty, ledig × vdovec) |
 | `chronologie.py` | časová návaznost přímých předků (věk rodičů, dítě po smrti rodiče, sňatek do 15 let / po úmrtí, věk přes 105 let) |
 | `datumy.py "text"` | ukáže, jak `chronologie.py` čte datum nebo `y` (rozmezí od–do) |
+| `pribuznost.py` | stupeň příbuzenství manželů ve stromu (k dispensu); `--pridej 350=140` vyzkouší ztotožnění bez zápisu do dat |
 | `denik.py pridej --zdroj … --rozsah … --hledano … --vysledek … / dalsi / kontrola` | řádek deníku bez rozbití tabulky; kontrola sloupců, prázdných řádků a čísel |
 | `nalez.py nahled\|zapis vstup.json` | zápis nálezu jedním příkazem: snímek, výřez, rámeček, zápis, přepis, odkazy u osob, deník |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |

@@ -1,6 +1,6 @@
 # Metodika – spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR
 
-Čti podle potřeby: když nevíš, jestli jde o tutéž osobu, když se hledání zasekne (mrtvý bod), nebo když stopa vede
+Čti podle potřeby: když nevíš, jestli jde o tutéž osobu, když chceš zapsat „nenalezeno“, když se větev zasekne, nebo když stopa vede
 mimo ČR (Slovensko, Rakousko, Polsko, Německo, Maďarsko). Čtení matrik a slovníček: `matriky.md`, portály a jak
 z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 
@@ -12,7 +12,8 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
   zetě, který se přiženil. **Není to příjmení:** když se „příjmení“ při převzetí statku změní, vysvětlí to gruntovní kniha.
 - **Kmotři a svědci (okruh rodiny a sousedů).** Stejné tři kmotrovské páry u osmi křtů 1790–1810 = jedna rodina;
   změna kmotrů může znamenat nové manželství. Pozor: kmotři často pocházeli z ustálených „kmotrovských“ rodin, nejsou
-  to nutně příbuzní.
+  to nutně příbuzní. **Protitest:** stejný kmotrovský pár spojí dvě domácnosti, jen když ho **nepoužívá i soupeřící
+  domácnost** stejného jména.
 - **Stav v zápisu.** Sedlák → výměnkář ve stejném domě = starý hospodář předal grunt. **Výměnkář není automaticky
   otec** nového hospodáře (může být tchán, nevlastní otec, cizí prodávající) – vztah uvádí gruntovní kniha.
   Domkář ≠ sedlák stejného jména; stav se ale může zvednout sňatkem na grunt.
@@ -40,16 +41,29 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Výchozí pravidlo:** dvě osoby stejného jména spoj jen podle **dvou nezávislých znaků** – číslo domu, oba rodiče,
   manžel(ka), stejný okruh kmotrů, přesné datum narození. Každý znak z jiného zápisu (jiný písař/oznamovatel).
   Jeden znak nebo jen jméno a doba = `prob` s `note` proč; rozpor do `ISSUES`.
+- **Nezávislý znak = jiný původ údaje, ne jiná adresa.** Zápis, jeho řádek v indexu, strojový přepis a strom opsaný
+  z indexu jsou jeden pramen. Tři zápisy se stejným oznamovatelem se počítají jednou.
+- **Věky napříč událostmi musí sedět.** Rok narození odvozený z věku při sňatku a ze sčítání, který se liší o 6–10 let, je
+  podezřelý; víc než 10 let obvykle znamená dva lidi. **Neplatí pro věk při úmrtí starých lidí** – ten bývá vyšší i o 15
+  let (`matriky.md` → Odhad roků), sám o sobě ztotožnění nevyvrací.
+- **Příbuzenství stav po jednotlivých vazbách:** dítě nepřipiš otcově manželce, dokud není doložené, že je matkou;
+  společné bydlení ≠ manželství, stejné příjmení ≠ sourozenci.
 - **Bratranci stejného jména v jedné vsi:** dům sám nestačí (bydleli vedle sebe i v jednom domě) – žádej rodiče **a** manželku.
 - **Vdova znovu vdaná** vystupuje pod dvěma příjmeními po mužích: spojuj podle **rodného příjmení a jména otce**
   v obou oddacích zápisech.
 - **Rozpor mezi prameny:** originál má přednost před opisem; váž, kdo údaj oznámil a jak dlouho po události
-  (datum narození v úmrtním zápisu, které hlásil soused, je slabší než křestní zápis). Rozpor zapiš do `ISSUES`.
+  (datum narození v úmrtním zápisu, které hlásil soused, je slabší než křestní zápis). Rozpor zapiš do `ISSUES`,
+  nikdy nepočítej průměr. Zeptej se, jestli nejde o dva lidi a jestli neplatí obojí (narozen × pokřtěn, osada × farní
+  obec), a hledej třetí zápis, který rozhodne.
+- **Opravené čtení:** obě čtení si nech s odkazem na snímek, projdi osoby a vazby, které na něm stojí, a **zopakuj
+  hledání, která použila chybnou hodnotu**.
 - **Nevlastní rodiny:** výměnkář může být nevlastní rodič; vztah uvádí gruntovní kniha.
 - **Nalezenci:** bez rodičů – spoj přes číslo nalezince (vídeňský nalezinec, Findelhaus) a obec kojné.
 - **Vojáci:** dva znaky jsou **pluk a domovská obec** (z kmenového listu), ne jen místo narození.
 - Před zápisem „tatáž osoba“ vyjmenuj **ostatní kandidáty** stejného jména ve farnosti a u každého, proč nesedí
   (do `note` nebo do deníku). A napiš, jaký nový doklad by závěr vyvrátil.
+- **Domněnka má podmínku předem:** než začneš hledat, napiš do deníku, co ji potvrdí (a na jaký stav), co ji vyvrátí
+  a kdo je soupeřící kandidát. Teprve pak hledej, od nejlevnějšího kroku (disk → rejstřík → jednotlivý snímek).
 
 ## Chyby, na které si dát pozor
 (Doplněk k „Typickým pastem“ v `matriky.md`.)
@@ -76,6 +90,65 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Jméno poangličtěné v USA** – v českých knihách „neexistuje“; původní tvar dají lodní seznamy a naturalizace.
 - **Dítě vojáka „chybí“** – mohlo být zapsané ve vojenské matrice pluku, ne ve farní.
 - **Dvojí započtení:** druhopis a originál nejsou dva nezávislé prameny – jeden je opis druhého.
+
+## Kdy je „nenalezeno“ opravdu nenalezeno
+Chybné „není“ schová předka natrvalo. Do sloupce „výsledek“ v deníku napiš jedno z:
+- **nalezeno** – ověřeno na snímku, nebo „čtení pomocníka, neověřeno“;
+- **nenalezeno s dokladem** – stránky přečtené, s rozsahem (roky, snímky);
+- **nenalezeno orientačně** – jen rejstřík, index nebo část knihy; další hledání to nezastaví;
+- **nezindexováno / není online / zablokováno / neznámo** – nikdy „neexistuje“.
+
+Než zapíšeš záporný výsledek, ověř:
+1. **Co hledání opravdu pokrývá** – rejstřík bývá jen zemřelých, hledání podle ženicha nejsou všechny sňatky.
+2. **Co znamená pole** – „místo narození“ v indexu může být bydliště nebo místo zápisu.
+3. **Načetla se stránka?** Počítadla a tabulky ukážou 0, než se řádky načtou.
+4. **Použil se filtr?** Některé weby ho tiše ignorují (FamilySearch: rozsah let, `q.anyPlace`).
+5. **Kontrolní dotaz** – najde stejné hledání zápis, o kterém víš, že tam je? Sedí diakritika?
+6. **Prázdná nebo zkrácená odpověď při zátěži** znamená blokaci, ne „není“ (`SKILL.md` → brzda).
+7. **Stránkování a limity** – „načíst další“, nejvyšší počet výsledků.
+8. **Co je jeden výsledek** – řádek indexu může zastupovat celou stranu.
+9. **Placené náhledy** – rozmazané nebo vzorové hodnoty nejsou data.
+
+U knihy rozlišuj, jak daleko jsi: **nalezena** → **dostupná** (snímky jdou otevřít) → **prolistovaná** → **přečtená celá**
+pro konkrétní roky, s mezerami. „S dokladem“ je jen poslední stupeň.
+
+## Když se větev zasekne – obecné pořadí
+Konkrétní situace (před 1784, Vídeň, USA, voják…) jsou níže v Mrtvých bodech, nástroje v `rozsireni.md` → Slepá ulice.
+1. **Znovu přečti, co máš:** svědky, kmotry, okraje, čísla domů, „syn zesnulého“, vdovský stav.
+2. **Časová osa domácnosti:** každá událost s datem. Ukáže slité jmenovce i mezery.
+3. **Okruh rodiny a sousedů:** opakující se svědci a kmotři (`tools/kmotri.py`).
+4. **Boční příbuzní:** sňatky a úmrtí sourozenců, nevlastní sourozenci, druhý sňatek.
+5. **Rozšiř místo:** sousední, filiální a mateřská fara, fara nevěsty, vsi téhož panství.
+6. **Rozšiř čas:** posun věku (`matriky.md` → Odhad roků), pozdě zapsané křty.
+7. **Jiný druh pramene:** sčítání, soupisy duší, biřmování, ohlášky, gruntovní a sirotčí knihy, vojenské záznamy, hroby.
+8. **Jiný tvar jména:** latinský, německý, jméno po chalupě, příjmení ženy.
+9. **Teprve pak** archiv, rodina nebo DNA – zapiš do `archivni_dotazy.md`.
+
+Hledání, které se stejnými parametry nic nenašlo, neopakuj. **Nejdřív hledej, co by stopu vyvrátilo** (dřívější úmrtí
+kandidáta, druhý jmenovec). Mezeru nikdy nezaplňuj odhadnutým rodičem.
+
+**Osvědčené cesty k rodičům** (zčásti ze slovenských a uherských matrik – co kniha uvádí, ověř na jejích sloupcích;
+novou cestu zapiš do `poznamky_pro_skill.md` a zkus ji u všech otevřených větví):
+- **Nejdřív úmrtí** osoby i manžela či manželky → okno narození. Na Slovensku a v Uhrách úmrtní zápis asi od 1870 často
+  uvádí i datum narození a rodiče; u českých knih s tím nepočítej.
+- **V okně přečti každého kandidáta:** všechny křty, pak vyřaď ty, kdo zemřeli (křížek na okraji, pohřeb dítěte
+  stejného jména) nebo se oženili jinde.
+- **Oddací zápis čti celý:** rodiče, zesnulý rodič (*defunctus*), původ, služba (*in servitio apud*), svědci, dispens,
+  předchozí manžel vdovy.
+- **Sňatek nenalezen:** fara nevěsty, městská fara, druhé sňatky (*viduus / vidua*) obou.
+- **Jeden otec, dvě manželky** → hledej jeho sňatek jako vdovce. Může schovávat i předka, který je ve stromu dvakrát.
+- **Sňatky v týž den:** děti jednoho otce se často braly v jeden den – ověř ale věky, mohou to být dva jmenovci.
+- **Pod jakým příjmením je žena zapsaná:** vlastním, matčiným, po domě, nebo omylem písaře. Rozhoduje oddací zápis.
+- **Soupisy duší** (*status animarum*), **biřmovací matriky** a **ohlášky** (*liber promulgationum*) zaplní mezeru, kde
+  křestní nebo oddací kniha chybí.
+- **Originál a druhopis:** strana chybějící v jednom bývá ve druhém (jako pramen se ale počítají jednou).
+- **Dispens z příbuzenství → společný předek:** `python3 -I tools/pribuznost.py` vypíše stupeň příbuzenství u párů ve
+  stromu; `--pridej 350=140` vyzkouší domněnku předem, bez zápisu do dat. Sedí-li stupeň s dispensem, je to stopa, ne
+  důkaz. Chybí-li dispens tam, kde by strom dával 3. nebo 4. stupeň, je to slabý protidoklad.
+- **Krizové roky:** úmrtí aspoň 1,8× víc než medián let y−2 až y+2 = epidemie nebo hlad; vysvětlí shluky úmrtí i mezery.
+- **Vzácné příjmení, které se do vsi přiženilo:** dřívější shluk téhož jména jinde ukáže faru původu.
+- **Pastevci, čeledíni a deputátníci:** sepiš události domácnosti podle dvorů panství a hledej v dalších dvorech
+  téhož majitele a mezi kmotry stejného řemesla.
 
 ## Mrtvé body – co zkusit, v tomto pořadí
 - **Před 1784 (staré matriky chybí nebo nestačí):** 1. starší společné knihy N/O/Z přečíst celé (nejen rejstřík)

@@ -160,6 +160,6 @@ Stav ověření: ✔ ověřeno vyhledáním pramene, ? zatím jen kandidát.
 (Lit. K = příjmení, odkaz na stranu). Smlouva + výmaz o desítky let později (např. 1866 u Zedníků 1827) vypíše datum úmrtí rodičů a sňatky sourozenců.
 
 **FamilySearch – omezení (30. 10. 2026):** snímky se čtou jen běžným prohlížečem FamilySearch se zvětšením. **Nevykreslovat** plné rozlišení do vlastní stránky ani stahovat obrázky skriptem –
-bezpečnostní kontrola to zablokuje jako obcházení. Čtení je pomalé a písmo v náhledu špatně čitelné, proto FamilySearch používat po rejstřících a jen na cílené stránky.
+bezpečnostní kontrola to zablokuje jako obcházení. Čtení je pomalé a písmo v náhledu špatně čitelné, proto FamilySearch používat po rejstřících a jen na cílené stránky (limity a postup: `portaly.md` → FamilySearch).
 Soupis poddaných Nelahozeves 1713: Libčice list 35–38 (sn. 36–40), **Letky v něm nejsou**, čísla domů nejsou (od 1770); hledaná příjmení tam nebyla.
 Další ke čtení pro Libčice: DGS 100944794 Pozemková kniha živností 1814–1869 (kovárny), 101580635 soupis 1772–74 (čp.), svatební smlouvy 100944787/8.
