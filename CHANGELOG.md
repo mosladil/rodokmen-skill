@@ -6,6 +6,16 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.9 – 15. 12. 2026
+
+Nové (z PR originálu #201, Jiří Hájek; pravidla původně z #76/#77):
+- **Časová návaznost** – `tools/chronologie.py` (volá ho `kontrola.py`) upozorní u přímých předků na nemožný věk rodičů, dítě
+  po smrti rodiče, sňatek po úmrtí nebo věk přes 105 let. Ověřený neobvyklý údaj se odškrtne polem `overeno`.
+- **`tools/datumy.py`** – čte přibližná data („asi 1760–64“, „před 1740“, „1805/06“) jako rozmezí.
+
+Úpravy proti PR:
+- bez `graf.py` a `rodiny.py`; `chronologie.py` umí i projekt mimo svou složku (`RODOKMEN_PROJEKT`).
+
 ## 0.12.3+mos.8 – 15. 12. 2026
 
 Nové (z PR originálu #187, Brodek):

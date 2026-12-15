@@ -3,6 +3,7 @@
 
 Použití: kontrola.py
 Vypíše CHYBY (rozbijí web nebo jsou věcně špatně) a UPOZORNĚNÍ (něco chybí, doplnit).
+Hlídá i časovou návaznost narození, sňatků a úmrtí předků (pravidla v tools/chronologie.py).
 Návratový kód 1, pokud jsou chyby.
 """
 import datetime, json, os, re, sys, unicodedata
@@ -433,6 +434,24 @@ def main():
         if n >= 6:
             warn.append(f"rod {jmeno} má už {n} generací – je čas napsat příběh rodu "
                         f"(data/pribeh.md, reference/pribehy.md); koncept nejdřív ukaž uživateli v chatu")
+
+    try:   # časová návaznost (věk rodičů, dítě po smrti rodiče…); ověřený údaj se odškrtne polem overeno
+        import chronologie
+    except ImportError:   # projekt se starší sadou nástrojů
+        chronologie = None
+    for k in sorted(k for k in P if isinstance(k, int)) if chronologie else ():
+        o = P[k].get("overeno")
+        if o is None:
+            continue
+        if not isinstance(o, dict):
+            warn.append(f"osoba {k}: overeno má být slovník {{\"pravidlo\": \"proč údaj platí\"}}")
+            continue
+        for x in o:
+            if x not in chronologie.PRAVIDLA:
+                warn.append(f"osoba {k}: overeno – neznámé pravidlo '{x}' (platná: {', '.join(chronologie.PRAVIDLA)})")
+    for v in chronologie.kontrola(P, SAME) if chronologie else ():
+        warn.append(f"časová návaznost u osoby {v.k}: {v.text} Pokud údaj platí, přidej k osobě {v.k} "
+                    f"do overeno: \"{v.pravidlo}\": \"proč údaj platí\"")
 
     try:   # obsahové kontroly (y × fakta, roky z cizích stromů, kandidáti jako doklad, ledig × vdovec …)
         import kontrola_dat
