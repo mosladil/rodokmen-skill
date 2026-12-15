@@ -194,7 +194,7 @@ def relation(k):
     base = "dědeček" if male else "babička"
     if g <= 5:
         return "pra" * (g - 2) + base
-    return f"{'předek' if male else 'předkyně'} v {g + 1}. generaci ({'pra' * (g - 2)}{base})"
+    return f"{'předek' if male else 'předkyně'} v {g}. generaci ({'pra' * (g - 2)}{base})"
 
 
 def placeholder(p):

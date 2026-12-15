@@ -139,7 +139,8 @@ export function childrenCounts() {
     for (const f of p.facts) {
       const m = f.match(/děti[^:]*:\s*(.+)$/iu);
       if (!m) continue;
-      const n = m[1].split(/,\s*/).filter((x) => /\d{4}/.test(x)).length;
+      // „Marina 1748 a Kateřina 1748“ jsou dvě děti; rok úmrtí („* 1816, † 1818“) další dítě není
+      const n = m[1].replace(/†[^,;)]*/g, '').split(/,\s*|\s+a\s+/).filter((x) => /\d{4}/.test(x)).length;
       if (n >= 2) { rows.push({ n, p }); if (p.spouse) spocteno.add(p.spouse); break; }
     }
   }
@@ -260,21 +261,8 @@ export function parentAgeByCentury() {
   return out;
 }
 
-/** Největší rodiny: počet dětí z faktu „děti: …“ (i s jedním dítětem); vrací seřazeno od nejpočetnějších. */
-export function biggestFamilies() {
-  const rows = [];
-  const done = new Set();
-  for (const p of all) {
-    if (!ok(p) || done.has(p.slug)) continue;
-    for (const f of p.facts) {
-      const m = f.match(/děti[^:]*:\s*(.+)$/iu);
-      if (!m) continue;
-      const n = m[1].split(/,\s*/).filter((x) => /\d{4}/.test(x)).length;
-      if (n >= 1) { rows.push({ n, p, partner: people[p.spouse] }); if (p.spouse) done.add(p.spouse); break; }
-    }
-  }
-  return rows.sort((a, b) => b.n - a.n);
-}
+/** Největší rodiny: stejný počet jako v části Děti v rodině, seřazeno od nejpočetnějších; s druhým rodičem. */
+export const biggestFamilies = () => childrenCounts().map((r) => ({ ...r, partner: people[r.p.spouse] })).sort((a, b) => b.n - a.n);
 
 // ---------- vzdálenost rodných obcí ženicha a nevěsty ----------
 const mista = site.places.filter((pl) => !pl.hypothesis && pl.lat != null && pl.lon != null).map((pl) => ({ ...pl, rx: new RegExp(pl.re, 'i') }));

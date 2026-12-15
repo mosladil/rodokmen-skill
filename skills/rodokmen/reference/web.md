@@ -233,6 +233,17 @@ Starou šablonu přihlášení `export_web.py` odmítne s výzvou k aktualizaci.
 `/casova-osa/`: pruh života každého předka od narození do smrti; chybějící roky se odhadnou (z dětí, sňatku, rodičů) a pruh
 bledne (PR #241, arcao). Žijící osoby obě stránky vynechávají (`web/src/lib/zivoty.js`, stejně jako Kalendář).
 
+## Stránka osoby a vějíř od osoby
+Stránka osoby ukazuje navíc (vzniká samo z dat, u žijících nic z toho kromě zmínek):
+- **Povolání** – slova z faktů osoby (`slovaPovolani` v `web/src/lib/povolani.js`). Fakt začínající rokem se bere, jen když
+  povolání stojí hned za rokem („1888 zahradník …“). Kmotři, svědci a příbuzní se vynechávají.
+- **Dům** – jen dům z `data/domy.json`, kde žilo víc předků.
+- **Zajímavosti** – ty, kde je osoba jako první odkaz, celé; ostatní zmínky jen odkazem.
+- **Život** – osa ze zápisů a faktů `* × †` (`web/src/lib/osa.js`, test `tests/osoba`). Věk je jen u událostí osoby samé. Že
+  jde o křest dítěte, se pozná z faktu `děti: Jan 1820, Marie 1822`. Vychází-li popisek špatně, oprav datum nebo název zápisu.
+- Tlačítko **vějíř předků** (`/vejir/?od=<osoba>`) – kreslí se v prohlížeči z `generated/fan_data.json` (dělá ho `npm run data`),
+  obsahuje jen údaje, které jsou i v celém vějíři.
+
 ## Stránka Statistiky (volitelná)
 `/statistiky/`: čím se předci živili, věk při svatbě a při narození dítěte, kdy se brali, délka života, dědění jmen, rodové
 obce a domy, kolik předků v které generaci známe. Počítá se jen z doložených údajů, žijící osoby se nevyužívají

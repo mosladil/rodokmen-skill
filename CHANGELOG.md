@@ -6,6 +6,27 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.11 – 15. 12. 2026
+
+Rozšíření webu z forku arcao/rodokmen-skill, upravená pro tento fork.
+
+Nové:
+- **Vějíř předků od kterékoli osoby** – na stránce osoby tlačítko „vějíř předků“ (`/vejir/?od=<osoba>`).
+- **Stránka osoby**: povolání, dům, kde žilo víc předků, zajímavosti, které o osobě píšou, a osa **Život** (věk jen
+  u událostí osoby samé; události dětí a příbuzných jsou označené; co bylo po smrti, na ose není).
+- **Statistiky**: povolání podle století, věkový rozdíl manželů, vzdálenost jejich rodných obcí, věk rodičů podle
+  století, největší rodiny.
+
+Opravy:
+- Povolání kmotrů, svědků, sourozenců a dcer („kmotři Jan Novák, sedlák“) se už nepočítá osobě samé, ani ve Statistikách.
+- Zápisy s datem ve tvaru `1856-09-21` se v rámci roku řadí správně.
+- Narození zapsané jako „* a křest 16. 1. 1784“ a „* (křest) 2. 2. 1712“ web přečte.
+- Počet dětí: dvojčata „Marina 1748 a Kateřina 1748“ jsou dvě děti, rok úmrtí dítěte se nepočítá jako další.
+- Vějíř se vejde do okna i s dvouřádkovým menu. Prázdný řádek uvnitř tabulky v markdownu ji už nepřeruší.
+
+Nepřevzato z forku arcao: pravidla soukromí (citlivé údaje o zemřelých na web bez dotazu), číslování generací o jednu
+výš, schování poznámek pod tlačítko, vlastní číslování verzí.
+
 ## 0.12.3+mos.10 – 15. 12. 2026
 
 Výzkumné postupy z forku borisbosiak/rodokmen-skill („rodokmen v2“, zčásti podle sliday/genealogy-research), český překlad

@@ -243,3 +243,5 @@ main.full { max-width: none; padding: 0; }
 .fan-od { padding: 0.4rem 1rem; border-bottom: 1px solid var(--line); background: var(--paper); }
 .fan-od[hidden] { display: none; }
 .fan-od strong { font: 1.1rem var(--serif); color: #3b2e22; margin-right: 0.5rem; }
+/* odkaz na nadpis (#rozdil) nesmí skončit pod připnutým menu */
+html { scroll-padding-top: 100px; }

@@ -176,14 +176,14 @@ export const pocetSlov = () => ({
 });
 
 /** Fakty, které nejsou povolání vlastní osoby (pomáhal, děti, rodina, svědek …). */
-export const notOwn = /^(pomáhal|v domácnosti|sloužil|manželka|syn|dcera|děti|vdova|vdovec|z |ze |otec|matka|bratr|sestra|nemanželsk|kmotr|svědek)/iu;
+export const notOwn = /^(pomáhal|v domácnosti|sloužil|manželka|syn|dcera|děti|vdova|vdovec|z |ze |otec|matka|rodiče|dcery|bra[tř]|sest[rř]|sourozen|nemanželsk|kmot[rř]|svěd(?:ek|c|k))/iu;
 
 // Části věty, které mluví o jiných lidech nebo o něčem, co povolání není – povolání v nich nepatří osobě:
 // citace z matriky („… Tochter des Bauers …“), sňatek (× Jan Beran, rychtář …), zmínka o příbuzném nebo hostiteli
 // (… manželka sedláka Jana, vdova po sedlákovi, podruhem u Jana, sedláka …) až do středníku, pomlčky nebo závorky.
 const CITACE = /„[^“”]*[“”]|"[^"]*"/gu;
 const SNATEK = /[×⚭][^;]*/gu;
-const PRIBUZNY = /(?<![\p{L}])(?:manžel\p{L}*|vdov\p{L}*|syn(?:a|em|ovi|ové|ů)?|dcer\p{L}*|otc\p{L}*|otec|matk\p{L}*|matce|bratr\p{L}*|sestr\p{L}*|kmotr\p{L}*|svěd\p{L}*|zeť|zet[ěi]\p{L}*|snach\p{L}*|tchán\p{L}*|tchyn\p{L}*|vnuk\p{L}*|vnučk\p{L}*|švagr\p{L}*|u|po|v domě)(?![\p{L}])[^;()–]*/giu;
+const PRIBUZNY = /(?<![\p{L}])(?:manžel\p{L}*|vdov\p{L}*|syn(?:a|em|ovi|ové|ů)?|dcer\p{L}*|otc\p{L}*|otec|matk\p{L}*|matce|brat[rř]\p{L}*|sest[rř]\p{L}*|kmot[rř]\p{L}*|svěd\p{L}*|zeť|zet[ěi]\p{L}*|snach\p{L}*|tchán\p{L}*|tchyn\p{L}*|vnuk\p{L}*|vnučk\p{L}*|švagr\p{L}*|u|po|v domě)(?![\p{L}])[^;()–]*/giu;
 const NE_POVOLANI = /(?<![\p{L}])(?:měšťansk|obecn)\p{L}*\s+škol\p{L}*/giu;   // „měšťanská škola“ není měšťan
 /** Fakt o jiné osobě: obsahuje údaj o narození někoho dalšího, např. „Žofie (* 1712) …; Augustin (* 1714) se stal farářem“. */
 const CIZI_NAROZENI = /\(\s*\*\s*\d/u;
@@ -231,4 +231,41 @@ export function trid(osoby, skupiny) {
     if (hit) known++;
   }
   return { known, rows: rows.filter((r) => r.people.length).sort((a, b) => b.people.length - a.people.length) };
+}
+
+/**
+ * Povolání jedné osoby slovy z jejích faktů: [{ slovo, rok }] („mlynář“, 1763) – ne názvy skupin.
+ * Hledá se jen v té části faktu, která mluví o osobě (vlastniText); překlad nebo latina v závorce se bere, jen když mimo
+ * závorku nic není. Ve faktu, který začíná rokem, musí povolání stát hned za ním („1888 zahradník …“ ano, „1931 zvolen do
+ * zastupitelstva, rolník“ ne); vojenská služba se vynechává.
+ */
+export function slovaPovolani(facts, skupiny) {
+  const ROK = /^\d{4}(?!\d)(?:\s*[–-]\s*\d{4})?[\s:,]*(?:(?:uváděn|zapsán|psán|byl)\p{L}*\s+)?(?:jako\s+)?/iu;
+  const hned = (f) => { const z = f.match(ROK); return !z || skupiny.some((s) => f.slice(z[0].length).search(s.rx) === 0); };
+  const vlastni = (facts || []).filter((f) => !/^(v legi|odveden|narukoval)/iu.test(f) && hned(f));
+  const texty = vlastni.map(vlastniText).filter((t) => t.trim());
+  const bezZavorek = (t) => t.replace(/\((?![^)]*\d{4})[^)]*\)/g, (z) => ' '.repeat(z.length));
+  const out = [];
+  const pridej = (slovo, rok) => {
+    const ma = out.find((x) => x.slovo.startsWith(slovo) || slovo.startsWith(x.slovo));
+    if (!ma) out.push({ slovo, rok });
+    else { if (slovo.length < ma.slovo.length) ma.slovo = slovo; if (rok && (!ma.rok || rok < ma.rok)) ma.rok = rok; }
+  };
+  for (const r of trid([{ slug: 'x', facts: vlastni }], skupiny).rows) {
+    if (r.own) { pridej(r.name.toLocaleLowerCase('cs'), null); continue; }
+    const rx = new RegExp(`\\p{L}*${r.rx.source}\\p{L}*(?:\\s+(?:pomocník|dělník|tovaryš|mistr|učeň))?(?!\\p{L})`, 'giu');   // celé slovo, ne jen hledaný začátek („hostinsk“)
+    for (const uprava of [bezZavorek, (t) => t]) {
+      let nasel = false;
+      for (const t of texty.map(uprava)) {
+        for (const m of t.matchAll(rx)) {
+          const za = t.slice(m.index + m[0].length).split(';')[0].match(/(?<!\d)(1[4-9]\d\d)(?!\d)/);
+          const umrti = t.match(/^†\s*(?:\d{1,2}\.\s*\d{1,2}\.\s*)?(\d{4})(?!\d)/);
+          pridej(m[0].trim().toLocaleLowerCase('cs'), +(t.match(/^\d{4}(?!\d)/)?.[0] ?? za?.[1] ?? umrti?.[1] ?? 0) || null);
+          nasel = true;
+        }
+      }
+      if (nasel) break;
+    }
+  }
+  return out;
 }
