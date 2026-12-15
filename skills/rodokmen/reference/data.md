@@ -53,6 +53,15 @@ P = {
 - `r` klíče zápisů ze `zaznamy.json`; přidávej je `python3 -I tools/zapis.py odkaz <číslo> <klíč> [<klíč> …]` (u `SIDE`
   místo čísla část jména) – nástroj zachová zbytek souboru a ověří, že zápis existuje. `st` viz `matriky.md`: `doc` přečteno v matrice, `prob` pravděpodobné,
   `fam` od rodiny (i strom, který si rodina vede sama, např. GEDCOM z jejího MyHeritage), `mh` cizí strom z internetu, `unk`.
+- Data v `y` a ve faktech čte časová návaznost přes `tools/datumy.py` jako rozmezí (zkouška: `datumy.py "* asi 1760–64, † 1814"`):
+  `14. 2. 1890`, `3/1867`, `1890`, `asi 1720` (±5 let), `před 1740`, `po 1921`, `mezi 1700 a 1710`, `1805/06`, `1850 (?)`.
+  V `y` značka `*` nebo `†` říká, že rozmezí je jedno datum (`"* asi 1620–1630"` = narozen 1620–1630, ne zemřel 1630);
+  bez značky je pomlčka mezi narozením a úmrtím (`"1720–85"`). Hlásí se jen rozpor, který platí pro všechna možná data,
+  a jen u přímých předků (`SIDE` se nekontroluje).
+- `overeno` (nepovinné) – neobvyklý údaj, který jsi ověřil(a); upozornění u téže osoby (u pravidel o rodičích u dítěte)
+  pak z `kontrola.py` zmizí: `overeno={"vek-matky": "věk 51 let potvrzuje křest i úmrtí matky"}`. Klíče:
+  `umrti-pred-narozenim`, `snatek-mlady`, `snatek-po-umrti`, `otec-zemrel`, `matka-zemrela`, `vek-matky`, `vek-otce`,
+  `vysoky-vek` – `kontrola.py` vypíše, co doplnit. Důvod piš vždy.
 - `LINES = {8: ("Novákové", "Kováři z Holic…"), …}` – jen čísla 8–15; název rodu = příjmení v množném čísle. Vyplň hned, jak znáš pradědečka nebo prababičku – bez LINES web neukáže rody a nepřijde rada k příběhu.
 - `SIDE` – sourozenci a další příbuzní: `dict(k=<číslo předka>, n="Josef Novák (1865–1920)", t="text", r=[klíče])`.
 - `ISSUES` – dvojice `("Otázka", "Vyřešeno: … / Hypotéza: … / Otevřené: …")` → stránka „Co hledáme“ (vyřešené se skryjí).
