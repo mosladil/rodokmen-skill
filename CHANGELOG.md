@@ -6,6 +6,26 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.8 – 15. 12. 2026
+
+Nové (z PR originálu #187, Brodek):
+- **Zápis nálezu jedním příkazem** – `tools/nalez.py nahled|zapis vstup.json` udělá výřez, rámeček, zápis, přepis,
+  odkazy u osob i řádek deníku; vstup ověří dřív, než cokoli zapíše.
+- **`tools/denik.py`** – přidá řádek deníku se správným číslem a sloupci a najde rozbité řádky (volá ho i `kontrola.py`).
+- **`tools/kontrola_dat.py`** – obsahové kontroly: roky v `y` × fakta, roky z cizích stromů u doložených osob, kandidátní
+  zápis citovaný jako doklad, zastaralé poznámky, svobodný × vdovec.
+
+Úpravy proti PR:
+- rozpětí narození („* asi 1652–1657“) a přibližné roky už nedávají falešné upozornění; nástroje umí i projekt mimo svou
+  složku (`RODOKMEN_PROJEKT`); bez `snimky.py` (prohlédnuté snímky eviduje `mapa_svazku.py`).
+
+Opravy:
+- `zapis.py` pozná vstup `{"klíč": {…}}` a odmítne víc položek najednou.
+
+Návody:
+- `matriky.md` – další typické pasti (ledig/Witwer, křížek v knize narozených, jméno po zemřelém sourozenci…),
+  `portaly.md` – SOA Třeboň a Matricula.
+
 ## 0.12.3+mos.7 – 15. 12. 2026
 
 Nové:

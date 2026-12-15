@@ -135,11 +135,18 @@ Základní smyčka pro každou osobu:
    `děti: Jan 1820, Marie 1822` – čte ho stránka Statistiky. Větu **nepiš z hlavy**: `python3 -I tools/deti.py <číslo | jméno>`
    ji navrhne z dat (`--zapsat` ji zapíše, `--vse` projde všechny páry); `kontrola.py` varuje, když fakt nemá tento tvar.
    Nová obec předků → `tools/mista.py pridej "Obec"` (mapa), nový pradědeček nebo prababička (8–15) → rod do `LINES`.
+   **Jedním příkazem** (kroky 1–5, odkazy u osob a řádek deníku): `python3 -I tools/nalez.py nahled pracovni/x.json`
+   zkontroluje vstup a udělá výřez s rámečkem, po prohlédnutí `nalez.py zapis pracovni/x.json` zapíše data (formát vstupu
+   vypíše `nalez.py` bez parametrů). Osoby a fakta v `osoby.py` doplň předtím, nástroj k nim přidá jen odkaz.
 6. **Zapiš hledání do deníku** `data/research_log.md` – i neúspěšné, s rozsahem (které roky / snímky jsi prošel)
    a u neúspěšného, jestli s dokladem, nebo jen orientačně (Pomocníci níže).
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
    výsledku se snímkem – je to stopa, ne doklad. Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
-7. Spusť `python3 -I tools/kontrola.py` a oprav chyby.
+   Řádek přidávej `python3 -I tools/denik.py pridej --zdroj … --rozsah … --hledano … --vysledek …` (vezme další číslo,
+   ohlídá sloupce, svislé čáry a prázdné řádky), **nikdy `printf >>` nebo `echo >>`** – rozbije tabulku a web ji pak neukáže.
+7. Spusť `python3 -I tools/kontrola.py` a oprav chyby. `tools/kontrola_dat.py` (volá ho `kontrola.py`, nebo samostatně)
+   hlídá obsahové chyby: roky v `y` × fakta, roky z cizího stromu u `doc`, kandidátní zápis citovaný jako doklad,
+   zastaralé věty („neověřeno“, „křest se nečetl“) a ženich „ledig“ v přepisu × „vdovec“ ve faktech.
 
 Pravidla, která chrání kvalitu:
 - **Než něco ohlásíš jako nové, prohledej** `data/osoby.py`, `data/zaznamy.json` a `data/research_log.md`
@@ -225,6 +232,7 @@ tolik neubývají.
 - Na špatně čitelné knihy (kurent 1. poloviny 19. století, vybledlé snímky) pomocníky nepouštěj, nebo jim dej přesný
   snímek; ARON a Porta fontium zvládají dobře. Prohlížeč může mít najednou jen jeden pomocník, proto dávej přednost
   nástrojům bez prohlížeče.
+- Pomocníkovi dej **jednu úzkou stopu** (jedna kniha, jedna osoba). Široké zadání („4 stopy najednou“) nestihne – udělá jednu.
 
 ### Žádosti archivům, matričním úřadům a obcím
 Co jde jen přes úřad nebo badatelnu (mladší zápisy, pozemkové knihy, evidence hrobů), vyřeš žádostí. Vzory a kanály
@@ -336,5 +344,8 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
 | `dnes_domy.py` | k domu v `data/domy.json` s výřezem skici a třemi rohy (`mapa.georef`) stáhne z ČÚZK dnešní letecký snímek ve stejném rámci (posuvník tehdy/dnes na stránce obce) |
 | `mezery.py` | mapa mezer: kolik předků známe v každé generaci po čtvrtinách stromu, hranice výzkumu a díry (chybí jeden rodič) – podklad pro výběr další větve |
+| `kontrola_dat.py` | obsahové kontroly (y × fakta, cizí stromy u `doc`, kandidáti v `r`, zastaralé věty, ledig × vdovec) |
+| `denik.py pridej --zdroj … --rozsah … --hledano … --vysledek … / dalsi / kontrola` | řádek deníku bez rozbití tabulky; kontrola sloupců, prázdných řádků a čísel |
+| `nalez.py nahled\|zapis vstup.json` | zápis nálezu jedním příkazem: snímek, výřez, rámeček, zápis, přepis, odkazy u osob, deník |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
 | `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |
