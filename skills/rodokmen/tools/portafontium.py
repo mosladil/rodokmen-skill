@@ -18,6 +18,10 @@ Použití (z kořene projektu `python3 -I tools/portafontium.py …`, na Windows
   portafontium.py svazek <kniha>             -> zapíše svazek do data/svazky.json (klíč pf_<kniha>)
   portafontium.py scitani <id> <čp>          -> sčítání lidu: stránka domu čp. (id = číslo /iipimage/<id> u obce
                                                 v seznamu okresu, např. /census/soap-kt/1880/okres-<okres> = 1. dům)
+  portafontium.py scitani-rada <archiv> <obec> <čp> [<rok> …]
+                                             -> týž dům ve všech sčítáních (výchozí 1869 1880 1890 1900 1910 1921):
+                                                rok | iipimage/<id> | snímků | odkaz; <archiv> např. soap-kt,
+                                                <obec> název nebo část adresy (Dolní Bělá → dolni-bela)
 <kniha> může být i úřední kniha nebo sčítání: cesta od kořene webu, např. „amtsbuch/soap-pn/vs-<panství>/i<číslo>“
 (pozemková kniha), „iipimage/34419307“ (sčítání, dům) nebo „chronicle/soap-kt/<fond>-obec-<obec>-<od>-<do>“
 (kronika) – info / snimek / link / svazek fungují stejně.
@@ -289,6 +293,38 @@ def scitani(prvni, cp):
     sys.exit(f"dům čp. {cp} ve sčítání {obec} nenalezen (v tom roce asi ještě nestál, nebo chybí)")
 
 
+ROKY_SCITANI = ("1869", "1880", "1890", "1900", "1910", "1921")
+
+
+def slug(nazev):
+    """Název obce → část adresy portálu: „Dolní Bělá“ → „dolni-bela“."""
+    t = unicodedata.normalize("NFKD", nazev).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def scitani_rada(archiv, obec, cp, roky=ROKY_SCITANI):
+    """Týž dům (čp.) ve všech ročnících sčítání lidu: stránka /census/<archiv>/<rok>/<obec>/cpNNN odkazuje na snímky
+    domu /iipimage/<id>/…_cpNNN_0010. Rok, kdy dům ještě nestál nebo sčítání chybí, vypíše jako „není“."""
+    obec, c = slug(obec), f"cp{int(cp):03d}"
+    vzor = re.compile(r'/iipimage/(\d+)/[^"]*-' + c + r'_\d+"')
+    nalez = 0
+    for rok in roky:
+        try:
+            _, page = kniha_page(f"census/{archiv}/{rok}/{obec}/{c}")
+        except SystemExit:   # 404 – ročník pro obec nebo dům neexistuje
+            page = ""
+        m = vzor.search(page)
+        if not m:
+            print(rok, "| není")
+            continue
+        nalez += 1
+        print(rok, f"| iipimage/{m.group(1)}", "| snímků:", len(set(re.findall(r'/iipimage/\d+/[^"]*-' + c + r'_\d+', page))),
+              "|", BASE + f"/iipimage/{m.group(1)}")
+    if not nalez:
+        sys.exit(f"Dům {c} obce „{obec}“ v archivu {archiv} nenalezen – ověř část adresy obce v seznamu okresu "
+                 f"(/census/{archiv}/<rok>/okres-<okres>).")
+
+
 def svazek(kniha):
     kniha, fields, scans, _ = info(kniha)
     path = os.path.join(ROOT, "data", "svazky.json")
@@ -359,6 +395,8 @@ if __name__ == "__main__":
         print(BASE + scan(a[1], a[2])[3])
     elif a[0] == "svazek" and len(a) > 1:
         svazek(a[1])
+    elif a[0] == "scitani-rada" and len(a) > 3:
+        scitani_rada(a[1], a[2], a[3], a[4:] or ROKY_SCITANI)
     elif a[0] == "scitani" and len(a) > 2:
         scitani(a[1], a[2])
     else:

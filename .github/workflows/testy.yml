@@ -45,6 +45,7 @@ jobs:
           zkus python3 -I tests/brzda/test_curl.py $T/slusne.py
           zkus python3 -I tests/brzda/test_prohlizec.py $T
           zkus python3 -I tests/brzda/test_hook_windows.py $S
+          zkus python3 -I tests/davka/test_davka.py $T
           zkus python3 -I tests/folio/test_folio.py $T
           zkus python3 -I tests/gedcom/test_ged_export.py
           zkus python3 -I tests/gedcom/test_ged_vazba.py
@@ -53,8 +54,10 @@ jobs:
           zkus python3 -I tests/mapa/test_sloupce.py $T
           zkus python3 -I tests/mista/test_mista.py
           zkus python3 -I tests/portafontium/test_obec.py $T
+          zkus python3 -I tests/portafontium/test_scitani.py $T
           zkus python3 -I tests/verze/test_verze.py $S
           zkus python3 -I tests/vyrez/test_kontrast.py $T
+          zkus python3 -I tests/vyrez/test_pripoj.py $T
           zkus python3 -I tests/web/test_apache.py $S
           zkus python3 -I tests/web/test_cloudflare.py $S
           zkus python3 -I tests/web/test_nginx.py $S

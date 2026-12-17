@@ -129,6 +129,9 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
   Dlaždice pak projde pomocník `listovani-matrik` (`agents/listovani-matrik.md` v pluginu) a vrátí jen krátkou
   tabulku kandidátů; přesný přepis dělá hlavní relace. Vyplatí se zhruba nad 6 snímků. Kromě matrik umí i úřední
   knihy, sčítání a kroniky (`chronicle/…`).
+- **Sčítání lidu po letech:** `portafontium.py scitani-rada <archiv> <obec> <čp>` (např. `soap-kt "Dolní Bělá" 12`)
+  vypíše týž dům ve všech ročnících 1869–1921 (`iipimage/<id>`, počet snímků, odkaz; „není“ = dům v tom roce nestál
+  nebo sčítání chybí). Archiv a tvar obce jsou v adrese seznamu okresu `/census/<archiv>/<rok>/okres-<okres>`.
 - **Tempo:** portál žádá 10 s mezi dotazy (robots.txt „Crawl-delay: 10“) – brzda to drží sama, i u snímků.
 - Bez prohlížečového User-Agentu portál vrací 403 (nástroj ho posílá). Jmenné hledání portál nemá – indexy jsou jen uvnitř knih
   (`*i`, `ooi`, `+i` v seznamu knih fary).

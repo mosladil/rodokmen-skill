@@ -134,6 +134,9 @@ Základní smyčka pro každou osobu:
    **Děti rodičů:** jakmile máš u páru přečtené křty dětí (dítě v přímé linii + sourozenci v `SIDE`), zapiš rodiči fakt
    `děti: Jan 1820, Marie 1822` – čte ho stránka Statistiky. Větu **nepiš z hlavy**: `python3 -I tools/deti.py <číslo | jméno>`
    ji navrhne z dat (`--zapsat` ji zapíše, `--vse` projde všechny páry); `kontrola.py` varuje, když fakt nemá tento tvar.
+   **Víc zápisů najednou** (kroky 1–4, přepis a odkaz z osoby): `python3 -I tools/davka_zapisu.py pracovni/davka.json`
+   – jeden soubor se seznamem zápisů (snímek z Porta fontium nebo soubor, výřez, záznam, přepis, rámeček), `--zkouska`
+   jen vypíše příkazy. Zápis přes dvě stránky: `vyrez.py … --pripoj <druhý snímek> [x0,y0,x1,y1]`.
    Nová obec předků → `tools/mista.py pridej "Obec"` (mapa), nový pradědeček nebo prababička (8–15) → rod do `LINES`.
    **Jedním příkazem** (kroky 1–5, odkazy u osob a řádek deníku): `python3 -I tools/nalez.py nahled pracovni/x.json`
    zkontroluje vstup a udělá výřez s rámečkem, po prohlédnutí `nalez.py zapis pracovni/x.json` zapíše data (formát vstupu
@@ -343,7 +346,8 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `cache.py` | sdílená mezipaměť snímků; uložení snímku z prohlížeče |
 | `ged_import.py`, `ftb_export.py` | rodinný strom (GEDCOM, záloha MyHeritage); `--ged-id` vazba osob na strom (`ged`, `uid`) – `data.md` |
 | `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder) – `data.md` |
-| `vyrez.py`, `ramecek.py`, `overit.py` | výřez zápisu (zlomky stránky), rámeček (zlomky výřezu, `--pozn` poznámka), ověření čtení na dvou polovinách |
+| `davka_zapisu.py` | dávkový zápis nálezů: svazek, snímek, výřez, záznam s odkazem, přepis, rámeček, odkaz z osoby |
+| `vyrez.py`, `ramecek.py`, `overit.py` | výřez zápisu (zlomky stránky; `--pripoj` druhá stránka), rámeček (zlomky výřezu, `--pozn` poznámka), ověření čtení na dvou polovinách |
 | `zapis.py` | zápis do `data/*.json` a odkazů `r`, faktů `f` v `osoby.py` beze změny formátu |
 | `deti.py` | navrhne (`--zapsat` zapíše) fakt „děti: Jan 1820, Marie 1822“ pro rodiče z dětí a sourozenců v datech (stránka Statistiky) |
 | `mista.py` | místa pro mapu (OpenStreetMap); `navrhni` = skutečné obce v okolí k nejistému čtení |
