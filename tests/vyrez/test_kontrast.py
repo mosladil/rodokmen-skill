@@ -44,7 +44,8 @@ def projekt():
 
 
 def spust(tmp, *args):
-    return subprocess.run(PY + list(args), cwd=tmp, capture_output=True, text=True)
+    return subprocess.run(PY + list(args), cwd=tmp, capture_output=True, text=True,
+                          env=dict(os.environ, RODOKMEN_PROJEKT=tmp))   # ne projekt z prostředí (kontejner)
 
 
 # vyrez.py bez přepínače: výřez zůstane bledý jako originál
