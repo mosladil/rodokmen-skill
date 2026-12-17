@@ -561,7 +561,8 @@ def main():
 
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))
     gen_dir = os.path.join(WEB, "src", "generated")
-    for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md"), ("kronika.md", "kronika.md")):
+    for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md"), ("kronika.md", "kronika.md"),
+                     ("dalsi_pribuzni.md", "dalsi_pribuzni.md")):   # bez souboru prázdný obsah
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
         write(os.path.join(gen_dir, dst), strip_comments(re.sub(r"^# .*\n", "", text, count=1)))
@@ -635,7 +636,7 @@ def main():
                     print(f"POZOR: {a['cp']} ({x.get('rok')}): neznámý zápis „{key}“ v příběhu domu (web.json)")
             if x.get("obr") and x["obr"] not in {d["img"] for d in docs_cfg}:
                 print(f"POZOR: {a['cp']} ({x.get('rok')}): obrázek „{x['obr']}“ není v data/dokumenty.json")
-    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md")}
+    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md", "dalsi_pribuzni.md")}
     for d in public_cfg["dalsi_pribehy"]:
         texts[d["soubor"]] = open(os.path.join(extra_dir, d["slug"] + ".md"), encoding="utf-8").read()
     texts["rodiny.md"] = "\n".join(s for secs in rod_secs.values() for s in secs)
