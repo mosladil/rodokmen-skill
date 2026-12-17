@@ -541,10 +541,19 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
 - ANNO (rakouské noviny 1700–1950, i Prager Zeitung, Wiener Zeitung): `python3 -I tools/anno.py '"Johann Nowak"' 1860 1915 [stran] [--snip]`
   – jména **německy** („Johann Nowak“, „Wenzel Dworschak“). Výřez místa: `tools/anno_snap.py <docId> "<dotaz>" pracovni/x.jpg`.
   ALEX a annoshow jsou za Cloudflare – neobcházet.
-- Kramerius NK ČR (české noviny, ročenky, adresáře): `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'`.
-  Hledá jen veřejná díla: text neveřejných stran (autorská ochrana, zhruba díla po roce 1925) server nevydá, vrátí 403
-  a brzda by pak zastavila celý Kramerius na hodiny. `--vse` ukáže i neveřejná, jen jako seznam – uživatel je otevře
-  v ndk.cz se čtenářským účtem nebo v knihovně. Text (`streams/TEXT_OCR`) stahuj jen u výsledků s `public`.
+- Kramerius NK ČR (Národní digitální knihovna – české noviny, ročenky, adresáře, sborníky):
+  `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'` – stránky s úryvky a **licencí**;
+  `kramerius.py tituly '<dotaz>'` (ve kterých titulech je obec či jméno nejčastěji – regionální noviny, adresáře),
+  `kramerius.py stranka <uuid> '<výraz>'` (víc úryvků z jedné stránky, i neveřejné), `kramerius.py snimek <uuid> x.jpg`.
+  **Licence rozhoduje, co se smí:** VOLNÉ – snímek do dat i na web (`vyrez.py`, `ramecek.py`); **DNNT** (díla nedostupná
+  na trhu: české knihy do 2003 a periodika do 2013, jen ze seznamu) – čtenář NK je po přihlášení na ndk.cz
+  („Přihlásit knihovním účtem / eduID“, souhlas s podmínkami zaškrtává uživatel sám) smí **jen číst** v prohlížeči;
+  podmínky NDK zakazují stahovat, ukládat, kopírovat a strojově vytěžovat (hrozí zablokování účtu), proto nástroj
+  snímek DNNT nestáhne a do dat jdou jen přečtená fakta s citací (uuid), bez výřezu; čti jen vybrané strany, ne celé
+  ročníky. TERMINÁL – jen na počítačích v NK (případně žádost o kopii). Postup: úryvky nástrojem → stojí-li strana za to,
+  otevřít `https://ndk.cz/uuid/<uuid>` v prohlížeči → přečíst → zapsat.
+  Hodnotné bývají **adresáře** (Chytilův adresář 1915 – obecní zastupitelstva, hostince, živnosti po obcích; Adresář
+  Republiky československé 1924–1938, Adressbuch des Protektorates 1939) a **okresní noviny** (zprávy z obcí, spolky, dary).
 - Vojenské schematismy: fulltext na archive.org (např. `militrschematis13kriegoog` = 1850).
 - **Vojáci 1. světové války – seznamy ztrát** (ANNO, plný text): `python3 -I tools/anno.py '"Příjmení Jméno"' 1914 1919 3 --snip --ztraty`
   (jen `vll` Verlustliste, `vlv` abecední rejstřík s číslem seznamu, `nvv` Nachrichten über Verwundete; jiné listy
