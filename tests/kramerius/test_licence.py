@@ -84,9 +84,21 @@ stazeno = []
 kramerius.urllib.request.urlopen = lambda *a, **k: stazeno.append(a) or io.BytesIO(b"\xff\xd8JPEG\xff\xd9")
 cil = os.path.join(os.environ["RODOKMEN_PROJEKT"], "s.jpg")
 out, kod = spust(["snimek", "uuid:dnnt", cil])
-check("snimek: DNNT odmítne a nic nestáhne", kod and "nestahuji" in str(kod) and not stazeno and not os.path.exists(cil), kod)
+check("snimek: DNNT zkusí stáhnout (licenci řeší uživatel)", os.path.exists(cil) and stazeno, (out, kod))
+os.remove(cil); stazeno.clear()
+
+
+def odmitne(*a, **k):
+    stazeno.append(a)
+    raise kramerius.urllib.error.HTTPError(a[0], 403, "Forbidden", {}, None)
+
+
+kramerius.urllib.request.urlopen = odmitne
 out, kod = spust(["snimek", "uuid:covid", cil])
-check("snimek: terminál odmítne", kod and "TERMINÁL" in str(kod) and not stazeno, kod)
+check("snimek: server nevydá (403) – odkaz do prohlížeče, nic neuloží",
+      kod and "HTTP 403" in str(kod) and "ndk.cz/uuid/uuid:covid" in str(kod) and not os.path.exists(cil), kod)
+kramerius.urllib.request.urlopen = lambda *a, **k: stazeno.append(a) or io.BytesIO(b"\xff\xd8JPEG\xff\xd9")
+stazeno.clear()
 out, kod = spust(["snimek", "uuid:volna", cil])
 check("snimek: volné dílo stáhne IMG_FULL", os.path.exists(cil) and stazeno and "IMG_FULL" in stazeno[0][0], (out, kod))
 
