@@ -1,8 +1,11 @@
 """Použití: python3 -I slep.py [--znelka <soubor>] <vystup.mp3> <cast1.wav> <cast2.wav> ...
 
 Bez --znelka se použije vestavěná: závěr Menuetu G dur na cembalo, asi 5 vteřin."""
+import os
 import subprocess
 import sys
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # s víc vlákny trvá znělka minuty místo vteřin
 
 import numpy as np
 
