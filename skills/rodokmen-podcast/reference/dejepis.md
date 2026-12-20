@@ -271,7 +271,7 @@ Všechny stránky dejepis.com jsou přečtené jako výtah.
 
 | Rok | Událost | Známost | Co to bylo | Jak se to mohlo dotknout vesnice | Zdroj |
 |---|---|---|---|---|---|
-| 14. 11. 1918 | Masaryk prezidentem | A | Nový stát dostal prvního prezidenta. | ověřit v rešerši | D15, P2 |
+| 14. 11. 1918 | Tomáš Garrigue Masaryk prezidentem | A | Nový stát dostal prvního prezidenta. | ověřit v rešerši | D15, P2 |
 | 1919 | Pozemková reforma | B | Stát zabral velké statky: nad 150 ha zemědělské nebo 250 ha veškeré půdy. | Půdu dostalo asi 600 000 drobných rolníků. | D17 |
 | 1920 | Ústava | B | Republika dostala demokratickou ústavu. | ověřit v rešerši | D17 |
 | 1930–1934 | Hospodářská krize | A | Na vrcholu v roce 1933 bylo bez práce přes 900 tisíc lidí. | Drobní rolníci se zadlužili a přicházely exekuce. | D18, R1, M1, M2, T1 |
@@ -286,7 +286,7 @@ Všechny stránky dejepis.com jsou přečtené jako výtah.
 | 15. 3. 1939 | Okupace, protektorát | A | Německo obsadilo zbytek českých zemí. | Rolníci museli odevzdávat povinné dodávky. Na Benešovsku ustoupily vsi vojenskému cvičišti. | D20, R1, M1, T1 |
 | 17. 11. 1939 | Zavření vysokých škol | A | Nacisté popravili studentské představitele a zavřeli školy. (Počet ověřit.) | ověřit v rešerši | D20, R3 |
 | 1939–1945 | Lístky a totální nasazení | B | Potraviny byly na příděl a mladí museli na práci do říše. | Nasazených bylo až 600 tisíc. | D20 |
-| 27. 5. 1942 | Atentát na Heydricha | A | Parašutisté zaútočili na zastupujícího protektora, 4. června zemřel. | Nacisté vyhladili vesnice Lidice (10. 6.) a Ležáky (24. 6.). | D21, M1, T1 |
+| 27. 5. 1942 | Atentát na Heydricha | A | Parašutisté spáchali atentát na zastupujícího protektora, 4. června zemřel. Čin odboje, vyznění kladné. | Nacisté vyhladili vesnice Lidice (10. 6.) a Ležáky (24. 6.). | D21, M1, T1 |
 | 5. 5. 1945 | Květnové povstání, osvobození | A | Praha povstala, Plzeň osvobodili Američané 6. května. | ověřit v rešerši | D22, T1 |
 
 **Svět:** německý útok na Polsko (1. 9. 1939) [D32, R1, R2]; holocaust [R1, R2, M1, U13]; atomové bomby na Hirošimu a Nagasaki (6. a 9. 8. 1945) [D33, U13].

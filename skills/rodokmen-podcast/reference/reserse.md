@@ -8,7 +8,7 @@ Veď je pro každé období, ve kterém rodina žila. Nejvíc práce patří vrs
    (daně, vojsko, odvody, víra, robota, ceny, obchod, podnebí).
    **Ke každé velké události dohledej i to, co se zdá samozřejmé:** co to bylo, proč vznikla, kdo proti komu, jak probíhala, jak dopadla
    (vzor v `sumar.md`). Hledat jen dopad na kraj nestačí, bez toho ostatního není dopad srozumitelný.
-   Ze světa 4–5 velkých věcí na století, jen k zařazení.
+   Ze světa 4–5 velkých věcí na století, jen k zařazení; v dílu z nich zazní 2–3.
 2. **Dějiny místa** – ves, panství, městečko a kraj: vrchnost, vojska, požáry, hlad, nemoci, úřady, cesty, trhy, kostel, škola,
    řemesla, sousední vsi, německé okolí. Jak místo tehdy vypadalo a co z toho stojí dodnes.
 3. **Život stejného stavu** – jak žil sedlák, chalupník, podruh, řemeslník, voják nebo služka na tomto panství či
@@ -47,6 +47,8 @@ Projdi všechno a zapiš i to, co nic nepřineslo.
   Úložiště: dspace.cuni.cz, is.muni.cz, theses.cz, dspace.tul.cz, dk.upce.cz, dspace.jcu.cz, dspace.zcu.cz,
   theses.upol.cz, vskp.vse.cz, dspace.cvut.cz a další podle kraje. Zkus obec, panství, sousední panství, okres, stav,
   řemeslo, událost i období. Projdi i seznam literatury v nich.
+- **Výchozí bod pro dějiny:** pořad Toulky českou minulostí (Český rozhlas Dvojka, https://dvojka.rozhlas.cz, díl k události
+  najdeš vyhledáním). Jen pro kontext a souvislosti, detailnost obecných dějin v dílu se tím nemění.
 - **Články a knihy:** digitální knihovny časopisů, muzejní a vlastivědné sborníky, Kramerius, Národní digitální knihovna.
 - **Místní zdroje:** kroniky, farní paměti, weby obcí, muzea, spolky, místní badatelé.
 - **Archivy a edice:** urbáře, katastry, berní rula, gruntovní knihy, soudní spisy, vojenské archivy.
@@ -139,7 +141,10 @@ Nebyl to tedy jeho nápad a otázka „proč“ se týká celého panství.
 Shoda roků není příčina. „Otec prodal a týž rok syn koupil“ je fakt, „prodal, aby mu pomohl“ je dovození.
 
 ## Převody na srozumitelné
-Z téže doby a kraje, se zdrojem. Hledej v tomto pořadí:
+**Z téže doby a kraje, se zdrojem.** Ceny se měnily (války, papírové peníze, změny měny): cena krávy z roku 1750 neplatí
+pro rok 1840. Veď v projektu `podcast/CENY.md`: období (asi po deseti letech), cena krávy, obilí a mzdy, měna, kraj, zdroj
+se stranou. Převod smí použít jen cenu z téhož období (nejvýš asi deset let) a pokud možno z kraje; chybí-li, převod vynech
+a mezeru zapiš do CENY.md. Hledej v tomto pořadí:
 1. totéž v téže vsi (roční dávka souseda, cena celého gruntu), 2. dny práce nebo krávy, 3. na jak dlouho to uživilo rodinu
    nebo koně, 4. litry a kila. Dnešní koruny jen výjimečně.
 
@@ -178,7 +183,7 @@ Vznikají, i když má každý údaj zdroj a stranu. Hledej je cíleně:
 9. **Posunutý řádek tabulky.** V ručně psaném seznamu řádky stoupají nebo klesají. Spočítej jména i řádky čísel a ověř součet,
    je-li v prameni uvedený.
 10. **Náznak pořadím.** Dvě pravdivé věty vedle sebe řeknou třetí, která doložená není (osud jiných hned před naším předkem, „až“,
-   „jak už zaznělo“). Dej mezi ně odstup a napiš rovnou, co o předkovi papíry neříkají.
+   „jak už zaznělo“). Dej mezi ně odstup.
 
 ### Citát z rodinné nahrávky
 Strojový přepis zkomolí slova tak, že vypadají věrohodně. Vypiš navržené citáty do `citaty.md` (nahrávka, čas, kdo mluví, přepis,

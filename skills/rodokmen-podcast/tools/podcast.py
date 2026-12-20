@@ -10,6 +10,8 @@ python3 -I podcast.py pomer     <složka dílu>   kolik slov má která vrstva, 
 python3 -I podcast.py mereni    <složka dílu>   změří díl a zapíše ho do podcast/MERENI.csv (viz reference/mereni.md)
 python3 -I podcast.py namluveno <složka dílu> [část…]   zapamatuje texty, ke kterým je hotový zvuk
 python3 -I podcast.py stav      <složka dílu>   co je potřeba znovu namluvit
+python3 -I podcast.py svy       <složka dílu>   neopakuje začátek části, co řekl konec předchozí?
+python3 -I podcast.py pocty     <složka dílu>   věk, „kdo je doma“, „nevíme“, předbíhání a výklad ve víc částech za celý díl
 """
 import csv
 import hashlib
@@ -77,6 +79,13 @@ def sumar(dil):
         chyby.append("oddíl 4: chybí „### Kdo z nás tehdy žil“ s řádkem „- jména pro kontrolu: …“")
     if not re.search(r"^- \*\*Kupní síla", cely, re.M):
         chyby.append("oddíl 7: chybí „- **Kupní síla <roky>:** …“")
+    hl = hlavicka(dil)
+    if hl.get("druh", "").strip() not in ("časový", "podrobný", "vzpomínkový", "o místě"):
+        chyby.append("hlavička: druh má být časový / podrobný / vzpomínkový / o místě")
+    if not re.match(r"desetiletí|měsíce", hl.get("tempo", "").strip()):
+        chyby.append("hlavička: chybí „tempo: desetiletí“ nebo „tempo: měsíce“")
+    if hl.get("druh", "").strip() == "vzpomínkový" and not hl.get("tema", "").strip().startswith("žádné"):
+        chyby.append("hlavička: vzpomínkový díl nemá téma, „tema: žádné“")
     if not (dil / "co_bylo_drive.md").exists():
         chyby.append("chybí co_bylo_drive.md: co zaznělo ve starší verzi a kam to přišlo (krok 5)")
     if chyby:
@@ -112,12 +121,14 @@ def kotvy(dil):
     m = re.search(r"^- jména pro kontrolu: (.+)$", (dil / "sumar.md").read_text(encoding="utf-8"), re.M)
     if not m:
         sys.exit("CHYBA: sumář nemá v oddílu 4 „### Kdo z nás tehdy žil“ s řádkem „- jména pro kontrolu: …“.")
-    rodina, chyby = re.compile(m[1].strip()), []
+    rodina, chyby, hl = re.compile(m[1].strip()), [], hlavicka(dil)
+    o_miste, mesice = hl.get("druh", "").strip() == "o místě", hl.get("tempo", "").startswith("měsíc")
+    hlidat = [("rok", ROK)] + ([] if o_miste else [("někdo z rodiny", rodina)])
     for cast in casti(dil):
         text = cast.read_text(encoding="utf-8")
         zacatek = " ".join(text.split()[:ZACATEK_SLOV])
-        for co, vyraz in (("rok", ROK), ("někdo z rodiny", rodina)):
-            if not vyraz.search(zacatek):
+        for co, vyraz in hlidat:
+            if not vyraz.search(zacatek) and not (mesice and co == "rok"):
                 chyby.append(f"{cast.stem}: na začátku chybí {co}: „{zacatek[:90]}…“")
             mista = [0] + [len(text[:n.start()].split()) for n in vyraz.finditer(text)] + [len(text.split())]
             for a, b in zip(mista, mista[1:]):
@@ -301,14 +312,100 @@ def stav(dil):
             print(f"{wav.stem}: zvuk bez textu (část zrušená nebo přejmenovaná)")
 
 
+def hlavicka(dil):
+    cely = (dil / "sumar.md").read_text(encoding="utf-8")
+    m = re.match(r"---\n(.*?)\n---", cely, re.S)
+    return dict(re.findall(r"^(\w+): *(.*)$", m[1], re.M)) if m else {}
+
+
+def rodina_vyraz(dil):
+    m = re.search(r"^- jména pro kontrolu: (.+)$", (dil / "sumar.md").read_text(encoding="utf-8"), re.M)
+    return re.compile(m[1].strip()) if m else re.compile(r"(?!)")
+
+
+def vety(text):
+    return [v for v in re.split(r"(?<=[.!?“])\s+", text) if v.strip()]
+
+
+def vlastni_jmena(text, rodina):
+    jmena = set()
+    for veta in vety(text):
+        for m in re.finditer(rf"\b[{VELKE}][{MALE}]+", veta.strip(" „\"")):
+            if m.start() > 0 and not rodina.search(m[0]):
+                jmena.add(m[0])
+    return jmena
+
+
+def kmeny(text):
+    return {w[:6] for w in re.findall(rf"\b[{MALE}]{{6,}}\b", text) if w[:6] not in KMENY_BEZNE}
+
+
+KMENY_BEZNE = {"protož", "potom", "kteréh", "takové", "jejich", "nejspí", "všechn", "devate", "sedmná", "osmnác", "šestná",
+               "patnác", "čtrnác", "dvacet", "třicet", "čtyřic", "padesá", "šedesá", "sedmde", "osmdes", "devade", "tisíce"}
+
+
+def svy(dil):
+    rodina, nalezy = rodina_vyraz(dil), 0
+    soubory = casti(dil)
+    for a, b in zip(soubory, soubory[1:]):
+        konec = [o for o in re.split(r"\n\s*\n", a.read_text(encoding="utf-8")) if o.strip()][-1]
+        zacatek = " ".join([o for o in re.split(r"\n\s*\n", b.read_text(encoding="utf-8")) if o.strip()][:2])
+        jmena = vlastni_jmena(konec, rodina) & vlastni_jmena(zacatek, rodina)
+        cisla = {c.lower() for c in CISLO.findall(konec)} & {c.lower() for c in CISLO.findall(zacatek)}
+        slova = kmeny(konec) & kmeny(zacatek)
+        if jmena or len(cisla) > 1 or len(slova) >= 4:
+            nalezy += 1
+            print(f"ŠEV {a.stem} → {b.stem}: jména {sorted(jmena) or '–'}, čísla {sorted(cisla) or '–'}, slova {sorted(slova) or '–'}")
+            print(f"   konec:   …{konec.strip()[-160:]}")
+            print(f"   začátek: {zacatek.strip()[:160]}…")
+    print(f"{nalezy} švů k přečtení." if nalezy else "Žádný šev neopakuje konec předchozí části.")
+
+
+VEK = re.compile(r"\b(?:mu|jí|jim) +(?:je|bylo|bude|byl[oa]?)\b|\b(?:je|bylo|bude) +(?:mu|jí|jim)\b|\bv +\w+i +letech\b"
+                 r"|\b(?!(?:třiceti|sedmi|sto|pěti|deseti)let)\w+let(?:ý|á|é|ého|ém|ou|ému)\b|\bje +\w+(?:cet|náct|desát)\w*\b", re.I)
+DOMA = re.compile(r"\b(?:doma|v chalupě|na chalupě|v domě)\b[^.]{0,60}\b(?:jsou|byl[aiy]?|žil[aiy]?|zůstal[aiy]?|zapsal)\b"
+                  r"|\bzůstal[aiy]? +(?:doma|sama?|sám)\b", re.I)
+NEZNAME = re.compile(r"\bnevíme\b|\bneznáme\b|\bneví se\b|\bnení (?:to )?jist\w*|\bnedochoval\w*|\bnikdo nezapsal|\bnikdy ne(?:řekl|vyprávěl|mluvil|přiznal)\w*"
+                     r"|\bne(?:řekl|vyprávěl)\w* +(?:svým +)?dět", re.I)
+PREDBIHANI = re.compile(r"\bjednou\b[^.]{0,40}\bbud(?:e|ou)\b|\bbud(?:e|ou)\b[^.]{0,40}\bjednou\b|\bpřijd\w*\b[^.]{0,40}\bza\b[^.]{0,30}\blet"
+                        r"|\bza\b[^.]{0,30}\blet\b[^.]{0,30}\bpřijd", re.I)
+
+
+def pocty(dil):
+    hl, rodina = hlavicka(dil), rodina_vyraz(dil)
+    texty = {s.stem: s.read_text(encoding="utf-8") for s in casti(dil)}
+    tempo, druh = hl.get("tempo", "?").strip(), hl.get("druh", "?").strip()
+    meze = {"věk": 3 if tempo.startswith("měsíc") else None, "kdo je doma": 3, "nevíme": 3,
+            "předbíhání": 0 if druh == "o místě" else None}
+    print(f"druh: {druh}, tempo: {tempo}")
+    for nazev, vyraz in (("věk", VEK), ("kdo je doma", DOMA), ("nevíme", NEZNAME), ("předbíhání", PREDBIHANI)):
+        mista = [(c, v) for c, t in texty.items() for v in vety(t) if vyraz.search(v)]
+        mez = meze[nazev]
+        stav = "" if mez is None else (" PŘES MEZ" if len(mista) > mez else " v mezích")
+        print(f"\n{nazev}: {len(mista)}×{'' if mez is None else f' (mez {mez})'}{stav}")
+        for c, v in mista:
+            print(f"  {c}: {v[:120]}")
+    vyskyty = {}
+    for c, t in texty.items():
+        for v in vety(t):
+            for jmeno in vlastni_jmena(v, rodina):
+                vyskyty.setdefault(jmeno, Counter())[c] += 1
+    print("\nVýklad ve víc částech (jméno ve 2+ větách jedné části a znovu v jiné; přečíst, vysvětlit jednou):")
+    for jmeno, castky in sorted(vyskyty.items()):
+        if 2 <= len(castky) <= max(2, len(texty) // 3) and max(castky.values()) >= 2:
+            print(f"  {jmeno}: " + ", ".join(f"{c} {n}×" for c, n in sorted(castky.items())))
+
+
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in ("sumar", "opakovani", "kontrola", "kotvy", "zakazy", "zlozvyky", "pomer", "mereni", "namluveno", "stav"):
+    prikazy = {"sumar": sumar, "opakovani": opakovani, "kontrola": kontrola, "kotvy": kotvy, "zakazy": zakazy, "zlozvyky": zlozvyky,
+               "pomer": pomer, "mereni": mereni, "stav": stav, "svy": svy, "pocty": pocty}
+    if len(sys.argv) < 3 or sys.argv[1] not in (*prikazy, "namluveno"):
         sys.exit(__doc__)
     dil = Path(sys.argv[2])
     if sys.argv[1] == "namluveno":
         namluveno(dil, sys.argv[3:])
     else:
-        {"sumar": sumar, "opakovani": opakovani, "kontrola": kontrola, "kotvy": kotvy, "zakazy": zakazy, "zlozvyky": zlozvyky, "pomer": pomer, "mereni": mereni, "stav": stav}[sys.argv[1]](dil)
+        prikazy[sys.argv[1]](dil)
 
 
 if __name__ == "__main__":

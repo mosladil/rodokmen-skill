@@ -1,5 +1,73 @@
 # Co je nového ve skillu rodokmen-podcast
 
+## 0.3.25 – 18. 12. 2026
+- `namluveni.py` přijme i krátký text (oprava jednoho odstavce), dřív ho hlásil jako chybu.
+
+## 0.3.24 – 18. 12. 2026
+- Uchovává se jen výsledné MP3, nahrávky WAV nepatří do gitu.
+
+## 0.3.23 – 18. 12. 2026
+- `reference/namluveni.md`: Claude namluví celou řadu v AI Studiu sám přes Playwright, bez API klíče.
+- `namluveni.py`: skript pro prohlížeč, kontrola letopočtů a počtů v nahrávce, přesné ověření místa, společné přemluvení chybných částí.
+- `cely_dil.py` ukládá přepis vedle nahrávky, další kontrola ho nedělá znovu.
+
+## 0.3.22 – 18. 12. 2026
+- `slep.py`: znělka se počítá na jednom jádře (vteřiny místo minut na vytíženém počítači).
+- `cely_dil.py usek` (přepis úseku s časy) a `cely_dil.py vystrih` (vyříznutí zopakovaného odstavce v tichu).
+- Pasti AI Studia: špatný datový tok v hlavičce WAV, zopakované odstavce, výchozí mluvčí po načtení stránky.
+
+## 0.3.21 – 18. 12. 2026
+- Namluvení: přímá adresa AI Studia s modelem, mluvčí Algieba a styl Podcast, kontrola nastavení před spuštěním.
+
+## 0.3.20 – 18. 12. 2026
+- `podcast.py pocty` počítá do „nevíme“ i „neznáme“, „není jisté“, „nedochovalo se“ a „nikdo nezapsal“.
+
+## 0.3.19 – 18. 12. 2026
+- Neznámé osobní rozhodnutí se v dílu nekomentuje („proč se přihlásil, nevíme“, „dětem nikdy neřekl“); jde jako otázka pro rodinu do oddílu 10 sumáře. „Nevíme“ jen u dějinné souvislosti, nejvýš 2–3× za díl.
+- Sumář má `tempo` (desetiletí / měsíce). U dílu po měsících se věk říká na začátku a u velkých zlomů, nejvýš 3× za díl.
+- Šev mezi částmi: konec části se neopakuje na začátku další; druhá nahrávka dílu začíná nejvýš dvěma větami. Dějinná událost se v dílu vysvětluje jednou. Domácnost („kdo je doma“) jen při změně.
+- Díl, který stojí hlavně na vzpomínkách, je vždy vzpomínkový (bez tématu); víc pamětníků se doplňuje.
+- Nový druh dílu „o místě“: rodina 2–3× za díl, bez předbíhání („budou tu jednou žít“), `kotvy` u něj nevyžaduje předka v každé části.
+- Ženy a děti jen z látky; „nic doloženého“ je platný řádek sumáře.
+- Nové kontroly `podcast.py svy` (šev mezi částmi) a `podcast.py pocty` (věk, domácnost, „nevíme“, předbíhání, výklad ve víc částech). `sumar` hlídá druh, tempo a téma vzpomínkového dílu.
+
+## 0.3.18 – 16. 12. 2026
+- Nový oddíl pro autora „Řekni to jednou“: každý fakt má v dílu jedno místo, neopakovat ho ani jinými slovy nebo jako důsledek.
+- Zmírněna pravidla, která opakování vynucovala: rok, jméno války a „v tom pluku byl náš člověk“ jen při změně, ne v každé části.
+- Kontrola scénáře: výpis faktů, které v dílu zazní podruhé.
+- Tomáš Garrigue Masaryk vždy i s prostředním jménem (pro hlas „Garik“). „Atentát na Heydricha“, nikdy „útok“, vyznění kladné.
+
+## 0.3.17 – 16. 12. 2026
+- `cely_dil.py rozdel`: čísla se při hledání začátků částí vynechávají (hlas je říká slovy, přepis číslicemi), proto dřív selhávalo dělení nahrávek s letopočtem na začátku části. Dělení teď přepíše celou nahrávku a zarovná ji s textem (spolehlivější a asi dvakrát rychlejší), vypíše vynechaná a navíc řečená místa; nový příkaz `over` jen kontroluje. Model běží na všech jádrech, víc nahrávek v jednom spuštění se samo přiřadí k textům a hlásí se text bez nahrávky nebo namluvený dvakrát.
+- `cely_dil.py text --deleni 01-06,07-13`: texty k namluvení po částech (`cely_dil_cast1.txt` …).
+
+## 0.3.16 – 16. 12. 2026
+- Nový druh dílu: vzpomínkový (`reference/vzpominky.md`). Vyprávěcí, ne věcný: hlavní slovo má pamětník, bez nosného tématu, od nejranějších vzpomínek, tón a příběh zachovat. Rozpor s doklady říct („tak to vyprávěl, podle dokladů možná jinak“), vypravěče neopravovat. Dobová rešerše stejně důkladná. Dějinné hodnocení velmi neutrálně. Před sumářem souhlas uživatele.
+
+ – 15. 12. 2026
+- Obecné věci doby se nedokládají počty případů, doklad jen u neobvyklého.
+- Převod částky srozumitelný na první poslech: raději přibližný a jednoduchý než přesný a dlouhý.
+- Rešerše: Toulky českou minulostí (Český rozhlas Dvojka) jako výchozí bod pro kontext dějin.
+
+## 0.3.14 – 15. 12. 2026
+- Sjednocení: „ukotvit větou“ bez povinného odkazu; na díly téže řady volně, na jiný rod střídmě.
+- Svět: v sumáři 4–5 věcí do zásoby, v dílu 2–3. Kupní síla bez ceny z té doby: srovnat s částkou ze stejného pramene, nebo vynechat.
+- První díl rodu: na začátku se zeptat, jestli nejdřív krátký úvod (rychle), nebo rovnou celý díl. Části 400–700 slov.
+- Rejstřík se zapisuje při sumáři s poznámkou „návrh“. Pravidla do skillu jen se souhlasem uživatele.
+
+## 0.3.13 – 15. 12. 2026
+- O hledání se v dílu nemluví (co jsme nenašli, co pramen neříká), kromě části „Jak jsme předky našli“.
+- Převod vzdálenosti na chůzi střídmě, asi jednou v části; jedno dvě místa jmenovat, výčty vsí obecně.
+- Jedno jméno na jednu věc: druhé jméno hned spojit, podobné události odlišit; kontrola scénáře vypíše jména událostí.
+- Odkaz na jiný podcast střídmě (nejvýš jeden dva za díl), u jiného rodu raději jiný úhel.
+- Závěr dílu: odpověď dvěma třemi větami, bez rekapitulace; hlídá ho i kontrola scénáře.
+- Kupní síla jen cenou z téže doby a kraje: tabulka `podcast/CENY.md` v projektu a kontrola převodů ve scénáři.
+
+## 0.3.12 – 15. 12. 2026
+- Celý díl jedním namluvením: `tools/cely_dil.py text` spojí části s pauzami `<long pause>`, `cely_dil.py rozdel` najde
+  hranice v jedné nahrávce podle odhadu z počtu slov a pauz. Přepisuje jen okna za pauzami, ne celý zvuk; plný přepis
+  jen s `--kontrola`.
+
 ## 0.3.11 – 14. 12. 2026
 - Rešerše: posunutý řádek tabulky a náznak pořadím vět mezi častými chybami; citáty z rodinných nahrávek se ověřují druhým přepisem.
 

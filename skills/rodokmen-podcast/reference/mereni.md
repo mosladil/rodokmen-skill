@@ -82,8 +82,8 @@ k té verzi, kterou posluchač slyšel. Otevřené odpovědi napiš do `RADA.md`
 | `lide` | `bez_rodiny_min`, jestli je u lidí řečeno proč a co je to stálo |
 | `dejiny` | jestli je každá událost vysvětlená podle vzoru v `sumar.md`, ne jen zmíněná |
 
-4. Co zabralo, zapiš do `RADA.md` jako pravidlo řady. **Do skillu patří, až když to vyjde i u druhého rodu.** Do té doby je to
-   vkus jednoho posluchače nebo vlastnost jedné látky.
+4. Co zabralo, zapiš do `RADA.md` jako pravidlo řady. Výslovné pravidlo od uživatele smí do skillu hned. Co plyne jen z měření a známek, až když to vyjde i u druhého
+   rodu, do té doby je to vkus jednoho posluchače nebo vlastnost jedné látky. **Do skillu vždy až se souhlasem uživatele.**
 5. Nový rod začíná s hodnotami nejlépe hodnoceného dílu téhož typu. Po jeho prvním dílu se porovná, jestli platí i tam.
 6. Čísla nejsou cíl. Autor je nedostává jako zadání nad rámec `pro_autora.md`, jinak bude psát pro počítadlo. Z několika dílů
    nejde počítat statistika, jen poznat směr.

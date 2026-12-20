@@ -18,6 +18,7 @@ Pracuje se v kořeni projektu rodokmenu (načti skill `rodokmen` kvůli pravidl�
 | `reference/reserse.md` | kroky 0, 2 a 5 | kde a jak hledat, pomocníci, přenos nálezů do rodokmenu, otázky ke každé události, převody, kola s oponentem |
 | `reference/dejepis.md` | kroky 2, 4 a 5 | osa dějin, podle které se vymezí díly a jejich části; co posluchač zná ze školy |
 | `reference/sumar.md` | krok 5 | co je sumář, druhy tvrzení, osnova |
+| `reference/vzpominky.md` | kroky 4–7 u vzpomínkového dílu | souhlas, co je jinak, sumář a kontrola dílu podle pamětí |
 | `reference/pro_autora.md` | kroky 4, 5 a 6 | jak se má vyprávět, délka částí, odevzdání |
 
 ## Zásady
@@ -56,8 +57,11 @@ Pracuje se v kořeni projektu rodokmenu (načti skill `rodokmen` kvůli pravidl�
    - **Ukotvení jednou větou** patří do každého dílu, kde věc zazní: „našli jsme je v gruntovních knihách, to jsou knihy
      o tom, kdo který dům držel“. Bez něj se posluchač ztratí. To není opakování.
    - **Podrobný výklad** (jaké druhy těch knih byly, kdo je psal, co se v nich najde a co ne) je jen v jednom dílu. Jinde
-     stačí ukotvení a odkaz: „Podrobně jsme o tom mluvili v podcastu o Bartošových.“
+     stačí ukotvení. U jiného rodu se věc řekne z jiného úhlu (jak dolehla na tuhle ves, jiný doklad). Odkaz na jiný
+     podcast jiného rodu střídmě: nejvýš jeden dva za díl, jen kde posluchači opravdu pomůže, a nikdy místo ukotvení.
+     Na díly téže řady se smí odkazovat volně, hlavně jako most na konci dílu.
    - **Vysvětlení velké události** (4–6 vět, zásada 2) je ukotvení, ne podrobný výklad. Zazní v každém dílu, kterého se týká, i když už bylo jinde.
+     Uvnitř jednoho dílu jen jednou, dál se událost jen jmenuje.
    - Co je kde vyložené, vede `podcast/REJSTRIK.md`. Týká se to pramenů, robotních pravidel, měr, stavů na vsi i dějinných událostí.
 9. **Ohled na lidi.** Žijící osoby a jejich soukromí vynech. Bolestné věci zemřelých (nemanželské dítě, rozvod, trest, nemoc)
    řekni věcně, bez hodnocení, a jen když s tím uživatel souhlasí.
@@ -71,8 +75,7 @@ Pracuje se v kořeni projektu rodokmenu (načti skill `rodokmen` kvůli pravidl�
 | `podcast/<rod>/reserse/` | paměť rešerše, obsah složky popisuje `reserse.md` |
 | `podcast/<rod>/<díl>/sumar.md` | sumář dílu |
 | `podcast/<rod>/<díl>/scenar/` | scénář po částech a `poznamky.md` od autora |
-| `podcast/<rod>/<díl>/kontrola.md` | nálezy z kontroly scénáře |
-| `podcast/<rod>/<díl>/zvuk/` | namluvené části |
+| `podcast/<rod>/<díl>/zvuk/` | namluvené části (WAV); pracovní, není v gitu |
 | `podcast/<rod>/<díl>/hodnoceni.txt`, `vrstvy.txt` | první poslech, známky posluchačů, značky vrstev |
 | `podcast/<rod>/<díl>/kontrola.md`, `dotaznik.md` | nálezy a zadání oprav, otázky pro posluchače |
 | `podcast/<rod>/NAVAZAT.md` | stav práce, další kroky a kde co je. Přepiš ho po každém kroku a před koncem práce, ať jde navázat po pádu |
@@ -129,6 +132,14 @@ téma, co se v rodině změnilo, nejsilnější příběhy, slabá místa, délk
 - **Podrobné díly** zůstanou u jedné věci a jdou do hloubky: voják a jeho cesta válkou (výcvik, fronta, bitvy, zajetí, místa,
   návrat), emigrace, dětství podle vzpomínek, jedno místo. Mají vlastní rešerši a sumář stejně důkladné jako časový díl.
   Časový díl z nich řekne jen to hlavní a odkáže na ně.
+- **Vzpomínkové díly** stojí na pamětech, deníku nebo nahrávkách a jsou vyprávěcí, ne věcné: hlavní slovo mají
+  pamětníci, téma ani otázku nemají. Díl, jehož látku nesou hlavně vzpomínky, je vzpomínkový vždy. Před sumářem se zeptej
+  na souhlas a postupuj podle `reference/vzpominky.md`.
+- **Díly o místě** vyprávějí kraj ve staletích, kdy v něm rodina ještě nežila nebo není hlavní. Rodina v nich zazní
+  dvakrát třikrát (začátek, první opravdový výskyt, konec) a nepředbíhá se.
+
+Každý díl má v sumáři **tempo**: `desetiletí` (skáče po letech a mezi lidmi) nebo `měsíce` (jeden člověk po měsících, vzpomínky).
+Podle tempa autor říká věk (`pro_autora.md`).
 
 **Téma** patří dílu, ne celé řadě. Je to věcná otázka na dobu, například „jak těžké bylo tehdy získat dům a jak si
 s tím poradila naše rodina“. Vychází z doložených událostí a v dalším díle může být jiné.
@@ -143,7 +154,7 @@ Posluchač se z ní dozví:
 
 **Výklad o archivech samých** (druhy knih, kdo a proč je psal, jak se v nich hledá) zazní podrobně jen u prvního rodu, který
 se dělá, asi 4–6 minut. U dalších rodů ta část zůstává, ale kratší, 2–3 minuty: kde jsme našli právě tyhle předky, proč
-starší nenajdeme a co je u nich jiné. Každý pramen se jen ukotví jednou větou a na podrobnosti se odkáže.
+starší nenajdeme a co je u nich jiné. Každý pramen se jen ukotví jednou větou.
 
 ## Krok 5 – Sumář
 **Nic nesmí zmizet potichu.** Existuje-li starší verze dílu (scénář, sumář, nahrávka, i z jiného členění řady), projdi ji větu po větě
@@ -153,12 +164,13 @@ před každým dalším přepsáním: porovnej nový text s posledním, který u
 
 Jeden díl = jeden sumář. `python3 -I PODCAST_DIR/tools/podcast.py sumar podcast/<rod>/<díl>` ověří, že každé období má Čechy,
 místo, život lidí, ženy a děti, dopad na člověka a rodinu, a že první díl má oddíl „Jak jsme předky našli“; dokud hlásí chybu, sumář nejde dál. Pak projde koly s oponentem. Nakonec projdi `podcast/REJSTRIK.md` (není-li, založ ho z hotových dílů všech rodů)
-a vyplň oddíl 9: u každé věci, která v dílu zazní, buď „vyložit podrobně tady“, nebo „ukotvit větou a odkázat na díl …“.
-Co se vykládá podrobně tady, zapiš do rejstříku hned, ať to další díl nepřevezme.
+a vyplň oddíl 9: u každé věci, která v dílu zazní, buď „vyložit podrobně tady“, nebo „jen ukotvit větou“.
+Co se vykládá podrobně tady, zapiš do rejstříku hned s poznámkou „návrh“, ať to další díl nepřevezme. Po schválení dílu poznámku smaž.
 
 ## Krok 6 – Scénář
-**U prvního dílu rodu nech napsat nejdřív jen první část** a dej ji uživateli přečíst. Teprve podle jeho odpovědi se píše zbytek. Celý díl
-napsaný naslepo se přepisuje celý.
+**U prvního dílu rodu se zeptej, jak chce uživatel začít.** Doporuč to hlavně tomu, kdo skill zkouší poprvé:
+- **Nejdřív jen krátký úvod** (první část dílu): je brzy hotový a uživatel podle něj řekne, jestli mu tón a výklad sedí.
+- **Rovnou celý díl:** delší, potřebuje celou rešerši toho dílu.
 
 Zeptej se, kdo ho napíše, a doporuč podle toho, co je k dispozici:
 - **Jiný model mimo Claude Code.** Uživatel mu dá jediný soubor `sumar.md`. Řekni mu, jak má výsledek vypadat a kam ho uložit.
@@ -177,6 +189,8 @@ Zeptej se, kdo ho napíše, a doporuč podle toho, co je k dispozici:
    dopadlo, co to udělalo s krajem.** Chybí-li odpověď, doplň ji. Agent ani ty to sami nepoznáte, dějiny znáte; proto po jedné a písemně do `kontrola.md`.
    U prvního dílu: ví posluchač, jak jsme nejstaršího předka našli, z jakých pramenů a proč starší nejspíš nebude?
    Dál: je dovozené poznat od doloženého? Je pořád jasné, o kom je řeč, kde a kdy?
+   **Jména:** vypiš všechny pojmenované události a pojmy s každým jménem, které pro ně v dílu padne. Dvě jména téže věci musí být
+   v textu spojená, dvě podobné události odlišené, nový pojem představený při prvním výskytu.
    **Orientační body:** `podcast.py kotvy podcast/<rod>/<díl>` najde části, které nezačínají rokem a někým z rodiny, a úseky, kde
    to dlouho nezaznělo. Pak projdi každý přechod na jiné téma a každou velkou událost sám: ví posluchač, který je rok a kdo z našich tehdy žil?
    Nezůstalo „a proč?“ bez odpovědi? Nepřipisuje lidem pocity nebo jednu společnou
@@ -184,14 +198,25 @@ Zeptej se, kdo ho napíše, a doporuč podle toho, co je k dispozici:
 3. **Opakování.** `python3 -I PODCAST_DIR/tools/podcast.py opakovani podcast/<rod>/<díl>` vypíše místa, kde se mluví o věcech
    podrobně vyložených jinde. Ta místa přečti vedle dílu, na který rejstřík ukazuje, a rozhodni:
    - jedna dvě věty, aby posluchač věděl, o čem je řeč → nechat; když chybí, doplnit,
-   - druhy, postupy, výjimky a historie, které už jinde zazněly, i jinými slovy → zkrátit na ukotvení a odkaz,
+   - druhy, postupy, výjimky a historie, které už jinde zazněly, i jinými slovy → zkrátit na ukotvení,
    - nový případ z téhle rodiny → nechat, ale bez opakovaného výkladu kolem.
    Porovnej i úvody prvních dílů všech rodů.
+   **Opakování uvnitř dílu:** přečti díl vcelku, ne po částech, a do `kontrola.md` vypiš každý fakt, který zazní podruhé (místo, věk, pluk,
+   svědek, kdo je doma, co rodina ví nebo neví, uniforma, kdo rozhodoval), i jinými slovy nebo jako důsledek. Nech jen výskyt, kde fakt
+   působí nejvíc. Druhý smí zůstat, jen když přidá něco nového. Nejvíc se opakuje na začátcích a koncích částí a tam,
+   kde děj stojí několik částí na jednom místě.
+   `podcast.py svy podcast/<rod>/<díl>` porovná konec každé části se začátkem další a hlásí společná jména, čísla a slova.
+   `podcast.py pocty podcast/<rod>/<díl>` spočítá věk, „kdo je doma“, „nevíme“ a předbíhání („budou jednou“) za celý díl
+   a mezi částmi vypíše jména, která mají výklad ve víc částech. Co přes mez, přečti a nech jen výskyt, který nese děj.
 4. `python3 -I PODCAST_DIR/tools/podcast.py kontrola podcast/<rod>/<díl>` ukáže délku částí a hustotu jmen a letopočtů.
    Jsou to ukazatele, ne zákazy.
+   **Závěr:** odpověď na otázku dílu má dvě tři věty a jednu myšlenku. Výčet „zaprvé, zadruhé“, znovu vyjmenované osoby,
+   data a víra z posledních minut nebo „nevíme“ = nález.
+   **Ceny:** u každého převodu (krávy, mzda, obilí) zkontroluj proti `podcast/CENY.md` rok a místo použité ceny. Cena
+   z jiného desetiletí nebo vzdáleného kraje = nález. Částky z různých let se nesrovnávají napřímo bez věty o změně cen.
    **Jazykové zlozvyky:** `podcast.py zlozvyky podcast/<rod>/<díl>` vypíše vycpávková slova, opakované obraty, stejné začátky vět
    věty, kde je válka nebo povstání bez jména nebo odkaz na rok bez letopočtu, a části, kde zní částka bez kupní síly.
-   Jméno, rok i kupní sílu doplň, pokud nezazněly těsně před tím.
+   Jméno, rok i kupní sílu (jen cenou z téže doby) doplň, pokud v části ještě nezazněly. Běží-li děj dál ve stejném roce a za stejné války, nech to být.
    Přidej, co jmenoval první poslech. Každý výskyt přečti ve větě: vysvětlivku jednou řekni dvojtečkou, jednou „to je“, jindy
    ji škrtni. Nenahrazuj jedno oblíbené slovo druhým a nech, co se opakuje schválně (jméno, refrén, připomenutí místa).
    Po opravě spusť příkaz znovu, nový zlozvyk často vznikne při odstraňování starého.
@@ -211,20 +236,49 @@ Zeptej se, kdo ho napíše, a doporuč podle toho, co je k dispozici:
    Zakaž jen to, co řekl: „tady to nedává smysl“ neznamená pryč z celého dílu.
    `podcast.py zakazy podcast/<rod>/<díl>` musí projít před každým odevzdáním.
 9. Nálezy s návrhem oprav zapiš do `kontrola.md`. Opraví je autor, drobnosti ty. **Po každé opravě porovnej změněné věty se sumářem
-   znovu.** Při žádosti o víc obrazu si autor rád přimyslí drobnost, a škrtáním výhrad vznikají falešné jistoty. Pak doplň `podcast/REJSTRIK.md`.
+   znovu.** Při žádosti o víc obrazu si autor rád přimyslí drobnost, a škrtáním výhrad vznikají falešné jistoty. Pak v `podcast/REJSTRIK.md` doplň, co přibylo, a po schválení dílu smaž u jeho řádků „návrh“.
 
 ## Krok 8 – Zvuk
+**Uchovává se jen výsledné MP3.** WAV (nahrávky i části `zvuk/`) nikdy do gitu: jedno namluvení řady má gigabajty a z historie se pak těžko
+odstraňuje. Před prvním zvukem ověř, že `.gitignore` projektu má řádky `*.wav`, `!animace/**/*.wav` a `!podcast/znelka.wav`
+(starší projekty je nemají, doplň je; zvuk k animacím a vlastní znělka v gitu zůstávají). Na disku WAV nech,
+dokud se díl může opravovat; až ho uživatel schválí, nabídni jejich smazání.
+
 Uživatel části namluví v převodníku textu na řeč a stáhne nahrávky kamkoli.
 
-**Doporučení: Google AI Studio**, zdarma v prohlížeči po přihlášení účtem Google, https://aistudio.google.com/generate-speech.
-Osvědčil se model `gemini-3.8-flash-tts` s hlasem **Algieba** (jeden mluvčí, prosinec 2026). Části se vkládají ručně a stahují
+**Doporučení: Google AI Studio**, zdarma v prohlížeči po přihlášení účtem Google. Přímá adresa s modelem:
+https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts. Osvědčil se mluvčí **Algieba** (jeden mluvčí) a Style
+**Podcast** (prosinec 2026). Model, mluvčího i styl zkontroluj na stránce před každým spuštěním, jiný styl mění přednes.
+**Máš-li Playwright, namluv celou řadu sám podle `reference/namluveni.md`**; uživatel se jen přihlásí. Jinak uživatel části vkládá ručně a stahuje
 jako WAV. Přes API klíč je totéž placené. Modely, hlasy i limity se mění: před prací ověř, co je právě k dispozici, a nech
 uživatele poslechnout minutu na zkoušku. Celý rod nechej jedním hlasem i modelem, jinak je přechod mezi částmi slyšet.
 
 První část nechej namluvit zkusmo, hned jak je zkontrolovaná. Ukáže tón, tempo a jména, která hlas komolí, dřív než je hotový celek.
 
+**Celý díl najednou** je pro uživatele bez API klíče nejméně klikání. `python3 -I PODCAST_DIR/tools/cely_dil.py text podcast/<rod>/<díl>`
+spojí části do `<díl>/cely_dil.txt` a mezi ně dá pauzu `<long pause>` (značka modelu 3.8; starší modely 3.x mají `[long pause]`,
+ověř v dokumentaci). Dvě značky hned za sebou nedávej. Uživatel vloží celý soubor naráz a stáhne jeden WAV.
+Díl o víc částech poslechu: `… text podcast/<rod>/<díl> --deleni 01-06,07-13` udělá `cely_dil_cast1.txt`, `cely_dil_cast2.txt` …,
+každý se namluví zvlášť.
+
+**Pozor při práci v prohlížeči:** po načtení stránky má AI Studio jiného mluvčího a žádný styl. Nastav je a stránku mezi díly
+neobnovuj, jen vyměň text. Po chybě (kvóta) zůstává ke stažení předchozí nahrávka, proto ověř, že se změnila její délka.
+
 ### Slepení dílu
 Má to být rychlé, celý přepis nedělej. Zeptej se jen, kam uživatel nahrávky stáhl; na jménech souborů a pořadí nezáleží.
+0. **Je-li celý díl v jedné nahrávce:** `python PODCAST_DIR/tools/cely_dil.py rozdel podcast/<rod>/<díl> <model> <nahrávka.wav>…`
+   přepíše celou nahrávku (asi desetinu její délky), zarovná ji s textem a řeže v pauze před první větou každé části.
+   Části uloží do `zvuk/` v původní kvalitě a vypíše místa, kde hlas něco vynechal, přidal nebo řekl jinak (ta ať uživatel
+   poslechne). Víc nahrávek (`cely_dil_cast1.txt` …) dej najednou: každou přiřadí podle začátku k jejímu textu a ohlásí text
+   bez nahrávky nebo namluvený dvakrát. Čísla se při porovnání vynechávají: hlas je říká slovy, přepis číslicemi, a části
+   skoro vždy začínají letopočtem; kvůli tomu dřívější hledání začátků selhávalo. Krátký přepis občas „vymyslí“ text
+   (titulky, opakované slovo), proto rozhoduje zarovnání celku. `over` jen zkontroluje, nic neřeže.
+   Pak pokračuj krokem 2.
+   **Hlas občas zopakuje celý odstavec.** Kontrola to ukáže jako „NAVÍC“ a o kus dál „VYNECHÁNO“, i když nic nechybí. Přečti
+   obě místa (`cely_dil.py usek <model> <nahrávka> <od> <do>`), druhé znění vyřízni (`cely_dil.py vystrih <nahrávka> <nová> <od> <do>`),
+   šev znovu přečti a teprve pak rozděluj. Přemlouvat není potřeba. Opravdu vynechaný text se přemluvit musí.
+   **WAV z AI Studia má v hlavičce dvojnásobný datový tok.** `ffmpeg -ss` před `-i` proto skočí na špatné místo. Dávej `-ss` až za `-i`,
+   nebo použij nástroje výše; celé čtení souboru a řezání tím netrpí.
 1. `python PODCAST_DIR/tools/nahravky.py podcast/<rod>/<díl> <model> <nahrávky…>` přepíše prvních a posledních deset vteřin každé nahrávky,
    pozná podle nich část, vynechá stejné soubory a uloží je jako `zvuk/<název části>.wav`. Když něco chybí, nesedí nebo je
    část namluvená dvakrát různě, neuloží nic a vypíše proč. Přepisy přelétni očima: utržený konec řekni uživateli.
@@ -234,7 +288,8 @@ Má to být rychlé, celý přepis nedělej. Zeptej se jen, kam uživatel nahrá
 3. `python3 -I PODCAST_DIR/tools/slep.py podcast/<rod>/<díl>/<název>.mp3 podcast/<rod>/<díl>/zvuk/*.wav` spojí části v pořadí čísel, na začátek a mezi ně
    dá znělku podle `podcast/ZNELKA.md` a vypíše časy kapitol. Vlastní znělku přidej jako `--znelka podcast/znelka.wav` hned za
    `slep.py`, hlasitost se srovná sama. Potřebuje `ffmpeg` a `numpy`.
-4. Ověř, že délka odpovídá součtu částí, a pošli uživateli cestu k souboru a časy kapitol.
+4. Zkontroluj čísla: `python PODCAST_DIR/tools/namluveni.py cisla <text.txt> <model> <nahrávka>` (hlas plete letopočty, postup v `reference/namluveni.md`).
+   Ověř, že délka odpovídá součtu částí, a pošli uživateli cestu k souboru a časy kapitol.
 
 **Po poslechu každého dílu** polož uživateli otázky z `reference/mereni.md`, zapiš známky a znovu spusť `podcast.py mereni`.
 Než začneš další díl nebo další rod, přečti `podcast/MERENI.csv` a podle `mereni.md` rozhodni, které nejvýš dvě věci změnit.
@@ -242,5 +297,7 @@ Než začneš další díl nebo další rod, přečti `podcast/MERENI.csv` a pod
 ## Krok 9 – Aktualizace
 Spouštěč: nový údaj v rodokmenu, naskenovaná kniha, připomínka posluchače.
 1. Nový zdroj → výpisek → list předka a časová osa → sumář. Nové údaje projdou oponentem. Zvedni verzi sumáře a vyplň oddíl Změny.
+   Změnila-li se pravidla skillu, přenes změněné odstavce z `pro_autora.md` do oddílu 1 sumáře na jejich místo. Celý oddíl
+   nepřepisuj: pokyny bývají upravené pro díl (slova k vysvětlení, měna, hlavní postava).
 2. Autor dostane nový sumář a dosavadní scénář a přepíše jen dotčené části.
 3. `podcast.py stav podcast/<rod>/<díl>` ukáže, co je potřeba znovu namluvit. Ostatní zvuk zůstává.
