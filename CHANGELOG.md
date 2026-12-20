@@ -6,6 +6,24 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.12 – 20. 12. 2026
+
+**Opravy**
+- **Bezpečnost:** šablona webu drží Vite ve verzi 8.3.7 a vyšší (PR originálu #296). Starší Vite 8.3.0–8.3.6 má kritickou
+  zranitelnost CVE-2026-140097: vývojový server dostupný ze sítě dovolí spustit cizí kód. Po aktualizaci projektu
+  spusť ve `web/` `npm install`.
+
+**Nové** (miloslavPansky)
+- `tools/davka_zapisu.py pracovni/davka.json`: víc nálezů najednou (svazek, snímek, výřez, záznam, přepis, rámeček,
+  odkaz z osoby), `--zkouska` jen vypíše příkazy; `vyrez.py --pripoj` pro zápis přes dvě stránky.
+- `portafontium.py scitani-rada <archiv> <obec> <čp>`: týž dům ve všech sčítáních 1869–1921.
+- `kramerius.py`: u každého výsledku licence (VOLNÉ / DNNT / TERMINÁL) a úryvky i z neveřejných děl; nové příkazy
+  `tituly`, `stranka`, `licence`, `snimek` (stáhne jen volná díla). Nahrazuje omezení „jen veřejná díla“ z #168.
+- Volitelný `data/dalsi_pribuzni.md` (vedlejší větve rodu) se exportuje do `web/src/generated/`.
+
+**Podcast**
+- Skill rodokmen-podcast 0.3.25 (ochaloup): namluvení v AI Studiu, kontrola čísel a slov „nevíme“, přepis úseku.
+
 ## 0.12.3+mos.11 – 15. 12. 2026
 
 Rozšíření webu z forku arcao/rodokmen-skill, upravená pro tento fork.
