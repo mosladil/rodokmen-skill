@@ -1,10 +1,17 @@
 # pracovní soubory a stažené stránky (nejdou na web ani do historie)
-pracovni/
+pracovni
 __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
 *.tar.gz
+# nahrávky WAV jen pracovně na disku, do gitu patří hotové MP3; výjimka: zvuk k animacím a vlastní znělka
+*.wav
+!animace/**/*.wav
+!podcast/znelka.wav
+# tištěná kniha – PDF jmenuje žijící příbuzné, podklady se dají stáhnout znovu
+kniha/vystup/
+kniha/podklady/
 # web – závislosti, build a vše, co generuje `npm run data`
 web/node_modules/
 web/dist/
