@@ -8,18 +8,17 @@ Použití (z kořene projektu; brzdu tools/slusne.py si nástroj načte sám):
   kramerius.py stranka <uuid stránky> '<výraz>' -> víc úryvků z jedné stránky (i neveřejné); výraz = slovo, OR výrazů
   kramerius.py tituly '<dotaz Solr>' [n]        -> ve kterých titulech (novinách, adresářích…) je nejvíc stránek s nálezem
   kramerius.py licence <uuid>                    -> licence stránky a odkaz ke čtení na ndk.cz
-  kramerius.py snimek <uuid> <vystup.jpg>        -> stáhne obrázek stránky – JEN volné dílo (jinak odmítne)
+  kramerius.py snimek <uuid> <vystup.jpg>        -> stáhne obrázek stránky (u neveřejného díla jen, když ho server vydá)
 
-Licence (pole dostupnost a dnnt-labels):
-  VOLNÉ    = veřejné dílo: snímek smí do dat i na web (výřez, rámeček).
-  DNNT     = dílo nedostupné na trhu (štítek dnnto/dnntt): čtenář NK ho po přihlášení na ndk.cz („Přihlásit knihovním
-             účtem / eduID“) smí jen ČÍST v prohlížeči. Podmínky NDK zakazují stahovat, ukládat, kopírovat a strojově
-             vytěžovat (hrozí zablokování účtu) – nástroj proto snímek nestáhne; do dat jen přečtená fakta s citací.
-  TERMINÁL = jen na počítačích v Národní knihovně (štítek covid platil jen v době pandemie); případně žádost o kopii.
+Licence (pole dostupnost a dnnt-labels) – jen informace u výsledku, použití snímku řeší uživatel:
+  VOLNÉ    = veřejné dílo, server snímek vydá každému.
+  DNNT     = dílo nedostupné na trhu (štítek dnnto/dnntt): server snímek bez přihlášení nevydá (403); čtenář NK
+             ho otevře po přihlášení na ndk.cz („Přihlásit knihovním účtem / eduID“) – podmínky NDK viz ndk.cz.
+  TERMINÁL = jen na počítačích v Národní knihovně; případně žádost o kopii.
 Úryvky z vyhledávání (krátké okno kolem slova) vrací Kramerius u všech licencí i bez přihlášení.
 Dotazy se ukládají do mezipaměti pracovni/kramerius/ (opakovaný dotaz bez sítě); brzda 1 dotaz za 2 s.
 """
-import hashlib, json, os, re, sys, urllib.parse, urllib.request
+import hashlib, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import slusne  # noqa: E402,F401 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
@@ -129,10 +128,15 @@ def main(a):
         pid, vystup = a[1], a[2]
         lic = licence(stranka_info(pid))
         if lic != "VOLNÉ":
-            sys.exit("Stránka je %s – snímek nestahuji. DNNT jen číst v prohlížeči po přihlášení čtenáře NK "
-                     "(podmínky NDK zakazují stahovat a ukládat), terminál jen v NK: %s%s" % (lic, CTENI, pid))
-        data = urllib.request.urlopen(SERVER + "/search/img?" + urllib.parse.urlencode(
-            {"pid": pid, "stream": "IMG_FULL"}), timeout=120).read()
+            print("Stránka je %s – licenci a použití snímku řeší uživatel; zkouším stáhnout." % lic, file=sys.stderr)
+        try:
+            data = urllib.request.urlopen(SERVER + "/search/img?" + urllib.parse.urlencode(
+                {"pid": pid, "stream": "IMG_FULL"}), timeout=120).read()
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):   # brzda slusne.py 403 u neveřejného díla nepočítá jako blokaci
+                sys.exit("Server snímek bez přihlášení nevydal (HTTP %d). Otevři stránku v prohlížeči "
+                         "(přihlášený čtenář NK): %s%s" % (e.code, CTENI, pid))
+            raise
         with open(vystup, "wb") as f:
             f.write(data)
         print("uloženo:", vystup, len(data), "B")
