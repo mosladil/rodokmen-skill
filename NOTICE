@@ -9,3 +9,16 @@ Ten část z nich přebírá z genealogy-research
   Copyright (c) 2026 Stas Kulesh – MIT License.
 Český překlad je zčásti z Rodokmen Matrika 1.1.0
   https://github.com/lunashirley/rodokmen-matrika – MIT License.
+
+Tištěná kniha (tools/kniha.py, kniha_podklady.py, sazba.py, stara_mapa.py, reference/kniha.md) je převzatá
+z lunashirley/rodokmen-matrika 1.2.0 (https://github.com/lunashirley/rodokmen-matrika, MIT); základ kniha.py napsal
+borisbosiak ve forku rodokmen v2 (https://github.com/borisbosiak/rodokmen-skill, MIT).
+Mapové podklady tištěné knihy (tools/kniha_podklady.py, ukázka v skills/rodokmen/template/ukazka_kniha/):
+  II. vojenské mapování (1836–1852), CENIA, https://gis.cenia.cz;
+  reliéf z Mapzen/AWS Terrain Tiles (https://registry.opendata.aws/terrain-tiles/, zdroje dat SRTM, Copernicus a další);
+  řeky a města © OpenStreetMap contributors, Open Database License (ODbL), https://www.openstreetmap.org/copyright.
+Písma tištěné knihy Newsreader a Hanken Grotesk: SIL Open Font License 1.1, licence ve skills/rodokmen/template/kniha/pisma/.
+Statické řezy (Light, Regular, Medium, SemiBold, Italic) jsou vyrobené z variabilních písem nástrojem fontTools
+(varLib.instancer); písma nemají vyhrazený název (Reserved Font Name), licence se nemění.
+
+Skill rodokmen-animace (skills/rodokmen-animace/) je z ochaloup/rodokmen-skill (Ondra Chaloupka, MIT).

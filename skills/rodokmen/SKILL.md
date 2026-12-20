@@ -285,6 +285,14 @@ Podrobně `reference/web.md`. Ve zkratce:
 4. Před zveřejněním projdi s uživatelem `reference/soukromi.md` (co na webu bude, žijící lidé, hlášky `CITLIVÉ`
    z `kontrola.py`; schválené zapiš do `web.json` → `citlive_schvaleno`).
 
+## Tištěná kniha (volitelné)
+Když uživatel chce knihu k tisku (dárek, sraz rodiny, babička bez internetu): `python3 -I tools/kniha.py init`,
+doplň `kniha/varianty.json` (jméno, 2. pád, název, věnování) a spusť `python3 -I tools/kniha.py <varianta>`.
+Kniha vypráví (rody, příběhy, vzpomínky), rodinné listy jsou až vzadu a končí kapitolou „Teď je řada na tobě“
+s otázkami pro rodinu podle předků čtenáře a prázdnými stránkami na jeho příběh. Životopisy píšou pomocníci podle
+pravidel v `reference/kniha.md`: jistota patří do věty, nic, co není v `osoby.py`. PDF obsahuje žijící příbuzné:
+mimo git, nikdy nezveřejňovat. Na macOS v Claude Code spusť krok s PDF mimo sandbox. Podrobně `reference/kniha.md`.
+
 ## Fáze 5 – Zveřejnění (volitelné, jen se souhlasem)
 Výchozí je **Cloudflare** (zdarma, bez limitu nasazení): `npx -y wrangler@4 login`, název adresy do `web.json`
 (`cloudflare.nazev`) a `npm run nasadit-cloudflare` – postup v `reference/web.md`. Kdo už má web na Netlify, pokračuje
@@ -334,6 +342,7 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `soal_zoomify.py` | snímek SOA Litoměřice (knihu najdi v prohlížeči); ZA Opava jen v prohlížeči (`portaly.md`) |
 | `zayt.py` | židovské a kontrolní matriky a familiantské knihy (zayt.org): hledání knih, snímek, přehled jmen |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko, Bavorsko, Polsko…) |
+| `kniha.py`, `sazba.py`, `kniha_podklady.py`, `stara_mapa.py` | tištěná rodinná kniha (PDF A4); česká typografie pro tisk; staré mapy obcí, reliéf a řeky pro knihu (`kniha.md`) |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské, `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české noviny a adresáře; licence VOLNÉ / DNNT / TERMINÁL jen pro informaci, použití řeší uživatel) |
 | `mapa_knihy.py` | mapa knihy po vsích a montáž sloupce jmen (`matriky.md`) |
 | `folio.py` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |

@@ -6,6 +6,24 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3+mos.13 – 20. 12. 2026
+
+**Nové**
+- **Tištěná rodinná kniha** (z lunashirley/rodokmen-matrika 1.2.0, základ borisbosiak): `tools/kniha.py init`, pak
+  `tools/kniha.py <varianta>` → PDF A4 pro kroužkovou vazbu. Části Tvoji nejbližší, Rody (stará mapa obce, dům, příběh,
+  zápis z matriky), Kraj a doba (mapa s reliéfem, časová osa), Teď je řada na tobě (otázky pro rodinu); rodinné listy,
+  rejstřík a prameny. Česká typografie (`sazba.py`), mapové podklady (`kniha_podklady.py`, `stara_mapa.py`), písma
+  Newsreader a Hanken Grotesk (OFL). PDF tiskne Chrome, Chromium nebo Edge; s PyMuPDF (`pip install pymupdf`) se
+  z textové vrstvy odstraní pomocné značky. Návod `reference/kniha.md`. Výstupy jsou mimo git (obsahují žijící).
+- Ukázková rodina má podklady pro knihu (příběhy rodů, vzpomínky, domy, časová osa, kontext, mapy).
+- Skill **rodokmen-animace** 0.3.1 (ochaloup): krátký kreslený film k dílu podcastu pro děti.
+
+**Změny**
+- `kramerius.py`: licence je u výsledku jen pro informaci, použití řeší uživatel. `snimek` zkusí stáhnout i neveřejné
+  dílo; když ho server nevydá (403), dá odkaz do prohlížeče. Brzda `slusne.py` se nemění (403 u díla v Krameriu
+  nebere jako blokaci).
+- Šablona `.gitignore`: WAV jen pracovně (kromě animací a znělky), výstupy knihy mimo git; `pracovni` může být odkaz.
+
 ## 0.12.3+mos.12 – 20. 12. 2026
 
 **Opravy**

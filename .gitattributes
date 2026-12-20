@@ -9,3 +9,6 @@
 *.jpg  binary
 *.png  binary
 *.pdf  binary
+*.ttf  binary
+*.wav  binary
+*.webp binary
