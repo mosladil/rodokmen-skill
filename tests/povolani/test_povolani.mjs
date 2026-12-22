@@ -121,6 +121,32 @@ ma('„faber lignarius“ není mezi kováři', !skup(kam, 'faber lignarius').in
   ma('vlastniText: fakt o narození je prázdný', vlastniText('* 1. 1. 1800 Ves, syn sedláka') === '');
 }
 
+// 6. fakt o události (začíná rokem nebo datem) nese povolání osoby jen hned za rokem; kněz, svědek a bába ze zápisu ne
+{
+  const F = {
+    elektrikar: ['elektrikář', '1930 při sňatku svobodný, ohlášky 1. a 8. 6. 1930; oddal zástupce faráře Karel Malý (zápis 1930)'],
+    krest: ['1860 křest: křtil farář Jan Malý; porodní bába Marie Nová; místo kmotra Petr Dub, malíř'],
+    oddana: ['1910 svobodná, 24 let; sňatek oddal kaplan Jan Malý; svědek Petr Dub (?), železniční zřízenec, a Jan Lípa, dělník'],
+    svatosti: ['1740 označena jako selka; svátosti přijala od faráře Jana Malého'],
+    uveden: ['1875 uveden jako domkář ve Vsi č. 3'],
+    dvaRoky: ['1880 a 1910 podruh ve Vsi'],
+    casti: ['1850 šenkýř ve Vsi; 1860 měšťan, 1865 hospodský'],
+    rula: ['1654 sedlák ve Vsi – berní rula'],
+    pastyr: ['1790–1795 slouha (obecní pastýř) ve Vsi'],
+    chot: ['1900–1905 přihlášena jako choť kováře a hostinského', 'choť kováře'],
+    vojna: ['na vojně 1. 4. – 30. 9. 1960 písař', '1. 10. – 20. 12. 1959 základní vojenský výcvik', '5. 6. – 15. 6. 1965 vojenské cvičení'],
+    datum: ['3. 10. 1880 pokřtěn farářem Janem Malým; kmotr Petr Dub, sedlák'],
+    zeny: ['úřednice, korespondentka pojišťovny'],
+    podruhe: ['oženil se podruhé ve Vsi'],
+  };
+  const g = sestavSkupiny();
+  const r = trid(Object.entries(F).map(([slug, facts]) => ({ slug, facts })), g);
+  const sk = (slug) => r.rows.filter((x) => x.people.includes(slug)).map((x) => x.name.split(',')[0].split(' ')[0]).sort().join();
+  const CEKAM = { elektrikar: 'Ostatní', krest: '', oddana: '', svatosti: 'Sedláci', uveden: 'Chalupníci', dvaRoky: 'Podruzi', casti: 'Hostinští,Měšťané',
+    rula: 'Sedláci', pastyr: 'Šafáři', chot: '', vojna: '', datum: '', zeny: 'Úředníci', podruhe: '' };
+  for (const [slug, ma2] of Object.entries(CEKAM)) ma(`událost v zápisu, „${slug}“ → ${ma2 || 'nic'}`, sk(slug) === ma2, sk(slug));
+}
+
 const n = pocetSlov();
 console.log(`\nSkupin: ${SKUPINY.length}; slov česky ${n.cs}, německy ${n.de}, latinsky ${n.la}`);
 console.log(chyby ? `\n${chyby} CHYB` : '\nVšechno prošlo.');
