@@ -2,9 +2,9 @@
 """Hledání v Krameriu NK ČR (Národní digitální knihovna, API v5) – úryvky z plného textu a licence každé stránky.
 
 Použití (z kořene projektu; brzdu tools/slusne.py si nástroj načte sám):
-  kramerius.py '<dotaz Solr>' [n]               -> stránky s nálezem: datum | titul | s. strana | LICENCE | uuid + úryvky
+  kramerius.py '<dotaz Solr>' [n] [--verejna]   -> stránky s nálezem: datum | titul | s. strana | LICENCE | uuid + úryvky
         dotaz = Solr nad OCR, např. 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'
-                (slovo, "fráze", Novák*, AND/OR; root_title:"Název titulu", rok:[1930 TO 1938])
+                (slovo, "fráze", Novák*, AND/OR; root_title:"Název titulu", rok:[1930 TO 1938]); --verejna = jen veřejná díla
   kramerius.py stranka <uuid stránky> '<výraz>' -> víc úryvků z jedné stránky (i neveřejné); výraz = slovo, OR výrazů
   kramerius.py tituly '<dotaz Solr>' [n]        -> ve kterých titulech (novinách, adresářích…) je nejvíc stránek s nálezem
   kramerius.py licence <uuid>                    -> licence stránky a odkaz ke čtení na ndk.cz
@@ -67,9 +67,9 @@ def strana(det):
     return re.split(r"[\s\xa0#]", det.strip())[0]
 
 
-def hledej(q, n=30, frag=200, snip=3):
+def hledej(q, n=30, frag=200, snip=3, verejna=False):
     """Stránky s nálezem: (celkem, [(datum, titul, strana, licence, uuid, [úryvky])])."""
-    p = {"q": q + " AND fedora.model:page", "fl": POLE, "rows": n, "wt": "json", "hl": "true",
+    p = {"q": q + " AND fedora.model:page" + (" AND dostupnost:public" if verejna else ""), "fl": POLE, "rows": n, "wt": "json", "hl": "true",
          "hl.fl": "text_ocr", "hl.fragsize": frag, "hl.snippets": snip}
     d = dotaz(p)
     hl = d.get("highlighting", {})
@@ -116,7 +116,7 @@ def main(a):
             for f in frs:
                 print("  ·", f)
     elif c == "tituly":
-        tot, out = tituly(a[1], int(a[2]) if len(a) > 2 else 15)
+        tot, out = tituly("(" + a[1] + ")", int(a[2]) if len(a) > 2 else 15)
         print("stran celkem:", tot)
         for pocet, tit, pid in out:
             print("%6d  %s  %s" % (pocet, tit, pid))
@@ -141,7 +141,11 @@ def main(a):
             f.write(data)
         print("uloženo:", vystup, len(data), "B")
     else:
-        tot, out = hledej(c, int(a[1]) if len(a) > 1 else 30)
+        volby = a[1:]
+        if [x for x in volby if x != "--verejna" and not x.isdigit()]:   # překlep ve volbě nesmí tiše hledat jinak
+            sys.exit(__doc__)
+        # dotaz v závorce: „A OR B“ by se jinak s filtrem stránek spojil jen u B
+        tot, out = hledej("(" + c + ")", int(next((x for x in volby if x.isdigit()), 30)), verejna="--verejna" in volby)
         print("nalezeno stran:", tot, "" if tot <= len(out) else "(vypsáno %d)" % len(out))
         for dat, tit, s, lic, p, frs in out:
             print("- %s | %s | s. %s | %s | %s" % (dat, tit, s, lic, p))
