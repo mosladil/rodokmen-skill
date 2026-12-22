@@ -6,6 +6,18 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.3 – 22. 12. 2026
+
+**Opravy**
+- **Statistiky, „Čím se živili“**: osoba se počítala i do povolání lidí kolem zápisu (farář, který ji křtil, porodní bába,
+  svědek). Statistiky teď berou povolání ze stejného místa jako stránka osoby, takže se nemohou rozejít.
+- Rozpoznají se další povolání (elektromechanik, úřednice, polosedlák, krejčová, slouha, cestář …); „berní rula“, „choť
+  hostinského“ a vojenské cvičení už povolání nejsou. Rok u povolání patří k té části věty, kde povolání stojí.
+- **Roky osob**: „* ? – po 1750“ se ukazovalo jako narození 1750. Teď je z toho „žil 1750“ (u „před 1750“ „† před 1750“). Odhad („~1760“,
+  „nejspíš“, „(?)“) zůstane vidět jako odhad a do průměrů věku se nepočítá.
+- **Obce na mapě a ve Statistikách**: člověk se nepočítá k obci, odkud byl jen kmotr, svědek, nevěsta nebo vrchnost.
+- Vzdálenost rodných obcí bere obec, která je v údaji první, ne faru v závorce.
+
 ## 0.13.1+mos.2 – 22. 12. 2026
 
 **Nové**

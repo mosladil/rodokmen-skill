@@ -246,7 +246,7 @@ další datovanou událost (koupě, stěhování), šipka u faktu zpět. Shoda s
  Pak poznámka k pramenům, osa, rodina a zápisy.
 Stránka osoby ukazuje navíc (vzniká samo z dat, u žijících nic z toho kromě zmínek):
 - **Povolání** – slova z faktů osoby (`slovaPovolani` v `web/src/lib/povolani.js`), po rozkliknutí i fakt, ze kterého jsou. Fakt začínající rokem se bere, jen když
-  povolání stojí hned za rokem („1888 zahradník …“). Kmotři, svědci a příbuzní se vynechávají.
+  povolání stojí hned za rokem nebo datem („1880 zahradník …“, každá část za středníkem zvlášť); vojnu začni „na vojně …“. Kmotři, svědci a příbuzní se vynechávají.
 - **Dům** – jen dům z `data/domy.json`, kde žilo víc předků.
 - **Zajímavosti** – ty, kde je osoba jako první odkaz, celé; ostatní zmínky jen odkazem.
 - **Život** – osa ze zápisů a faktů `* × †` (`web/src/lib/osa.js`, test `tests/osoba`). Věk je jen u událostí osoby samé. Že
@@ -272,7 +272,7 @@ mlynář / Müller / molitor, chalupník / Häusler, nádeník / Tagelöhner / i
 (WikiTree Help:Glossary Czech, FEEFHS Czech word list), z terminologie matrik a z hlavních skupin HISCO
 (iisg.amsterdam, History of Work); v souboru jsou zdroje v komentáři. Slovo se hledá od začátku slova (pády se chytí),
 `*schmied` i uvnitř složenin (Hufschmied), `magd$` jen jako celé slovo, `/regex/` je vlastní výraz.
-Co se počítá: fakty osoby kromě `* † × ⚭` a vět o rodině (`pomáhal`, `děti`, `otec`, `svědek` …); kdo měl víc živností, je
+Co se počítá: stejné fakty jako u Povolání na stránce osoby (společná funkce `faktyPovolani`); kdo měl víc živností, je
 ve všech svých skupinách. **Povolání, které žádná skupina nezná, se neztratí:** fakt `povolání: Kolovrátkář` dá vlastní
 řádek „Kolovrátkář“ (víc povolání v jednom faktu se dělí čárkou nebo středníkem).
 
