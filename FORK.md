@@ -1,6 +1,6 @@
 # Fork mosladil/rodokmen-skill
 
-Základ je [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (verze 0.12.3). Navíc jsou v něm sloučená
+Základ je [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (verze 0.13.1). Navíc jsou v něm sloučená
 rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubor `skills/rodokmen/VERZE`).
 
 ## Co je odkud
@@ -31,7 +31,11 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
   příběh, ostatní jsou pod kartami.
 - **Porta fontium**: úřední knihy se zadávají jako v originálu (`soap-kt/am-kolinec/k05` nebo celá adresa …/amtsbuch/…).
   Navíc jde zadat sčítání lidu (`iipimage/<id>`, `census/…`) a kroniky (`chronicle/…`) z forku miloslavPansky.
-- **Vějíř**: 13 generací na webu (ochaloup). Úprava roků ve výseči je od miloslavPansky.
+- **Sčítání lidu** v `portafontium.py`: `scitani <obec> [okres]` a `domy` jsou z originálu, `scitani <id> <čp>` a `scitani-rada`
+  z forku miloslavPansky.
+- **Kramerius**: licence a příkazy z forku miloslavPansky, volba `--verejna` z originálu.
+- **Mapa**: výběr obcí podle originálu (`vlastni_text`, `zil_v`), navíc bez míst sňatku a pohřbu (miloslavPansky).
+- **Vějíř**: 13 generací na webu (ochaloup), generace 11–13 jen když jsou v datech (originál). Úprava roků ve výseči je od miloslavPansky.
 
 ## Aktualizace
 
@@ -44,5 +48,5 @@ git merge upstream/main          # nová verze originálu
 git merge Albi83/main            # nové úpravy forku (stejně u ostatních větví z tabulky)
 ```
 
-Po sloučení zvyš `skills/rodokmen/VERZE` (např. `0.12.4+mos.1`) a spusť testy (`tests/*/test_*.py`, argumenty jsou
+Po sloučení zvyš `skills/rodokmen/VERZE` (např. `0.13.2+mos.1`) a spusť testy (`tests/*/test_*.py`, argumenty jsou
 v hlavičce každého testu).

@@ -62,6 +62,27 @@ jobs:
           zkus python3 -I tests/web/test_cloudflare.py $S
           zkus python3 -I tests/web/test_nginx.py $S
           zkus python3 -I tests/web/test_overit.py $S
+          zkus python3 -I tests/ahmp_odkaz/test_ahmp_odkaz.py $S
+          zkus python3 -I tests/arolsen/test_arolsen.py
+          zkus python3 -I tests/aron/test_aron_link.py $S
+          zkus python3 -I tests/brno/test_brno_encyklopedie.py
+          zkus python3 -I tests/cintoriny/test_cintoriny.py
+          zkus python3 -I tests/drobne/test_drobne.py
+          zkus python3 -I tests/ebadatelna/test_ebadatelna.py
+          zkus python3 -I tests/fary/test_fary.py $S
+          zkus python3 -I tests/ged_import/test_ged_import.py
+          zkus python3 -I tests/knihy/test_knihy.py $S
+          zkus python3 -I tests/kontrola/test_denik.py
+          zkus python3 -I tests/kontrola/test_pohlavi.py $T/kontrola.py
+          zkus python3 -I tests/kramerius/test_kramerius.py $S
+          zkus python3 -I tests/mapa/test_mapa.py
+          zkus python3 -I tests/mauthausen/test_mauthausen.py
+          zkus python3 -I tests/obeti/test_obeti.py
+          zkus python3 -I tests/portafontium/test_scitani_rada.py $T
+          zkus python3 -I tests/roky/test_roky.py
+          zkus python3 -I tests/souhlas/test_souhlas.py
+          zkus python3 -I tests/web/test_ramecky.py $S
+          zkus python3 -I tests/zayt/test_zayt.py $T
           exit $rc
 
       - name: Ukázkový web (novy_projekt --ukazka, data, build)

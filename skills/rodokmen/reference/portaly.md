@@ -14,8 +14,10 @@ Matriky jsou online u osmi státních archivů – podle toho, **kde předci ži
 | ZA Opava | severní Morava a Slezsko, Olomoucko a Litovelsko | Digitální badatelna – digi.archives.cz/da/ | **jen v prohlížeči, Claude in Chrome** – snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (postup níže; CAPTCHU řeší uživatel) |
 | Národní archiv | židovské matriky (HBMa), soupisy; pražské policejní přihlášky 1850–1914 | HBMa: VadeMeCum NA – vademecum.nacr.cz (Digitální badatelna → Matriky židovských náboženských obcí; stará adresa badatelna.eu už nepatří archivu); digi.nacr.cz/prihlasky2 | přihlášky **ano – `policie_prihlasky.py`**; židovské matriky **ano – `zayt.py`** (kopie na zayt.org) |
 
+Sčítání lidu (sčítací operáty 1857–1921) po archivech: `scitani.md`.
 Adresy u nevyzkoušených portálů ověř při prvním použití (portály se mění). Pro pohraničí a mimo ČR viz `metodika.md`
-(Matricula pro Rakousko/Německo, Geneteka pro Polsko, FamilySearch a Slovakiana pro Slovensko) a níže.
+(Matricula pro Rakousko/Německo, Geneteka pro Polsko, FamilySearch a Slovakiana pro Slovensko) a níže. Hroby na Slovensku
+(i na několika českých hřbitovech) najde `tools/cintoriny.py`, viz oddíl Hroby a hřbitovy.
 
 **Claude in Chrome – výstup JavaScriptu** (platí pro všechny portály):
 - Výstup, který obsahuje adresu s parametry (`?`, `&`, `=`) nebo dlouhý hex, rozšíření zahodí jako
@@ -29,14 +31,17 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 - **Hledání svazků:** `python3 -I tools/aron_search.py "Holice"` → řádky `apu_id | signatura, roky | druh, obce`.
   Popis obsahuje druh knihy (NAROZENÝCH / ODDANÝCH / ZEMŘELÝCH, index) a všechny obce farnosti.
 - **Informace o svazku:** `python3 -I tools/aron_img.py <apu_id> info` → název a počet snímků.
-- **Stažení snímku:** `python3 -I tools/aron_img.py <apu_id> <snímek> 1 pracovni/holice_n_57.jpg`
-  (úroveň 1 = poloviční rozlišení – stačí na orientaci; 0 = plné rozlišení – na čtení a výřez).
+- **Stažení snímku:** `python3 -I tools/aron_img.py <apu_id> <snímek> 0 pracovni/holice_n_57.jpg`
+  (0 = plné rozlišení – vždy na čtení a výřez; 1 = poloviční jen na rychlou orientaci, např. hledání stránky podle záhlaví).
   Jen část stránky v plném rozlišení: `… <snímek> 0 pracovni/detail.jpg 0.0,0.4,1.0,0.7`.
   Nástroj stáhne celý sken jedním požadavkem (jako tlačítko „stáhnout“ v ARONu) a zmenšení i výřez dělá z disku;
-  další výřezy téže stránky už na archiv nejdou. Dlaždice (desítky pomalých požadavků) jen jako záloha.
+  další výřezy téže stránky už na archiv nejdou. Dlaždice (desítky pomalých požadavků) jen jako záloha; bez výslovně
+  zadané úrovně a bez výřezu se pak stahuje poloviční rozlišení (plné by bylo asi 4× víc požadavků, např. 391 místo 108 dlaždic).
 - **Odkaz na snímek** (pole `odkaz` v `zaznamy.json`): `python3 -I tools/aron_img.py <apu_id> link <snímek>`.
+  Odkazy z dřívějších verzí (id souboru PUBLISHED) otevřou knihu na jiném snímku – najde je
+  `aron_img.py odkazy`, opraví `aron_img.py odkazy --opravit` (v `data/`, pak znovu `npm run data`).
 - **Svazek do dat:** `python3 -I tools/aron_img.py <apu_id> svazek` (klíč = prvních 8 znaků apu_id → pole `svazek` v zápisu).
-- V ARON jsou i další fondy (sčítání lidu, některé gruntovní knihy, kroniky) – `aron_search.py "Obec" "název fondu"`.
+- V ARON jsou i další fondy (některé gruntovní knihy, kroniky) – `aron_search.py "Obec" "název fondu"`.
 - Stejnojmenných obcí bývá víc (Vinice u Hořic × Vinice u Velké Jesenice). Výsledky jsou seřazené podle farnosti;
   zúžit jde víc slovy oddělenými čárkou, která musí být v popisu všechna: `aron_search.py "Vinice,Hořice"`
   (nebo hledej sousední obec či farní obec).
@@ -53,19 +58,12 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
   stránkami, výslovným krokem čekání (SKILL.md, Šetrně k archivům), jen stránky, které čteš, žádní pomocníci; záložku
   NÁHLEDY (asi 15 miniatur naráz) otevírej jen výjimečně. Bez prohlížeče ať pošle snímky
   obrazovky uživatel.
-- **Čti vždy v přiblížení.** Úvodní pohled (zoom ~25 %) je na rukopis málo: jména, čísla domů i data se čtou chybně
-  a „v knize nic není“ z něj neplatí. Odkaz s parametry otevře snímek rovnou přiblížený (bez JS úryvku níže):
-  `https://digi.ceskearchivy.cz/<kniha>/<snímek>/<x>/<y>/<zoom>/0` (x, y = střed pohledu v px snímku, celý snímek
-  je asi 4550 × 3350 px; zoom v %). Po načtení počkej asi 4 s, než se dlaždice doostří, teprve pak čti.
-  Pohledy: **strana** ~45–55 % (levá strana `…/1300/1000/45/0`, další řady `y` ≈ 2200; kurent, jména i čísla domů
-  jsou čitelné), **jeden zápis** 80–100 % (ověření příjmení matky, čísel domů, okrajových poznámek).
-  Čti přiblíženou oblast obrazovky v plném rozlišení (ne snímek celého okna) a ten ulož jako zdroj výřezu. Úsek
-  prošlý jen v malém zvětšení zapiš do deníku jako nespolehlivý, ne jako „prošlé s dokladem“, a do `odkaz` dej adresu
-  s přiblížením na zápis.
-- **Varování archivu „Příliš mnoho požadavků – Listujete příliš rychle, varování 1 z 5“** se objevilo po sérii
-  osmi přiblížených pohledů s odstupem asi 4 s (příliš rychlý postup, ne chyba). Je to výstraha před blokací: hned
-  přestaň, zapiš ji brzdě (`slusne.py zastav digi.ceskearchivy.cz "varování v prohlížeči"`), řekni to uživateli
-  a na tomto archivu ten den nepokračuj. Neobcházej to. Dopředu drž tempo: nejvýš jeden snímek (2 pohledy) za ~20 s.
+- **Čti vždy v přiblížení**, z úvodního pohledu (~25 %) se rukopis čte chybně a „v knize nic není“ z něj neplatí. Snímek
+  rovnou přiblížený: `https://digi.ceskearchivy.cz/<kniha>/<snímek>/<x>/<y>/<zoom>/0` (x, y = střed pohledu v px, celý
+  snímek asi 4550 × 3350; levá strana `…/1300/1000/45/0`, další řady `y` ≈ 2200). Strana 45–55 %, jeden zápis 80–100 %.
+  Počkej asi 4 s na doostření. Tuto adresu dej i do `odkaz`.
+- **Tempo: nejvýš jeden snímek (2 pohledy) za ~20 s.** Po osmi pohledech po 4 s přišlo „Příliš mnoho požadavků, varování
+  1 z 5“ – co s ním, je v SKILL.md → Šetrně k archivům.
 - **Prohlížeč se po načtení vrací na naposledy prohlížený snímek** (11. 11. 2026, Claude desktop): adresa
   `/<kniha>/<snímek>` sama skok nezaručí, po chvíli ukáže znovu předchozí snímek. Po načtení vždy zkontroluj číslo
   snímku v liště; když nesedí, přejdi na něj ovládáním prohlížeče (pole „Snímek“), ne opakovaným načítáním adresy.
@@ -187,6 +185,8 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
   3. Jiný náhled nebo výřez z uloženého snímku bez sítě: `python3 -I tools/ebadatelna.py snimek <matrikaId> <snímek>
      pracovni/x.jpg [nahled] [x0,y0,x1,y1]` (archiválie `a-snimek`), dál `vyrez.py` jako u jiných archivů.
   Bez Playwrightu (Claude in Chrome neumí výsledek uložit do souboru) ať snímek uloží uživatel (snímek obrazovky).
+- **Rejstříky hledej i vedle knihy:** bývají samostatně pod sousedními `matrikaId` (projdi popisy ±5) a rozdělené na víc
+  částí (B 1784–1819, B 1820–1880); projdi všechny, než napíšeš „není“.
 - Starší snímky bývají z mikrofilmu nebo silně vybledlé – výřez dělej s `--kontrast` (`vyrez.py`, `overit.py`;
   viz `matriky.md`, Čtení písma) a poznamenej to v přepisu.
 - Svazek do `svazky.json` přes `zapis.py` (Ostatní portály, krok 4, klíč `ebad_<matrikaId>`, archiválie `ebad_a_<id>`).
@@ -263,6 +263,7 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   `fetch`). Ohlásí ji stránka „!“ s **HTTP 200** (asi 116 bajtů) – kontroluj obsah, ne stavový kód. Dotazy jen postupně
   (žádné `Promise.all`), pauza aspoň 3 s, vždy jen jedna smyčka; po blokaci 35 minut nic (další pokusy ji prodlužují).
   Pomocníkům to napiš do zadání.
+
 ## ZA Opava (severní Morava, Slezsko, Olomoucko, Litovelsko) – jen v prohlížeči, Claude in Chrome
 - Pozor na hranici: obce na Litovelsku a Olomoucku patří pod **ZA Opava**, ne pod MZA Brno.
 - **Bez prohlížeče to nejde.** Badatelna `https://digi.archives.cz/da/` (stará adresa matriky.archives.cz jen přesměruje)
@@ -365,7 +366,9 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   Windows Win+Shift+S) a ulož je do `pracovni/`.
 - Kniha: `python3 -I tools/slusne.py curl -s "https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec=<obec>&page=<n>"`
   → HTML tabulka (číslo knihy, původce, roky N/O/Z, počet snímků, odkaz `matrika/detail/<id>`; číslo knihy ≠ id).
-  Výsledky po 20 – projdi i další stránky, než řekneš, že tam obec není. U velkých far jsou samostatné svazky rejstříků (N/O/Z) – začni jimi. Fary založené
+  Výsledky po 20 – projdi i další stránky, než řekneš, že tam obec není. **Výsledek obsahuje knihy všech
+  far, které ves kdy měly**, i starou mateřskou faru. Všechny stránky naráz stáhne a do přehledu far zapíše
+  `python3 -I tools/fary.py mza "<ves>"` (jen katalog, do limitu snímků se nepočítá). U velkých far jsou samostatné svazky rejstříků (N/O/Z) – začni jimi. Fary založené
   kolem 1784 mají starší zápisy v mateřské faře. Ověření na detailu knihy proběhne samo za pár sekund.
 - Detail knihy má „Části matriky“ s rozsahy snímků (narození 1–43, index narozených 43–93, u knih pro víc obcí po obcích).
   Snímek s hledaným rokem odhadni (snímky ÷ roky). Rejstříky uvádějí stranu, ne snímek: přečti čísla stran na 1–2 snímcích
@@ -404,12 +407,8 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 - Doména actapublica.eu MZA nepatří (MZA to potvrdila) – nepoužívej ji, jen www.mza.cz/actapublica. Když MZA nejde
   otevřít vůbec od začátku (ještě žádný snímek, typicky přes VPN), ať uživatel zkusí VPN vypnout – po blokaci ne (výše).
 - **Sčítací operáty (1857–1921) nejsou v Acta Publica**, ale v samostatném portálu
-  `https://www.mza.cz/scitacioperaty/digisada/search` – jen v prohlížeči (brzda jiné adresy MZA nepustí), stejná pravidla
-  jako u matrik: žádné stahování ani skládání dlaždic. Hledej obec (pole „Město/obec nebo část obce/osada“); sada =
-  jedna obec a jeden rok (u obce bývá jen některý rok, např. jen 1921), s rozsahem čísel popisných. Detail
-  `…/digisada/detail/<id>` má stejný prohlížeč `viewer` jako matriky (postup výše). Snímek 1 je soupis s metadaty
-  (rozpis čísel, poznámky typu „čp. 134 má 2 archy“), pak archy po domech. 1857 uvádí jen rok narození, 1869 a 1880
-  místo i datum; sloupec dat narození bývá psaný svisle – při čtení přiblížený výřez otoč o 90°.
+  `https://www.mza.cz/scitacioperaty/digisada/search` – jen v prohlížeči, stejná pravidla jako u matrik; postup
+  v `scitani.md` (MZA Brno).
 
 ## Pražské policejní přihlášky 1850–1914 (Národní archiv) – `tools/policie_prihlasky.py`
 - Karty pražských rodin: hlava rodiny, manželka s rokem a místem narození, děti s roky, adresy, někdy místo sňatku.
@@ -420,26 +419,21 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   nad 20) – vypíše citaci a trvalý odkaz (`index.php?action=link&ref=czarch:CZ-100000010:874&karton=K&folium=F`).
 - **Nepokrývá Smíchov, Vinohrady, Žižkov, Karlín a další předměstí před 1922** (byla to samostatná města). Náboženství karty neuvádějí.
 
-## Židovské matriky, kontrolní matriky a familiantské knihy (zayt.org) – `tools/zayt.py`, bez prohlížeče
-Soukromý web s kopiemi knih z Národního archivu a s hledáním podle obce; u knih bývá trvalý odkaz do archivu. robots.txt
-nic nezakazuje (prosinec 2026) – kdyby se to změnilo nebo web odmítal, přestaň a čti knihu u Národního archivu.
-- **Hledání:** `python3 -I tools/zayt.py hledej "Nový Bydžov"` → `kniha | název | sídlo | počet snímků | odkaz NA`. Najde i
-  obec, která je jen mezi obcemi knihy. N = narození, O = oddaní, Z = zemřelí, (i) = kniha má rejstřík. Místo je sídlo
-  náboženské obce nebo fary: když obec nenajdeš, zkus větší sousední. `(Digitální badatelna 2026)` = novější snímky téže knihy.
-- **Tři sbírky** (zúží je třetí slovo příkazu) – projdi všechny, doplňují se:
-  - `matriky` – židovské matriky 1784–1949. Nejstarší knihy mívají mezery a řada z nich se nedochovala.
-  - `kontrolni` – opisy vedené katolickými faráři, hlavně do roku 1849. Hledej i farní obec; někdy jsou to jediné zápisy.
-  - `familianti` – knihy židovských rodin 1811–1848, **jen Čechy**. U držitele povolení k sňatku (familianta) bývají
-    rodiče, manželka, synové a předchozí držitel, často o generaci až dvě dál než matriky. Knihy jsou po krajích
-    a panstvích a názvy obcí v nich bývají skloňované („Herálec s Humpolcem“) – když obec chybí, zkus začátek slova.
-- **Jméno ve familiantské knize:** jedna rodina = zpravidla jeden snímek. Podle folia v názvu najdi svou obec a přehlédni
-  jména: `python3 -I tools/zayt.py prehled <kniha> 18-32 pracovni/jmena.jpg` (nejvýš 20 snímků naráz; pořadí vypíše).
-  Když jméno ve výřezu není celé, přidej zlomky stránky `x0,y0,x1,y1`. Přezkoumej i dopsaná jména synů a nástupců.
-- **Snímek:** `python3 -I tools/zayt.py snimek <kniha> <snímek> 0 pracovni/x.jpg` (0 plné rozlišení, 1 poloviční). Číslo
-  snímku není folio; literatura a Geni citují folio (`folio.py`).
-- **Citace:** fond, inventární číslo a folio podle Národního archivu (`zayt.py info <kniha>`), odkaz na snímek na zayt.org.
-- Stejné jméno a příjmení nestačí: příjmení jsou povinná od 1787 a v okolí je mívá víc rodin. Ověřuj obec, dům, otce
-  a manželku. Rok narození ve familiantské knize je údaj úřadu, ne matriční zápis.
+## Židovské matriky a familiantské knihy (zayt.org) – `tools/zayt.py`, bez prohlížeče
+Soukromý web s kopiemi knih z Národního archivu. Kdyby odmítal, čti knihu u Národního archivu.
+- `zayt.py hledej "Nový Bydžov"` → kniha, název, sídlo, počet snímků, odkaz do archivu. (i) = s rejstříkem. Místo je sídlo
+  náboženské obce nebo fary – když obec nenajdeš, zkus větší sousední nebo jen začátek slova (názvy bývají skloňované).
+- **Tři sbírky, projdi všechny:** `matriky` (židovské 1784–1949, s mezerami), `kontrolni` (opisy vedené katolickými faráři,
+  hlavně do 1849, někdy jediné zápisy; hledej i farní obec), `familianti` (1811–1848, **jen Čechy**: rodiče, manželka,
+  synové a předchozí držitel povolení k sňatku, často o generaci dvě dál než matriky).
+- **Familiantská kniha:** jedna rodina = zpravidla jeden snímek. Jména přehlédni `zayt.py prehled <kniha> 18-32
+  pracovni/jmena.jpg` (nejvýš 20 snímků), snímek stáhni `zayt.py snimek <kniha> <snímek> 0 pracovni/x.jpg`.
+- Cituj fond, inventární číslo a folio Národního archivu (`zayt.py info <kniha>`). Folio není číslo snímku (`folio.py`).
+- Stejné jméno nestačí, v okolí ho mívá víc rodin: ověř obec, dům, otce a manželku.
+
+## Encyklopedie dějin města Brna – `tools/brno_encyklopedie.py`
+Známější Brňané, ale i řemeslníci a úředníci: adresy, povolání, **hrob**. `brno_encyklopedie.py hledat "Bakala dirigent"` vrací
+jen prvních ~30 zásahů, proto přidávej slova; `detail osobnosti:15` vypíše celé heslo.
 
 ## Matricula (Rakousko, Bavorsko, Polsko…; data.matricula-online.eu) – `tools/matricula_*.sh`
 - Bez přihlášení. Seznam knih: `…/de/oesterreich/<diecéze>/<farnost>/?page=N`; snímek knihy `…/<id>/?pg=<snímek>`
@@ -503,6 +497,28 @@ nic nezakazuje (prosinec 2026) – kdyby se to změnilo nebo web odmítal, přes
   (nebo ho se souhlasem stáhneš ty) – soubor přijde do `~/Downloads` jako `<id snímku>.jpg`, chvíli může mít
   příponu `.tmp`. Přesuň **jen soubor s očekávaným názvem**, nikdy „nejnovější soubor ve Stažených“ (je tam i cizí).
   Žádné vlastní přijímače na localhostu ani jiné obcházení ochran prohlížeče.
+- **Vestavěný prohlížeč aplikace Claude** funguje také, když se v něm uživatel jednou přihlásí. Vypršené přihlášení se
+  nehlásí chybou (`$dist` 403, `personas` bez filtru jen sčítání USA 1950) – ověř, že na stránce není „SIGN IN“.
+- **Když snímek nejde načíst (401, 403), neobcházej to:** ať ho uživatel stáhne tlačítkem Download, nebo ho přečti
+  z obrazovky a výřez doplň později.
+- **Index:** příjmení bývají silně zkomolená (Novák/Nowak/Nowacsek). Hledej přes rodiče (`q.motherSurname`,
+  `q.fatherGivenName`) bez příjmení dítěte, nebo se zástupným znakem (`q.surname=Nov*`), s rozsahem let a bez místa.
+- **Katalog přeceňuje roky a plete stejnojmenné obce:** nejdřív projdi film po desítkách snímků (karty „ITEM“) a na úvodním
+  listu zkontroluj okres. Knihy po ~1910 online nejsou („Snímek s omezeným přístupem“).
+- **Sčítání lidu Moravy a Slezska** (ZA Opava; katalog „<Obec>, census, 1857–1946“) po obcích 1857–1921, neindexované,
+  volně ke čtení: domácnosti s čísly domů, povoláním a dětmi. Číslo domu je na obálce domu nebo vpravo nahoře na
+  seznamu osob; udělej si mapu „snímek → čp.“ a čti jen potřebné domy.
+
+## Slovakiana – sčítání 1930 na Slovensku (slovakiana.sk), jen v prohlížeči
+Hárek = jedna domácnost: jména, vztahy, data a místa narození, datum sňatku, rok přistěhování, domovská obec, povolání. Most
+mezi matrikami (online do ~1895) a pamětí rodiny. Hárky 1939 a 1940 jsou začerněné, nezačerněné vydá SNA na žádost.
+Archiv stahování snímků skriptem nechce (robots.txt), čti v prohlížeči a mezi kroky čekej aspoň 10 s. Ověřeno 12/2026.
+1. `https://slovakiana.sk/scitacie-harky` → cookies odmítni → hledej obec slovensky. Hledání je fulltextové (najde i ulice),
+   u výsledku zkontroluj obec a okres. Číslo domu je v poli ulice za lomítkem (`-, -/68` = dům 68).
+2. Otevři **„Prehľad sčítacieho obvodu“** (hnědý náhled) – seznam domů a majitelů. Podle něj jdi rovnou na hárek domu.
+3. Na stránce hárku zvětši snímek tlačítkem **+** (dvakrát) a posouvej tažením, pak snímek obrazovky → `vyrez.py`.
+4. Odkaz `https://slovakiana.sk/scitacie-harky/<cair-id>`, zdroj „Sčítanie ľudu 1930, Slovenský národný archív, škatuľa X,
+   hárok Y“ (údaje jsou na stránce hárku).
 
 ## Slovakiana – sčítací hárky 1930–1940 (slovakiana.sk, Slovenský národný archív)
 Sčítací hárek ze sčítání lidu 1. 12. 1930 zachycuje jednu domácnost: jména, vztah k hlavě domácnosti, datum a místo
@@ -535,6 +551,12 @@ matrikami (online do ~1895) a vzpomínkami rodiny. Zachované je celé Slovensko
   cenný pramen hlavně pro 20. století, kde matriky ještě nejsou přístupné.
 - Evidence hrobových míst: správa hřbitova (kdo je v hrobě uložen, kdo platí nájem – často žijící potomek);
   řada měst má online vyhledávání hrobů. Mezinárodně BillionGraves a Find a Grave.
+- **cintoriny.sk** (Slovensko a několik českých hřbitovů) – `tools/cintoriny.py`, bez prohlížeče. Na Slovensku po roce 1900
+  často jediný pramen online: kdo leží spolu a data narození.
+  - `hledat --prijmeni Izso [--jmeno J] [--rodne R] [--obec Lučenec] [--narozeni-od 1900 --narozeni-do 1910]` – hledá od začátku
+    slova bez diakritiky (Kováč i Kovács); ženy hledej i podle rodného příjmení.
+  - `hrob 68:68002334 [--foto pracovni/hrob.jpg]` – všichni uložení v hrobě; odkaz na kartu dej do `zdroje`.
+  - **Datum 1. 1. bývá zástupné** (správa znala jen rok). Data ber jako `mh` a ověř v matrice.
 
 ## Noviny a ročenky – `tools/anno.py`, `tools/anno_snap.py`, `tools/kramerius.py`
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,
@@ -548,6 +570,7 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'` – stránky s úryvky a **licencí**;
   `kramerius.py tituly '<dotaz>'` (ve kterých titulech je obec či jméno nejčastěji – regionální noviny, adresáře),
   `kramerius.py stranka <uuid> '<výraz>'` (víc úryvků z jedné stránky, i neveřejné), `kramerius.py snimek <uuid> x.jpg`.
+  Jen veřejná díla: `--verejna`.
   **Licence** je u výsledku jen pro informaci – jak dílo a snímek použije (data, výřez, web), rozhoduje uživatel, Claude
   to za něj neomezuje. VOLNÉ – snímek vydá server každému (`kramerius.py snimek`); **DNNT** (díla nedostupná na trhu:
   české knihy do 2003 a periodika do 2013) – server snímek bez přihlášení nevydá (403, brzda to nebere jako blokaci),
@@ -597,6 +620,17 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   u obce, ke které je přiřazená – hledej i u sídla panství), **ZA Opava** urbáře a pozemkové knihy v Digitální
   badatelně (snímky na stejném serveru jako matriky). Část knih z Třeboně a Opavy je i na FamilySearch („Czech Republic,
   Land Records, 1450–1889“). Ostatní archivy spíš badatelna. Fond „Velkostatek <panství>“.
+- **Další písemnosti vrchnosti** (týž fond, do 1850; původ přistěhovalce nebo vojáka, chybějící rodiče): soupisy
+  poddaných, svatební smlouvy, sirotčí a pozůstalostní spisy, výhostní listy, protokoly vojáků. Panství zjisti
+  z matriky („poddaný panství X“), pak karta fondu v katalogu → inventář. Fond bývá i v jiném archivu než matriky; bez
+  skenů ho zapiš do `archivni_dotazy.md`. Na vrchnostenský soud ukazují i výzvy dědicům v novinách (Prager Zeitung).
+- **Zemské desky** (Národní archiv; Morava MZA Brno) – jen svobodníci, šlechta a majitelé deskových statků, poddaní v nich
+  nejsou. Část starších zápisů vyšla jako edice na sources.cms.flu.cas.cz, originály v badatelně.
+- **Mlynáři: www.vodnimlyny.cz** – karta mlýna má historii, někdy i jména mlynářů, prameny a fotky. Jen konkrétní mlýn
+  předka, databázi neprocházej (web si vyhrazuje práva proti vytěžování). Hledání podle obce, vrátí JSON s odkazy na karty:
+  `python3 -I tools/slusne.py curl -s -H 'X-Requested-With: XMLHttpRequest' -d _do=filter-form-submit --data-urlencode
+  'city=<Obec>' -d send=Filtrovat https://www.vodnimlyny.cz/mlyny/objekty/`; kartu stáhni stejně přes `slusne.py curl`.
+  „Nenalezeno“ nic nedokazuje a údaj je jen stopa, ověř ho v matrice. Fotky jsou cizí – na web je bez svolení nedávej.
 - **Mapy stabilního katastru (1824–43)** – kde stál dům s číslem popisným: ags.cuzk.gov.cz/archiv (Archiv ČÚZK; stará adresa archivnimapy.cuzk.cz už nefunguje).
   Uložené výřezy map úsporně čte `tools/mapa.py`: `prehled` (zmenšenina s očíslovanou mřížkou), `vyrez` (buňka, rozsah,
   `--cervena` = jen červený inkoust – čísla popisná), `body` (převod dnešní polohy z RÚIAN na starou mapu přes vlícovací body).
@@ -630,10 +664,23 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   CAPTCHou a je to údaj o žijícím člověku – nezjišťuj ho.
 
 ## Oběti 2. světové války
-- **Arolsen Archives** (collections.arolsen-archives.org): dokumenty o vězních, nuceně nasazených a vysídlených. Vyhledávání
-  v prohlížeči, vstupní prohlášení musí odsouhlasit uživatel.
-- **Mauthausen – Raum der Namen** (raumdernamen.mauthausen-memorial.org): vězni zemřelí v Mauthausenu, s datem a místem
-  narození i úmrtí. Takové údaje jsou citlivé – na web jen se souhlasem rodiny (`soukromi.md`).
+Jsou to vodítka k osudu a původu rodiny, ne náhrada matriky; shoda jména není ztotožnění. Údaje jsou citlivé, na web po
+dohodě s rodinou (`soukromi.md`).
+
+**Souhlas s podmínkami** chtějí holocaust.cz a Arolsen. Bez něj nástroj skončí kódem 4. Spusť `<nástroj> souhlas`, ukaž
+uživateli **celé vypsané znění** a zeptej se, jestli souhlasí. Jen když sám výslovně odpoví „ano“, spusť `<nástroj> souhlas
+ano` (platí 30 dní). Nikdy nesouhlas za něj, ani když úkol jinak nejde dokončit.
+- **holocaust.cz** – `tools/obeti.py`: Židé deportovaní z českých zemí, vězni Terezína, Romové a Sintové z Letů; jen oběti, ne
+  přeživší. `hledat --prijmeni Neumannová [--jmeno Anna] [--bydliste Ostrava] [--rok 1906]` (příjmení **v ženském tvaru**),
+  `detail <odkaz>` → poslední bydliště, transporty, úmrtí, dokumenty. Cituj „Databáze obětí holocaustu, Institut
+  Terezínské iniciativy“, odkaz a datum. Sken dokumentu na web jen se svolením archivu, kterému patří.
+- **Arolsen Archives** – `tools/arolsen.py`: vězni, nuceně nasazení a vysídlení, přes 30 milionů záznamů. `hledat "Novák Josef 1905"`
+  (najde i podobné tvary) s filtry `--misto-narozeni`, `--rodne`, `--cislo <číslo vězně>`; `--podrobne` přidá rodiče
+  a bydliště; `karta <id> pracovni/x.jpg` stáhne kartu, na které shodu ověř (bývá to celá
+  složka, i přes deset stran, a web mívá výpadky). Kopii karty archiv nedovoluje předávat dál: na
+  web dej přepis, citaci a odkaz, ne obrázek.
+- **Mauthausen – Raum der Namen** – `tools/mauthausen.py hledat "Novak"`: jen **zemřelí** v Mauthausenu a pobočkách. Zužuj
+  křestním jménem (rok nezná), zkus i místní tvary (Nowak).
 
 ## Příjmení dnes a DNA
 - **Rozšíření příjmení dnes**: kdejsme.cz (počty nositelů po okresech). Rychle ukáže, jestli je příjmení vzácné a kde

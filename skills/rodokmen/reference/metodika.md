@@ -50,7 +50,12 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
   společné bydlení ≠ manželství, stejné příjmení ≠ sourozenci.
 - **Bratranci stejného jména v jedné vsi:** dům sám nestačí (bydleli vedle sebe i v jednom domě) – žádej rodiče **a** manželku.
 - **Vdova znovu vdaná** vystupuje pod dvěma příjmeními po mužích: spojuj podle **rodného příjmení a jména otce**
-  v obou oddacích zápisech.
+  v obou oddacích zápisech. Když se žena v dalších zápisech jmenuje jinak než v křtu, bývá to jméno prvního
+  manžela; oddací zápis s „1mo voto …“ / „vdova po …“ obě jména spojí.
+- **Kandidát na křest podle věku:** než ho zapíšeš, projdi knihu zemřelých za léta po jeho narození. Ve vsi s opakovanými
+  jmény kandidát často zemřel jako dítě (slovenské knihy zemřelých kolem 1810–1820 uvádějí u dětí jméno otce
+  v genitivu: *Georgius Andreae* = Jiří, syn Ondřeje). Úmrtí ověř na snímku (věk), ne jen v rejstříku. Opakované jméno
+  u mladšího sourozence je silná nepřímá známka, že starší zemřel.
 - **Rozpor mezi prameny:** originál má přednost před opisem; váž, kdo údaj oznámil a jak dlouho po události
   (datum narození v úmrtním zápisu, které hlásil soused, je slabší než křestní zápis). Rozpor zapiš do `ISSUES`,
   nikdy nepočítej průměr. Zeptej se, jestli nejde o dva lidi a jestli neplatí obojí (narozen × pokřtěn, osada × farní
@@ -90,6 +95,12 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Jméno poangličtěné v USA** – v českých knihách „neexistuje“; původní tvar dají lodní seznamy a naturalizace.
 - **Dítě vojáka „chybí“** – mohlo být zapsané ve vojenské matrice pluku, ne ve farní.
 - **Dvojí započtení:** druhopis a originál nejsou dva nezávislé prameny – jeden je opis druhého.
+- **Stejná stopa hledaná podruhé:** v dlouhém výzkumu se snadno znovu projde rejstřík, který už prošlý je. Před každou
+  novou stopou prohledej deník (`grep` na jméno osoby i klíč svazku).
+- **Kurent, velké W × B:** v některých rukou se skoro neliší (příjmení na W čtené jako na B). Příjmení, které „neexistuje“,
+  zkus se záměnou a ověř ve starším nebo úhledněji psaném zápisu téže rodiny.
+- **Tabulkové knihy:** rejstřík vede dítě pod prvním jménem (Joannes Josephus pod J), v dospělosti užívá druhé.
+- **Rodinná data:** rodinné rodokmeny mívají správně den a špatně měsíc (III × VIII, IV × IX) – rozhodne matrika.
 
 ## Kdy je „nenalezeno“ opravdu nenalezeno
 Chybné „není“ schová předka natrvalo. Do sloupce „výsledek“ v deníku napiš jedno z:
@@ -155,8 +166,8 @@ novou cestu zapiš do `poznamky_pro_skill.md` a zkus ji u všech otevřených v�
   → 2. gruntovní knihy panství → 3. sirotčí knihy, svatební smlouvy → 4. tereziánský katastr (1713–57) → 5. soupis
   poddaných 1651, berní rula 1654 (Morava: lánové rejstříky 1669–79). Spojuje **grunt/dům a posloupnost držitelů**.
   U sedláků se zachovanými gruntovními knihami je reálné dno **kolem roku 1650**.
-- **Kniha se nedochovala:** druhopisy a samostatné rejstříky, gruntovní knihy, soupisy (konskripce), u mužů
-  vojenské odvodní listiny (Musterlisten). Spojuje číslo domu.
+- **Kniha se nedochovala:** druhopisy a samostatné rejstříky, gruntovní knihy, soupisy (konskripce), po 1857
+  sčítání lidu (`scitani.md`), u mužů vojenské odvodní listiny (Musterlisten). Spojuje číslo domu.
 - **Nemanželské dítě:** legitimace na okraji → pozdější sňatek matky → kmotři → soudní spis o otcovství →
   gruntovní kniha. Spojuje matka a dům dítěte.
 - **Odešel do Vídně:** vídeňská farnost → policejní přihlášky: pro narozené před 1897 sbírka „Austria, Vienna,
@@ -172,6 +183,8 @@ novou cestu zapiš do `poznamky_pro_skill.md` a zkus ji u všech otevřených v�
   (Kriegsarchiv uvádí totéž), starší ročníky ve Vídni (Kriegsarchiv, asi 1820–1864 i na mikrofilmech FamilySearch),
   **ročníky 1887–1898 z velké části skartované** – tam hledej v seznamech ztrát a matrikách.
 - **Nalezenec:** záznamy nalezince → fara kojné. Spojuje číslo nalezince.
+- **Sourozenci a dům po konci veřejných matrik (po ~1900–1910):** sčítání lidu – Morava a Slezsko na FamilySearch
+  (`portaly.md`), Slovensko 1930/1940 na Slovakianě.
 - **Zápis 20. století ještě neveřejný:** matriční úřad (ČR: zápisy starší lhůty kdokoli, mladší rodina; SK: jen
   rodina), Standesamt (DE, AT),
   kartotéka HOK (sudetští Němci), policejní přihlášky. Do `archivni_dotazy.md`.
@@ -191,9 +204,7 @@ Ostatní archivy jsou většinou jen na písemnou žádost – zapiš do `archiv
 - **Sčítání 1869** na FamilySearch („Slovakia, Census, 1869“): celé domácnosti s roky a místy narození, náboženstvím
   a povoláním; jen snímky bez jmenného rejstříku a jen z archivů Bytča, Banská Bystrica a Nitra. Dobrá náhrada za
   neindexované matriky.
-- **Sčítání 1930** na Slovakianě (slovakiana.sk/scitacie-harky, Slovenský národný archív): celé Slovensko, hárek =
-  domácnost s daty narození, sňatku, rodištěm a rokem přistěhování – most mezi matrikami (do ~1895) a pamětí rodiny.
-  Hárky 1939 a 1940 jsou jen začerněné. Postup v `portaly.md` → Slovakiana.
+- **Sčítání 1930** na Slovakianě: celé Slovensko, domácnosti s daty narození a sňatku (`portaly.md` → Slovakiana).
 - **Matriční úřad:** dokud je kniha na úřadě (100 let od posledního zápisu), výpis dostane jen osoba, které se zápis
   týká, nebo člen rodiny (manžel, rodiče, děti, vnuci, pravnuci, prapravnuci, sourozenci a jejich děti) – bez ohledu
   na stáří zápisu (zákon 154/1994 Z. z., § 18). Doslovný výpis jen pro úřady; soukromá osoba může v přítomnosti
@@ -258,6 +269,7 @@ nemanželský původ, příčina smrti) u nedávno zemřelých nezveřejňuj –
 | 1785–89 | josefský katastr | majitelé pozemků po obcích (ne po domech) – Národní archiv (Čechy), MZA (Morava), jen badatelna |
 | 1820 | kmenové listy vojáků (Grundbuchblätter) | osobní list s civilním povoláním, sňatkem a dětmi |
 | 1850 | konec panství, vznik okresních hejtmanství a soudních okresů | pozemkové a sirotčí záznamy přecházejí z fondů velkostatků do soudních fondů |
+| 1857–1921 | sčítání lidu (1857, 1869, 1880, 1890, 1900, 1910, 1921) | celé domácnosti po domech – `scitani.md` |
 | 1871 | nové pozemkové knihy u soudů | do 1950/64 u katastrálních úřadů, jen badatelna |
 | 1895 | civilní matriky v Uhrách (i Slovensko) | souběžná státní řada, církevní knihy pokračují |
 | 1914–18 | seznamy ztrát, kartotéky ztrát | hlavní náhrada za ztracené kmenové listy |
