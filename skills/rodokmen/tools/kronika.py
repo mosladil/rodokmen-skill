@@ -99,6 +99,9 @@ def barva_rodu(rod, barvy):
         return "#9aa3ad"
     if rod in barvy:
         return barvy[rod]
+    rod = re.split(r",\s*|\s+a\s+", rod)[0]   # karta dvou rodů má barvu prvního z nich
+    if rod in barvy:
+        return barvy[rod]
     return PALETA[int(hashlib.md5(rod.encode("utf-8")).hexdigest(), 16) % len(PALETA)]
 
 

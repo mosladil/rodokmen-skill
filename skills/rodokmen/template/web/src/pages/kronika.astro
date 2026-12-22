@@ -14,66 +14,92 @@ const osa = config.kronikaOsa;
     : <p class="lead">Co v zápisech stojí, po liniích a generacích od nejmladší do minulosti – se vším, co zápis uvádí: povolání, čísla domů, kmotři, svědci, víra, příčiny smrti, děti i ostatní členové rodu. Podklad pro další bádání; vyprávění je v <a href="/pribehy/">příbězích</a>.</p>}
   {osa && config.maKroniku && (
     <div class="kr-filtr" hidden>
-      <div class="kr-f-rady"><span class="kr-f-nadpis">Rod:</span><span class="kr-f-rod"></span></div>
-      <div class="kr-f-rady"><span class="kr-f-nadpis">Století:</span><span class="kr-f-st"></span></div>
-      <div class="kr-f-rady"><span class="kr-f-nadpis">Událost:</span><span class="kr-f-typ"></span></div>
-      <p class="small muted kr-f-info"></p>
+      <select data-typ="rod" aria-label="Rod"></select>
+      <select data-typ="st" aria-label="Století"></select>
+      <select data-typ="typ" aria-label="Událost"></select>
+      <p class="small muted kr-f-info"><span></span> <button type="button" class="kr-zrusit" hidden>Zrušit výběr</button></p>
     </div>
   )}
   {config.maKroniku ? <div class={osa ? 'kronika-osa' : 'prose'}><Content /></div> : <p class="muted">Kronika je zatím prázdná.</p>}
   {osa && config.maKroniku && (
     <script is:inline>
       (() => {
-        // Filtr kroniky: rody, století a typ události se berou z karet (data-rod, data-st, data-typ); volba se pamatuje v adrese (#rod=…&st=…&typ=…).
-        const box = document.querySelector('.kr-filtr'); if (!box) return;
-        const ev = [...document.querySelectorAll('.kr-ud')], doby = [...document.querySelectorAll('.kr-doba')];
-        const rody = [...new Set(ev.map((e) => e.dataset.rod).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'cs'));
-        const st = [...new Set(ev.map((e) => e.dataset.st))].sort((a, b) => (a === 'dnes') - (b === 'dnes') || a - b);
-        const barva = Object.fromEntries(ev.map((e) => [e.dataset.rod, e.style.getPropertyValue('--c')]));
-        const sel = { rod: new Set(), st: new Set(), typ: new Set() };
-        const TYPY = [['narozeni', 'narození a křty'], ['snatek', 'sňatky'], ['umrti', 'úmrtí'], ['jine', 'ostatní']].filter(([t]) => ev.some((e) => e.dataset.typ === t));
-        const chip = (txt, typ, val, c) => {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'kr-chip'; b.textContent = txt;
-          b.setAttribute('aria-pressed', 'false'); if (c) b.style.setProperty('--c', c);
-          b.addEventListener('click', () => { sel[typ].has(val) ? sel[typ].delete(val) : sel[typ].add(val); apply(true); });
-          b.dataset.typ = typ; b.dataset.val = val; return b;
+        // Filtr kroniky: úzká lišta se třemi výběry. Hodnoty jsou z karet (data-rod, data-st, data-typ), volba se pamatuje v adrese
+        // (#rod=…&st=…&typ=…). Karta dvou rodů („Novákovi, Dvořákovi“) patří k oběma; „Novákovi“ a „Novákové“ je jeden rod.
+        const box = document.querySelector('.kr-filtr'), osa = document.querySelector('.kr-osa'); if (!box || !osa) return;
+        const ev = [...document.querySelectorAll('.kr-ud')], radky = [...osa.querySelectorAll('.kr-ud, .kr-doba')];
+        const klic = (r) => r.trim().replace(/ov[ié]$/, '');
+        const rodyKarty = new Map(ev.map((e) => [e, (e.dataset.rod || '').split(/,\s*|\s+a\s+/).filter(Boolean)]));
+        const hodnoty = { rod: (e) => rodyKarty.get(e).map(klic), st: (e) => [e.dataset.st], typ: (e) => [e.dataset.typ] };
+        const jmena = {};   // klíč rodu → nejčastější podoba jména
+        for (const r of [...rodyKarty.values()].flat()) { const j = (jmena[klic(r)] ||= {}); j[r] = (j[r] || 0) + 1; }
+        const nazev = {
+          rod: (k) => Object.entries(jmena[k]).sort((a, b) => b[1] - a[1])[0][0],
+          st: (s) => (s === 'dnes' ? 'dnes' : `${s}. století`),
+          typ: (t) => ({ narozeni: 'Narození a křty', snatek: 'Sňatky', umrti: 'Úmrtí' })[t] || 'Ostatní',
         };
-        const all = (typ) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'kr-chip kr-vse'; b.textContent = 'vše';
-          b.addEventListener('click', () => { sel[typ].clear(); apply(true); }); b.dataset.typ = typ; b.dataset.val = ''; return b; };
-        const stNazev = (s) => (s === 'dnes' ? 'dnes' : `${s}. stol.`);
-        box.querySelector('.kr-f-rod').append(all('rod'), ...rody.map((r) => chip(r, 'rod', r, barva[r])));
-        box.querySelector('.kr-f-st').append(all('st'), ...st.map((s) => chip(stNazev(s), 'st', s)));
-        box.querySelector('.kr-f-typ').append(all('typ'), ...TYPY.map(([t, n]) => chip(n, 'typ', t)));
-        const fromHash = () => { const h = new URLSearchParams(location.hash.slice(1));
-          for (const t of ['rod', 'st', 'typ']) { sel[t] = new Set((h.get(t) || '').split(',').filter(Boolean)); } };
-        function apply(save) {
-          let n = 0, side = 0;
-          for (const e of ev) {
-            const ok = (!sel.rod.size || sel.rod.has(e.dataset.rod)) && (!sel.st.size || sel.st.has(e.dataset.st)) && (!sel.typ.size || sel.typ.has(e.dataset.typ));
-            e.hidden = !ok; if (ok) { n++; e.classList.toggle('kr-l', side % 2 === 0); e.classList.toggle('kr-r', side % 2 === 1); side++; }
-          }
-          for (const d of doby) d.hidden = sel.st.size > 0 && !sel.st.has(d.dataset.st);
-          box.querySelectorAll('.kr-chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.val ? sel[b.dataset.typ].has(b.dataset.val) : sel[b.dataset.typ].size === 0)));
-          box.querySelector('.kr-f-info').textContent = `Zobrazeno ${n} z ${ev.length} událostí.`;
-          if (save) { const h = new URLSearchParams(); for (const t of ['rod', 'st', 'typ']) if (sel[t].size) h.set(t, [...sel[t]].join(','));
-            history.replaceState(null, '', h.toString() ? '#' + h.toString() : location.pathname); }
+        const vse = { rod: 'Rod', st: 'Století', typ: 'Událost' };
+        const radit = {
+          rod: (a, b) => nazev.rod(a).localeCompare(nazev.rod(b), 'cs'),
+          st: (a, b) => (a === 'dnes') - (b === 'dnes') || a - b,
+          typ: (a, b) => ['narozeni', 'snatek', 'umrti', 'jine'].indexOf(a) - ['narozeni', 'snatek', 'umrti', 'jine'].indexOf(b),
+        };
+        const vyber = Object.fromEntries([...box.querySelectorAll('select')].map((s) => [s.dataset.typ, s]));
+        const druhy = Object.keys(vyber);
+        const sedi = (e, krome) => druhy.every((t) => t === krome || !vyber[t].value || hodnoty[t](e).includes(vyber[t].value));
+        for (const t of druhy) {
+          vyber[t].append(new Option(vse[t], '', true), ...[...new Set(ev.flatMap(hodnoty[t]))].filter(Boolean).sort(radit[t]).map((v) => new Option(nazev[t](v), v)));
+          vyber[t].addEventListener('change', () => apply(true));
         }
-        fromHash(); box.hidden = false; apply(false);
+        const zrusit = box.querySelector('.kr-zrusit');
+        zrusit.addEventListener('click', () => { for (const t of druhy) vyber[t].value = ''; apply(true); });
+        const zAdresy = () => { const h = new URLSearchParams(location.hash.slice(1));
+          for (const t of druhy) { let v = (h.get(t) || '').split(',')[0].trim(); if (t === 'rod') v = klic(v); vyber[t].value = v; if (vyber[t].selectedIndex < 0) vyber[t].value = ''; } };
+        function apply(zmena) {
+          let n = 0, doba = null;
+          const aktivni = druhy.some((t) => vyber[t].value);
+          for (const e of radky) {
+            // doba (války, hladomory…) zůstane při výběru jen tam, kde po ní následuje aspoň jedna zobrazená událost
+            if (e.classList.contains('kr-doba')) { e.hidden = aktivni; doba = e; continue; }
+            const ok = sedi(e);
+            e.hidden = !ok;
+            if (!ok) continue;
+            if (doba) { doba.hidden = false; doba = null; }
+            e.classList.toggle('kr-l', n % 2 === 0); e.classList.toggle('kr-r', n % 2 === 1); n++;
+          }
+          for (const t of druhy) {   // u každé možnosti počet událostí, které zbudou; prázdné nejdou vybrat
+            const pocty = {};
+            for (const e of ev) if (sedi(e, t)) for (const v of new Set(hodnoty[t](e))) pocty[v] = (pocty[v] || 0) + 1;
+            for (const o of vyber[t].options) if (o.value) { o.textContent = nazev[t](o.value) + (o.selected ? '' : ` (${pocty[o.value] || 0})`); o.disabled = !pocty[o.value] && !o.selected; }
+            vyber[t].options[0].textContent = vyber[t].value ? '– vše –' : vse[t];
+            vyber[t].classList.toggle('kr-vybrano', !!vyber[t].value);
+          }
+          zrusit.hidden = !aktivni;
+          box.querySelector('.kr-f-info span').textContent = aktivni ? `Zobrazeno ${n} z ${ev.length} událostí.` : `${ev.length} událostí`;
+          if (!zmena) return;
+          const h = new URLSearchParams(); for (const t of druhy) if (vyber[t].value) h.set(t, t === 'rod' ? nazev.rod(vyber[t].value) : vyber[t].value);
+          history.replaceState(null, '', h.toString() ? '#' + h.toString() : location.pathname);
+          const horni = osa.getBoundingClientRect().top - box.getBoundingClientRect().bottom;
+          if (horni < 0) window.scrollBy({ top: horni, behavior: 'instant' });   // po změně výběru vždy od první události
+        }
+        // lišta drží pod hlavičkou webu, ta má na mobilu jinou výšku
+        const hlavicka = document.querySelector('.site-header');
+        const vyska = () => box.style.setProperty('--hlavicka', `${hlavicka && getComputedStyle(hlavicka).position === 'sticky' ? Math.round(hlavicka.getBoundingClientRect().height) : 0}px`);
+        vyska(); addEventListener('resize', vyska);
+        zAdresy(); box.hidden = false; apply(false);
+        addEventListener('hashchange', () => { zAdresy(); apply(false); });
       })();
     </script>
   )}
 </Base>
 
 <style is:global>
-  .kr-filtr { position: sticky; top: 0; z-index: 5; background: var(--bg, #faf7f2); padding: 0.5rem 0; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; }
-  .kr-f-rady { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0.15rem 0; }
-  .kr-f-rady > span { display: contents; }
-  .kr-f-nadpis { font-size: 0.8rem; font-weight: 700; color: var(--muted); min-width: 4rem; }
-  .kr-chip { font: inherit; font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; color: inherit; }
-  .kr-chip::before { content: ''; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--c, transparent); margin-right: .3rem; vertical-align: 0; }
-  .kr-vse::before, .kr-f-st .kr-chip::before, .kr-f-typ .kr-chip::before { display: none; }
-  .kr-chip[aria-pressed="true"] { background: var(--accent, #7a5a3a); border-color: var(--accent, #7a5a3a); color: #fff; }
-  .kr-f-info { margin: 0.2rem 0 0; }
+  .kr-filtr { position: sticky; top: var(--hlavicka, 0); z-index: 5; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; background: var(--bg, #faf7f2); padding: 0.5rem 0; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; }
+  .kr-filtr[hidden], .kr-ud[hidden], .kr-doba[hidden] { display: none; }
+  .kr-filtr select { flex: 1 1 0; min-width: 0; max-width: 16rem; font: inherit; font-size: 16px; padding: 0.45rem 0.3rem; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: inherit; text-overflow: ellipsis; }   /* menší písmo by iPhone po klepnutí přiblížil */
+  .kr-filtr select.kr-vybrano { border-color: var(--accent, #7a5a3a); background: var(--accent-soft, #f3e6d6); font-weight: 600; }
+  .kr-f-info { margin: 0; white-space: nowrap; }
+  .kr-zrusit { font: inherit; border: 0; background: none; color: var(--accent, #7a5a3a); text-decoration: underline; cursor: pointer; padding: 0.3rem; }
   .kronika-osa { --osa: #b9ab97; max-width: 70rem; margin: 0 auto; }
   .kronika-osa > p { max-width: 46rem; margin: 0 auto 1rem; }
   .kr-osa { position: relative; padding: 1rem 0 2rem; }
@@ -98,10 +124,12 @@ const osa = config.kronikaOsa;
   .kr-doba small { display: block; font-size: 0.82rem; margin-top: 0.2rem; }
   .kr-doba + .kr-ud { margin-top: 0; }
   @media (max-width: 760px) {
+    .kr-f-info { flex-basis: 100%; }
     .kr-osa::before { left: 0.9rem; }
-    .kr-ud, .kr-ud.kr-r { width: 100%; margin-left: 0; padding: 0 0 0 2.4rem; }
+    .kr-ud.kr-l, .kr-ud.kr-r { width: 100%; margin-left: 0; padding: 2.1rem 0 0 2.4rem; }
+    .kr-karta { margin-top: 0; }
     .kr-ud + .kr-ud { margin-top: 0; }
-    .kr-l .kr-datum, .kr-r .kr-datum { left: 0.9rem; right: auto; transform: translateX(-0.4rem); }
+    .kr-l .kr-datum, .kr-r .kr-datum { top: 0; left: 0.9rem; right: auto; transform: translateX(-0.4rem); }
     .kr-doba { width: auto; margin-left: 2.4rem; }
   }
 </style>

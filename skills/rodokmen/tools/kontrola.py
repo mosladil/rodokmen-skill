@@ -483,7 +483,7 @@ def main():
         roky = [int(y) for y in re.findall(r"\b1[5-9]\d\d|20\d\d\b", p.get("y", "") + " " + text)]
         texty.append((f"osoba {k}", text + (f" {hranice}" if roky and min(roky) >= 1870 or k < 8 else "")))
     texty += [(f"boční příbuzný {s.get('n')}", s.get("n", "") + " " + s.get("t", "")) for s in SIDE]
-    for f in ("zajimavosti.md", "pribeh.md"):
+    for f in ("zajimavosti.md", "pribeh.md", "vypraveni.md"):
         if os.path.exists(os.path.join(DATA, f)):
             obsah = open(os.path.join(DATA, f), encoding="utf-8-sig").read()
             texty += [(f, odst) for odst in re.split(r"\n\s*\n|\n(?=#)", obsah)]   # odstavce i oddíly „## …“
@@ -551,6 +551,14 @@ def main():
     try:   # obsahové kontroly (y × fakta, roky z cizích stromů, kandidáti jako doklad, ledig × vdovec …)
         import kontrola_dat
         warn += kontrola_dat.kontroly(P, SIDE, zaz, prep)
+    except ImportError:
+        pass
+    try:   # vyprávění u osob: číslo a jméno, přesná data, roky mimo fakta, komu chybí
+        import vypraveni
+        if os.path.exists(os.path.join(DATA, "vypraveni.md")):
+            e_v, w_v = vypraveni.kontrola(P, SAME, open(os.path.join(DATA, "vypraveni.md"), encoding="utf-8-sig").read())
+            err += e_v
+            warn += w_v
     except ImportError:
         pass
     try:   # tabulka deníku: prázdný řádek uvnitř ji na webu ukončí, nové řádky musí mít 7 sloupců a vlastní číslo

@@ -236,8 +236,16 @@ Starou šablonu přihlášení `export_web.py` odmítne s výzvou k aktualizaci.
 bledne (PR #241, arcao). Žijící osoby obě stránky vynechávají (`web/src/lib/zivoty.js`, stejně jako Kalendář).
 
 ## Stránka osoby a vějíř od osoby
+Stránka má dvě části. Nahoře **Příběh**: vyprávění z `data/vypraveni.md` a zajímavosti, kde je osoba jako první odkaz
+(`pribehy.md` → Vyprávění u osob). Pod ním **Fakta**: všechna `f` seskupená pod nadpisy Narození a křest, Svatba, Rodiče,
+děti a příbuzní, Práce, bydliště a majetek, Smrt a pohřeb, Jak je psáno jméno, Další podrobnosti (`web/src/lib/skupiny-faktu.js`, test
+`tests/osoba`); nic se nevynechává, jen řadí podle začátku faktu.
+**Odkazy ve vyprávění** si web doplní při sestavení sám (`web/src/lib/odkazy-pribehu.js`), jen podstatné: jména rodičů, manžela
+či manželky a dětí v linii vedou na jejich stránky; malé číslo posune stránku na fakt o narození, svatbě a smrti a nejvýš na jednu
+další datovanou událost (koupě, stěhování), šipka u faktu zpět. Shoda se hledá podle jmen, let a slov; kde není jasná, odkaz chybí. Chceš-li ho jinde, napiš ve `vypraveni.md` `[Jméno](/osoba/<adresa>/)`.
+ Pak poznámka k pramenům, osa, rodina a zápisy.
 Stránka osoby ukazuje navíc (vzniká samo z dat, u žijících nic z toho kromě zmínek):
-- **Povolání** – slova z faktů osoby (`slovaPovolani` v `web/src/lib/povolani.js`). Fakt začínající rokem se bere, jen když
+- **Povolání** – slova z faktů osoby (`slovaPovolani` v `web/src/lib/povolani.js`), po rozkliknutí i fakt, ze kterého jsou. Fakt začínající rokem se bere, jen když
   povolání stojí hned za rokem („1888 zahradník …“). Kmotři, svědci a příbuzní se vynechávají.
 - **Dům** – jen dům z `data/domy.json`, kde žilo víc předků.
 - **Zajímavosti** – ty, kde je osoba jako první odkaz, celé; ostatní zmínky jen odkazem.
