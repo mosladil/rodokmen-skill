@@ -266,13 +266,13 @@ export const biggestFamilies = () => childrenCounts().map((r) => ({ ...r, partne
 
 // ---------- vzdálenost rodných obcí ženicha a nevěsty ----------
 const mista = site.places.filter((pl) => !pl.hypothesis && pl.lat != null && pl.lon != null).map((pl) => ({ ...pl, rx: new RegExp(pl.re, 'i') }));
-/** Obec narození z faktu „* 11. 2. 1753 Lučiště (křest …)“ – první shoda s místy z mapy (jen z textu hned za datem). */
+/** Obec narození z faktu „* 11. 2. 1753 Lučiště (křest …)“ – místo z mapy, které je v textu za datem první (závorky „(fara …)“ se nečtou). */
 function birthPlace(p) {
   for (const f of p.facts) {
     if (!/^\*/.test(f)) continue;
-    const t = f.replace(/^\*\s*(?:\(pokřtěn\)\s*)?(?:(?:před|po|asi|snad|kolem|≈)\s*)?(?:\d{1,2}\.\s*\d{1,2}\.\s*)?\d{4}\s*/i, '').slice(0, 60);
-    const hit = mista.find((pl) => pl.rx.test(t));
-    if (hit) return hit;
+    const t = f.replace(/^\*\s*(?:\(pokřtěn\)\s*)?(?:(?:před|po|asi|snad|kolem|≈)\s*)?(?:\d{1,2}\.\s*\d{1,2}\.\s*)?\d{4}\s*/i, '').replace(/\([^)]*(?:\)|$)/g, ' ').slice(0, 60);
+    const hit = mista.map((pl) => ({ pl, i: t.search(pl.rx) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)[0];
+    if (hit) return hit.pl;
   }
   return null;
 }
