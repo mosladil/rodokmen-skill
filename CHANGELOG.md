@@ -6,6 +6,24 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.2 – 22. 12. 2026
+
+**Nové**
+- **Stránka osoby má dvě části**: nahoře příběh, který se dá číst, pod ním všechna fakta bod po bodu pod nadpisy
+  (narození, svatba, rodina, práce a bydliště, smrt, podoby jména). Žádný fakt se nevynechává.
+- **Vyprávění u osob** v `data/vypraveni.md` a nástroj `vypraveni.py` (kontrola, komu text chybí, podklady k psaní).
+  Starší projekt funguje i bez něj, jen začíná fakty; vyprávění stačí doplňovat postupně.
+- **Odkazy ve vyprávění**: jména nejbližší rodiny vedou na jejich stránky a malé číslo u hlavních událostí posune stránku
+  na příslušný fakt (a šipkou zpět). Web je doplňuje sám a jen u podstatného.
+- U povolání jde rozkliknout, ze kterého údaje je.
+
+**Opravy**
+- Kronika: filtr na mobilu nezakrývá stránku. Místo tlačítka pro každou kombinaci rodů je úzká lišta se třemi výběry, událost
+  dvou rodů se najde u obou. Datum už na mobilu nepřekrývá nadpis a karty jsou stejně široké.
+
+**Návody**
+- Jak psát, aby se to četlo: roční doba a věk místo přesných dat, krátké věty, nic nedomýšlet (`reference/pribehy.md`).
+
 ## 0.13.1+mos.1 – 22. 12. 2026
 
 Sloučení originálu 0.12.4 až 0.13.1 (podrobně v sekcích níže) s rozšířeními forku.

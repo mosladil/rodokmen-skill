@@ -22,6 +22,7 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
 | [lunashirley](https://github.com/lunashirley/rodokmen-matrika) 1.2.0 (6860855, 308cc6c), základ [borisbosiak](https://github.com/borisbosiak/rodokmen-skill) | **tištěná kniha**: `kniha.py`, `kniha_podklady.py`, `sazba.py`, `stara_mapa.py`, `reference/kniha.md`, písma, podklady a data ukázky |
 | mosladil (vlastní) | stránka **Kronika** (`/kronika/` z `data/kronika.md`), od mos.6 jako časová osa napříč rody (`tools/kronika.py`) |
 | mosladil (vlastní) | žádosti nad #87: sloupce Kanál a Čeká na, oddíl Podrobnosti, `zadosti.py` (kontrola, přehled), volitelná stránka **Žádosti** s plánem a závislostmi |
+| mosladil (vlastní) | stránka osoby na dvě části, **vyprávění u osob** (`data/vypraveni.md`, `tools/vypraveni.py`) a fakta po skupinách (`web/src/lib/skupiny-faktu.js`), odkazy z vyprávění na osoby a fakta (`web/src/lib/odkazy-pribehu.js`) |
 
 ## Jak jsou spojené překryvy
 

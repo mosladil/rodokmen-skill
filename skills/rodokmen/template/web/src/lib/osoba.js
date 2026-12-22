@@ -4,6 +4,8 @@ import { people, families, domy, config } from './data.js';
 import { living } from './zivoty.js';
 import { sestavSkupiny, slovaPovolani } from './povolani.js';
 import { sestavOsu } from './osa.js';
+import { cislaFaktu } from './skupiny-faktu.js';
+import { pribuzniOsoby, sOdkazy } from './odkazy-pribehu.js';
 import fanSvg from '../generated/fan.svg?raw';
 
 const raw = (glob) => Object.values(glob)[0] ?? '';
@@ -54,7 +56,24 @@ export function dumOsoby(slug) {
 
 /** Povolání osoby slovy z jejích faktů („mlynář (1763)“); u žijících nic. */
 const skupiny = sestavSkupiny(config?.povolani);
+/** Povolání i s fakty, ze kterých je web vyčetl (aby šlo chybu poznat na stránce osoby). */
+export const povolaniSeZdrojem = (p) => (living.has(p.slug) ? [] : slovaPovolani(p.facts, skupiny).map((x) => ({ text: x.rok ? `${x.slovo} (${x.rok})` : x.slovo, zdroje: x.zdroje || [] })));
 export const povolani = (p) => (living.has(p.slug) ? [] : slovaPovolani(p.facts, skupiny).map((x) => (x.rok ? `${x.slovo} (${x.rok})` : x.slovo)));
+
+/** Vyprávění o osobě (data/vypraveni.md) jako HTML s odkazy na příbuzné a s čísly faktů, o které se opírá:
+ *  { html, fakta: Set čísel }. Bez vyprávění a u žijících prázdné. */
+export function vypraveni(p) {
+  if (!p.story || living.has(p.slug)) return { html: '', fakta: new Set() };
+  const cisla = cislaFaktu(p.facts);
+  const { text, pouzite } = sOdkazy(p.story, pribuzniOsoby(p, people), p.facts, (i) => cisla[i]);
+  const videno = new Set();
+  const html = mdHtml(text).replace(/⟦(\d+)⟧/g, (_, n) => {
+    const id = videno.has(n) ? '' : ` id="z-pribehu-${n}"`;   // sem vede šipka zpět od faktu
+    videno.add(n);
+    return `<sup class="na-fakt"${id}><a href="#fakt-${n}" aria-label="Fakt ${n}">${n}</a></sup>`;
+  });
+  return { html, fakta: pouzite };
+}
 
 /** Časová osa života (pravidla v osa.js); u žijících nic. */
 export function osaZivota(p, recs = []) {

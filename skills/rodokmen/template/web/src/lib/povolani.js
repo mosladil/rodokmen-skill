@@ -176,7 +176,9 @@ export const pocetSlov = () => ({
 });
 
 /** Fakty, které nejsou povolání vlastní osoby (pomáhal, děti, rodina, svědek …). */
-export const notOwn = /^(pomáhal|v domácnosti|sloužil|manželka|syn|dcera|děti|vdova|vdovec|z |ze |otec|matka|rodiče|dcery|bra[tř]|sest[rř]|sourozen|nemanželsk|kmot[rř]|svěd(?:ek|c|k))/iu;
+// „okolnosti zápisu:“ = jednotný tvar údajů o jiných lidech u zápisu (křtitel, oddávající, bába, svědci, kmotři, úřad);
+// „v zápisu/zápisech (rok) psán…“ = tvar jména v pramenu – povolání se z nich nebere (patří do faktu „povolání: …“).
+export const notOwn = /^(okolnosti zápisu|v zápis\p{L}*(?:\s+\d{4})?\s+psán|u křtů dětí|pomáhal|v domácnosti|sloužil|manželka|syn|dcera|děti|vdova|vdovec|z |ze |otec|matka|rodiče|dcery|bra[tř]|sest[rř]|sourozen|nemanželsk|kmot[rř]|svěd(?:ek|c|k))/iu;
 
 // Části věty, které mluví o jiných lidech nebo o něčem, co povolání není – povolání v nich nepatří osobě:
 // citace z matriky („… Tochter des Bauers …“), sňatek (× Jan Beran, rychtář …), zmínka o příbuzném nebo hostiteli
@@ -243,24 +245,29 @@ export function slovaPovolani(facts, skupiny) {
   const ROK = /^\d{4}(?!\d)(?:\s*[–-]\s*\d{4})?[\s:,]*(?:(?:uváděn|zapsán|psán|byl)\p{L}*\s+)?(?:jako\s+)?/iu;
   const hned = (f) => { const z = f.match(ROK); return !z || skupiny.some((s) => f.slice(z[0].length).search(s.rx) === 0); };
   const vlastni = (facts || []).filter((f) => !/^(v legi|odveden|narukoval)/iu.test(f) && hned(f));
-  const texty = vlastni.map(vlastniText).filter((t) => t.trim());
+  const par = vlastni.map((f) => [f, vlastniText(f)]).filter(([, t]) => t.trim());   // [původní fakt, text o osobě]
+  const texty = par.map((x) => x[1]);
   const bezZavorek = (t) => t.replace(/\((?![^)]*\d{4})[^)]*\)/g, (z) => ' '.repeat(z.length));
   const out = [];
-  const pridej = (slovo, rok) => {
+  const pridej = (slovo, rok, zdroj) => {
     const ma = out.find((x) => x.slovo.startsWith(slovo) || slovo.startsWith(x.slovo));
-    if (!ma) out.push({ slovo, rok });
-    else { if (slovo.length < ma.slovo.length) ma.slovo = slovo; if (rok && (!ma.rok || rok < ma.rok)) ma.rok = rok; }
+    if (!ma) out.push({ slovo, rok, zdroje: zdroj ? [zdroj] : [] });
+    else {
+      if (slovo.length < ma.slovo.length) ma.slovo = slovo;
+      if (rok && (!ma.rok || rok < ma.rok)) ma.rok = rok;
+      if (zdroj && !ma.zdroje.includes(zdroj)) ma.zdroje.push(zdroj);
+    }
   };
   for (const r of trid([{ slug: 'x', facts: vlastni }], skupiny).rows) {
-    if (r.own) { pridej(r.name.toLocaleLowerCase('cs'), null); continue; }
+    if (r.own) { pridej(r.name.toLocaleLowerCase('cs'), null, vlastni.find((f) => /^povolání:/iu.test(f) && klic(f).includes(klic(r.name)))); continue; }
     const rx = new RegExp(`\\p{L}*${r.rx.source}\\p{L}*(?:\\s+(?:pomocník|dělník|tovaryš|mistr|učeň))?(?!\\p{L})`, 'giu');   // celé slovo, ne jen hledaný začátek („hostinsk“)
     for (const uprava of [bezZavorek, (t) => t]) {
       let nasel = false;
-      for (const t of texty.map(uprava)) {
+      for (const [i, t] of texty.map(uprava).entries()) {
         for (const m of t.matchAll(rx)) {
           const za = t.slice(m.index + m[0].length).split(';')[0].match(/(?<!\d)(1[4-9]\d\d)(?!\d)/);
           const umrti = t.match(/^†\s*(?:\d{1,2}\.\s*\d{1,2}\.\s*)?(\d{4})(?!\d)/);
-          pridej(m[0].trim().toLocaleLowerCase('cs'), +(t.match(/^\d{4}(?!\d)/)?.[0] ?? za?.[1] ?? umrti?.[1] ?? 0) || null);
+          pridej(m[0].trim().toLocaleLowerCase('cs'), +(t.match(/^\d{4}(?!\d)/)?.[0] ?? za?.[1] ?? umrti?.[1] ?? 0) || null, par[i][0]);
           nasel = true;
         }
       }
