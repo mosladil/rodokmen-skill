@@ -6,6 +6,14 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.4 – 23. 12. 2026
+
+**Opravy**
+- **Menu na mobilu**: rozbalené menu je na celou šířku pod názvem webu (dřív se namačkalo do úzkého sloupce vedle něj).
+  Zavře ho i posun stránky, klepnutí mimo hlavičku a klávesa Esc.
+- **Stránky na mobilu nepřetékají přes okraj**: osa let na stránce Místa ukazuje v úzkém okně každý druhý letopočet, dlouhá
+  slova v nadpisech rodů a dlouhé názvy souborů se zalomí, přepis s překladem se vejde do svého sloupce.
+
 ## 0.13.1+mos.3 – 22. 12. 2026
 
 **Opravy**

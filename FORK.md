@@ -23,6 +23,7 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
 | mosladil (vlastní) | stránka **Kronika** (`/kronika/` z `data/kronika.md`), od mos.6 jako časová osa napříč rody (`tools/kronika.py`) |
 | mosladil (vlastní) | žádosti nad #87: sloupce Kanál a Čeká na, oddíl Podrobnosti, `zadosti.py` (kontrola, přehled), volitelná stránka **Žádosti** s plánem a závislostmi |
 | mosladil (vlastní) | stránka osoby na dvě části, **vyprávění u osob** (`data/vypraveni.md`, `tools/vypraveni.py`) a fakta po skupinách (`web/src/lib/skupiny-faktu.js`), odkazy z vyprávění na osoby a fakta (`web/src/lib/odkazy-pribehu.js`) |
+| mosladil (vlastní) | mobilní menu pod názvem webu a jeho zavírání (`global.css`, `Base.astro`; první část je oprava chyby originálu), stránky na mobilu bez přetékání, test `tests/web/test_mobil.py` |
 
 ## Jak jsou spojené překryvy
 
