@@ -113,6 +113,7 @@
 .mista .m-scrub[data-all="1"] .m-range::-webkit-slider-thumb { background: var(--paper); border-style: dashed; }
 .mista .m-scrub[data-all="1"] .m-hist i { opacity: .8; }
 .mista .m-ticks { display: flex; justify-content: space-between; margin-top: -10px; padding: 0 2px; font-size: var(--fs-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .mista .m-ticks span:nth-last-child(even) { width: 0; overflow: hidden; } }   /* na mobilu jen každý druhý letopočet, jinak osa přeteče přes okraj */
 .mista .m-whole { grid-area: whole; font: inherit; font-size: var(--fs-meta); font-weight: 600; color: var(--ink-2); background: none; border: 1px solid var(--rule-strong); border-radius: var(--r-1); padding: .4rem .7rem; min-height: 40px; cursor: pointer; }
 .mista .m-whole[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); }
 .mista .m-cap { grid-area: cap; margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--w-heading); color: var(--ink); line-height: var(--lh-snug); font-variant-numeric: tabular-nums; min-height: 1.5em; }

@@ -32,6 +32,7 @@ img { max-width: 100%; height: auto; }
 .site-header nav a:hover, .site-header nav a[aria-current='page'] { color: #fff; border-bottom-color: #efb45f; }
 
 main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }   /* stejná šířka jako úvod; užší okno stránku zúží samo */
+main { overflow-wrap: break-word; }   /* dlouhé slovo (praprapra…rodiče) nebo adresa souboru se na mobilu zalomí */
 main.wide { max-width: 1400px; }
 main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a Slovensko jsou široké); text drží .lead/.prose */
 .site-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem; border-top: 1px solid var(--line); }
@@ -213,6 +214,7 @@ main.full { max-width: none; padding: 0; }
 .nav-search { margin-left: auto; }
 .nav-search a::before { content: '⌕ '; }
 @media (max-width: 760px) {
+  .site-header nav { flex: 0 0 100%; align-items: stretch; } /* rozbalené menu na celou šířku pod název, ne vedle něj */
   .nav-group { flex-direction: column; align-items: stretch; gap: 0; width: 100%; }
   .nav-group + .nav-group:not(.nav-search) { padding-left: 0; border-left: 0; border-top: 2px solid #6b5846; margin-top: 0.3rem; }
   .nav-search { margin-left: 0; border-top: 2px solid #6b5846; margin-top: 0.3rem; }
@@ -230,7 +232,7 @@ main.full { max-width: none; padding: 0; }
 .tr-grid h4 { margin: 0 0 0.3rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .tr-orig, .tr-cs { white-space: pre-line; margin: 0; font-size: 0.9rem; line-height: 1.5; background: #fbf7ef; border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem 0.75rem; }
 .tr-orig { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
-@media (max-width: 760px) { .tr-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .tr-grid { grid-template-columns: minmax(0, 1fr); } }   /* ne 1fr: dlouhé slovo by sloupec roztáhlo */
 
 /* whole-card links */
 .card-link { display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s; }
