@@ -63,8 +63,4 @@ zapisuje až z matriky nebo vrchnostenské knihy přečtené na snímku. Do den�
 - **Zajímavosti** v `data/zajimavosti.md` řaď podle roku děje, nejnovější nahoře.
 
 ## Kontrola faktů (slepé druhé čtení) a stránka rozhodnutí
-Po velkém kole nebo před zveřejněním se vyplatí **slepé kontrolní čtení**: pomocník čte každý výřez `zdroje/<klíč>.jpg`
-bez dosavadního přepisu, výsledek se porovná s `prepisy.json`, `zaznamy.json` a `osoby.py`; kde se čtení rozcházejí
-v datu, domě, jménu nebo příbuzenství, přečti snímek sám (třetí čtení). Nálezy dej do zprávy po osobách (`osoba.pořadí`,
-závažnost A/B/C) a z ní jednu **stránku rozhodnutí** (výřez + současná data + kontrolní čtení + volba opravit / ponechat /
-dohledat / jinak, s odkazem na lokální stránku knihy). Data se mění až podle uložených rozhodnutí uživatele.
+Po velkém kole nebo před zveřejněním webu: `kontroly.md`.
