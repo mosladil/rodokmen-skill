@@ -10,7 +10,8 @@ teprve potom vidí data, a u každého předka se ptá, čím je vazba na rodič
 | Co | jen nové zápisy a vazby | výběr zápisů přímých předků, všechny vazby přímé linie, postup, vynechané cesty |
 | Příprava | `python3 -I tools/naslepo.py pracovni/kontrola_<datum>_<větev> --od <uložení před začátkem větve>` | `python3 -I tools/naslepo.py pracovni/kontrola_<datum>_audit --audit 40` |
 
-Spotřeba (orientačně): malá kontrola 8 zápisů asi 350 tisíc tokenů a 7 minut, audit několikanásobně víc.
+Spotřeba pomocníka (orientačně): malá kontrola 8 zápisů 240–350 tisíc tokenů a 4–7 minut, tedy 30–45 tisíc na zápis;
+audit několikanásobně víc. Ověření nálezů hlavní konverzací v tom není.
 **Před spuštěním to uživateli řekni a počkej na souhlas.** Souhlasí-li s malými kontrolami napořád, zapiš to do `STAV.md`.
 
 ## Uspořádání velkého auditu
@@ -19,7 +20,7 @@ Spotřeba (orientačně): malá kontrola 8 zápisů asi 350 tisíc tokenů a 7 m
 - **Ověření:** nálezy projde na snímcích další pomocník – kontroloři se v jednotlivých čteních taky mýlí.
 - U každého zápisu zkontroluj, že všechny jmenované osoby jsou v datech.
 
-Zkušenost z jednoho projektu: 173 zápisů (9 pomocníků po 20, 2 na vazby, ověření) asi 96 USD, 309 oprav;
+Zkušenost z jednoho projektu: 173 zápisů (9 pomocníků po 20, 2 na vazby, ověření) – 309 oprav;
 žádná vazba rodič–dítě nepadla.
 
 ## Postup hlavní konverzace
