@@ -41,7 +41,8 @@ Zkušenost z jednoho projektu: 173 zápisů (9 pomocníků po 20, 2 na vazby, ov
 > **Omezení:** žádná síť. Do `data/` nic nezapisuj, piš jen do `<SLOŽKA>/<KDO>/`. Nespouštěj další pomocníky. Nic nemaž.
 >
 > **1. Čtení naslepo.** V `<SLOŽKA>/naslepo/` jsou obrázky a `seznam.md` (druh zápisu a místo na obrázku). Dokud
-> neuložíš `cteni.md`, neotvírej `<SLOŽKA>/klic.json`, nic v `data/`, `web/` ani jiné složky v `pracovni/`. U každého
+> neuložíš `cteni.md`, neotvírej `<SLOŽKA>/klic.json`, nic v `data/`, `web/` ani jiné složky v `pracovni/` – ani když ti
+> `CLAUDE.md` nebo skill říká, že máš začít čtením `data/STAV.md`. U každého
 > zápisu přečti ze zvětšených výřezů (`python3 -I tools/overit.py <obrázek> x0,y0,x1,y1 <SLOŽKA>/<KDO>/v_<číslo>`):
 > datum, jména, příjmení, rodiče, věk, místo a číslo domu, povolání, poznámky na okraji. Nejisté „(?)“, nečitelné
 > „[…]“, nic nedomýšlej. Není-li v rámečku celý zápis, napiš to. Ulož do `cteni.md`.
