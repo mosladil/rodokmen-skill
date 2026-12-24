@@ -6,6 +6,17 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.5 – 24. 12. 2026
+
+**Nové**
+- **Nezávislá kontrola čtení a vazeb** (z PR #316 originálu, upraveno): `naslepo.py` připraví zápisy bez jmen souborů, jiný
+  pomocník je přečte naslepo, porovná s daty a projde vazby rodič–dítě. Spouští se jen s vaším souhlasem a data se mění až
+  podle vašich rozhodnutí. Zápis platí za zkontrolovaný až po dokončení (`--hotovo`).
+
+**Návody**
+- Nový `reference/kontroly.md` (postup, zadání pro pomocníky, spotřeba v tokenech); odstavec o slepém druhém čtení
+  z `rozsireni.md` je teď tam.
+
 ## 0.13.1+mos.4 – 23. 12. 2026
 
 **Opravy**
