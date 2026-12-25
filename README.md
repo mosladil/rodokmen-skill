@@ -11,7 +11,7 @@ Vznikl při skutečném hledání předků jedné rodiny.
 
 **Autor a správce:** Jindřich Šaršon ([sarsonj@gmail.com](mailto:sarsonj@gmail.com), [GitHub](https://github.com/sarsonj))
 
-**Aktuální verze: 0.13.1+mos.5 (vydána 24. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
+**Aktuální verze: 0.13.1+mos.7 (vydána 25. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
 podle toho, na co narazíte vy. Jak aktualizovat, najdete v části [Aktualizace](#aktualizace), přehled změn
 po verzích v [CHANGELOG.md](CHANGELOG.md).
 
@@ -49,6 +49,46 @@ Ukázkový web s vymyšlenou rodinou Novákových (260 předků v 11 generacích
 mapu, kde předci žili, osm rodů a vějíř předků. Další stránky: rodokmen po rodinách, karty osob, výřezy zápisů
 s přepisem a překladem, „Co hledáme“ a deník hledání. **[Podívejte se na celou úvodní stránku ukázky →](docs/ukazka-web.png)**
 
+## Co navíc umí web v tomto forku
+Všechny obrázky jsou z ukázkového webu s vymyšlenou rodinou Novákových. Sami si ho spustíte větou *„Ukaž mi ukázkový web.“*
+
+**Přehledné menu.** Dvacet stránek je ve čtyřech skupinách (Příběhy, Předci, Místa a doby, Prameny) a u každé je napsané,
+k čemu slouží. Na mobilu se tytéž skupiny rozbalují pod sebou.
+
+![Menu s rozbalenou skupinou Předci](docs/fork/menu.jpg)
+
+**Procházka životem.** Život předka krok za krokem: rok, událost, věk, výřez zápisu, co se mezitím dělo ve světě, a mapa, která
+ukazuje cestu z místa na místo. Ovládá se tlačítky, šipkami i přejetím prstem.
+
+![Procházka životem Jana Nováka, svatba 1919](docs/fork/zivot.jpg)
+
+**Příběh a doba vedle sebe.** Na stránce osoby je vlevo vyprávění a fakta, vpravo doba, ve které člověk žil, s fotografií nebo
+kresbou v dobovém oblečení a s tím, co se za jeho života dělo.
+
+![Stránka osoby s příběhem a panelem doby](docs/fork/osoba.jpg)
+
+**Proměna rodu.** Předkové jedné linie vedle sebe, každý v oblečení své doby a s předmětem podle povolání.
+
+![Proměna rodu od roku 1694 do 20. století](docs/fork/promena.jpg)
+
+**Čtení starého písma.** V přepisu zápisu klepnete na podtržené slovo a hned vidíte, co znamená. Zvláštní stránka nabízí cvičení
+na vašich vlastních zápisech, tabulku starého pravopisu a slovníček latinských, německých a staročeských slov.
+
+![Přepis zápisu s vysvětlením slova dczera](docs/fork/prepis.jpg)
+
+![Cvičení ve čtení a tabulka starého pravopisu](docs/fork/pismo.jpg)
+
+**Co je nového.** Krátké zprávy o posledních nálezech s výřezem zápisu, na úvodní stránce i zvlášť. Kdo se na web vrátí,
+pozná nové zprávy podle štítku.
+
+![Stránka Co je nového](docs/fork/novinky.jpg)
+
+**Na mobilu** funguje totéž:
+
+<img src="docs/fork/mobil.jpg" alt="Menu a procházka životem na mobilu" width="620">
+
+Další rozdíly proti originálu (nástroje, návody, stránky Kronika, Žádosti a Domy předků, tištěná kniha) popisuje [FORK.md](FORK.md).
+
 ## Co budete potřebovat
 - **Claude Code** (aplikace pro Mac/Windows nebo příkazová řádka) a placené předplatné Claude. Rodokmen je
   dlouhá práce – počítejte s několika večery a s tím, že spotřebuje dost kreditů. Nejlevnější tarif **Pro bude
@@ -71,7 +111,7 @@ s přepisem a překladem, „Co hledáme“ a deník hledání. **[Podívejte se
 AI se vyvíjí rychle a za pár měsíců může skill dávat lepší, nebo jen jiné výsledky. Proto je tu uvedeno, s čím byl
 vyzkoušený.
 
-- **Stav k 24. 12. 2026 (verze 0.13.1+mos.5):** v Claude Code používejte jako hlavní model **Claude Opus 5.6**, staré písmo
+- **Stav k 25. 12. 2026 (verze 0.13.1+mos.7):** v Claude Code používejte jako hlavní model **Claude Opus 5.6**, staré písmo
   čte výrazně lépe než předchozí Opus 5.5. Pomocníci, kteří hledají a čtou matriky jako první, běží na
   **Claude Sonnet 5.6**. Každý jejich nález pak hlavní model ověřuje na snímku.
 - **V Codexu** (zkušebně) doporučuji na čtení matrik model **GPT-6.3-Astra**.

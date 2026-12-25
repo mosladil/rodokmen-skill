@@ -1,6 +1,7 @@
 ---
 import { records, href } from '../lib/data.js';
 import PersonLink from './PersonLink.astro';
+import Prepis from './Prepis.astro';
 const { id, showPeople = false, exclude, open = false } = Astro.props;
 const r = records[id];
 ---
@@ -26,7 +27,7 @@ const r = records[id];
       <details class="transcript" open={open}>
         <summary>Text z matriky a překlad</summary>
         <div class="tr-grid">
-          <div><h4>Přepis originálu</h4><p class="tr-orig">{r.orig}</p></div>
+          <div><h4>Přepis originálu</h4><Prepis text={r.orig} /></div>
           <div><h4>Překlad</h4><p class="tr-cs">{r.cs}</p></div>
         </div>
       </details>

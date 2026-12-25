@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Novinky from '../components/Novinky.astro';
+import { news } from '../lib/data.js';
+---
+<Base title="Co je nového">
+  <h1>Co je nového</h1>
+  <p class="lead">Poslední nálezy v matrikách a archivech, nejnovější nahoře.</p>
+  {news.length ? <Novinky news={news} /> : <p class="muted">Zatím tu nic není.</p>}
+</Base>

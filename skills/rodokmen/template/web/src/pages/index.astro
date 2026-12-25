@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { stats, lines, href, config, linesTitle } from '../lib/data.js';
+import { stats, lines, news, href, config, linesTitle } from '../lib/data.js';
 import fan from '../generated/fan.svg?raw';
 import FamilyMap from '../components/FamilyMap.astro';
 import OsmRodu from '../components/OsmRodu.astro';
+import Postavy from '../components/Postavy.astro';
+import Novinky from '../components/Novinky.astro';
+import { nejstarsi, jeDolozena, maPromenu } from '../lib/promena.js';
 import { mainHref } from '../lib/stories.js';
 import site from '../data/site.json';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
@@ -44,6 +47,14 @@ const cards = config.zajimavosti_na_uvodu ?? [];
     <div><strong>{stats.records}</strong>matričních zápisů</div>
   </div>
 
+  {news.length > 0 && (
+    <>
+      <h2>Co je nového</h2>
+      <Novinky news={news.slice(0, 3)} />
+      {news.length > 3 && <p><a href="/novinky/">Všechny novinky →</a></p>}
+    </>
+  )}
+
   {cards.length > 0 && (
     <>
       <h2>Zajímavosti</h2>
@@ -53,6 +64,15 @@ const cards = config.zajimavosti_na_uvodu ?? [];
         ))}
       </div>
       <p><a href="/zajimavosti/">Všechny zajímavosti →</a></p>
+    </>
+  )}
+
+  {maPromenu && (
+    <>
+      <h2>Proměna rodu</h2>
+      {jeDolozena && <p class="muted">Rodič, dítě, vnouče… Linie, ve které je doložený každý krok.</p>}
+      <Postavy slugs={nejstarsi} popis="Linie k nejstaršímu předkovi" />
+      <p><a href="/promena/">Proměna všech rodů →</a></p>
     </>
   )}
 

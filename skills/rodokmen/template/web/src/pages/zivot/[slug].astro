@@ -1,0 +1,181 @@
+---
+// Procházka životem: jeden krok na obrazovku (tlačítka, šipky na klávesnici, přejetí prstem), vedle mapa. Bez JavaScriptu
+// zůstanou kroky pod sebou. Adresa #krok-3 otevře třetí krok.
+import 'leaflet/dist/leaflet.css';
+import Base from '../../layouts/Base.astro';
+import PersonLink from '../../components/PersonLink.astro';
+import Vyrez from '../../components/Vyrez.astro';
+import { people, records, href } from '../../lib/data.js';
+import { living } from '../../lib/zivoty.js';
+import { doba } from '../../lib/osoba.js';
+import { postava } from '../../lib/postava.js';
+import { kroky, maZivot } from '../../lib/zivot-osoby.js';
+import { odstupText } from '../../lib/zivot.js';
+
+export function getStaticPaths() {
+  return Object.keys(people).filter(maZivot).map((slug) => ({ params: { slug } }));
+}
+const p = people[Astro.params.slug];
+const k = kroky(p.slug);
+const x = doba(p);
+const jmeno = p.name.split(' ')[0];
+const zena = p.sex === 'F';
+const let_ = (n) => (n === 1 ? 'rok' : n >= 2 && n <= 4 ? 'roky' : 'let');
+// místa v pořadí, jak je život potkal; krok bez vlastního místa zůstává na posledním známém
+const mista = [];
+let posledni = -1;
+const kde = k.map((s) => {
+  if (s.misto) { posledni = mista.findIndex((m) => m.slug === s.misto.slug); if (posledni < 0) { mista.push(s.misto); posledni = mista.length - 1; } }
+  return posledni;
+});
+const deti = p.children.filter((c) => !living.has(c));
+const obrazek = (s) => s.vlastni && !s.smrt && !s.obr && s.vek !== null && s.vek >= 16;
+---
+<Base title={`Život: ${p.name}`} description={`${p.name} ${p.years}, život krok za krokem`} wide>
+  <p class="crumbs"><a href={href.person(p.slug)}>← {p.name}</a></p>
+  <h1>{p.name}</h1>
+  <p class="lead">{p.years}{p.years && ' · '}život krok za krokem</p>
+
+  <div class="zv" data-pagefind-ignore data-mista={JSON.stringify(mista.map((m) => [m.lat, m.lon, m.nazev]))} data-kde={JSON.stringify(kde)}>
+    <ol class="zv-cara" hidden>{k.map((s, i) => <li><button type="button" data-krok={i} aria-label={`${s.rok}: ${s.nadpis}`}><span>{s.rok}</span></button></li>)}</ol>
+    <div class:list={['zv-plocha', { 'zv-s-mapou': mista.length > 0 }]}>
+      <div class="zv-kroky">
+        {k.map((s, i) => (
+          <section class:list={['zv-krok', { 'zv-rodina': !s.vlastni }]} id={`krok-${i + 1}`}>
+            <p class="zv-rok">{s.rokText}{s.odstup > 0 && <span>{odstupText(s.odstup)}</span>}</p>
+            <h2 tabindex="-1">{s.nadpis}{s.misto && !s.nadpis.startsWith('Práce') && <>, <a href={`/misto/${s.misto.slug}/`}>{s.misto.nazev}</a></>}</h2>
+            <p class="zv-meta">{[s.datum, s.vek !== null && s.vek > 0 && `${jmeno}: ${s.asi ? 'asi ' : ''}${s.vek} ${let_(s.vek)}`].filter(Boolean).join(' · ')}</p>
+            <div class:list={['zv-telo', { 'zv-s-postavou': obrazek(s) }]}>
+              {obrazek(s) && <div class="zv-postava" set:html={postava({ rok: s.rok, sex: p.sex, seed: p.slug, povolani: x?.povolani ?? [] })} />}
+              {s.text && <p class="zv-text">{s.text}</p>}
+            </div>
+            {s.obr && <div class="zv-vyrez"><Vyrez r={records[s.zapis]} /></div>}
+            {s.zapis && <p class="small"><a href={href.record(s.zapis)}>Celý zápis s přepisem a překladem →</a></p>}
+            {s.svet.length > 0 && <div class="zv-svet"><h3>Co se mezitím dělo</h3><ul>{s.svet.map((u) => <li><b>{u.rok}</b> {u.text}</li>)}</ul></div>}
+            {i === k.length - 1 && <div class="zv-dal">
+              {deti.length > 0 && <p>Rod pokračuje dál: {deti.map((c, j) => <>{j > 0 && ', '}<PersonLink slug={c} />{maZivot(c) && <> (<a href={`/zivot/${c}/`}>projít životem</a>)</>}</>)}</p>}
+              <p><a href={href.person(p.slug)}>Vše, co o {zena ? 'ní' : 'něm'} víme →</a></p>
+            </div>}
+          </section>
+        ))}
+      </div>
+      {mista.length > 0 && <div class="zv-mapa" aria-label="Mapa míst života"></div>}
+    </div>
+    <div class="zv-ovladani" hidden><button type="button" class="zv-zpet">← Zpět</button><span class="zv-pocet" aria-live="polite"></span><button type="button" class="zv-dalsi">Další →</button></div>
+  </div>
+</Base>
+
+<script>
+  import L from 'leaflet';
+  const box = document.querySelector<HTMLElement>('.zv')!;
+  const kroky = [...box.querySelectorAll<HTMLElement>('.zv-krok')], body = [...box.querySelectorAll<HTMLButtonElement>('.zv-cara button')];
+  const mista: [number, number, string][] = JSON.parse(box.dataset.mista!), kde: number[] = JSON.parse(box.dataset.kde!);
+  const zpet = box.querySelector<HTMLButtonElement>('.zv-zpet')!, dalsi = box.querySelector<HTMLButtonElement>('.zv-dalsi')!, pocet = box.querySelector<HTMLElement>('.zv-pocet')!;
+  const klid = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.classList.add('zv-js');
+  for (const s of ['.zv-cara', '.zv-ovladani']) box.querySelector<HTMLElement>(s)!.hidden = false;
+
+  const elMapa = box.querySelector<HTMLElement>('.zv-mapa');
+  let ukazMisto = (_: number) => {};
+  if (elMapa) {
+    const mapa = L.map(elMapa, { scrollWheelZoom: false, dragging: !matchMedia('(pointer: coarse)').matches });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
+    const znacky = mista.map(([lat, lon, nazev]) => {
+      const popis = document.createElement('span'); popis.textContent = nazev;
+      return L.circleMarker([lat, lon], { radius: 7, color: '#3b2e22', weight: 1.5, fillColor: '#c9b18f', fillOpacity: 1 }).addTo(mapa).bindTooltip(popis, { permanent: true, direction: 'top', offset: [0, -8] });
+    });
+    const cesta = L.polyline([], { color: '#8a5a2b', weight: 3, dashArray: '2 7' }).addTo(mapa);
+    ukazMisto = (i) => {
+      const m = kde[i];
+      const body = kde.slice(0, i + 1).filter((v, j, a) => v >= 0 && v !== a[j - 1]);   // jak život šel z místa na místo
+      const videt = new Set(body);
+      znacky.forEach((z, j) => {
+        z.setStyle({ fillColor: j === m ? '#c0392b' : '#c9b18f', opacity: videt.has(j) ? 1 : 0, fillOpacity: videt.has(j) ? 1 : 0 });
+        z.setRadius(j === m ? 10 : 7);
+        z.getTooltip()?.setOpacity(videt.has(j) ? 1 : 0);
+      });
+      cesta.setLatLngs(body.map((j) => [mista[j][0], mista[j][1]] as [number, number]));
+      const okoli = body.length ? body : [0];
+      mapa.fitBounds(L.latLngBounds(okoli.map((j) => [mista[j][0], mista[j][1]] as [number, number])), { padding: [45, 45], maxZoom: 11, animate: !klid });
+    };
+    new ResizeObserver(() => mapa.invalidateSize()).observe(elMapa);
+  }
+
+  let i = -1;
+  function ukaz(n: number, fokus = true) {
+    n = Math.max(0, Math.min(kroky.length - 1, n));
+    if (n === i) return;
+    i = n;
+    kroky.forEach((k, j) => k.classList.toggle('zv-tady', j === i));
+    body.forEach((b, j) => { b.classList.toggle('zv-hotovo', j < i); if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    zpet.disabled = i === 0; dalsi.disabled = i === kroky.length - 1;
+    pocet.textContent = `${i + 1} z ${kroky.length}`;
+    const cara = box.querySelector<HTMLElement>('.zv-cara')!, li = body[i].parentElement!;
+    cara.scrollTo({ left: li.offsetLeft - cara.clientWidth / 2 + li.clientWidth / 2, behavior: klid || !fokus ? 'auto' : 'smooth' });
+    ukazMisto(i);
+    if (fokus) {
+      history.replaceState(null, '', `#krok-${i + 1}`);
+      kroky[i].querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
+      if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ behavior: klid ? 'auto' : 'smooth' });
+    }
+  }
+  const zAdresy = () => Number(location.hash.match(/^#krok-(\d+)$/)?.[1] ?? 1) - 1;
+  zpet.addEventListener('click', () => ukaz(i - 1));
+  dalsi.addEventListener('click', () => ukaz(i + 1));
+  body.forEach((b, j) => b.addEventListener('click', () => ukaz(j)));
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.target as Element).closest('input, select, textarea, .leaflet-container')) return;
+    if (e.key === 'ArrowRight') ukaz(i + 1); else if (e.key === 'ArrowLeft') ukaz(i - 1);
+  });
+  let x0 = 0, y0 = 0;
+  const plocha = box.querySelector<HTMLElement>('.zv-kroky')!;
+  plocha.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  plocha.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) ukaz(i + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener('hashchange', () => ukaz(zAdresy()));
+  ukaz(zAdresy(), false);
+</script>
+
+<style>
+  .zv { scroll-margin-top: .5rem; }
+  .zv-cara { position: relative; display: flex; margin: 0 0 1rem; padding: .3rem 0 .5rem; list-style: none; overflow-x: auto; }
+  .zv-cara[hidden], .zv-ovladani[hidden] { display: none; }
+  .zv-cara li { position: relative; flex: 1 0 3.6rem; text-align: center; }
+  .zv-cara li + li::before { content: ""; position: absolute; top: 1.02rem; right: 50%; width: 100%; border-top: 2px solid var(--line); }
+  .zv-cara button { position: relative; z-index: 1; min-width: 3rem; padding: .5rem .2rem .2rem; border: 0; background: none; font: inherit; font-size: .8rem; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .zv-cara button::before { content: ""; display: block; width: .95rem; height: .95rem; margin: 0 auto .3rem; border-radius: 50%; border: 2px solid var(--accent); background: var(--paper); box-sizing: border-box; }
+  .zv-cara .zv-hotovo::before { background: var(--accent-soft); }
+  .zv-cara [aria-current]::before { background: var(--accent); }
+  .zv-cara [aria-current] { color: var(--ink); font-weight: 700; }
+  .zv-plocha { display: grid; gap: 1.2rem; }
+  .zv-krok { scroll-margin-top: 24rem; padding: 1.2rem 1.4rem; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 1rem; }
+  .zv-js .zv-krok { display: none; margin: 0; min-height: 22rem; }
+  .zv-js .zv-krok.zv-tady { display: block; }
+  .zv-rok { margin: 0; font: 400 clamp(2.2rem, 6vw, 3.2rem)/1 var(--serif); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .zv-rok span { margin-left: .8rem; font: 400 .95rem var(--sans); color: var(--muted); }
+  .zv-krok h2 { margin: .5rem 0 .1rem; padding: 0; border: 0; font-size: clamp(1.4rem, 3.4vw, 1.9rem); outline: none; }
+  .zv-meta { margin: 0 0 .8rem; color: var(--muted); }
+  .zv-text { margin: 0; max-width: 40rem; font-size: 1.08rem; line-height: 1.6; overflow-wrap: anywhere; }
+  .zv-s-postavou { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+  .zv-postava :global(.postava) { display: block; width: 100%; height: auto; }
+  .zv-vyrez { margin: 1rem 0 .4rem; }
+  .zv-vyrez :global(img) { max-height: 24rem; object-fit: contain; }
+  .zv-svet { margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--line); font-size: .94rem; }
+  .zv-svet h3 { margin: 0 0 .3rem; font-size: 1rem; }
+  .zv-svet ul { margin: 0; padding: 0; list-style: none; }
+  .zv-svet b { font-variant-numeric: tabular-nums; margin-right: .3rem; }
+  .zv-dal { margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+  .zv-mapa { height: 15rem; border: 1px solid var(--line); border-radius: 12px; z-index: 0; }
+  .zv:not(.zv-js) .zv-mapa { display: none; }
+  .zv-ovladani { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; background: var(--bg); }
+  .zv-ovladani button { min-width: 7.5rem; padding: .7rem 1.1rem; border: 0; border-radius: 8px; background: #3b2e22; color: #fbf3e6; font: 600 1rem var(--sans); cursor: pointer; }
+  .zv-ovladani button:disabled { opacity: .35; cursor: default; }
+  .zv-pocet { color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (min-width: 900px) {
+    .zv-s-mapou { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+    .zv-mapa { height: 30rem; position: sticky; top: 1rem; }
+  }
+  @media (max-width: 520px) { .zv-krok { padding: 1rem; } .zv-s-postavou { grid-template-columns: 5rem minmax(0, 1fr); gap: .8rem; } }
+</style>

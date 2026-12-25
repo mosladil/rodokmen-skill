@@ -167,6 +167,8 @@ Viz `web.md`.
   `STR-10`); při slučování deníků zachovej původní ID nebo je uprav tak, aby byla v celém výsledném deníku jedinečná.
 - `vypraveni.md` – čtivý text nahoře na stránce osoby: `## <číslo osoby> | <jméno přesně jako v osoby.py>` + 1–3 odstavce.
   Po přečíslování nebo přejmenování oprav i nadpisy (`tools/vypraveni.py kontrola`). Jak psát: `pribehy.md`.
+- `novinky.md` – zprávy pro stránku Co je nového: `## 24. 12. 2026 | Nadpis`, pak 1–3 věty (smí mít odkazy) a nepovinný řádek
+  `Zápisy: klic1, klic2`. Přidává `tools/novinky.py pridej`, odkazy na osoby hlídá `npm run data`.
 - `zajimavosti.md` – `## Nadpis` + text, odkazy `[Jméno](/osoba/<slug>/)`.
 - `dalsi_pribuzni.md` (volitelné) – vedlejší větve rodu (sourozenci předků a jejich potomci), `## Rod` + text;
   web ho vyexportuje do `web/src/generated/dalsi_pribuzni.md` (bez souboru prázdný obsah).

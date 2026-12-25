@@ -1,18 +1,19 @@
 ---
 import '../styles/global.css';
-import { config, maDomy, requests } from '../lib/data.js';
+import { config, maDomy, requests, news } from '../lib/data.js';
 import { hasStories } from '../lib/stories.js';
 import { maCasovouOsu } from '../lib/zivoty.js';
 import { maStatistiky } from '../lib/stats.js';
+import { maPromenu } from '../lib/promena.js';
 const siteName = config.nazev || 'Rodokmen';
 const { title, description = config.popis || siteName, wide = false, wider = false, full = false } = Astro.props;
 const path = Astro.url.pathname;
+// Menu: čtyři rozbalovací skupiny [název, [[adresa, název, k čemu je]]] a Hledat. Úvod = název webu vlevo.
 const groups = [
-  [['/', 'Úvod'], ...(hasStories ? [['/pribehy/', 'Příběhy']] : []), ['/zajimavosti/', 'Zajímavosti'], ...(config.maKroniku ? [['/kronika/', 'Kronika']] : [])],
-  [['/rody/', 'Rody'], ['/predci/', 'Předci'], ['/strom/', 'Strom'], ['/cely-strom/', 'Celý strom'], ['/vejir/', 'Vějíř'], ...(maCasovouOsu ? [['/casova-osa/', 'Časová osa']] : []), ['/jmena/', 'Jména'], ...(maStatistiky ? [['/statistiky/', 'Statistiky']] : [])],
-  [['/mista/', 'Místa'], ['/mapa/', 'Mapa'], ...(maDomy ? [['/domy/', 'Domy']] : []), ['/doby/', 'Doby'], ['/kalendar/', 'Kalendář']],
-  [['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme'], ...(requests.length ? [['/zadosti/', 'Žádosti']] : [])],
-  [['/hledat/', 'Hledat']],
+  ['Příběhy', [...(hasStories ? [['/pribehy/', 'Příběhy rodů', 'delší vyprávění o rodině']] : []), ['/zajimavosti/', 'Zajímavosti', 'krátké střípky ze života předků'], ...(config.maKroniku ? [['/kronika/', 'Kronika', 'všechno popořadě od nejstaršího']] : []), ...(news.length ? [['/novinky/', 'Co je nového', 'poslední nálezy']] : [])]],
+  ['Předci', [['/rody/', 'Rody', 'rodiny podle příjmení'], ['/predci/', 'Seznam předků', 'po generacích'], ['/strom/', 'Strom jedné osoby', 'její předci a potomci'], ['/cely-strom/', 'Celý strom', 'všichni najednou'], ['/vejir/', 'Vějíř', 'předci v kruhu'], ...(maCasovouOsu ? [['/casova-osa/', 'Časová osa', 'kdo s kým žil']] : []), ...(maPromenu ? [['/promena/', 'Proměna rodu', 'v oblečení své doby']] : []), ['/jmena/', 'Jména', 'která se dědila'], ...(maStatistiky ? [['/statistiky/', 'Statistiky', 'věk, děti, povolání']] : [])]],
+  ['Místa a doby', [['/mapa/', 'Mapa', 'kde předci žili'], ['/mista/', 'Obce', 'vesnice a města jednotlivě'], ...(maDomy ? [['/domy/', 'Domy', 'kdo bydlel pod kterým číslem']] : []), ['/doby/', 'Doby', 'jak se tehdy žilo'], ['/kalendar/', 'Kalendář', 'výročí v rodině']]],
+  ['Prameny', [['/zapisy/', 'Zápisy z matrik', 'snímky s přepisem a překladem'], ['/pismo/', 'Čtení starého písma', 'slovníček a cvičení'], ['/hledame/', 'Co hledáme', 'otevřené otázky a deník'], ...(requests.length ? [['/zadosti/', 'Žádosti', 'dotazy na archivy a úřady']] : [])]],
 ];
 const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 'page' : undefined);
 ---
@@ -36,11 +37,15 @@ const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 
       <a class="brand" href="/">{siteName}</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav">
-        {groups.map((g, i) => (
-          <div class={`nav-group nav-group-${i + 1}${i === groups.length - 1 ? ' nav-search' : ''}`}>
-            {g.map(([url, label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
-          </div>
+        {groups.map(([nazev, odkazy]) => (
+          <details class:list={['nav-group', { 'nav-tady': odkazy.some(([url]) => current(url)) }]} name="menu">
+            <summary>{nazev}</summary>
+            <ul class:list={{ 'nav-dva': odkazy.length > 6 }}>
+              {odkazy.map(([url, label, popis]) => <li><a href={url} aria-current={current(url)}>{label}<small>{popis}</small></a></li>)}
+            </ul>
+          </details>
         ))}
+        <a class="nav-search" href="/hledat/" aria-current={current('/hledat/')}>Hledat</a>
       </nav>
     </header>
     <script>
@@ -54,12 +59,19 @@ const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 
       document.addEventListener('click', (e) => {
         if (document.body.classList.contains('nav-open') && !(e.target as Element).closest('.site-header')) nastav(false);
       });
-      let odkud = 0;
-      btn?.addEventListener('click', () => { odkud = window.scrollY; });
-      window.addEventListener('scroll', () => {
-        if (document.body.classList.contains('nav-open') && Math.abs(window.scrollY - odkud) > 40) nastav(false);
+      // posun poznáváme podle prstu a kolečka, ne podle události scroll: tu spustí i prohlížeč sám, když se změní výška stránky
+      for (const druh of ['touchmove', 'wheel']) document.addEventListener(druh, (e) => {
+        if (document.body.classList.contains('nav-open') && !(e.target as Element).closest('.site-header')) nastav(false);
       }, { passive: true });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nastav(false); });
+      // rozbalená skupina: zavře ji klepnutí mimo menu a Esc (vrátí kurzor na její název); otevřená smí být jen jedna
+      const skupiny = [...document.querySelectorAll<HTMLDetailsElement>('.nav-group')];
+      for (const s of skupiny) s.addEventListener('toggle', () => { if (s.open) for (const x of skupiny) if (x !== s) x.open = false; });
+      document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.nav-group')) for (const s of skupiny) s.open = false; });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const s = skupiny.find((x) => x.open);
+        if (s) { s.open = false; if (s.contains(document.activeElement)) s.querySelector('summary')?.focus(); } else nastav(false);
+      });
     </script>
     {config.zijici && <p class="zijici-pruh">Místní náhled: na webu jsou i žijící lidé. Při nasazení na internet se vynechají.</p>}
     <main class={full ? 'full' : wider ? 'wider' : wide ? 'wide' : ''} data-pagefind-body>

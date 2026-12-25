@@ -17,14 +17,14 @@ export function lifeOf(p) {
     if (r.t === 'b' && b === null) { b = r.y; bApprox = r.approx || r.before || r.uncertain; }
     if (r.t === 'd' && d === null) d = r.y;
   }
-  if (b === null) { const m = (p.y || '').match(/(\d{4})/); if (m) { b = +m[1]; bApprox = true; } }
+  // „? – po 1753“ a „† 1753“: rok není narození; kdo narození nemá, do seznamu „kdo tehdy žil“ se nepočítá
+  if (b === null && !/^\s*[?–†]/.test(p.y || '')) { const m = (p.y || '').match(/(\d{4})/); if (m) { b = +m[1]; bApprox = true; } }
   return { b, d, bApprox, dKnown: d !== null };
 }
 
 const LIVES = Object.values(people)
   .filter((p) => !living.has(p.slug) && p.gen > 0)
-  .map((p) => ({ p, ...lifeOf(p) }))
-  .filter((x) => x.b !== null);
+  .map((p) => ({ p, ...lifeOf(p) }));
 
 const span = (roky) => { const m = String(roky).match(/(\d{4})\D+(\d{4})/); return m ? [+m[1], +m[2]] : [0, 0]; };
 
@@ -37,7 +37,7 @@ export const ERAS = doby.epochy.map((e) => {
   const [a, b] = span(e.roky);
   const y = Number(String(e.d).slice(0, 4)) || Math.round((a + b) / 2);
   const alive = LIVES
-    .filter((x) => x.b <= y && (x.dKnown ? x.d >= y : y - x.b <= 75))
+    .filter((x) => x.b !== null && x.b <= y && (x.dKnown ? x.d >= y : y - x.b <= 75))
     .map((x) => ({ slug: x.p.slug, name: x.p.name, years: x.p.years, line: x.p.rod ?? x.p.line ?? 0, gen: x.p.gen, age: y - x.b,
       approx: x.bApprox || !x.dKnown }))
     .sort((m, n) => (m.line - n.line) || (n.age - m.age));
@@ -49,12 +49,15 @@ export const ERAS = doby.epochy.map((e) => {
     }
   }
   events.sort((m, n) => m.y - n.y);
-  return { id: e.id, name: e.nazev, roky: e.roky, a, b, y, color: e.barva || ROOT_COLOR, perex: e.perex, text: e.text ?? [],
+  return { id: e.id, name: e.nazev, roky: e.roky, a, b, y, color: e.barva || ROOT_COLOR, perex: e.perex, text: e.text ?? [], life: Object.entries(e.jak_se_zilo ?? {}),
     sources: e.zdroje ?? [], alive, events };
 });
 
-export const FIRST = Math.min(...ERAS.map((e) => e.a));
-export const LAST = Math.max(...ERAS.map((e) => e.b));
+/** Doby od první do poslední, ze které někoho z rodiny známe (prázdné okraje přehled neukazuje; stránku mají všechny). */
+const zive = ERAS.map((e, i) => (e.alive.length || e.events.length ? i : -1)).filter((i) => i >= 0);
+export const SHOWN = zive.length ? ERAS.slice(zive[0], zive.at(-1) + 1) : ERAS;
+export const FIRST = Math.min(...SHOWN.map((e) => e.a));
+export const LAST = Math.max(...SHOWN.map((e) => e.b));
 
 export const lineColor = (k) => lineByK[k]?.color ?? ROOT_COLOR;
 export const lineName = (k) => lineByK[k]?.name ?? 'rodiče a prarodiče';

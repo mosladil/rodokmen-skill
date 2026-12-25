@@ -1,12 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
+import Prepis from '../../components/Prepis.astro';
+import Vyrez from '../../components/Vyrez.astro';
 import { records, recordList } from '../../lib/data.js';
+import { pomerVyrezu } from '../../lib/rozmery.js';
 
 export function getStaticPaths() {
   return recordList.map((r) => ({ params: { key: r.key } }));
 }
 const r = records[Astro.params.key];
+const pomer = r.img && r.orig ? pomerVyrezu(r.key) : null;
+const vedle = pomer !== null && pomer < 1.9;
 ---
 <Base title={r.title} wide>
   <p class="crumbs"><a href="/zapisy/">Zápisy z matrik</a> · <span class="kind">{r.kindName}</span></p>
@@ -21,19 +26,33 @@ const r = records[Astro.params.key];
       {r.people.length > 0 && <tr><th>Týká se</th><td>{r.people.map((s, i) => <>{i > 0 && ', '}<PersonLink slug={s} /></>)}</td></tr>}
     </tbody>
   </table></div>
-  {r.img && (
-    <p style="margin-top:1rem">
-      <a href={r.full ? `/zdroje/${r.key}.jpg` : `/img/${r.key}.jpg`} target="_blank" rel="noopener"><span class="hl-wrap" style="border:1px solid var(--line);border-radius:8px"><img src={`/img/${r.key}.jpg`} alt={`Výřez zápisu: ${r.title}`} />{r.boxes.map(([x0, y0, x1, y1]) => <span class="hl" style={`left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`}></span>)}</span></a>
-      <br /><span class="small muted">{r.boxes.length ? 'Červeně je označené místo, ze kterého čteme. ' : ''}{r.full ? 'Kliknutím otevřete výřez v plném rozlišení.' : ''}</span>
-    </p>
-  )}
-  {r.orig && (
-    <div class="transcript">
-      <div class="tr-grid">
-        <div><h2>Přepis originálu</h2><p class="tr-orig">{r.orig}</p></div>
-        <div><h2>Překlad</h2><p class="tr-cs">{r.cs}</p></div>
+  <div class:list={['cteni', { vedle }]}>
+    {r.img && (
+      <div class="cteni-obr">
+        <Vyrez r={r} lazy={false} />
+        <p class="small muted">{r.boxes.length ? 'Červeně je označené místo, ze kterého čteme. ' : ''}{r.full ? 'Kliknutím otevřete výřez v plném rozlišení.' : ''}</p>
       </div>
-      <p class="small muted">Nejistá čtení jsou označená (?), nečitelná místa […]. Přepis si můžete ověřit na výřezu výše.</p>
-    </div>
-  )}
+    )}
+    {r.orig && (
+      <div class="transcript">
+        <div class="tr-grid">
+          <div><h2>Přepis originálu</h2><Prepis text={r.orig} /></div>
+          <div><h2>Překlad</h2><p class="tr-cs">{r.cs}</p></div>
+        </div>
+        <p class="small muted">Klepněte na podtržené slovo a uvidíte, co znamená. Nejistá čtení jsou označená (?), nečitelná místa […]. <a href="/pismo/">Jak číst staré zápisy →</a></p>
+      </div>
+    )}
+  </div>
 </Base>
+
+<style>
+  .cteni { margin-top: 1rem; }
+  .cteni h2 { margin-top: .6rem; }
+  /* úzký výřez stojí vedle textu a při posunu zůstává na očích, široký je nad ním přes celou šířku */
+  @media (min-width: 900px) {
+    .cteni.vedle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+    .cteni.vedle .cteni-obr { position: sticky; top: 1rem; }
+    .cteni.vedle .cteni-obr :global(.vyrez) { max-height: calc(100vh - 5rem); overflow: auto; }
+    .cteni.vedle .tr-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

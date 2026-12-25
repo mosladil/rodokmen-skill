@@ -1,0 +1,59 @@
+---
+// Pravý sloupec stránky osoby: v jaké době žila, fotografie nebo kresba postavy v dobovém oblečení a rozbalovací „jak se žilo“.
+import { doba } from '../lib/osoba.js';
+import { vekText } from '../lib/doba-osoby.js';
+import { postava } from '../lib/postava.js';
+const { p } = Astro.props;
+const x = doba(p);
+const e = x?.hlavni;
+const svg = x && !p.portrait ? postava({ rok: x.rok, sex: p.sex, seed: p.slug, povolani: x.povolani }) : '';
+---
+{x && (
+  <aside class="doba-osoby" style={`--doba:${e.color}`} aria-labelledby="doba-osoby" data-pagefind-ignore>
+    <p class="do-nad">Doba, ve které {p.sex === 'M' ? 'žil' : 'žila'}</p>
+    <h2 id="doba-osoby"><a href={`/doby/${e.id}/`}>{e.name}</a></h2>
+    <p class="do-roky">{e.roky}{x.vek && <> · {p.name.split(' ')[0]} {vekText(x.vek)}</>}</p>
+    <figure>
+      {p.portrait
+        ? <><a href={`/img/${p.portrait.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${p.portrait.img}.jpg`} alt={p.portrait.caption} /></a><figcaption>{p.portrait.caption}</figcaption></>
+        : <><Fragment set:html={svg} /><figcaption>Ilustrace, oblečení kolem roku {Math.round(x.rok / 10) * 10}</figcaption></>}
+    </figure>
+    <p class="do-perex">{e.perex}</p>
+    {x.udalosti.length > 0 && <div class="do-udalosti"><h3>Co se dělo za {p.sex === 'M' ? 'jeho' : 'jejího'} života</h3><ol>{x.udalosti.map((u) => <li><b>{u.rok}</b><span>{u.text}{u.vek !== null && <em>{u.asi ? 'asi ' : ''}{u.vek} let</em>}</span></li>)}</ol></div>}
+    {e.life.length > 0 && <details><summary>Jak se tehdy žilo</summary><dl>{e.life.map(([t, v]) => <><dt>{t}</dt><dd>{v}</dd></>)}</dl><p class="do-pozn">Obecný popis života na venkově, ne údaj o této osobě.</p></details>}
+    {e.text.length > 0 && <details><summary>Co se v zemi dělo</summary>{e.text.map((t) => <p>{t}</p>)}</details>}
+    {x.ostatni.length > 0 && <div class="do-dalsi"><span>{p.sex === 'M' ? 'Zažil' : 'Zažila'} i:</span><ul>{x.ostatni.map((o) => <li><a href={`/doby/${o.era.id}/`}>{o.era.name}</a>{o.vek && <span class="muted"> {vekText(o.vek)}</span>}</li>)}</ul></div>}
+    {x.odhad && <p class="do-pozn">Rok narození neznáme, doba je určená odhadem podle svatby, dětí nebo úmrtí.</p>}
+  </aside>
+)}
+
+<style>
+  .doba-osoby { background: var(--paper); border: 1px solid var(--line); border-top: 5px solid var(--doba); border-radius: var(--radius); padding: .9rem 1.1rem 1.1rem; }
+  .do-nad { margin: 0; font-size: .82rem; color: var(--muted); }
+  .doba-osoby h2 { margin: .1rem 0 0; padding: 0; border: 0; font-size: 1.4rem; }
+  .doba-osoby h2 a { color: inherit; text-decoration: none; }
+  .doba-osoby h2 a:hover { text-decoration: underline; }
+  .do-roky { margin: .1rem 0 .7rem; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  figure { margin: 0 0 .8rem; padding: .8rem .6rem .5rem; text-align: center; border-radius: 8px; background: color-mix(in srgb, var(--doba) 11%, var(--paper)); }
+  figure :global(.postava) { display: block; height: 17rem; width: auto; max-width: 100%; margin: 0 auto; }
+  figure img { max-height: 20rem; border-radius: 6px; }
+  figcaption { margin-top: .5rem; font-size: .78rem; line-height: 1.4; color: var(--muted); }
+  .do-perex { margin: 0 0 .7rem; font-family: var(--serif); font-size: 1.05rem; }
+  .do-udalosti { border-top: 1px solid var(--line); padding: .6rem 0 .4rem; }
+  .do-udalosti h3 { margin: 0 0 .4rem; font-size: 1rem; }
+  .do-udalosti ol { margin: 0; padding: 0; list-style: none; font-size: .9rem; line-height: 1.4; }
+  .do-udalosti li { display: grid; grid-template-columns: 2.7rem 1fr; gap: .4rem; padding: .2rem 0; }
+  .do-udalosti b { font-variant-numeric: tabular-nums; color: var(--doba); }
+  .do-udalosti em { font-style: normal; color: var(--muted); white-space: nowrap; }
+  .do-udalosti em::before { content: ' · '; }
+  details { border-top: 1px solid var(--line); }
+  summary { cursor: pointer; padding: .6rem 0; font-weight: 600; color: var(--accent); }
+  details p { margin: 0 0 .6rem; font-size: .94rem; }
+  dl { margin: 0 0 .5rem; font-size: .94rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0 0 .6rem; }
+  .do-pozn, details .do-pozn { margin: .3rem 0 .6rem; font-size: .8rem; color: var(--muted); }
+  .do-dalsi { border-top: 1px solid var(--line); padding-top: .6rem; font-size: .88rem; }
+  .do-dalsi ul { margin: .2rem 0 0; padding: 0; list-style: none; }
+  .do-dalsi li { padding: .12rem 0; }
+</style>

@@ -4,7 +4,9 @@ import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
 import Pedigree from '../../components/Pedigree.astro';
 import MobileTree from '../../components/MobileTree.astro';
-import { zmínky, dumOsoby, povolaniSeZdrojem, osaZivota, vVejiri, vypraveni } from '../../lib/osoba.js';
+import DobaOsoby from '../../components/DobaOsoby.astro';
+import { zmínky, dumOsoby, povolaniSeZdrojem, osaZivota, vVejiri, vypraveni, doba } from '../../lib/osoba.js';
+import { maZivot } from '../../lib/zivot-osoby.js';
 import { skupinyFaktu } from '../../lib/skupiny-faktu.js';
 import { people, families, lineByK, records, dateKey, href, statusClass } from '../../lib/data.js';
 
@@ -24,12 +26,13 @@ const zm = zmínky(p.slug);
 const pribeh = vypraveni(p);
 const maPribeh = !!pribeh.html || zm.own.length > 0;
 const skupiny = skupinyFaktu(p.facts);
+const maDobu = !!doba(p);   // pravý sloupec s dobou, fotografií nebo kresbou postavy
 ---
 <Base title={p.name} description={`${p.name} ${p.years} – ${p.rel}`}>
   <div class="crumbs">
     {path.map((s, i) => <>{i > 0 && <span>→</span>}{s === p.slug ? <span>{people[s].name}</span> : <a href={href.person(s)}>{people[s].name.split(' ')[0]} {people[s].years}</a>}</>)}
   </div>
-  {p.portrait && <a class="portret" href={`/img/${p.portrait.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${p.portrait.img}.jpg`} alt={p.portrait.caption} title={p.portrait.caption} /></a>}
+  {p.portrait && !maDobu && <a class="portret" href={`/img/${p.portrait.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${p.portrait.img}.jpg`} alt={p.portrait.caption} title={p.portrait.caption} /></a>}
   <h1>{p.name}</h1>
   <div class="chips">
     {p.years && <span class="chip">{p.years}</span>}
@@ -41,10 +44,14 @@ const skupiny = skupinyFaktu(p.facts);
     {p.k > 1 && (p.father || p.mother) && vVejiri(p.slug) && <a class="chip fan-chip" href={`/vejir/?od=${p.slug}`} title="Vějíř předků této osoby">◔ vějíř předků</a>}
   </div>
 
+  {maZivot(p.slug) && <p class="projit"><a class="btn" href={`/zivot/${p.slug}/`}>Projít životem krok za krokem →</a></p>}
+
   {p.also.length > 0 && (
     <p class="note">V rodokmenu je dvakrát, protože se větve kdysi spojily: je předkem přes {p.children.map((c, i) => <>{i > 0 && ' i přes '}<PersonLink slug={c} /></>)}.
       Podruhé jako {p.also.map((a) => a.rel).join(', ')}.</p>
   )}
+  <div class:list={['telo', { 'ma-dobu': maDobu }]}>
+  {(maPribeh || zm.other.length > 0) && <div class="telo-pribeh">
   {maPribeh && (
     <section class="cast-pribeh" aria-labelledby="pribeh">
       <h2 id="pribeh">Příběh</h2>
@@ -54,6 +61,9 @@ const skupiny = skupinyFaktu(p.facts);
   )}
   {zm.other.length > 0 && <p class="small muted">Zmínka také v: {zm.other.map((z, i) => <>{i > 0 && ', '}<a href={z.href}>{z.title}</a></>)}</p>}
 
+  </div>}
+  {maDobu && <div class="telo-doba"><DobaOsoby p={p} /></div>}
+  <div class="telo-fakta">
   <h2 id="fakta" class="cast-fakta">Fakta</h2>
   {prof.length > 0 && <div class="prof-line"><span class="muted">Povolání:</span> {prof.map((x, i) => <>{i > 0 && ', '}<span title={x.zdroje.length ? `Podle údaje: ${x.zdroje.join(' | ')}` : undefined}>{x.text}</span></>)}
     <details class="prof-zdroj"><summary class="muted">odkud to víme</summary><ul>{prof.map((x) => <li><strong>{x.text}</strong>: {x.zdroje.length ? x.zdroje.join(' | ') : 'údaj „povolání:“'}</li>)}</ul></details></div>}
@@ -64,6 +74,8 @@ const skupiny = skupinyFaktu(p.facts);
     })}</ul></section>
   ))}</div>}
   {p.note && <div class="note"><h3>Poznámka k pramenům</h3><p>{p.note}</p></div>}
+  </div>
+  </div>
 
   {osa.length > 0 && (
     <>
@@ -124,6 +136,16 @@ const skupiny = skupinyFaktu(p.facts);
 </Base>
 
 <style>
+  /* vlevo příběh a pod ním fakta, vpravo doba; na mobilu příběh, doba, fakta pod sebou */
+  .telo > div { min-width: 0; }
+  .telo-pribeh > :first-child :global(h2) { margin-top: 1rem; }
+  .telo-doba { margin: 1.4rem 0; }
+  @media (min-width: 900px) {
+    .telo.ma-dobu { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: auto 1fr; column-gap: 2.5rem; align-items: start; }
+    .ma-dobu .telo-pribeh, .ma-dobu .telo-fakta { grid-column: 1; }
+    .ma-dobu .telo-doba { grid-column: 2; grid-row: 1 / span 2; margin: 1rem 0 0; }
+  }
+  .projit { margin: 0 0 1rem; }
   .vypraveni { max-width: 42rem; font-size: 1.12rem; line-height: 1.7; }
   .cast-fakta { margin-top: 2.2rem; padding-top: 1.4rem; border-top: 2px solid var(--line); }
   .fakta-skupiny section { margin: 1rem 0; max-width: 56rem; }

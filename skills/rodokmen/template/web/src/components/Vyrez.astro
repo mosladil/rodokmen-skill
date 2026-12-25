@@ -1,0 +1,10 @@
+---
+// Výřez zápisu s červeným rámečkem čteného místa; klepnutím se otevře velký obrázek.
+const { r, lazy = true } = Astro.props;
+---
+<a class="vyrez" href={r.full ? `/zdroje/${r.key}.jpg` : `/img/${r.key}.jpg`} target="_blank" rel="noopener">
+  <span class="hl-wrap"><img src={`/img/${r.key}.jpg`} alt={`Výřez zápisu: ${r.title}`} loading={lazy ? 'lazy' : undefined} />{r.boxes.map(([x0, y0, x1, y1]) => <span class="hl" style={`left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`}></span>)}</span>
+</a>
+<style>
+  .vyrez { display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #f4f1ea; }
+</style>
