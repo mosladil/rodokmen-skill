@@ -166,7 +166,7 @@ export function timelineRows() {
 export const firstNames = (p) => krestniJmena(p.name);
 
 /** Čísla rodů, do kterých osoba patří (i přes „také“ – předek v rodokmenu vícekrát); null = nejbližší rodina mimo rody.
- *  Rod ve větvi (p.rod, např. Kubelkové v rodu Osladilů) má přednost před hlavním rodem (p.line). */
+ *  Rod ve větvi (p.rod, např. Dvořákovi v rodu Nováků) má přednost před hlavním rodem (p.line). */
 export function personLines(p) {
   const ks = [p.rod ?? p.line, ...(p.also || []).map((a) => a.rod ?? a.line)].filter((k) => k != null);
   return [...new Set(ks.length ? ks : [null])];
