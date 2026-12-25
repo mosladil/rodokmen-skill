@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Postavy from '../components/Postavy.astro';
+import { href } from '../lib/data.js';
+import { nejstarsi, jeDolozena, rody, maPromenu } from '../lib/promena.js';
+---
+<Base title="Proměna rodu" wide>
+  <h1>Proměna rodu</h1>
+  <p class="lead">Rodič, dítě, vnouče… Každý pás vede od nejstaršího známého předka k dnešku a každý je oblečený podle své doby.</p>
+  <p class="small muted">Kresby jsou ilustrace. Oblečení odpovídá době, předmět v ruce povolání ze zápisů.</p>
+  {maPromenu ? <>
+    <h2>{jeDolozena ? 'Linie, kde je doložený každý krok' : 'K nejstaršímu známému předkovi'}</h2>
+    <Postavy slugs={nejstarsi} popis="Linie k nejstaršímu předkovi" />
+    {rody.map(({ line, slugs }) => <>
+      <h2 id={line.slug}><a href={href.line(line.slug)}>{line.name}</a></h2>
+      <Postavy slugs={slugs} popis={`${line.name}: linie k nejstaršímu známému předkovi`} />
+    </>)}
+  </> : <p>Až bude v rodokmenu víc generací, objeví se tady.</p>}
+</Base>

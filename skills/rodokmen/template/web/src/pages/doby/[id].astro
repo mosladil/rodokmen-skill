@@ -3,15 +3,15 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/doby.css';
 import { href } from '../../lib/data.js';
-import { ERAS, byLine, EVENT_WORD, EVENT_SIGN, lineColor } from '../../lib/doby.js';
+import { ERAS, SHOWN, byLine, EVENT_WORD, EVENT_SIGN, lineColor } from '../../lib/doby.js';
 
 export function getStaticPaths() {
   return ERAS.map((e) => ({ params: { id: e.id } }));
 }
 const { id } = Astro.params;
-const i = ERAS.findIndex((e) => e.id === id);
-const e = ERAS[i];
-const prev = ERAS[i - 1], next = ERAS[i + 1];
+const e = ERAS.find((x) => x.id === id);
+const i = SHOWN.indexOf(e);
+const prev = i > 0 ? SHOWN[i - 1] : null, next = i >= 0 ? SHOWN[i + 1] : null;
 ---
 <Base title={e.name} wide>
   <p class="small"><a href="/doby/">← Doby a události</a></p>
@@ -20,6 +20,11 @@ const prev = ERAS[i - 1], next = ERAS[i + 1];
     <p class="lead">{e.perex}</p>
     <div class="prose">{e.text.map((t) => <p>{t}</p>)}</div>
     {e.sources.length > 0 && <p class="small muted">Zdroje: {e.sources.map((s, k) => <>{k > 0 && '; '}{s.url ? <a href={s.url}>{s.t}</a> : s.t}</>)}</p>}
+
+    {e.life.length > 0 && <>
+      <h2>Jak se tehdy žilo</h2>
+      <dl class="doba-zivot">{e.life.map(([t, v]) => <div><dt>{t}</dt><dd>{v}</dd></div>)}</dl>
+    </>}
 
     <h2>Kdo z rodiny tehdy žil</h2>
     {e.alive.length === 0 ? <p class="muted">Z této doby zatím nikoho z předků neznáme.</p> : <>

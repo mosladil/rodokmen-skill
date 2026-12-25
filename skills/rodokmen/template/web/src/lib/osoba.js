@@ -1,11 +1,16 @@
 // Doplňky stránky osoby: povolání, dům, časová osa života, zajímavosti a příběh, které osobu zmiňují.
 import GithubSlugger from 'github-slugger';
+import site from '../data/site.json';
 import { people, families, domy, config } from './data.js';
-import { living } from './zivoty.js';
+import { living, timelineRows } from './zivoty.js';
+import { ERAS } from './doby.js';
+import { dobyZivota, udalostiZivota } from './doba-osoby.js';
+import obecne from './udalosti.json';
 import { sestavSkupiny, slovaPovolani } from './povolani.js';
 import { sestavOsu } from './osa.js';
 import { cislaFaktu } from './skupiny-faktu.js';
 import { pribuzniOsoby, sOdkazy } from './odkazy-pribehu.js';
+import { mdHtml } from './md.js';
 import fanSvg from '../generated/fan.svg?raw';
 
 const raw = (glob) => Object.values(glob)[0] ?? '';
@@ -14,20 +19,6 @@ const pribehRaw = raw(import.meta.glob('../generated/pribeh.md', { query: '?raw'
 
 const strip = (t) => t.replace(/^---[\s\S]*?\n---\n/, '');
 const osobaRx = /\]\(\/osoba\/([^/)\s]+)\/?\)/g;
-
-/** Jednoduchý převod markdownu zajímavostí (odstavce, odkazy, tučné, kurzíva, odrážky) na HTML. */
-function mdHtml(t) {
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const inl = (s) => esc(s)
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[\s(„])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
-  return t.trim().split(/\n\s*\n/).map((b) => {
-    const lines = b.split('\n');
-    if (lines.every((l) => /^\s*[-*]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${inl(l.replace(/^\s*[-*]\s+/, ''))}</li>`).join('')}</ul>`;
-    return `<p>${inl(lines.join(' '))}</p>`;
-  }).join('');
-}
 
 const slugger = new GithubSlugger();
 const zaj = strip(zajRaw).replace(/<!--[\s\S]*?-->/g, '').split(/^## /m).slice(1).map((s) => {
@@ -83,6 +74,28 @@ export function osaZivota(p, recs = []) {
     partner: p.spouse && !living.has(p.spouse) ? people[p.spouse] : null,
     svatby: p.ownFamily ? families[p.ownFamily]?.marriage : [],
   });
+}
+
+/** Doba, ve které osoba žila, pro panel vedle příběhu (doba-osoby.js); u žijících a bez známých let null. */
+const zivoty = Object.fromEntries(timelineRows().map((r) => [r.s, r]));
+export function doba(p) {
+  if (living.has(p.slug)) return null;
+  let z = zivoty[p.slug];
+  const mezi = p.facts.map((f) => f.match(/^†\s*mezi\D*(?:\d{1,2}\.\s*)*(\d{4})/)).find(Boolean);   // „† mezi únorem 1807 a květnem 1824“: jistě žil jen do 1807
+  if (z && mezi) z = { ...z, d: +mezi[1], dq: 'po' };
+  else if (z?.dq === 'before') z = { ...z, dq: 'est' };   // „† před 1717“: poslední rok života neznáme
+  const po = /[–-]\s*po\s+\d{4}|^\s*\?\s*–\s*po/.test(p.y || '') && !p.facts.some((f) => f.startsWith('†'));   // „1714 – po 1755“
+  const x = dobyZivota(z && po ? { ...z, dq: 'po' } : z, ERAS);
+  if (!x) return null;
+  // prokazatelně žil: od narození (jinak svatby) do úmrtí, jinak do poslední svatby nebo narození dítěte
+  const deti = p.children.map((c) => zivoty[c]).filter((c) => c && c.bq === 'exact').map((c) => c.b);
+  const znamo = [...(z.m ?? []), ...(p.sex === 'F' ? deti : deti.map((r) => r - 1))];
+  const od = z.bq !== 'est' ? z.b : znamo.length ? Math.min(...znamo) : null;
+  const konec = z?.dq !== 'est' || po ? z.d : znamo.length ? Math.max(...znamo) : null;
+  const obce = site.places.filter((o) => o.lines.some((l) => l.people.includes(p.slug))).map((o) => o.name);
+  const narozeni = z.bq !== 'est' ? { rok: z.b, asi: z.bq !== 'exact' } : null;
+  const udalosti = udalostiZivota({ od, do: konec, narozeni, obce }, [...obecne.udalosti, ...(config?.udalosti ?? [])]);
+  return { ...x, narozeni, udalosti, povolani: slovaPovolani(p.facts, skupiny).map((y) => y.slovo) };
 }
 
 /** Je osoba ve vějíři předků (ne každý hluboký předek nebo alias v něm je)? */

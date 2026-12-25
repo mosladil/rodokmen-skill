@@ -6,6 +6,38 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.7 – 25. 12. 2026
+
+**Nové**
+- **Menu ve čtyřech rozbalovacích skupinách** (Příběhy, Předci, Místa a doby, Prameny) a Hledat; na počítači je v jednom řádku,
+  u každé stránky je napsané, k čemu slouží. Úvod je pod názvem webu.
+- **Co je nového** (`/novinky/` a tři zprávy na úvodu): krátké zprávy o nálezech z `data/novinky.md`, píše je `tools/novinky.py pridej`.
+- **Čtení starého písma** (`/pismo/`): cvičení na zápisech rodiny, starý pravopis a slovníček. V přepisech jsou stará slova podtržená
+  a po klepnutí se vysvětlí.
+- **Procházka životem** (`/zivot/<osoba>/`, tlačítko na stránce osoby): události krok za krokem s výřezem, věkem, dobou a mapou.
+- **Ukázková data** mají novinky a čtyři vymyšlené zápisy psané rukopisem s přepisem ve starém pravopisu a latině.
+
+**Opravy**
+- **Menu na mobilu** se po klepnutí uprostřed stránky samo nezavře: překryje stránku, místo aby ji odsunulo.
+
+**Úpravy**
+- Stránka zápisu: úzký výřez je vedle přepisu, ne nad ním.
+
+## 0.13.1+mos.6 – 25. 12. 2026
+
+**Nové**
+- **Stránka osoby ve dvou sloupcích**: vlevo příběh a fakta, vpravo doba, ve které člověk žil. Je tam název doby, fotografie, nebo
+  (když ji nemáte) kresba postavy v oblečení té doby, a rozbalovací „Jak se tehdy žilo“ a „Co se v zemi dělo“. Na mobilu jde
+  všechno pod sebe. Kresba má krátký popisek, že jde o ilustraci.
+- **Co se dělo za jeho života**: v panelu doby až šest událostí s věkem, kolik osobě tehdy bylo. Jen za roky, kdy prokazatelně žila.
+  Vlastní místní události (mor, požár) doplníte do `web.json` → `udalosti`.
+- **Proměna rodu** (`/promena/`, pás i na úvodu): předkové jedné linie vedle sebe od nejstaršího, každý v oblečení své doby.
+- **Doby** začínají už rokem 1526 a končí dneškem (nově Před Bílou horou, Třicetiletá válka, Obnova po válce a baroko,
+  Normalizace, Po listopadu) a mají popis bydlení, jídla, práce a oblečení. Přehled ukazuje jen doby, ze kterých někoho znáte.
+
+**Opravy**
+- **Doby, „Kdo z rodiny tehdy žil“**: u osoby známé jen z pozdějšího zápisu („? – po 1753“) se rok 1753 počítal jako narození.
+
 ## 0.13.1+mos.5 – 24. 12. 2026
 
 **Nové**

@@ -4,7 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/doby.css';
 import { href } from '../../lib/data.js';
-import { ERAS, FIRST, LAST, intro, howTo, title, byLine } from '../../lib/doby.js';
+import { SHOWN, FIRST, LAST, intro, howTo, title, byLine } from '../../lib/doby.js';
 
 const width = (e) => ((e.b - e.a + 1) / (LAST - FIRST + 1)) * 100;
 const ticks = [];
@@ -17,7 +17,7 @@ const count = (e, t) => e.events.filter((x) => x.t === t).length;
   {howTo && <p class="small muted">{howTo}</p>}
 
   <div class="doby-band" aria-label="Období">
-    {ERAS.map((e) => (
+    {SHOWN.map((e) => (
       <a class="doby-seg" href={`/doby/${e.id}/`} style={`flex-basis:${width(e).toFixed(2)}%;background:${e.color}`} title={`${e.name} (${e.roky})`}>
         <span>{e.name}</span>
       </a>
@@ -28,7 +28,7 @@ const count = (e, t) => e.events.filter((x) => x.t === t).length;
   </div>
 
   <ol class="doby-list">
-    {ERAS.map((e) => (
+    {SHOWN.map((e) => (
       <li class="doba-card" style={`--doba:${e.color}`}>
         <div class="doba-head">
           <h2><a href={`/doby/${e.id}/`}>{e.name}</a></h2>

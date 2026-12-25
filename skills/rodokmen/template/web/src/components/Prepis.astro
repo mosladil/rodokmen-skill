@@ -1,0 +1,51 @@
+---
+// Přepis zápisu, ve kterém jdou stará slova rozkliknout (slovníček v lib/pismo.js). Vysvětlení se ukáže pod slovem.
+import { rozdel } from '../lib/pismo.js';
+const { text } = Astro.props;
+const kusy = rozdel(text);
+---
+<p class="tr-orig" lang="mul">{kusy.map((x) => (x.h < 0 ? x.text : <span class="sl" role="button" tabindex="0" data-h={x.h}>{x.text}</span>))}</p>
+
+<script>
+  import { hesla, JAZYKY } from '../lib/pismo.js';
+  let bublina: HTMLElement | null = null, slovo: HTMLElement | null = null;
+  const zavri = (vratit = false) => { bublina?.remove(); bublina = null; slovo?.removeAttribute('aria-describedby'); slovo?.classList.remove('sl-on'); if (vratit) slovo?.focus(); slovo = null; };
+  function otevri(el: HTMLElement) {
+    const stejne = el === slovo;
+    zavri();
+    if (stejne) return;
+    const h = hesla[Number(el.dataset.h)] as { s: string; j: keyof typeof JAZYKY; v: string; n?: string };
+    if (!h) return;
+    const b = document.createElement('div');
+    b.className = 'sl-bublina'; b.id = 'sl-bublina'; b.setAttribute('role', 'status');
+    const radek = (trida: string, t: string) => { const s = document.createElement('span'); s.className = trida; s.textContent = t; b.append(s); };
+    radek('sl-heslo', `${h.s} · ${JAZYKY[h.j]}`); radek('sl-vyznam', h.v); if (h.n) radek('sl-pozn', h.n);
+    document.body.append(b);
+    const r = el.getBoundingClientRect(), sirka = b.offsetWidth, okno = document.documentElement.clientWidth;
+    b.style.left = `${Math.max(8, Math.min(r.left + scrollX, scrollX + okno - sirka - 8))}px`;
+    const dole = r.bottom + 6 + b.offsetHeight < innerHeight || r.top < b.offsetHeight + 12;
+    b.style.top = `${scrollY + (dole ? r.bottom + 6 : r.top - b.offsetHeight - 6)}px`;
+    el.setAttribute('aria-describedby', b.id); el.classList.add('sl-on');
+    bublina = b; slovo = el;
+  }
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element).closest<HTMLElement>('.sl');
+    if (el) otevri(el); else if (!(e.target as Element).closest('.sl-bublina')) zavri();
+  });
+  document.addEventListener('keydown', (e) => {
+    const el = (e.target as Element).closest?.<HTMLElement>('.sl');
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); otevri(el); }
+    else if (e.key === 'Escape' && bublina) zavri(true);
+  });
+</script>
+
+<style is:global>
+  .sl { cursor: help; text-decoration: underline dotted var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1.5px; border-radius: 3px; }
+  .sl:hover, .sl.sl-on { background: var(--accent-soft); }
+  .sl:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .sl-bublina { position: absolute; z-index: 1200; max-width: min(20rem, calc(100vw - 16px)); padding: .6rem .8rem; background: #3b2e22; color: #fbf3e6; border-radius: 8px; box-shadow: 0 6px 22px rgba(0, 0, 0, .28); font-size: .92rem; line-height: 1.4; }
+  .sl-bublina span { display: block; }
+  .sl-heslo { font-size: .78rem; opacity: .8; }
+  .sl-vyznam { font-weight: 600; }
+  .sl-pozn { margin-top: .25rem; font-size: .86rem; }
+</style>

@@ -6,6 +6,66 @@
   "jak_cist": "U každé doby je dole seznam, kdo z rodiny tehdy žil a kolik mu bylo (počítá se z dat ve stromě, věk s „asi“ je jen přibližný).",
   "epochy": [
     {
+      "id": "pred-bilou-horou",
+      "nazev": "Před Bílou horou",
+      "roky": "1526–1617",
+      "barva": "#7b6a3e",
+      "d": "1590",
+      "perex": "Habsburkové na českém trůnu, víra víc vyznání a první matriky.",
+      "text": [
+        "Roku 1526 zvolily české stavy králem Ferdinanda I. a země zůstala Habsburkům na další čtyři století. Vedle katolíků tu žili utrakvisté, luteráni a Jednota bratrská.",
+        "Vedení matrik nařídil katolickým farářům tridentský koncil roku 1563. Zápisy z té doby se ale dochovaly jen výjimečně; víc o lidech řeknou pozemkové knihy a soupisy vrchnosti."
+      ],
+      "obrazky": [],
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Dřevěné, hliněné nebo kamenné stavení mělo často jedinou vytápěnou světnici. Kouř z otevřeného ohniště nebo pece odcházel dveřmi a otvorem ve střeše, okna byla malá.",
+        "Jídlo": "Kaše z prosa a obilí, hrách, čočka, zelí, žitný chléb. Maso hlavně o svátcích. Brambory se tu ještě nepěstovaly.",
+        "Práce": "Sedlák obdělával grunt, platil vrchnosti úroky a robotoval. Úroda bývala malá, část zrna se musela nechat na osení.",
+        "Oblečení": "Doma tkané lněné a vlněné látky, většinou v přírodních barvách. Vdaná žena si zakrývala vlasy rouškou."
+      }
+    },
+    {
+      "id": "tricetileta",
+      "nazev": "Třicetiletá válka",
+      "roky": "1618–1648",
+      "barva": "#6b3f34",
+      "d": "1635",
+      "perex": "Vojska, mor a hlad; vesnice pustnou a země se vrací ke katolické víře.",
+      "text": [
+        "Stavovské povstání skončilo roku 1620 na Bílé hoře. Obnovené zřízení zemské (Čechy 1627, Morava 1628) povolilo jen katolickou víru a kdo ji nepřijal, musel odejít nebo přestoupit; poddaní odcházet nesměli.",
+        "Zemí se opakovaně valila vojska obou stran. Rabování, hlad a mor připravily české země o velkou část obyvatel a mnoho gruntů zůstalo pustých."
+      ],
+      "obrazky": [],
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Kdo mohl, schovával před vojáky obilí i dobytek v lese. Vyhořelá a opuštěná stavení často zůstala léta pustá.",
+        "Jídlo": "Hlavně kaše, luštěniny, zelí a chléb. Když vojsko sebralo zásoby a osení, přišel hlad.",
+        "Práce": "Vedle práce na poli a roboty platili lidé válečné daně a živili ubytované vojáky.",
+        "Oblečení": "Jednoduchý kabátec, krátké nohavice a široký klobouk; ženy živůtek, dlouhá sukně, zástěra a rouška."
+      }
+    },
+    {
+      "id": "baroko",
+      "nazev": "Obnova po válce a baroko",
+      "roky": "1649–1741",
+      "barva": "#8a6a2f",
+      "d": "1700",
+      "perex": "Pusté grunty dostávají nové hospodáře, přibývá roboty a staví se barokní kostely.",
+      "text": [
+        "Po válce vznikl Soupis poddaných podle víry (1651) a berní rula (1654). Vrchnost osazovala pusté grunty a poddaní potřebovali její svolení ke stěhování, svatbě i k učení řemesla.",
+        "Roboty přibývalo. Roku 1680 se poddaní na mnoha místech Čech vzbouřili a císařský patent potom omezil robotu na tři dny v týdnu. V letech 1679–1680 a 1713–1714 prošel zemí mor."
+      ],
+      "obrazky": [],
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Celá rodina i s čeledí žila v jedné světnici s pecí. Vedle ní byla síň, komora a často hned pod stejnou střechou chlév.",
+        "Jídlo": "Kaše, chléb, hrách, zelí, mléko a tvaroh. V postní dny a v pátek bez masa, o posvícení a zabijačce hojnost.",
+        "Práce": "Robota na panském podle velikosti gruntu, sedláci s potahem, chalupníci ručně. Kdo neměl grunt, žil jako podruh u cizích a najímal se na práci.",
+        "Oblečení": "Muži delší kabát, vestu a kalhoty ke kolenům, ženy sukni, kabátek a zástěru. Sváteční šaty vydržely celý život a dědily se."
+      }
+    },
+    {
       "id": "tereziansko",
       "nazev": "Tereziánské reformy",
       "roky": "1742–1780",
@@ -18,7 +78,13 @@
         "Školní řád z roku 1774 zavedl povinnou školu pro děti od šesti do dvanácti let, na venkově se ale prosazoval pomalu. Robotní patent z roku 1775 robotu omezil, nezrušil."
       ],
       "obrazky": [],
-      "zdroje": []
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Od roku 1770 mají domy čísla. Svítilo se loučemi, topilo se dřevem a voda se nosila ze studny.",
+        "Jídlo": "Základem byly kaše, polévky, chléb a zelí. Po neúrodě a hladu v letech 1771–1772 se začaly víc pěstovat brambory.",
+        "Práce": "Robota, vlastní pole a v zimě předení lnu a vlny. Děti od malička pásly husy a pomáhaly.",
+        "Oblečení": "Barevnější látky z trhu, vesty s kovovými knoflíky, kožené kalhoty a bílé punčochy; ženy živůtek, šátek a čepec."
+      }
     },
     {
       "id": "josefinsko",
@@ -33,7 +99,13 @@
         "Napoleonské války přinesly odvody, ubytování vojsk a v roce 1805 bitvu u Slavkova. Roku 1811 zbankrotoval stát a peníze ztratily většinu hodnoty."
       ],
       "obrazky": [],
-      "zdroje": []
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Přibývalo zděných stavení a komínů, protože úřady kvůli požárům omezovaly doškové střechy a dřevěné komíny.",
+        "Jídlo": "Brambory se stávaly každodenním jídlem, hlavně u chudších. Za válek a po státním bankrotu 1811 bylo draho.",
+        "Práce": "Od roku 1781 směl poddaný odejít za řemeslem nebo do města. Robota ale trvala dál.",
+        "Oblečení": "Vesta s řadou knoflíků, kabát a třírohý nebo kulatý klobouk; ženy široká zástěra, šátek přes ramena a čepec."
+      }
     },
     {
       "id": "predbrezen",
@@ -48,7 +120,13 @@
         "Neúroda a choroba brambor v letech 1845 až 1847 přinesly drahotu a hlad."
       ],
       "obrazky": [],
-      "zdroje": []
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Světnice s kachlovými kamny nebo pecí, malovaný nábytek, obrázky svatých. V jedné místnosti spalo i několik generací.",
+        "Jídlo": "Brambory, polévka, chléb, mléko a kaše. Káva z cikorky a později cukr z řepy se šířily z měst na venkov.",
+        "Práce": "Práce na poli s koňmi nebo kravami, sekání kosou a zimní mlácení cepy. V podhůří tkali celé rodiny na stavu doma.",
+        "Oblečení": "Vysoké boty, krátký kabátek a šátek na krku; ženy nabírané sukně a pestré šátky. Lidový kroj byl v té době nejzdobnější."
+      }
     },
     {
       "id": "robota",
@@ -63,7 +141,13 @@
         "Roku 1857 proběhlo první sčítání lidu po novém způsobu, se jménem a rokem narození každého obyvatele."
       ],
       "obrazky": [],
-      "zdroje": []
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Statky se po zrušení roboty přestavovaly a zvětšovaly. Svítilo se svíčkami a olejovými lampami, později petrolejem.",
+        "Jídlo": "Brambory, chléb, mouka a mléko, v neděli maso. Zásoby na zimu se sušily, nakládaly a ukládaly do sklepa.",
+        "Práce": "Sedlák pracoval už jen na svém, za půdu ale splácel. Kdo ji neměl, najímal se na den nebo odešel do města.",
+        "Oblečení": "Na venkově ještě kroj, do města a na úřad už soukenný kabát a klobouk."
+      }
     },
     {
       "id": "skola",
@@ -78,7 +162,13 @@
         "Sčítání lidu z let 1869 a 1880 zapisuje obyvatele po domech, s datem a místem narození. Železnice se v této době dostává i do menších měst."
       ],
       "obrazky": [],
-      "zdroje": []
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Petrolejová lampa, litinový sporák a šicí stroj postupně měnily domácnost. Voda byla dál ze studny.",
+        "Jídlo": "Brambory, chleba, polévky, moučná jídla a cikorková káva. Maso jednou nebo dvakrát týdně.",
+        "Práce": "Přicházely první stroje, mlátičky a žačky, a přibývalo práce v cukrovarech, dolech a na dráze.",
+        "Oblečení": "Dlouhé kalhoty, vesta a sako z kupované látky; ženy tmavá dlouhá sukně, halenka a šátek. Kroj zůstával na svátky."
+      }
     },
     {
       "id": "prumysl",
@@ -92,7 +182,13 @@
         "Od roku 1907 volí do říšské rady všichni muži starší 24 let se stejnou vahou hlasu."
       ],
       "obrazky": [],
-      "zdroje": []
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Dělnická rodina bydlela často v jediné místnosti s kuchyní, někdy i s nocležníky. Ve městech přibývalo vodovodů, plynu a elektřiny.",
+        "Jídlo": "Chleba, brambory, polévka a káva; v neděli maso a koláč.",
+        "Práce": "V továrně se pracovalo deset i víc hodin denně, šest dní v týdnu. Na venkově zůstávala práce na poli a služba u sedláka.",
+        "Oblečení": "Tmavý oblek s vestou a hodinkami na řetízku; ženy dlouhá sukně a halenka, na práci zástěra a šátek."
+      }
     },
     {
       "id": "valka",
@@ -107,7 +203,13 @@
       ],
       "obrazky": [],
       "zdroje": [],
-      "od": "1914-07-28"
+      "od": "1914-07-28",
+      "jak_se_zilo": {
+        "Bydlení": "Doma zůstaly ženy, děti a staří. Scházelo uhlí, petrolej i mýdlo.",
+        "Jídlo": "Chléb, mouka, cukr a tuky byly na lístky a stály se na ně fronty. Do chleba se přidávaly náhražky.",
+        "Práce": "Muže na poli i v továrnách nahradily ženy. Úřady odebíraly obilí, dobytek a dokonce i kostelní zvony.",
+        "Oblečení": "Šaty se přešívaly a látky scházely, mnoho mužů nosilo uniformu. Vdovy chodily v černém."
+      }
     },
     {
       "id": "republika",
@@ -122,7 +224,13 @@
       ],
       "obrazky": [],
       "zdroje": [],
-      "od": "1918-10-28"
+      "od": "1918-10-28",
+      "jak_se_zilo": {
+        "Bydlení": "Do vesnic přicházela elektřina a rozhlas. Ve městech se stavěly byty s koupelnou, na venkově zůstávala studna a kadibudka.",
+        "Jídlo": "Pestřejší strava, víc masa, cukru a kávy. Za krize po roce 1929 zase v mnoha rodinách jen brambory a chléb.",
+        "Práce": "Od roku 1918 platil osmihodinový pracovní den. Ženy získaly volební právo. Za krize byly statisíce lidí bez práce.",
+        "Oblečení": "Muži sako a čepice nebo klobouk, ženy kratší rovné šaty a krátké vlasy. Kroj oblékali už jen starší nebo na slavnosti."
+      }
     },
     {
       "id": "valka2",
@@ -137,7 +245,13 @@
       ],
       "obrazky": [],
       "zdroje": [],
-      "od": "1939-03-15"
+      "od": "1939-03-15",
+      "jak_se_zilo": {
+        "Bydlení": "V noci se muselo zatemňovat, poslech zahraničního rozhlasu se trestal vězením i smrtí.",
+        "Jídlo": "Potraviny na lístky, na venkově povinné dodávky. Kdo načerno zabil prase, riskoval život.",
+        "Práce": "Práci přidělovaly úřady. Mladé ročníky musely na nucené práce do Říše.",
+        "Oblečení": "Oblečení bylo také na lístky, staré se přešívalo. Ženy nosily jednoduché šaty ke kolenům a šátek."
+      }
     },
     {
       "id": "po",
@@ -152,12 +266,58 @@
       ],
       "obrazky": [],
       "zdroje": [],
-      "od": "1945-05-09"
+      "od": "1945-05-09",
+      "jak_se_zilo": {
+        "Bydlení": "Do domácností přicházely pračky, ledničky a od padesátých let televize. Stavěla se první sídliště.",
+        "Jídlo": "Lístky na jídlo skončily roku 1953 spolu s měnovou reformou, která lidi připravila o úspory.",
+        "Práce": "Soukromá pole přešla do družstev, živnosti zanikly. Většina žen chodila do zaměstnání.",
+        "Oblečení": "Montérky a košile do práce, ženy šaty se širokou sukní; oblečení už většinou z obchodu."
+      }
+    },
+    {
+      "id": "normalizace",
+      "nazev": "Normalizace",
+      "roky": "1970–1989",
+      "barva": "#7d6f52",
+      "d": "1980",
+      "perex": "Po srpnu 1968 klid vynucený mocí, sídliště, chalupy a na konci listopad 1989.",
+      "text": [
+        "Srpen 1968 ukončil vpádem vojsk Varšavské smlouvy pokus o uvolnění a země se vrátila k tvrdé vládě jedné strany.",
+        "Rostla panelová sídliště a mnoho rodin si pořídilo auto a chalupu. 17. listopadu 1989 začala sametová revoluce."
+      ],
+      "obrazky": [],
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Panelákový byt s ústředním topením a teplou vodou, na víkend chalupa nebo chata.",
+        "Jídlo": "Jídla bylo dost, na maso, ovoce nebo banány se ale stávaly fronty. Obědvalo se v závodní jídelně.",
+        "Práce": "Zaměstnaný musel být každý. O postupu často rozhodoval posudek a členství ve straně.",
+        "Oblečení": "Tesilové kalhoty, umělá vlákna a hodně oblečení šitého a pleteného doma. Džíny se sháněly v Tuzexu."
+      }
+    },
+    {
+      "id": "dnes",
+      "nazev": "Po listopadu",
+      "roky": "1990–2025",
+      "barva": "#3e7a86",
+      "d": "2005",
+      "perex": "Svoboda, soukromé podnikání, samostatná Česká republika.",
+      "text": [
+        "Po roce 1989 přišly svobodné volby, otevřené hranice a návrat soukromého majetku.",
+        "1. ledna 1993 se Československo rozdělilo a v roce 2004 vstoupila Česká republika do Evropské unie."
+      ],
+      "obrazky": [],
+      "zdroje": [],
+      "jak_se_zilo": {
+        "Bydlení": "Opravené domy, vlastní byty na hypotéku, internet a mobilní telefon v každé rodině.",
+        "Jídlo": "V obchodech je všechno, od devadesátých let přibyly supermarkety a cizí kuchyně.",
+        "Práce": "Přibylo soukromých firem a práce ve službách, z polí a dolů lidí ubylo. Dá se pracovat i v cizině.",
+        "Oblečení": "Oblečení se už podle kraje ani povolání téměř neliší."
+      }
     }
   ],
   "obrazky": {},
   "zdroje": [
     "Obecné dějiny českých zemí; doplň prameny ke svým obcím (kroniky, weby obcí, archivy)."
   ],
-  "_poznamka": "Texty dob z webu Matrika (lunashirley/rodokmen-matrika, MIT). Pro Clauda: doplň obce, kroniky a zdroje podle rodiny; id a pořadí dob můžeš měnit, roky ve tvaru RRRR–RRRR."
+  "_poznamka": "Texty dob z webu Matrika (lunashirley/rodokmen-matrika, MIT). Pro Clauda: doplň obce, kroniky a zdroje podle rodiny; id a pořadí dob můžeš měnit, roky ve tvaru RRRR–RRRR. „jak_se_zilo“ (téma: text) ukazuje stránka osoby i stránka doby; je to obecný popis venkova, ne údaj o konkrétním člověku. Doby, ve kterých nikoho z předků neznáme, se v přehledu neukážou."
 }

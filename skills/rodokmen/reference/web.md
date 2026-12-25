@@ -142,6 +142,17 @@ náhled. Řekni to uživateli hned při prvním zveřejnění.
 
 **Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
 
+## Co je nového, Čtení písma, Procházka životem
+- **Co je nového** (`/novinky/`, tři nejnovější na úvodu): z `data/novinky.md`; bez zpráv stránka v menu není. Po každém kole
+  s nálezem přidej 1–2 zprávy: `python3 -I tools/novinky.py pridej --nadpis "…" --text "…" --zapisy klic1,klic2`. Piš, co se rodina
+  dozvěděla, 1–3 věty bez žargonu, u nejistého to řekni. Obrázek je výřez prvního zápisu, který ho má. Kontrola: `novinky.py kontrola`.
+- **Čtení písma** (`/pismo/`): cvičení se vybírá samo (z každého století nejvýš dva kratší zápisy s výřezem a přepisem). Slova
+  k vysvětlení jsou v `web/src/lib/slovnicek.json`; `t` je vzor ve **zjednodušeném pravopisu** (`pismo.js` → `zjednodus`: w→v, y→i, j→i,
+  cz→c, rz→r, bez háčků a zdvojených písmen), jinak nikdy nezabere. Hlídá to `tests/pismo`.
+- **Procházka životem** (`/zivot/<osoba>/`): vzniká sama z osy života, datovaných faktů o práci a bydlení a míst; jen s aspoň třemi
+  kroky a ne u žijících. Chybný krok oprav v datech (fakt s rokem na začátku, shrnutí zápisu), ne na stránce.
+- **Menu** je v `web/src/layouts/Base.astro` (`groups`: skupina, stránky a krátký popis).
+
 ## Stránky Kronika a Žádosti (volitelné)
 - **Kronika** (`/kronika/`): vykreslí `data/kronika.md`; v menu jen když soubor má obsah. Co do kroniky patří:
   `reference/pribehy.md` → Kronika.
@@ -245,6 +256,10 @@ děti a příbuzní, Práce, bydliště a majetek, Smrt a pohřeb, Jak je psáno
 další datovanou událost (koupě, stěhování), šipka u faktu zpět. Shoda se hledá podle jmen, let a slov; kde není jasná, odkaz chybí. Chceš-li ho jinde, napiš ve `vypraveni.md` `[Jméno](/osoba/<adresa>/)`.
  Pak poznámka k pramenům, osa, rodina a zápisy.
 Stránka osoby ukazuje navíc (vzniká samo z dat, u žijících nic z toho kromě zmínek):
+- **Doba, ve které žil** (pravý sloupec): doba z `web/src/lib/doby.json`, ve které prožil nejvíc dospělých let, portrét
+  (`dokumenty.json` → `portret`), jinak kresba podle roku, pohlaví a doloženého povolání (`postava.js`), a `jak_se_zilo`. Texty jsou
+  obecné; místní zvyky doplň v `doby.json` jen s pramenem. Události obce, které máš doložené, dej do `web.json` →
+  `"udalosti": [{"rok": 1680, "text": "Ve vsi vypukl mor", "obce": ["Název z mista.json"]}]`; ukážou se lidem z té obce s věkem. Kresba není podoba člověka, popisek pod ní nech.
 - **Povolání** – slova z faktů osoby (`slovaPovolani` v `web/src/lib/povolani.js`), po rozkliknutí i fakt, ze kterého jsou. Fakt začínající rokem se bere, jen když
   povolání stojí hned za rokem nebo datem („1880 zahradník …“, každá část za středníkem zvlášť); vojnu začni „na vojně …“. Kmotři, svědci a příbuzní se vynechávají.
 - **Dům** – jen dům z `data/domy.json`, kde žilo víc předků.

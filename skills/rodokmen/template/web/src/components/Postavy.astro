@@ -1,0 +1,37 @@
+---
+// Pás postav: předkové jedné linie vedle sebe od nejstaršího, každý v oblečení své doby (nebo na fotografii).
+import { people, href } from '../lib/data.js';
+import { doba } from '../lib/osoba.js';
+import { postava } from '../lib/postava.js';
+const { slugs, popis } = Astro.props;
+const lide = slugs.map((s) => ({ p: people[s], x: doba(people[s]) })).filter(({ x }) => x);
+---
+<ol class="postavy" tabindex="0" aria-label={popis} data-pagefind-ignore>
+  {lide.map(({ p, x }) => (
+    <li style={`--doba:${x.hlavni.color}`}>
+      <a href={href.person(p.slug)}>
+        <span class="po-obr">{p.portrait
+          ? <img src={`/img/${p.portrait.img}.jpg`} alt="" loading="lazy" />
+          : <Fragment set:html={postava({ rok: x.rok, sex: p.sex, seed: p.slug, povolani: x.povolani })} />}</span>
+        <strong>{p.name}</strong>
+      </a>
+      <span class="po-roky">{p.years}</span>
+      {x.povolani[0] && <span>{x.povolani[0]}</span>}
+      {p.st !== 'doc' && <span class="po-jistota">{p.status}</span>}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .postavy { display: flex; gap: .6rem; margin: 1rem 0; padding: 0 0 .8rem; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
+  .postavy li { flex: 1 0 8.6rem; max-width: 12rem; scroll-snap-align: start; display: flex; flex-direction: column; text-align: center; font-size: .82rem; line-height: 1.35; color: var(--muted); }
+  .postavy a { color: inherit; text-decoration: none; }
+  .postavy a:hover strong { text-decoration: underline; }
+  .po-obr { display: flex; align-items: flex-end; justify-content: center; height: 13rem; padding: .6rem .4rem .3rem; margin-bottom: .5rem; border-radius: 8px; border-bottom: 4px solid var(--doba); background: color-mix(in srgb, var(--doba) 13%, var(--paper)); }
+  .po-obr :global(.postava) { height: 100%; width: auto; max-width: 100%; }
+  .po-obr:has(img) { padding: 0; overflow: hidden; }
+  .po-obr img { width: 100%; height: 100%; object-fit: cover; }
+  .postavy strong { display: block; font-size: .95rem; color: var(--ink, inherit); }
+  .po-roky { font-variant-numeric: tabular-nums; }
+  .po-jistota { font-style: italic; }
+</style>

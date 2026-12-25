@@ -611,12 +611,19 @@ def main():
     if public_cfg["kronikaOsa"]:
         for lvl, z in kron.kontrola(kronika_path, {r["key"] for r in records} if records and "key" in records[0] else None):
             print(f"POZOR (kronika): {z}" if lvl == "chyba" else f"kronika – {lvl}: {z}")
+    # Co je nového (data/novinky.md, tools/novinky.py) – úvod a stránka /novinky/
+    if TOOLS not in sys.path:
+        sys.path.insert(0, TOOLS)
+    import novinky
+    news, news_hlasky = novinky.pro_web(os.path.join(DATA, "novinky.md"), {r["key"]: bool(r.get("img")) for r in records})
+    for h in news_hlasky:
+        print("POZOR:", h)
     public_cfg.pop("zijici_lokalne", None)
     site = dict(config=public_cfg, places=places, root=slugs[1], aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, records=records, lines=lines, events=events, houses=houses,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
-                stats=stats, hypotheses=hypotheses, requests=requests, requestsUpdated=requests_updated,
+                stats=stats, hypotheses=hypotheses, requests=requests, requestsUpdated=requests_updated, news=news,
                 docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs])
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 
@@ -721,6 +728,7 @@ def main():
         texts[d["soubor"]] = open(os.path.join(extra_dir, d["slug"] + ".md"), encoding="utf-8").read()
     texts["vypraveni.md"] = "\n".join(stories.values())
     texts["rodiny.md"] = "\n".join(s for secs in rod_secs.values() for s in secs)
+    texts["novinky.md"] = "\n".join(n["text"] for n in news)
     texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
     texts["osoby.py (hypotézy)"] = json.dumps(hypotheses, ensure_ascii=False)
     broken = [(f, m.group(0)) for f, t in texts.items()

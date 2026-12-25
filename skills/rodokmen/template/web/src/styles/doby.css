@@ -22,6 +22,9 @@
 
 .doba-detail h1 .doba-roky { font-size: 1.1rem; margin-left: .4rem; }
 .doba-detail .prose { max-width: 46rem; font-family: var(--serif); font-size: 1.05rem; border-left: 4px solid var(--doba); padding-left: 1rem; }
+.doba-zivot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem 1.5rem; margin: 0; }
+.doba-zivot dt { font-weight: 600; }
+.doba-zivot dd { margin: .2rem 0 0; }
 .doba-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .2rem 1.5rem; }
 .doba-group h3 { font-family: var(--sans); font-size: 1rem; font-weight: 600; margin: .8rem 0 .3rem; }
 .doba-group ul { list-style: none; margin: 0; padding: 0; }

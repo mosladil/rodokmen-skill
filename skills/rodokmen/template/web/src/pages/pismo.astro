@@ -1,0 +1,81 @@
+---
+// Jak číst staré zápisy: cvičení na zápisech z tohoto rodokmenu, pravidla starého pravopisu a slovníček s hledáním.
+import Base from '../layouts/Base.astro';
+import Prepis from '../components/Prepis.astro';
+import Vyrez from '../components/Vyrez.astro';
+import { recordList, href } from '../lib/data.js';
+import { pomerVyrezu } from '../lib/rozmery.js';
+import { skupiny, hesla, JAZYKY, cviceni, rozdel, zjednodus } from '../lib/pismo.js';
+const ukoly = cviceni(recordList, { pomer: pomerVyrezu });
+// ke každému heslu první zápis z rodokmenu, kde slovo opravdu je
+const ukazka = new Map();
+for (const r of recordList) if (r.img && r.orig) for (const x of rozdel(r.orig)) if (x.h >= 0 && !ukazka.has(x.h)) ukazka.set(x.h, { r, slovo: x.text });
+const cislo = new Map(hesla.map((h, i) => [h, i]));
+const PRAVOPIS = [
+  ['w', 'v', 'Waczlaw = Václav, wdowa = vdova'], ['cz', 'č nebo c', 'dczera = dcera, Czermak = Čermák'], ['rz', 'ř', 'Richtarz = rychtář'],
+  ['ss, ß', 'š', 'Ssimon = Šimon'], ['g', 'j', 'gest = jest, geho = jeho, Girzi = Jiří'], ['j, y', 'í nebo i', 'panstwj = panství, wsy = vsi'],
+  ['au', 'ou', 'saused = soused, Hrauda = Hrouda'], ['ie', 'ě', 'Matieg = Matěj'], ['ſ', 's', 'dlouhé s, snadno se splete s f'], ['vodorovná čárka nad n, m', 'zdvojené písmeno', 'Aña = Anna'],
+];
+---
+<Base title="Jak číst staré zápisy">
+  <h1>Jak číst staré zápisy</h1>
+  <p class="lead">Matriky psali faráři latinsky, německy i česky a každý po svém. Většina zápisů ale opakuje pořád stejná slova. Když jich poznáte pár desítek, vyluštíte, o koho jde a co se stalo.</p>
+
+  {ukoly.length > 0 && <>
+    <h2 id="zkuste">Zkuste to sami</h2>
+    <p>Od mladších zápisů ke starším. Podívejte se nejdřív na obrázek a hledejte jméno, rok a obec. Pak si otevřete přepis: podtržená slova po klepnutí řeknou, co znamenají.</p>
+    <div class="ukoly">{ukoly.map(({ stoleti, r }) => (
+      <article class="card">
+        <h3>{stoleti}. století: {r.kindName}</h3>
+        <Vyrez r={r} />
+        <details><summary>Ukázat přepis</summary><Prepis text={r.orig} />
+          <details><summary>Ukázat, co to znamená</summary><p class="tr-cs">{r.cs}</p><p class="small"><a href={href.record(r.key)}>{r.title} →</a></p></details>
+        </details>
+      </article>
+    ))}</div>
+  </>}
+
+  <h2 id="pravopis">Stejné hlásky, jiná písmena</h2>
+  <p>Český pravopis vypadal ve starých knihách jinak. Pomůže zkusit si slovo přečíst nahlas.</p>
+  <div class="table-box"><table><thead><tr><th>V knize</th><th>Dnes</th><th>Příklad</th></tr></thead>
+    <tbody>{PRAVOPIS.map(([a, b, c]) => <tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
+
+  <h2 id="slovnicek">Slovníček</h2>
+  <p><label for="sl-hledat">Najít slovo ze zápisu nebo jeho význam</label><br /><input id="sl-hledat" type="search" placeholder="třeba podruh, 9bris, levans" autocomplete="off" /></p>
+  <p id="sl-nic" class="muted" role="status" hidden>Takové slovo ve slovníčku není. Zkuste jen jeho začátek.</p>
+  {skupiny.map((s) => (
+    <section class="sl-skupina"><h3>{s.nazev}</h3><dl>{s.slova.map((h) => { const i = cislo.get(h), u = ukazka.get(i); return (
+      <div class="sl-radek" id={`slovo-${i}`} data-hledat={zjednodus(`${h.s} ${h.v}`)} data-tvary={h.t}>
+        <dt>{h.s} <span class="muted small">{JAZYKY[h.j]}</span></dt>
+        <dd>{h.v}{h.n && <span class="sl-vysv">{h.n}</span>}{u && <span class="small muted">V rodokmenu: „{u.slovo}“, <a href={href.record(u.r.key)}>{u.r.title}</a></span>}</dd>
+      </div>); })}</dl></section>
+  ))}
+</Base>
+
+<script>
+  import { zjednodus } from '../lib/pismo.js';
+  const pole = document.querySelector<HTMLInputElement>('#sl-hledat')!, nic = document.querySelector<HTMLElement>('#sl-nic')!;
+  const radky = [...document.querySelectorAll<HTMLElement>('.sl-radek')];
+  pole.addEventListener('input', () => {
+    const q = zjednodus(pole.value.trim());
+    for (const r of radky) r.hidden = !!q && !r.dataset.hledat!.includes(q) && !new RegExp(`^(?:${r.dataset.tvary})$`).test(q);
+    for (const s of document.querySelectorAll<HTMLElement>('.sl-skupina')) s.hidden = !s.querySelector('.sl-radek:not([hidden])');
+    nic.hidden = radky.some((r) => !r.hidden);
+  });
+</script>
+
+<style>
+  .ukoly { display: grid; gap: 1.2rem; }
+  .ukoly h3 { margin-bottom: .6rem; }
+  .ukoly summary { cursor: pointer; padding: .7rem 0 .4rem; font-weight: 600; color: var(--accent); }
+  #sl-hledat { width: min(100%, 26rem); margin-top: .3rem; padding: .55rem .7rem; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: inherit; }
+  dl { margin: 0; }
+  .sl-radek { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .1rem 1.2rem; padding: .5rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 1rem; }
+  .sl-radek[hidden], .sl-skupina[hidden] { display: none; }
+  dt { font-family: var(--serif); font-size: 1.05rem; }
+  dt span { font-family: var(--sans); }
+  dd { margin: 0; }
+  dd span { display: block; }
+  .sl-vysv { font-size: .92rem; color: var(--muted); }
+  @media (max-width: 640px) { .sl-radek { grid-template-columns: minmax(0, 1fr); } }
+</style>

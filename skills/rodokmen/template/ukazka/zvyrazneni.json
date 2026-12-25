@@ -1,5 +1,7 @@
 {
- "ukazka_krest_jan_novak_1890": {"boxes": [[0.05, 0.3, 0.95, 0.62]], "status": "ok", "note": "ukázka"},
- "ukazka_snatek_jan_novak_josefa_pokorna_1919": {"boxes": [[0.05, 0.3, 0.95, 0.62]], "status": "ok", "note": "ukázka"},
- "ukazka_scitani_jan_novak_1921": {"boxes": [[0.05, 0.3, 0.95, 0.62]], "status": "ok", "note": "ukázka"}
+  "ukazka_krest_jan_novak_1890": {"boxes": [[0.03, 0.164, 0.97, 0.957]], "status": "ok", "note": "ukázka"},
+  "ukazka_snatek_jan_novak_josefa_pokorna_1919": {"boxes": [[0.03, 0.226, 0.97, 0.94]], "status": "ok", "note": "ukázka"},
+  "ukazka_scitani_jan_novak_1921": {"boxes": [[0.05, 0.3, 0.95, 0.62]], "status": "ok", "note": "ukázka"},
+  "holice_snatek_vaclav_novak_katerina_rysava_1786": {"boxes": [[0.03, 0.176, 0.97, 0.954]], "status": "ok", "note": "ukázka"},
+  "dolni_roven_umrti_jakub_pilar_1784": {"boxes": [[0.03, 0.226, 0.97, 0.94]], "status": "ok", "note": "ukázka"}
 }
