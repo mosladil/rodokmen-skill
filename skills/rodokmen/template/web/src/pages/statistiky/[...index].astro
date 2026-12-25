@@ -4,6 +4,7 @@ import Hist from '../../components/Hist.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import { stats } from '../../lib/data.js';
 import * as S from '../../lib/stats.js';
+import { sklon, rozsah, ROZDILY } from '../../lib/pocty.js';
 
 // Stránka existuje jen při dostatku údajů (S.maStatistiky); jinak se nevygeneruje a není v menu.
 export function getStaticPaths() {
@@ -20,7 +21,7 @@ const MIN = S.MIN_ROW;
 /** Sloupce po `step` letech od `from` do `to` pro dvě řady (muži/ženy). */
 const buckets = (rows, from, to, step) => {
   const out = [];
-  for (let a = from; a < to; a += step) {
+  for (const a of rozsah([...rows.M, ...rows.F].map((r) => r.age), from, to, step)) {
     const m = rows.M.filter((r) => r.age >= a && r.age < a + step), f = rows.F.filter((r) => r.age >= a && r.age < a + step);
     out.push({ label: step === 1 ? String(a) : `${a}–${a + step - 1}`, vals: [m.length, f.length], who: [...m, ...f].map((r) => r.p.slug) });
   }
@@ -56,7 +57,7 @@ const lastKnown = Math.max(0, ...knowAll.filter((r) => r.missing < r.total).map(
 const know = knowAll.filter((r) => r.g <= lastKnown + 1);
 const pct = (n, t) => String(Math.round((n / t) * 1000) / 10).replace('.', ',');
 const kidsRows = [];
-for (let n = 2; n <= Math.max(2, ...kids.map((k) => k.n)); n++) kidsRows.push({ label: `${n} dětí`, vals: [kids.filter((k) => k.n === n).length], who: kids.filter((k) => k.n === n).map((k) => k.p.slug) });
+for (let n = 2; n <= Math.max(2, ...kids.map((k) => k.n)); n++) kidsRows.push({ label: `${n} ${sklon(n, 'dítě', 'děti', 'dětí')}`, vals: [kids.filter((k) => k.n === n).length], who: kids.filter((k) => k.n === n).map((k) => k.p.slug) });
 const lifeRows = buckets(life, 20, 100, 10);
 const topMonths = wm.mon.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
 
@@ -113,8 +114,8 @@ const toc = [
   {show.rozdil && <>
   <h2 id="rozdil">Věkový rozdíl manželů</h2>
   <p>U {gaps.length} manželských párů známe rok narození obou. Muž byl v průměru o {cs(avg(gaps.map((g) => g.gap)))} let starší než žena; párů, kde byla starší žena: {gaps.filter((g) => g.gap < 0).length}.</p>
-  <Hist rows={(() => { const out = []; for (let a = -10; a <= 20; a += 2) { const m = gaps.filter((g) => Math.max(-10, Math.min(22, g.gap)) >= a && Math.max(-10, Math.min(22, g.gap)) < a + 2); out.push({ label: a === -10 ? '−10 a méně' : a === 20 ? '20 a více' : `${a}`, vals: [m.length], who: m.map((g) => g.m.father.slug) }); } return out; })()} />
-  <p class="small muted">Hodnota je rozdíl roků narození: kladná = muž starší, záporná = žena starší.</p>
+  <Hist rows={ROZDILY.map(([label, od, po]) => { const m = gaps.filter((g) => g.gap >= od && g.gap <= po); return { label, vals: [m.length], who: m.map((g) => g.m.father.slug) }; })} labelW="min(12.5rem, 48%)" />
+  <p class="small muted">Rozdíl se počítá z roků narození, proto může o rok kolísat.</p>
   </>}
 
   {show.vzdalenost && <>
@@ -153,7 +154,7 @@ const toc = [
   <p>U {kids.length} rodin předků známe z rejstříků aspoň dvě děti – průměrně {cs(avg(kids.map((k) => k.n)))} dítěte na rodinu. Skutečně jich bylo víc: známe jen ty, které jsme potkali v rejstřících, a mrtvě narozené nebo hned zemřelé děti se do nich často nedostaly.</p>
   <Hist rows={kidsRows} />
   {bigFam.length >= 3 && <>
-  <p>Nejpočetnější známé rodiny: {bigFam.slice(0, 5).map((r, i) => <>{i > 0 && '; '}<PersonLink slug={r.p.slug} />{r.partner && <> a <PersonLink slug={r.partner.slug} /></>} ({r.n} {r.n >= 5 ? 'dětí' : 'děti'})</>)}. Rodin s aspoň 8 známými dětmi: {bigFam.filter((r) => r.n >= 8).length}.</p>
+  <p>Nejpočetnější známé rodiny: {bigFam.slice(0, 5).map((r, i) => <>{i > 0 && '; '}<PersonLink slug={r.p.slug} />{r.partner && <> a <PersonLink slug={r.partner.slug} /></>} ({r.n} {sklon(r.n, 'dítě', 'děti', 'dětí')})</>)}. Rodin s aspoň 8 známými dětmi: {bigFam.filter((r) => r.n >= 8).length}.</p>
   </>}
   </>}
 

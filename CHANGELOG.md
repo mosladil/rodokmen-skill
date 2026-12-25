@@ -6,6 +6,18 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.8 – 25. 12. 2026
+
+**Opravy**
+- **Jména**: u osoby s přídomkem („Jan Novák starší“) se jako křestní jméno počítalo i příjmení a u osoby bez známého jména
+  („N. Novák“) písmeno N. Obojí je pryč.
+- **Statistiky**: „2 děti“ místo „2 dětí“; manželé s velkým věkovým rozdílem a krajní věky z grafů nevypadnou; jméno po rodiči se pozná
+  i v jiné podobě (Lidmila a Ludmila).
+
+**Úpravy**
+- **Jména**: starší české podoby téhož jména se počítají dohromady (Lidmila u Ludmily, Jiřík u Jiřího) a stránka napíše, kolik jich je.
+- **Věkový rozdíl manželů** má srozumitelné popisky („muž starší o 1–5 let“).
+
 ## 0.13.1+mos.7 – 25. 12. 2026
 
 **Nové**

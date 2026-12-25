@@ -5,6 +5,7 @@ import { people, families, byK } from './data.js';
 import { living, parseFact, firstNames, showLiving } from './zivoty.js';
 export { showLiving };
 import { sestavSkupiny, trid } from './povolani.js';
+import { zakladJmena } from './jmena.js';
 
 const all = Object.values(people);
 const ok = (p) => p && !living.has(p.slug);
@@ -163,7 +164,7 @@ export function lifespans() {
 /** Kolikrát syn dostal jméno po otci a dcera po matce (první křestní jméno). */
 export function nameAfterParent() {
   let sons = 0, same = 0, daus = 0, sameD = 0;
-  const first = (p) => firstNames(p)[0];
+  const first = (p) => zakladJmena(firstNames(p)[0]);   // Lidmila a Ludmila je totéž jméno
   for (const p of all) {
     if (!ok(p) || !first(p)) continue;
     const par = p.sex === 'F' ? people[p.mother] : people[p.father];

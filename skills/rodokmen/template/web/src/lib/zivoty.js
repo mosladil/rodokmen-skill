@@ -1,5 +1,6 @@
 // Údaje o životě osob odvozené z textů „faktů“ (* narození, † úmrtí, × sňatek), společné pro stránky Jména a Kalendář.
 // Fakta jsou volný text zapsaný člověkem; tady se čtou jen začátky vět a nic se nedomýšlí.
+import { krestniJmena } from './jmena.js';
 import { people, lineByK, config } from './data.js';
 import { parseFact } from './fakta.js';
 export { parseFact };
@@ -161,17 +162,8 @@ export function timelineRows() {
 
 // ---------- jména ----------
 
-/** Křestní jména osoby (bez příjmení, závorek, otazníků; dvojité jméno = dvě jména). */
-export function firstNames(p) {
-  let n = p.name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
-  n = n.replace(/\b(st|ml)\.?$/, '').trim();
-  const toks = n.split(' ').filter(Boolean);
-  if (!toks.length) return [];
-  if (/^otec|^matka|neuveden/i.test(n)) return [];
-  if (n.includes(' / ') && !/\S+ \/ \S+ \S+/.test(n)) return toks.filter((x) => x !== '/');   // „Markéta / Mariana“ – dvě podoby jména, příjmení není
-  if (toks.length === 1) return toks;           // jen křestní jméno (bez rodného příjmení)
-  return toks.slice(0, -1);
-}
+/** Křestní jména osoby – pravidla jsou v jmena.js. */
+export const firstNames = (p) => krestniJmena(p.name);
 
 /** Čísla rodů, do kterých osoba patří (i přes „také“ – předek v rodokmenu vícekrát); null = nejbližší rodina mimo rody.
  *  Rod ve větvi (p.rod, např. Kubelkové v rodu Osladilů) má přednost před hlavním rodem (p.line). */

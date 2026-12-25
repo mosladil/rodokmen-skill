@@ -26,6 +26,7 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
 | mosladil (vlastní) | stránka osoby na dvě části, **vyprávění u osob** (`data/vypraveni.md`, `tools/vypraveni.py`) a fakta po skupinách (`web/src/lib/skupiny-faktu.js`), odkazy z vyprávění na osoby a fakta (`web/src/lib/odkazy-pribehu.js`) |
 | mosladil (vlastní) | doba vedle příběhu na stránce osoby: `doba-osoby.js` (výběr doby), `postava.js` (kresba v oblečení doby), `DobaOsoby.astro`, `udalosti.json` (události za života), `promena.js`, `Postavy.astro` a stránka `/promena/`, `jak_se_zilo` a pět dalších dob v `doby.json`, test `tests/osoba/test_doba.mjs` |
 | mosladil (vlastní) | mos.7: menu v rozbalovacích skupinách (`Base.astro`), **Co je nového** (`data/novinky.md`, `tools/novinky.py`, `Novinky.astro`), **Čtení písma** (`slovnicek.json`, `pismo.js`, `Prepis.astro`, `/pismo/`), **Procházka životem** (`zivot.js`, `zivot-osoby.js`, `/zivot/…`), ukázkové zápisy rukopisem, testy `tests/novinky`, `tests/pismo`, `tests/zivot` |
+| mosladil (vlastní) | mos.8: opravy stránek Jména a Statistiky (`jmena.js`, `pocty.js`), testy `tests/jmena` |
 | mosladil (vlastní) | mobilní menu pod názvem webu a jeho zavírání (`global.css`, `Base.astro`; první část je oprava chyby originálu), stránky na mobilu bez přetékání, test `tests/web/test_mobil.py` |
 
 ## Jak jsou spojené překryvy
