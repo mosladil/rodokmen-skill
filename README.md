@@ -11,7 +11,7 @@ Vznikl při skutečném hledání předků jedné rodiny.
 
 **Autor a správce:** Jindřich Šaršon ([sarsonj@gmail.com](mailto:sarsonj@gmail.com), [GitHub](https://github.com/sarsonj))
 
-**Aktuální verze: 0.13.1+mos.7 (vydána 25. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
+**Aktuální verze: 0.13.1+mos.8 (vydána 25. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
 podle toho, na co narazíte vy. Jak aktualizovat, najdete v části [Aktualizace](#aktualizace), přehled změn
 po verzích v [CHANGELOG.md](CHANGELOG.md).
 
@@ -111,7 +111,7 @@ Další rozdíly proti originálu (nástroje, návody, stránky Kronika, Žádos
 AI se vyvíjí rychle a za pár měsíců může skill dávat lepší, nebo jen jiné výsledky. Proto je tu uvedeno, s čím byl
 vyzkoušený.
 
-- **Stav k 25. 12. 2026 (verze 0.13.1+mos.7):** v Claude Code používejte jako hlavní model **Claude Opus 5.6**, staré písmo
+- **Stav k 25. 12. 2026 (verze 0.13.1+mos.8):** v Claude Code používejte jako hlavní model **Claude Opus 5.6**, staré písmo
   čte výrazně lépe než předchozí Opus 5.5. Pomocníci, kteří hledají a čtou matriky jako první, běží na
   **Claude Sonnet 5.6**. Každý jejich nález pak hlavní model ověřuje na snímku.
 - **V Codexu** (zkušebně) doporučuji na čtení matrik model **GPT-6.3-Astra**.
