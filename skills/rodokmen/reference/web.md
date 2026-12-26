@@ -153,8 +153,8 @@ náhled. Řekni to uživateli hned při prvním zveřejnění.
   kroky a ne u žijících. Chybný krok oprav v datech (fakt s rokem na začátku, shrnutí zápisu), ne na stránce.
 - **Menu** je v `web/src/layouts/Base.astro` (`groups`: skupina, stránky a krátký popis).
 
-## Stránky Kronika a Žádosti (volitelné)
-- **Kronika** (`/kronika/`): vykreslí `data/kronika.md`; v menu jen když soubor má obsah. Co do kroniky patří:
+## Stránky Kronika rodu a Žádosti (volitelné)
+- **Kronika rodu** (`/kronika/`): vykreslí `data/kronika.md`; v menu jen když soubor má obsah. Co do kroniky patří:
   `reference/pribehy.md` → Kronika.
 - **Žádosti** (`/zadosti/`): plán, závislosti a karty žádostí z `data/zadosti.md`; jen při `web.json` →
   `"zadosti_na_webu": true` (výchozí vypnuto). Formát a co na web nejde: `reference/zadosti.md`.

@@ -290,3 +290,20 @@ main.full { max-width: none; padding: 0; }
 .fan-od strong { font: 1.1rem var(--serif); color: #3b2e22; margin-right: 0.5rem; }
 /* odkaz na nadpis (#rozdil) nesmí skončit pod připnutým menu */
 html { scroll-padding-top: 100px; }
+
+/* Svislá časová osa – jeden vzhled pro osobu, dům, dobu i Kroniku rodu: rok, kulatý uzel se znakem, text.
+   Rok a uzel poslední minulé události drží při posouvání pod hlavičkou, dokud je nevystřídá další řádek.
+   --osa-top = výška toho, co je nahoře přilepené (Kronika rodu ho nastavuje i s lištou filtru). */
+.osa { margin: .6rem 0 .4rem; padding: 0; list-style: none; }
+.osa > * { display: grid; grid-template-columns: 3.2rem 1.6rem minmax(0, 1fr); align-items: start; margin: 0; padding: .2rem 0 .5rem; position: relative; }
+.osa > [hidden] { display: none; }
+.osa > ::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(4rem - 1px); border-left: 2px solid var(--line); }
+.osa > :first-child::before { top: .7rem; }
+.osa > :last-child::before { bottom: auto; height: .7rem; }
+.osa-rok, .osa-znak { position: sticky; top: var(--osa-top, 5rem); z-index: 1; }
+.osa-rok { text-align: right; font-variant-numeric: tabular-nums; padding-right: .4rem; font-weight: 600; }
+.osa-znak { justify-self: center; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; text-align: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .9rem; font-weight: 700; }
+.osa-rod .osa-znak { color: var(--muted); border: 1px solid var(--line); box-sizing: border-box; line-height: 1.25rem; background: var(--paper); }
+.osa-rod .osa-rok { font-weight: 400; color: var(--muted); }
+.osa-text { padding-left: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.osa-meta { display: block; color: var(--muted); font-size: .88rem; }

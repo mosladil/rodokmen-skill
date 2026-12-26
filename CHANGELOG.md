@@ -6,6 +6,15 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.10 – 26. 12. 2026
+
+**Úpravy**
+- **Kronika se jmenuje Kronika rodu** (menu a nadpis); adresa `/kronika/` a soubor `data/kronika.md` zůstávají.
+- **Jeden vzhled časových os**: Kronika rodu, osoba, dům i doba mají vlevo rok a kulatý uzel se znakem. V kronice je celé datum
+  v kartě a události už nejsou střídavě po stranách. Styl je společný (`.osa` v `global.css`).
+- **Poslední uzel zůstává vidět**: rok a uzel události, kterou právě čtete, drží při posouvání nahoře, dokud je nevystřídá další.
+- **Ukázkový web** má vzorovou kroniku Novákových; obrázek je v README.
+
 ## 0.13.1+mos.9 – 26. 12. 2026
 
 **Opravy**

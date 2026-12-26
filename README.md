@@ -11,7 +11,7 @@ Vznikl při skutečném hledání předků jedné rodiny.
 
 **Autor a správce:** Jindřich Šaršon ([sarsonj@gmail.com](mailto:sarsonj@gmail.com), [GitHub](https://github.com/sarsonj))
 
-**Aktuální verze: 0.13.1+mos.9 (vydána 26. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
+**Aktuální verze: 0.13.1+mos.10 (vydána 26. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
 podle toho, na co narazíte vy. Jak aktualizovat, najdete v části [Aktualizace](#aktualizace), přehled změn
 po verzích v [CHANGELOG.md](CHANGELOG.md).
 
@@ -67,6 +67,12 @@ kresbou v dobovém oblečení a s tím, co se za jeho života dělo.
 
 ![Stránka osoby s příběhem a panelem doby](docs/fork/osoba.jpg)
 
+**Kronika rodu.** Události všech rodů na jedné ose od nejstaršího předka po dnešek, i s dobami, které rodina prožila. Vlevo je rok
+a uzel se znakem narození, sňatku nebo úmrtí; při posouvání zůstává nahoře vidět, kde v čase právě jste. Vybírat jde podle rodu,
+století a druhu události. Stejnou osu má i stránka osoby, domu a doby.
+
+![Kronika rodu Novákových, 1757–1857](docs/fork/kronika.jpg)
+
 **Proměna rodu.** Předkové jedné linie vedle sebe, každý v oblečení své doby a s předmětem podle povolání.
 
 ![Proměna rodu od roku 1694 do 20. století](docs/fork/promena.jpg)
@@ -87,7 +93,7 @@ pozná nové zprávy podle štítku.
 
 <img src="docs/fork/mobil.jpg" alt="Menu a procházka životem na mobilu" width="620">
 
-Další rozdíly proti originálu (nástroje, návody, stránky Kronika, Žádosti a Domy předků, tištěná kniha) popisuje [FORK.md](FORK.md).
+Další rozdíly proti originálu (nástroje, návody, stránky Žádosti a Domy předků, tištěná kniha) popisuje [FORK.md](FORK.md).
 
 ## Co budete potřebovat
 - **Claude Code** (aplikace pro Mac/Windows nebo příkazová řádka) a placené předplatné Claude. Rodokmen je
@@ -111,7 +117,7 @@ Další rozdíly proti originálu (nástroje, návody, stránky Kronika, Žádos
 AI se vyvíjí rychle a za pár měsíců může skill dávat lepší, nebo jen jiné výsledky. Proto je tu uvedeno, s čím byl
 vyzkoušený.
 
-- **Stav k 26. 12. 2026 (verze 0.13.1+mos.9):** v Claude Code používejte jako hlavní model **Claude Opus 5.6**, staré písmo
+- **Stav k 26. 12. 2026 (verze 0.13.1+mos.10):** v Claude Code používejte jako hlavní model **Claude Opus 5.6**, staré písmo
   čte výrazně lépe než předchozí Opus 5.5. Pomocníci, kteří hledají a čtou matriky jako první, běží na
   **Claude Sonnet 5.6**. Každý jejich nález pak hlavní model ověřuje na snímku.
 - **V Codexu** (zkušebně) doporučuji na čtení matrik model **GPT-6.3-Astra**.

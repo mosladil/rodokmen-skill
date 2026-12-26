@@ -164,15 +164,4 @@ const maDobu = !!doba(p);   // pravý sloupec s dobou, fotografií nebo kresbou 
   .prof-zdroj { display: inline-block; margin-left: 0.6em; font-size: var(--fs-small, 0.9em); }
   .prof-zdroj summary { cursor: pointer; display: inline; }
   .prof-zdroj ul { margin: 0.3em 0 0.6em 1.2em; }
-  .osa { margin: .6rem 0 .4rem; padding: 0; list-style: none; }
-  .osa li { display: grid; grid-template-columns: 3.2rem 1.6rem 1fr; align-items: baseline; padding: .2rem 0 .5rem; position: relative; }
-  .osa li::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(4rem - 1px); border-left: 2px solid var(--line); }
-  .osa li:first-child::before { top: .7rem; }
-  .osa li:last-child::before { bottom: auto; height: .7rem; }
-  .osa-rok { text-align: right; font-variant-numeric: tabular-nums; padding-right: .4rem; font-weight: 600; }
-  .osa-znak { position: relative; z-index: 1; justify-self: center; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; text-align: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .9rem; font-weight: 700; }
-  .osa-rod .osa-znak { color: var(--muted); border: 1px solid var(--line); box-sizing: border-box; line-height: 1.25rem; background: var(--paper); }
-  .osa-rod .osa-rok { font-weight: 400; color: var(--muted); }
-  .osa-text { padding-left: .4rem; overflow-wrap: anywhere; }
-  .osa-meta { display: block; color: var(--muted); font-size: .88rem; }
 </style>

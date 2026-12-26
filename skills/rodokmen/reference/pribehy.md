@@ -60,8 +60,8 @@ uživatele (`reference/soukromi.md`). `kontrola.py` je hlídá.
 
 ## Kronika (volitelné) – časová osa napříč rody
 `data/kronika.md` je kronika rodu **v čase**: od nejstaršího známého předka po současnost, napříč všemi rody. Na webu
-je to stránka **Kronika** s časovou osou uprostřed (data a doby z `doby.json` jako milníky) a událostmi střídavě
-vlevo a vpravo, obarvenými podle rodu; na mobilu jeden sloupec. Ke každé události všechno, co zápis uvádí (povolání,
+je to stránka **Kronika rodu** se stejnou časovou osou jako u osob a domů: vlevo rok a uzel se znakem (`* × †`, `•` ostatní,
+`◆` doba z `doby.json`), vpravo karta v barvě rodu s celým datem. Uzel poslední události drží při posouvání nahoře. Ke každé události všechno, co zápis uvádí (povolání,
 čísla domů, kmotři, svědci, příčiny smrti, nejistoty „(?)“) a co zatím chybí. Vede se, jen když si ji uživatel přeje;
 pak ji doplňuj s každým nálezem **na správné místo v čase**. Stránka a položka v menu se ukáží samy (`npm run data`).
 

@@ -43,12 +43,12 @@ const prev = i > 0 ? SHOWN[i - 1] : null, next = i >= 0 ? SHOWN[i + 1] : null;
 
     {e.events.length > 0 && <>
       <h2>Co se v rodině stalo ({e.roky})</h2>
-      <ul class="doba-events">
+      <ol class="osa">
         {e.events.map((x) => (
-          <li><span class="doba-y">{x.y}</span><span class={`doba-sign t-${x.t}`} title={EVENT_WORD[x.t]}>{EVENT_SIGN[x.t]}</span>
-            <span><i class="doba-dot" style={`background:${lineColor(x.line)}`}></i><a href={href.person(x.slug)}>{x.name}</a> <span class="muted">{x.text.replace(/^\S+\s*/, '')}</span></span></li>
+          <li><span class="osa-rok">{x.y}</span><span class="osa-znak" title={EVENT_WORD[x.t]}>{EVENT_SIGN[x.t]}</span>
+            <span class="osa-text"><i class="doba-dot" style={`background:${lineColor(x.line)}`}></i><a href={href.person(x.slug)}>{x.name}</a> <span class="muted">{x.text.replace(/^\S+\s*/, '')}</span></span></li>
         ))}
-      </ul>
+      </ol>
     </>}
 
     <nav class="doba-pn">

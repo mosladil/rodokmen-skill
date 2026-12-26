@@ -108,6 +108,7 @@ def barva_rodu(rod, barvy):
 TYPY = [("narozeni", r"narodil|narozen|pokřt|křest|křtin"), ("snatek", r"žení|vdává|svatb|sňat|oddán|bere si|berou|ženil|vdala"),
         ("umrti", r"umírá|zemřel|úmrtí|smrt|pohřb|umřel")]
 DRUH_TYP = {"N": "narozeni", "O": "snatek", "Z": "umrti"}
+ZNAKY = {"narozeni": ("*", "narození"), "snatek": ("×", "sňatek"), "umrti": ("†", "úmrtí"), "jine": ("•", "událost")}   # znaky jako na ose osoby (osa.js)
 
 
 def typ_udalosti(u, druhy=None):
@@ -141,21 +142,28 @@ def pro_web(path, barvy=None, doby=None, zaznamy=None, druhy=None):
     out = []
     if uvod:
         out += [uvod, ""]
-    out.append('<div class="kr-osa">\n')
-    vlozene, strana = set(), 0
+    out.append('<div class="osa kr-osa">\n')
+    vlozene = set()
     for u in ud:
         rok = u["klic"][0] if u["klic"] else None
         for (od, do), e in epochy:
             if rok and e["id"] not in vlozene and od <= rok:
                 vlozene.add(e["id"])
                 if rok <= do + 30:
-                    out.append(f'<a class="kr-doba" data-st="{stoleti(od)}" href="/doby/{html.escape(e["id"])}/"><b>{html.escape(e["nazev"])}</b> '
-                               f'<span>{html.escape(str(e["roky"]))}</span><small>{html.escape(e.get("perex", ""))}</small></a>\n')
-        side = "kr-l" if strana % 2 == 0 else "kr-r"
-        strana += 1
+                    out.append(f'<div class="kr-doba" data-st="{stoleti(od)}">\n<span class="osa-rok">{od}</span><span class="osa-znak" title="doba">◆</span>'
+                               f'<div class="osa-text"><a href="/doby/{html.escape(e["id"])}/"><b>{html.escape(e["nazev"])}</b> '
+                               f'<span class="muted">{html.escape(str(e["roky"]))}</span><small>{html.escape(e.get("perex", ""))}</small></a></div>\n</div>\n')
         c = barva_rodu(u["rod"], barvy)
-        out.append(f'<article class="kr-ud {side}" style="--c:{c}" data-rod="{html.escape(u["rod"])}" data-st="{stoleti(rok)}" data-typ="{typ_udalosti(u, druhy)}">\n<div class="kr-datum">{html.escape(u["datum"])}</div>\n'
-                   f'<div class="kr-karta">\n' + (f'<div class="kr-rod">{html.escape(u["rod"])}</div>\n' if u["rod"] else "") + "\n")
+        typ = typ_udalosti(u, druhy)
+        znak, slovo = ZNAKY[typ]
+        rok_text = "dnes" if rok and rok >= 9999 else str(rok or "")
+        # na ose je rok jako na ostatních osách webu, celé datum („asi 1618“, „9. 3. 1643“) je v kartě vedle rodu
+        meta = [f'<b class="kr-rod">{html.escape(u["rod"])}</b>'] if u["rod"] else []
+        if u["datum"] != rok_text:
+            meta.append(html.escape(u["datum"]))
+        out.append(f'<article class="kr-ud" style="--c:{c}" data-rod="{html.escape(u["rod"])}" data-st="{stoleti(rok)}" data-typ="{typ}">\n'
+                   f'<span class="osa-rok">{rok_text}</span><span class="osa-znak" title="{slovo}">{znak}</span>\n'
+                   f'<div class="osa-text kr-karta">\n' + (f'<div class="osa-meta">{" · ".join(meta)}</div>\n' if meta else "") + "\n")
         if u["titulek"]:
             out += [f"### {u['titulek']}", ""]
         if u["text"]:

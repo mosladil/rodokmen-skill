@@ -29,10 +29,5 @@
 .doba-group h3 { font-family: var(--sans); font-size: 1rem; font-weight: 600; margin: .8rem 0 .3rem; }
 .doba-group ul { list-style: none; margin: 0; padding: 0; }
 .doba-group li { border-top: 1px solid var(--line); padding: .3rem 0; font-size: .95rem; }
-.doba-events { list-style: none; margin: 0; padding: 0; max-width: 60rem; }
-.doba-events li { display: grid; grid-template-columns: 3rem 1.2rem 1fr; gap: .4rem; border-top: 1px solid var(--line); padding: .35rem 0; font-size: .95rem; }
-.doba-y { font-variant-numeric: tabular-nums; color: var(--muted); }
-.doba-sign { font-weight: 700; text-align: center; }
-.doba-sign.t-b { color: #3f7d4a; } .doba-sign.t-m { color: #b07a1e; } .doba-sign.t-d { color: #6e6153; }
 .doba-pn { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 @media (max-width: 640px) { .doby-seg span { display: none; } .doby-seg { min-height: 2rem; } }

@@ -58,7 +58,8 @@ def main():
     assert "neni_v_datech" in txt and "chybí rok" in txt
     web = K.pro_web(p, {"Brokešové": "#123456"},
                     [dict(id="baroko", nazev="Baroko", roky="1600–1700", perex="Doba po válce.")], {"z_1698": "Úmrtí Matěje"})
-    assert web.count('class="kr-ud kr-l"') == 2 and web.count('class="kr-ud kr-r"') == 2
+    assert web.count('class="kr-ud"') == 4 and web.count('class="osa-znak"') == 5   # 4 události a jedna doba, uzly jako na ostatních osách
+    assert '<span class="osa-rok">1618</span><span class="osa-znak" title="narození">*</span>' in web and "asi 1618" in web
     assert "--c:#123456" in web and 'href="/doby/baroko/"' in web and web.index("kr-doba") < web.index("kr-ud")
     assert 'data-rod="Brokešové" data-st="17"' in web and 'data-st="dnes"' in web and K.stoleti(1700) == "17" and K.stoleti(9999) == "dnes"
     assert 'data-typ="narozeni"' in web and 'data-typ="umrti"' in web
