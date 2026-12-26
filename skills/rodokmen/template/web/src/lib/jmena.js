@@ -2,6 +2,8 @@
 
 /** Přídomek za jménem, který není příjmení: „Jan Novák starší“, „Jan Novák ml.“. */
 const PRIDOMEK = /\s+(?:nej)?(?:star|mlad)ší$|\s+(?:st|ml)\.?$/iu;
+/** Druhé příjmení nebo příjmí s uvozujícím slovem: „Jan Novák zvaný Kovář“, „Marie Nováková roz. Malá“ – od něj dál už křestní jméno není. */
+const DRUHE = /\s+(?:zvan[ýá]|řečen[ýá]|psan[ýá]|jinak|vulgo|alias|recte|rozen[ýá]|roz\.|ovdovělá|provdaná)(?=\s).*$/iu;
 /** Zástupný znak místo neznámého jména („N. Novák“, „NN Novák“) nebo pouhá iniciála – není to křestní jméno. */
 const NEZNAME = /^(?:\p{L}{1,2}\.|N{1,2}|\?+|[-–…]+)$/u;
 
@@ -9,6 +11,7 @@ const NEZNAME = /^(?:\p{L}{1,2}\.|N{1,2}|\?+|[-–…]+)$/u;
 export function krestniJmena(jmeno) {
   let n = (jmeno || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   if (/^otec|^matka|neuveden/i.test(n)) return [];
+  n = n.replace(DRUHE, '');
   while (PRIDOMEK.test(n)) n = n.replace(PRIDOMEK, '');
   const toks = n.split(' ').filter(Boolean);
   const zna = (a) => a.filter((x) => !NEZNAME.test(x));

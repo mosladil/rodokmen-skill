@@ -6,6 +6,7 @@ import { sklon, rozsah, ROZDILY } from '../../skills/rodokmen/template/web/src/l
 const pripady = {
   'Jan Novák': ['Jan'], 'Jan Novák starší': ['Jan'], 'Jan Novák mladší': ['Jan'], 'Jan Novák nejstarší': ['Jan'], 'Jan Novák st.': ['Jan'], 'Jan Novák ml': ['Jan'],
   'Marie Anna Nováková': ['Marie', 'Anna'], 'Dorota': ['Dorota'], 'Eva Nováková (?)': ['Eva'], 'Jan Novák (Dvořák)': ['Jan'], 'Jan Novák starší (?)': ['Jan'],
+  'Jan Novák zvaný Kovář': ['Jan'], 'Marie Anna Nováková zvaná Kovářka': ['Marie', 'Anna'], 'Jan Novák starší zvaný Kovář': ['Jan'], 'Marie Nováková roz. Malá': ['Marie'], 'Jan Novák jinak Kovář': ['Jan'], 'Zvan Novák': ['Zvan'],
   'N. Novák': [], 'NN Novák': [], 'N.': [], '? Novák': [], 'Markéta / Mariana': ['Markéta', 'Mariana'], 'otec neuveden': [], '': [], 'Ota Novák': ['Ota'],
 };
 for (const [jmeno, ma] of Object.entries(pripady)) assert.deepEqual(k(jmeno), ma, jmeno);

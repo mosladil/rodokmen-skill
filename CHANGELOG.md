@@ -6,6 +6,12 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.9 – 26. 12. 2026
+
+**Opravy**
+- **Jména**: u osoby se dvěma příjmeními („Jan Novák zvaný Kovář“, „Marie Nováková roz. Malá“) se jako křestní jméno počítalo
+  i první příjmení a slovo „zvaný“. Obojí je pryč.
+
 ## 0.13.1+mos.8 – 25. 12. 2026
 
 **Opravy**
