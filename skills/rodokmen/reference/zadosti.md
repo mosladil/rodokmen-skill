@@ -14,7 +14,8 @@ Postup je v SKILL.md (Fáze 2, „Žádosti“). Tady jsou podrobnosti a tři vz
     příbuzenství řetězem dokladů od sebe k hledané osobě (vlastní rodný list, rodný list rodiče…). Úřad vydá úplný
     výpis, případně kopii zápisu (§ 25 odst. 7). Za doklad se platí správní poplatek, výši a platbu úřad sdělí.
   - Ověřeno na zakonyprolidi.cz/cs/2000-301 (znění od 1. 1. 2025), 4. 11. 2026.
-- **Archiv** (SOA, SOkA, archiv města): rešerše v pozemkových knihách, kronikách, spisech, sčítání lidu. Krátce napsat,
+- **Archiv** (SOA, SOkA, archiv města): rešerše v pozemkových knihách, kronikách, spisech, sčítání lidu. Který archiv fond
+  má, jak se jmenuje a jestli je přístupný, řekne `tools/narp.py "<obec nebo panství>"` a `narp.py detail <id>`. Krátce napsat,
   co hledáte a proč, a uvést, co už víte (jméno, čp., roky). Archiv odpoví na všechno najednou, proto nanejvýš jedna
   otevřená žádost na archiv. Rešerše bývá placená, o ceně se ptát předem.
 - **Obec** (správce hřbitova): evidence hrobů, kdo je v hrobě uložen a kdy, kdo hrob platí. Často odpoví zdarma.

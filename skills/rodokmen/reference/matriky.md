@@ -176,7 +176,8 @@ Co ze snímků na disku rozhodnout nejde, zapiš jako úkol (kniha, snímek, pot
     (skutečná chyba: „Slama“ přečteno jako „Kama“). Vypiš všechna dělení tahů; vychází-li jen neobvyklé příjmení,
     je nejspíš špatné dělení.
 - **Vybledlé písmo** (mikrofilm, propiska nebo tužka 1945–1949, celé knihy hlavně v eBadatelně): je-li písmo zápisu
-  světlé nebo stránka vypadá skoro prázdná, čti z výřezu s `--kontrast` (`vyrez.py … --kontrast`,
+  světlé nebo stránka vypadá skoro prázdná, čti z `zesil_snimek.py <snímek> [x0,y0,x1,y1]` (originál a zesílená verze pod
+  sebou, vyrovná i stín a flekaté pozadí) nebo z výřezu s `--kontrast` (`vyrez.py … --kontrast`,
   `overit.py … --kontrast`; jinak `magick x.jpg -colorspace Gray -contrast-stretch 2%x35% x_k.jpg`). Stránku
   **neprohlašuj za prázdnou a zápis za nenalezený**, dokud ji nezkusíš s kontrastem. Do webu pak dej kontrastní výřez
   a poznamenej to v přepisu. Zelený tón snímku: `magick x.jpg -channel G -separate -normalize x_k.jpg`.

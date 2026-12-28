@@ -28,6 +28,7 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
 | mosladil (vlastní) | mos.7: menu v rozbalovacích skupinách (`Base.astro`), **Co je nového** (`data/novinky.md`, `tools/novinky.py`, `Novinky.astro`), **Čtení písma** (`slovnicek.json`, `pismo.js`, `Prepis.astro`, `/pismo/`), **Procházka životem** (`zivot.js`, `zivot-osoby.js`, `/zivot/…`), ukázkové zápisy rukopisem, testy `tests/novinky`, `tests/pismo`, `tests/zivot` |
 | mosladil (vlastní) | mos.8: opravy stránek Jména a Statistiky (`jmena.js`, `pocty.js`), testy `tests/jmena`; mos.9: osoby se dvěma příjmeními |
 | mosladil (vlastní) | mobilní menu pod názvem webu a jeho zavírání (`global.css`, `Base.astro`; první část je oprava chyby originálu), stránky na mobilu bez přetékání, test `tests/web/test_mobil.py` |
+| [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (MIT), přes fork mosladil | `valecne_hroby.py`, `hroby.py`, `narp.py`, `zesil_snimek.py`. Upraveno: `hroby.py` bere jen vrstvy s číslem hrobu (dřív i dopravní značky), `padli --obec` vypíše zvlášť vojáky, u kterých evidence obec nemá |
 
 ## Jak jsou spojené překryvy
 

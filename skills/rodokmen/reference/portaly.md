@@ -551,6 +551,18 @@ matrikami (online do ~1895) a vzpomínkami rodiny. Zachované je celé Slovensko
   cenný pramen hlavně pro 20. století, kde matriky ještě nejsou přístupné.
 - Evidence hrobových míst: správa hřbitova (kdo je v hrobě uložen, kdo platí nájem – často žijící potomek);
   řada měst má online vyhledávání hrobů. Mezinárodně BillionGraves a Find a Grave.
+- **Hřbitovní pasporty obcí** (GisOnline.cz, jen málo obcí) – `tools/hroby.py`: `najdi "<obec>"` vypíše obec a okres (obce
+  stejného jména!), `stahni <projekt>` uloží `data/hroby.json`, `hledej <příjmení>` vypíše zemřelé s daty a číslem hrobu.
+- **Válečné hroby a pomníky padlých** (Centrální evidence válečných hrobů MO) – `tools/valecne_hroby.py`:
+  - `obec "<Obec>" [--orp <ORP>]` – pomníky s nápisem a přepsanými jmény padlých (rok narození, místo a datum smrti).
+    Hledá podle názvu obce, ne osady. **Zkus u každé obce předků**: najde i padlého sourozence předka.
+  - `padli <Příjmení> [Jméno] [--obec <Obec>]` – vojáci rakousko-uherské armády s útvarem a odkazem na kartotéku VÚA.
+    Obec bývá německy a často chybí, ani jména nejsou všechna: nula není důkaz.
+  - Stejné příjmení v obci je jen stopa: ověř křtem (ročník) nebo rodinou.
+- **Databáze vojáků VÚA 1914–1945** (vuapraha.cz) – jen v prohlížeči (server neposílá celý certifikát, ověření nevypínat):
+  `www.vuapraha.cz/vojensky-historicky-archiv/databaze-vha/?sn=<příjmení>&pl=<místo narození>&dtb=<databáze>`, stačí příjmení
+  nebo místo. Databáze: `fallen-first` padlí 1914–1918, `fallen-second` padlí 1939–1945, `abroad-second` vojáci v zahraničí,
+  `legio` legionáři, `db-197458` domobrana v Itálii. Místo je rodiště a hledá se i uvnitř názvu.
 - **cintoriny.sk** (Slovensko a několik českých hřbitovů) – `tools/cintoriny.py`, bez prohlížeče. Na Slovensku po roce 1900
   často jediný pramen online: kdo leží spolu a data narození.
   - `hledat --prijmeni Izso [--jmeno J] [--rodne R] [--obec Lučenec] [--narozeni-od 1900 --narozeni-do 1910]` – hledá od začátku
@@ -586,8 +598,7 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   „Hromadko Wenzel, Inft., IR. Nr. 98, 4. Marschkomp., Rokosnitz, 1881, Schuß …“. Pořadí je „Příjmení Jméno“, německy
   (Wenzel, Johann) a zkus i bez háčků; shodu potvrď obcí a ročníkem. Běžná příjmení mají tisíce výskytů – hledej
   vzácným příjmením nebo domovskou obcí v německém tvaru. Krajské noviny otiskovaly seznamy padlých okresu.
-  Padlí na frontě v domovské matrice zemřelých často nejsou. Kartotéka padlých VÚA je jen v Digitální badatelně MO
-  po registraci (stará databáze VÚA už neexistuje).
+  Padlí na frontě v domovské matrice zemřelých často nejsou; další evidence jsou v části Hroby a hřbitovy.
 - **Rizika:** jména se opakují a fulltext šumí („Winter“ = i zima, „Novák“ = nový obyvatel). Ztotožni jen při shodě víc údajů (bydliště,
   funkce navazující na matriku, časová posloupnost). Zdroj je „J“ (jiný pramen) – vodítko a příběh, ne náhrada matriky.
 - Výstřižky jsou skvělé na web: ulož do `dokumenty/noviny/`, přes `vyrez.py` a do `dokumenty.json`.
