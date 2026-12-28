@@ -123,6 +123,14 @@ byli často příbuzní a svědčí opakovaně – patří do sítě kmotrů a s
 - **Vizitace a „Status animarum“** (seznamy farníků), **zádušní účty** a **knihy bratrstev** – jména donátorů a kmotrů, občas rodiny.
 - **Obecní a farní kroniky, školní kroniky** (SOA Praha `a-info`) – ✔ už zařazeno výše.
 - **Cizí genealogie jako nápověda** (FamilySearch strom, Geni): jen vodítko, nikdy doklad.
+- ✔ **Monasterium.net** – listiny do 18. století s výtahem, často i snímkem: zrušené kláštery a Koruna (Národní archiv),
+  SOA Plzeň, SOA Třeboň, MZA, rakouské a bavorské archivy. Vyplatí se, když předci byli **poddaní kláštera** (zástavy
+  a prodeje vsí, výsady, propuštění poddaných) nebo měšťané, úředníci a šlechta v Rakousku. U sedláků čekej jen dějiny obce.
+  Claude hledá jen přes WebSearch s `allowed_domains: ["monasterium.net"]` (obec + klášter nebo panství + „listina“, česky,
+  německy i dřívějším jménem). Hledání na webu samotném (`/mom/search`) robots.txt zakazuje a web ověřuje prohlížeč:
+  konkrétní příjmení tam zadá uživatel, vyhledávač osoby většinou nenajde. Shrnutí
+  vyhledávače plete roky: rok, znění i jméno ověř na stránce listiny (otevře ji uživatel). Cituj archiv, fond, číslo
+  a adresu listiny (`…/charter`), ne hledání; co znáš jen z výtahu, tak označ.
 
 ## F. Napoleonské války a vojenské prameny
 Muži narození zhruba 1760–1800 mohli sloužit v c. k. armádě (odvody, války 1792–1815, Landwehr 1809). Vojenské záznamy říkají
