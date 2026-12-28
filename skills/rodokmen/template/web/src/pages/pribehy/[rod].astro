@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { lineByK, href } from '../../lib/data.js';
 import { Content, frontmatter } from '../../generated/pribeh.md';
 import { MAIN_K, mainHref, mainSlug } from '../../lib/stories.js';
+import { pribehy } from '../../lib/pribehy.js';
 
 // hlavní příběh rodu (data/pribeh.md) – stránka /pribehy/<rod>/; rozcestník všech příběhů je /pribehy/
 export function getStaticPaths() {
@@ -14,10 +15,17 @@ const line = lineByK[MAIN_K];
   <p class="crumbs"><a href="/pribehy/">Příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">další zajímavosti</a></p>
   <h1>{frontmatter.title}</h1>
   {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
+  {frontmatter.obrazek && (
+    <figure class={`pribeh-obr${frontmatter.obrazek_tvar === 'erb' ? ' erb' : ''}`}>
+      <img src={`/img/ilustrace/${frontmatter.obrazek}`} alt={frontmatter.obrazek_popis || ''} />
+      {frontmatter.obrazek_popis && <figcaption>{frontmatter.obrazek_popis}</figcaption>}
+    </figure>
+  )}
   <div class="prose"><Content /></div>
 
   <div class="next-step">
-    <p><strong>Chcete víc?</strong> Další objevy z rodokmenu najdete v zajímavostech.</p>
+    <p><strong>Chcete víc?</strong> {pribehy.length > 0 ? 'Přečtěte si i další příběhy z rodokmenu.' : 'Další objevy z rodokmenu najdete v zajímavostech.'}</p>
+    {pribehy.map((x) => <a class="btn" href={x.url}>{x.tlacitko || x.menu || x.title} →</a>)}
     <a class="btn" href="/zajimavosti/">Zajímavosti z rodokmenu →</a>
   </div>
 

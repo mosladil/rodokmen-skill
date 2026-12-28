@@ -64,6 +64,19 @@ def record_rows():
     return rows
 
 
+def zapisy_odkazy(text, nazvy):
+    """Řádek „Zápisy: klíč, klíč“ v textu pro web: klíče nahradí názvy zápisů s odkazem; neznámé vynechá a ohlásí."""
+    def radek(m):
+        odkazy = []
+        for k in re.split(r"[,;\s]+", m.group(1).strip().rstrip(".")):
+            if k in nazvy:
+                odkazy.append("[%s](/zdroj/%s/)" % (re.sub(r"([\[\]])", r"\\\1", nazvy[k]), k))
+            elif k:
+                print("POZOR: zajímavosti odkazují na neznámý zápis", k)
+        return "\n%s: %s" % ("Zápis" if len(odkazy) == 1 else "Zápisy", " · ".join(odkazy)) if odkazy else ""
+    return re.sub(r"^Zápisy?: (.+)$", radek, text, flags=re.M)
+
+
 def strip_comments(md):
     """Poznámky <!-- … --> v markdownu jsou pro Clauda, ne pro web."""
     md = re.sub(r"<!--.*?-->\n?", "", md.replace("\r\n", "\n"), flags=re.S)
@@ -545,8 +558,13 @@ def main():
         places.append(dict(name=name, slug=slugify(name), re=e.get("re") or re.escape(name), lat=e["lat"], lon=e["lon"],
                            lines=[dict(k=k, people=v) for k, v in sorted(byline.items())],
                            years=[min(yrs), max(yrs)] if yrs else None, hypothesis=bool(e.get("hypoteza"))))
-    # Žijící na webu jen při sestavení u sebe (web.json → "zijici_lokalne": true); při nasazení (--nasazeni) vždy bez nich
-    zijici = bool(cfg.get("zijici_lokalne")) and "--nasazeni" not in sys.argv
+    # Žijící na webu: "zijici_na_webu": true = i po nasazení (jen web za heslem, na výslovné přání majitele);
+    # "zijici_lokalne": true = jen při sestavení u sebe, při nasazení (--nasazeni) bez nich
+    na_webu = bool(cfg.get("zijici_na_webu"))
+    if na_webu and not (cfg.get("prihlaseni") or {}).get("odpoved"):
+        print("POZOR: zijici_na_webu platí jen pro web s přihlášením (web.json → prihlaseni) – žijící se vynechávají.")
+        na_webu = False
+    zijici = na_webu or (bool(cfg.get("zijici_lokalne")) and "--nasazeni" not in sys.argv)
     if cfg.get("zijici_lokalne") and not zijici:
         print("Nasazení: žijící osoby se na web nedávají (zijici_lokalne platí jen pro web u vás v počítači).")
     events = place_events(people, places, jload("mista.json", {}), zijici)
@@ -582,6 +600,7 @@ def main():
         l["rodiny"] = [s.splitlines()[0][3:].strip() for s in secs[1:]]
         l["maPribeh"] = bool(secs)
     public_cfg["zijici"] = zijici
+    public_cfg["zijici_na_webu"] = na_webu
     # Žádosti (data/zadosti.md, tools/zadosti.py) – stránka /zadosti/ jen při web.json "zadosti_na_webu": true.
     requests, requests_updated = [], ""
     if cfg.get("zadosti_na_webu"):
@@ -633,7 +652,10 @@ def main():
                      ("dalsi_pribuzni.md", "dalsi_pribuzni.md")):   # bez souboru prázdný obsah
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
-        write(os.path.join(gen_dir, dst), strip_comments(re.sub(r"^# .*\n", "", text, count=1)))
+        text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
+        if src == "zajimavosti.md":   # „Zápisy: klic1, klic2“ → čitelné názvy s odkazem na zápis
+            text = zapisy_odkazy(text, {r["key"]: r.get("title") or r["key"] for r in records})
+        write(os.path.join(gen_dir, dst), text)
     if public_cfg["kronikaOsa"]:   # časová osa: události jako karty vlevo/vpravo od osy, doby jako milníky
         doby_path = os.path.join(WEB, "src", "lib", "doby.json")
         epochy = json.load(open(doby_path, encoding="utf-8")).get("epochy", []) if os.path.exists(doby_path) else []
@@ -642,6 +664,10 @@ def main():
                                                                {r.get("key"): r.get("kind") for r in records}))
     story = os.path.join(DATA, "pribeh.md")
     write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    # obrázky k příběhům (hlavička příběhu „obrazek: x.svg“): data/ilustrace/ → public/img/ilustrace/
+    ilustrace = os.path.join(DATA, "ilustrace")
+    if os.path.isdir(ilustrace):
+        shutil.copytree(ilustrace, os.path.join(WEB, "public", "img", "ilustrace"), dirs_exist_ok=True)
     extra_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(extra_dir, exist_ok=True)
     for f in os.listdir(extra_dir):

@@ -13,7 +13,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
 ---
 <Base title="Kalendář" wide>
   <h1>Kalendář</h1>
-  <p class="lead">Kdo z předků se ten den narodil nebo byl pokřtěn, měl svatbu nebo zemřel – bez ohledu na rok. Jsou tu jen události s přesně známým dnem a měsícem ({events.length}); {showLiving ? 'v místním náhledu jsou i žijící lidé.' : 'žijící lidé v kalendáři nejsou.'} Kurzíva = osoba jen pravděpodobná nebo z cizího rodokmenu (neověřeno).</p>
+  <p class="lead">Kdo z předků se ten den narodil nebo byl pokřtěn, měl svatbu nebo zemřel – bez ohledu na rok. Jsou tu jen události s přesně známým dnem a měsícem ({events.length}); {showLiving ? 'jsou tu i žijící lidé.' : 'žijící lidé v kalendáři nejsou.'} Kurzíva = osoba jen pravděpodobná nebo z cizího rodokmenu (neověřeno).</p>
   <div class="kal-legend small">
     <span><i class="kal-ico narozeni">*</i> narození ({count('narozeni')})</span>
     <span><i class="kal-ico krest">*</i> křest – narození neznáme ({count('krest')})</span>

@@ -19,10 +19,16 @@ if (mainHref) ostatni.unshift({ url: mainHref, title: config.pribeh?.tlacitko ||
   <p class="crumbs"><a href="/pribehy/">všechny příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">zajímavosti</a></p>
   <h1>{frontmatter.title}</h1>
   {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
+  {frontmatter.obrazek && (
+    <figure class={`pribeh-obr${frontmatter.obrazek_tvar === 'erb' ? ' erb' : ''}`}>
+      <img src={`/img/ilustrace/${frontmatter.obrazek}`} alt={frontmatter.obrazek_popis || ''} />
+      {frontmatter.obrazek_popis && <figcaption>{frontmatter.obrazek_popis}</figcaption>}
+    </figure>
+  )}
   <div class="prose"><Content /></div>
 
   <div class="next-step">
-    <p><strong>Chcete víc?</strong> Přečtěte si i další příběh z rodokmenu.</p>
+    <p><strong>Chcete víc?</strong> Přečtěte si i další příběhy z rodokmenu.</p>
     {ostatni.map((x) => <a class="btn" href={x.url}>{x.tlacitko || x.menu || x.title} →</a>)}
     <a class="btn" href="/zajimavosti/">Zajímavosti z rodokmenu →</a>
   </div>

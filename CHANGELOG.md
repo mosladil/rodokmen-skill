@@ -6,6 +6,17 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.11 – 28. 12. 2026
+
+**Opravy**
+- **Zajímavosti**: řádek „Zápisy: klíč, klíč“ v `data/zajimavosti.md` se na webu vypisoval jako interní názvy. Teď jsou z něj odkazy
+  s názvem zápisu, stejně jako u kroniky a novinek, a neznámý klíč ohlásí `npm run data`.
+
+**Nové**
+- **Obrázky u příběhů**: v hlavičce příběhu jde uvést `obrazek`, `obrazek_popis` a `obrazek_tvar` (`erb` = menší, na střed).
+- **`tools/pribehy_kontrola.py`**: ohlásí příběhy, u kterých se od poslední kontroly změnila data; `--schval` je odškrtne.
+- **Žijící na nasazeném webu**: `"zijici_na_webu": true` ve `web.json`, jen na výslovné přání majitele a jen u webu s přihlášením.
+
 ## 0.13.1+mos.10 – 26. 12. 2026
 
 **Úpravy**

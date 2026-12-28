@@ -73,7 +73,7 @@ const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 
         if (s) { s.open = false; if (s.contains(document.activeElement)) s.querySelector('summary')?.focus(); } else nastav(false);
       });
     </script>
-    {config.zijici && <p class="zijici-pruh">Místní náhled: na webu jsou i žijící lidé. Při nasazení na internet se vynechají.</p>}
+    {config.zijici && !config.zijici_na_webu && <p class="zijici-pruh">Místní náhled: na webu jsou i žijící lidé. Při nasazení na internet se vynechají.</p>}
     <main class={full ? 'full' : wider ? 'wider' : wide ? 'wide' : ''} data-pagefind-body>
       <slot />
     </main>

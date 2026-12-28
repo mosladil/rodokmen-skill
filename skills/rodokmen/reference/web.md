@@ -41,6 +41,8 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   nasazení (`nasadit`, `nasadit-cloudflare`, `pripravit-apache`, `deploy-caprover` volají `data -- --nasazeni`) žijící vždy
   vynechá, ať je přepínač jakkoli. Kdo je žijící: poznámka „Žijící…“, nebo bez úmrtí a narozen v posledních 110 letech
   (`web/src/lib/zivoty.js`); u předků bez zapsaného úmrtí se zeptej, jestli žijí, a poznámku doplň.
+- **Žijící i na nasazeném webu:** `"zijici_na_webu": true` jen na výslovné přání majitele a jen u webu s přihlášením (bez něj ho
+  export ignoruje). Předtím řekni, koho se to týká; o žijících dál jen základní údaje.
 - `kontakt.jmeno` je ve 3. pádě („Napište Petrovi na …“).
 - **Přihlášení:** otázka, na kterou zná odpověď jen rodina (ne snadno dohledatelná na sociálních sítích).
   Odpověď se porovnává bez diakritiky a velkých písmen a musí obsahovat písmena nebo číslice z latinky (azbuka

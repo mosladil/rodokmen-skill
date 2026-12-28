@@ -8,8 +8,10 @@ import { storyByK, extraStories } from '../../lib/stories.js';
 const list = Object.values(lines).sort((a, b) => a.k - b.k);
 const groups = [['Po otci', list.filter((l) => l.k < 12)], ['Po matce', list.filter((l) => l.k >= 12)]].filter((g) => g[1].length);
 // bez rodů (LINES ještě nejsou) aspoň samotné příběhy
-const loose = (list.length ? [] : Object.values(storyByK)).concat(extraStories);
-const written = Object.keys(storyByK).length;
+const naKartach = new Set(list.map((l) => String(l.k)));
+// příběh rodu, který tu nemá kartu, se ukáže mezi dalšími příběhy
+const loose = Object.entries(storyByK).filter(([k]) => !naKartach.has(k)).map(([, s]) => s).concat(extraStories);
+const written = list.filter((l) => storyByK[l.k]).length;
 ---
 <Base title="Příběhy">
   <h1>Příběhy</h1>
@@ -27,6 +29,7 @@ const written = Object.keys(storyByK).length;
             <article class={`pr-card${s ? '' : ' pr-none'}`} style={`--c:${l.color}`}>
               <p class="pr-line"><a href={href.line(l.slug)}>{l.name}</a> <span class="muted small">· {people[l.root]?.name}</span></p>
               {s ? <>
+                {s.obr && <a class={`pr-obr${s.erb ? ' erb' : ''}`} href={s.href}><img src={`/img/ilustrace/${s.obr}`} alt="" loading="lazy" /></a>}
                 <h3><a href={s.href}>{s.title}</a></h3>
                 {s.lead && <p class="small">{s.lead}</p>}
                 <a class="pr-go" href={s.href}>Číst příběh →</a>
@@ -41,7 +44,7 @@ const written = Object.keys(storyByK).length;
     </section>
   ))}
   {loose.length > 0 && <div class="pr-cards">{loose.map((s) => (
-    <article class="pr-card"><h3><a href={s.href}>{s.title}</a></h3>{s.lead && <p class="small">{s.lead}</p>}<a class="pr-go" href={s.href}>Číst příběh →</a></article>
+    <article class="pr-card">{s.obr && <a class={`pr-obr${s.erb ? ' erb' : ''}`} href={s.href}><img src={`/img/ilustrace/${s.obr}`} alt="" loading="lazy" /></a>}<h3><a href={s.href}>{s.title}</a></h3>{s.lead && <p class="small">{s.lead}</p>}<a class="pr-go" href={s.href}>Číst příběh →</a></article>
   ))}</div>}
 
   <div class="next-step">
@@ -60,6 +63,8 @@ const written = Object.keys(storyByK).length;
   .pr-card h3 a { color: inherit; text-decoration: none; }
   .pr-card h3 a:hover { color: var(--accent); }
   .pr-card p { margin: 0; }
+  .pr-obr img { display: block; width: 100%; height: auto; }
+  .pr-obr.erb img { max-width: 9rem; margin: 0 auto; }
   .pr-line { font-size: .85rem; font-weight: 600; }
   .pr-line a { color: inherit; }
   .pr-go { margin-top: auto; padding-top: .4rem; font-weight: 600; font-size: .9rem; }

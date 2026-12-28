@@ -307,3 +307,17 @@ html { scroll-padding-top: 100px; }
 .osa-rod .osa-rok { font-weight: 400; color: var(--muted); }
 .osa-text { padding-left: .4rem; min-width: 0; overflow-wrap: anywhere; }
 .osa-meta { display: block; color: var(--muted); font-size: .88rem; }
+
+/* obrázek na začátku příběhu (hlavička příběhu: obrazek, obrazek_popis, obrazek_tvar: erb; soubory v data/ilustrace/) */
+.pribeh-obr { margin: 1.2rem 0 1.6rem; max-width: 56rem; }
+.pribeh-obr img { display: block; width: 100%; height: auto; }
+.pribeh-obr figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
+.pribeh-obr.erb { max-width: 19rem; margin-inline: auto; text-align: center; }
+@media (min-width: 1100px) { .pribeh-obr.erb { float: right; margin: 0 0 1.5rem 2rem; } }
+
+/* fotografie uvnitř příběhu */
+.pribeh-foto { margin: 1.4rem 0; }
+.pribeh-foto img { display: block; max-width: 100%; max-height: 32rem; height: auto; margin-inline: auto; }
+.pribeh-foto figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+.pribeh-fotky { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 1.4rem 0; }
+.pribeh-fotky .pribeh-foto { margin: 0; }

@@ -5,7 +5,7 @@ import { people, lineByK, config } from './data.js';
 import { parseFact } from './fakta.js';
 export { parseFact };
 
-/** Místní náhled se žijícími (web.json → zijici_lokalne; při nasazení vždy vypnuté, viz export_web.py). */
+/** Žijící ve všech přehledech (web.json → zijici_na_webu, nebo zijici_lokalne jen v místním náhledu; viz export_web.py). */
 export const showLiving = !!config.zijici;
 
 /** Rok sestavení webu (pro odhad, kdo ještě může žít). */

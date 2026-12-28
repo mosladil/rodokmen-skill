@@ -60,7 +60,7 @@ const cards = config.zajimavosti_na_uvodu ?? [];
       <h2>Zajímavosti</h2>
       <div class="grid2">
         {cards.map((c) => (
-          <a class="card card-link" href="/zajimavosti/"><h3>{c.nadpis}</h3><p class="small muted">{c.text}</p></a>
+          <a class="card card-link" href={c.odkaz || '/zajimavosti/'}><h3>{c.nadpis}</h3><p class="small muted">{c.text}</p></a>
         ))}
       </div>
       <p><a href="/zajimavosti/">Všechny zajímavosti →</a></p>
