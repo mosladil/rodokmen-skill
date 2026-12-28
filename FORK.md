@@ -55,5 +55,8 @@ git merge upstream/main          # nová verze originálu
 git merge Albi83/main            # nové úpravy forku (stejně u ostatních větví z tabulky)
 ```
 
+README popisuje jen změny forku. Při konfliktu v něm nech naši verzi (`git checkout --ours README.md`), text originálu
+do něj nevracej.
+
 Po sloučení zvyš `skills/rodokmen/VERZE` (např. `0.13.2+mos.1`) a spusť testy (`tests/*/test_*.py`, argumenty jsou
 v hlavičce každého testu).
