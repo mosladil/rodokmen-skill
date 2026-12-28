@@ -6,7 +6,7 @@ Vypíše CHYBY (rozbijí web nebo jsou věcně špatně) a UPOZORNĚNÍ (něco c
 Hlídá i časovou návaznost narození, sňatků a úmrtí předků (pravidla v tools/chronologie.py).
 Návratový kód 1, pokud jsou chyby.
 """
-import ast, datetime, json, os, re, sys, unicodedata
+import ast, datetime, json, math, os, re, sys, unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu: kontrola_dat.py, denik.py
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
@@ -73,6 +73,40 @@ def vypada_na_zenu(jmeno):
     return None if zensky_tvar and not tip else tip   # mužské jméno s příjmením na -ová: nelze rozhodnout
 
 
+# Začátky křestních jmen žen v matrikách (česky, německy, latinsky, bez diakritiky); jiná jména = první 3 písmena.
+KMENY_ZEN = [("kat", "kath", "cath", "kac"), ("mar", "maj", "mag", "mand", "may"), ("alz", "elz", "elis", "eliz", "els", "bet", "lis"),
+             ("lud", "lid", "lyd"), ("zof", "sof", "soph"), ("joh", "joan", "jan"), ("roz", "ros", "ruz"), ("zuz", "sus", "zus"),
+             ("urs", "vor", "wor", "ors"), ("ter", "ther"), ("bar", "var"), ("eva", "evy", "evu", "evo", "eve", "ewa", "eff"),
+             ("fran", "ffr"), ("jud", "jit"), ("anez", "agn", "anies", "agni"), ("ver", "wer"), ("vik", "wik", "vic"), ("apo", "app", "abel"),
+             ("ann",), ("ant",)]
+
+
+def bez_hacku(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(c))
+
+
+def jina_matka_ve_krtu(P, zaz, prep):
+    """Osoby, jejichž vlastní křest nejmenuje matku ze stromu: [(číslo, klíč zápisu, matka)]. Bývá to jmenovec."""
+    texty = {z.get("klic"): bez_hacku(f"{z.get('shrnuti') or ''} {(prep.get(z.get('klic')) or {}).get('orig') or ''} "
+                                      f"{(prep.get(z.get('klic')) or {}).get('cs') or ''}") for z in zaz}
+    nalezy = []
+    for k, p in sorted((k, p) for k, p in P.items() if isinstance(k, int)):
+        matka, otec = P.get(2 * k + 1, {}), P.get(2 * k, {})
+        jmena = [bez_hacku(j) for j in re.findall(r"[^\W\d_]{3,}", re.sub(r"\S+ová\b", "", matka.get("n", "")))]
+        vlastni, tata = bez_hacku(p.get("n", "")).split(" ")[0][:5], bez_hacku(otec.get("n", ""))[:3]
+        if not jmena or "neuveden" in matka["n"] or len(vlastni) < 3 or "matka-ve-krtu" in (p.get("overeno") or {}):
+            continue
+        kmeny = {x for j in jmena for x in next((s for s in KMENY_ZEN if j.startswith(s)), (j[:3],))}
+        for r in p.get("r", []):
+            m = re.search(r"_krest_([a-z]+)", r)
+            t = texty.get(r)
+            deti = [r2 for x in (k // 2, k ^ 1) for r2 in P.get(x, {}).get("r", [])]   # křest jejího dítěte stejného jména
+            if (t and m and m[1].startswith(vlastni) and r not in deti and (not tata or tata in t)
+                    and not re.search(r"\b(?:" + "|".join(kmeny) + ")", t)):
+                nalezy.append((k, r, matka["n"]))
+    return nalezy
+
+
 def dvojita_cisla(zdroj):
     """Čísla osob zapsaná v `P = {…}` víckrát (druhý zápis tiše přepíše první); čte se strom Pythonu, ne text."""
     try:
@@ -118,6 +152,38 @@ def research_log_stats(path):
             else:
                 videno[klic] = m.group(1)
     return radku, sorted(duplicity, key=str.casefold)
+
+
+DALEKO_KM = 40
+
+
+def vzdalene_obce(P, mista, muz, fary):
+    """Obce předků (od 8), které jsou daleko od všech ostatních obcí osoby, jejích rodičů, partnera a dítěte."""
+    body = {}
+    for n, e in mista.items():
+        try:
+            if "lat" in e and not e.get("hypoteza"):
+                body[n] = (re.compile(e.get("re") or re.escape(n)), e["lat"], e["lon"])
+        except re.error:   # špatný výraz hlásí kontrola míst
+            pass
+
+    def km(a, b):
+        (_, y1, x1), (_, y2, x2) = body[a], body[b]
+        return math.hypot((y1 - y2) * 111.2, (x1 - x2) * 111.2 * math.cos(math.radians(y1)))
+
+    obce = {}
+    for k, p in P.items():
+        if isinstance(k, int) and p.get("f"):
+            text = vlastni_text(p["f"], muz(k, p))
+            obce[k] = {n for n, (rx, *_) in body.items() if zil_v(text, rx, fary)}
+    for k in sorted(x for x in obce if x >= 8):
+        rodina = set().union(*(obce.get(x, set()) for x in (k // 2, k ^ 1, 2 * k, 2 * k + 1)))
+        for n in sorted(obce[k] - rodina):
+            jine = (obce[k] | rodina) - {n}
+            d = min((km(n, x) for x in jine), default=0)
+            if d > DALEKO_KM:
+                f, m = next((f, m) for f in P[k]["f"] for m in [body[n][0].search(f)] if m)
+                yield k, n, round(d), f[max(0, m.start() - 30):m.end() + 20]
 
 
 def main():
@@ -269,6 +335,15 @@ def main():
         warn.append(f"mapa: {len(bez_mista)} doložených předků nemá v údajích žádnou svou obec z data/mista.json ({seznam})"
                     " – přidej jejich obce: tools/mista.py pridej \"Obec\", pak tools/mista.py; když obec v zápisu"
                     " nejde určit, přidej číslo osoby do web.json → mapa_bez_obce_schvaleno")
+    daleko_ok = jload("web.json", {}).get("mapa_daleko_schvaleno") or []
+    if not isinstance(daleko_ok, list):
+        err.append("web.json: mapa_daleko_schvaleno má být seznam „číslo obec“, např. [\"72 Olomouc\"]")
+        daleko_ok = []
+    for k, obec, km, kde in vzdalene_obce(P, mista, muz, fary):
+        if f"{k} {obec}" not in daleko_ok:
+            warn.append(f"mapa: osoba {k} {P[k].get('n', '?')} je u obce {obec}, {km} km od ostatních obcí své i nejbližší"
+                        f" rodiny („…{kde}…“) – není to jiné místo stejného jména, kniha nebo příjmení? Oprav údaj nebo `re`"
+                        f" v mista.json; když tam opravdu žila, přidej \"{k} {obec}\" do web.json → mapa_daleko_schvaleno")
 
     def kmeny(s):   # první 4 písmena slov bez diakritiky; text v závorce se nepočítá
         s = "".join(c for c in unicodedata.normalize("NFD", re.sub(r"\(.*?\)", "", s).lower())
@@ -542,11 +617,14 @@ def main():
             warn.append(f"osoba {k}: overeno má být slovník {{\"pravidlo\": \"proč údaj platí\"}}")
             continue
         for x in o:
-            if x not in chronologie.PRAVIDLA:
-                warn.append(f"osoba {k}: overeno – neznámé pravidlo '{x}' (platná: {', '.join(chronologie.PRAVIDLA)})")
+            if x not in (*chronologie.PRAVIDLA, "matka-ve-krtu"):
+                warn.append(f"osoba {k}: overeno – neznámé pravidlo '{x}' (platná: {', '.join((*chronologie.PRAVIDLA, 'matka-ve-krtu'))})")
     for v in chronologie.kontrola(P, SAME) if chronologie else ():
         warn.append(f"časová návaznost u osoby {v.k}: {v.text} Pokud údaj platí, přidej k osobě {v.k} "
                     f"do overeno: \"{v.pravidlo}\": \"proč údaj platí\"")
+    for k, r, matka in jina_matka_ve_krtu(P, zaz, prep):
+        warn.append(f"osoba {k} ({P[k].get('n')}): zápis o křtu {r} nejmenuje matku ze stromu ({matka}) – není to křest jmenovce, "
+                    f"nebo jiná matka? Když je to v pořádku, přidej k osobě {k} do overeno: \"matka-ve-krtu\": \"proč údaj platí\"")
 
     try:   # obsahové kontroly (y × fakta, roky z cizích stromů, kandidáti jako doklad, ledig × vdovec …)
         import kontrola_dat

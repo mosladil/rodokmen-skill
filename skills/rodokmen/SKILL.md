@@ -131,8 +131,9 @@ Základní smyčka pro každou osobu:
    Katalogy: ARON `python3 -I tools/aron_search.py "Obec"`, SOA Plzeň `python3 -I tools/portafontium.py obec "Obec"`, Praha
    `tools/ahmp_search.sh` (do 30. 11. 2026, pak prohlížeč); SOA Praha, MZA Brno a SOA Třeboň jen v prohlížeči, ostatní
    v `reference/portaly.md`. Sňatek hledej nejdřív ve farnosti nevěsty. Je-li ke svazku rejstřík, začni jím.
-4. **Snímek nejdřív z lokální knihovny** (`tools/knihovna.py najdi`), jinak ho **stáhni** do `pracovni/<svazek>/`
-   a nech ho tam – před dalším stažením se podívej, jestli ho už nemáš.
+4. **Není už přečtený?** `python3 -I tools/precteno.py <id svazku nebo signatura> [snímek]` hledá v zápisech, deníku i `pracovni/`.
+   **Snímek nejdřív z lokální knihovny** (`tools/knihovna.py najdi`), jinak ho **stáhni** do `pracovni/<svazek>/`
+   a nech ho tam.
    Najdi zápis, **přečti ho sám ze snímku** (přiblíž si výřez v plném rozlišení).
    **Pomůcky ke knize:** před otevřením `python3 -I tools/knihy.py ukaz <klíč>` (např. `mza_6018`, nebo `hledej <fara>`)
    ukáže rejstřík, na kterém snímku začíná který rok nebo ves, a přepočet folia. Co o knize zjistíš ty nebo pomocník,
@@ -380,6 +381,7 @@ místo, jinak archiv zablokuje požadavky.
 | `kniha.py`, `sazba.py`, `kniha_podklady.py`, `stara_mapa.py` | tištěná rodinná kniha (PDF A4); česká typografie pro tisk; staré mapy obcí, reliéf a řeky pro knihu (`kniha.md`) |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské, `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české noviny a adresáře; licence VOLNÉ / DNNT / TERMINÁL jen pro informaci, použití řeší uživatel) |
 | `mapa_knihy.py` | mapa knihy po vsích a montáž sloupce jmen (`matriky.md`) |
+| `precteno.py <svazek> [snímek]` | co je z knihy už přečtené (zápisy, deník, stažené snímky) |
 | `fary.py`, `knihy.py` | společné přehledy: ves → fara → archiv s dostupnými roky; pomůcky ke knihám (`data.md`) |
 | `folio.py` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |
 | `knihovna.py` | lokální knihovna svazků na disku: `najdi`, `zaznam(y) [--uloz]`, `soupis`, `rozbal` (`lokalni_knihovna.md`) |

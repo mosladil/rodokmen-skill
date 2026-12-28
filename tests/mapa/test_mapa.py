@@ -16,7 +16,7 @@ spec.loader.exec_module(ew)
 
 MISTA = {"Střelná": r"Střeln(á|é|ou)\b", "Francova Lhota": r"Francov(a|y|ě) Lhot", "Humpolec": r"Humpol(ec|ce|ci)\b",
          "Hovězí": r"Hovězí\b", "Hořice": r"Hoři(c|ce|cích)\b", "Chlum": r"Chlum(u|ě)?\b", "Prčice": r"Prčic",
-         "Bašnice": r"Bašnic", "Strunkovice": r"Strunkovic", "Benešov": r"Benešov"}
+         "Bašnice": r"Bašnic", "Strunkovice": r"Strunkovic", "Benešov": r"Benešov", "Červená": r"\bČerven(á|é|ou)\b"}
 vysledky = []
 
 
@@ -60,6 +60,11 @@ PRIPADY = [   # (název, údaje, muž?, obce na mapě)
      True, ["Střelná"]),
     ("poddaní panství", ["rodiče Jan a Marie; poddaní do Hořic", "sedlák ve Střelné"], True, ["Střelná"]),
     ("matka: „matka Marie z …“", ["matka Marie z Bašnic"], True, []),
+    ("kniha není obec", ["* 1754 Hořice", "starší zápis má být v Červené knize, list 304"], True, ["Hořice"]),
+    ("obec stejného jména jako kniha zůstává", ["sedlák v Červené čp. 5 (kniha 12)"], True, ["Červená"]),
+    ("obec před slovem kniha zůstává", ["* 1790 Hořice kniha 5"], True, ["Hořice"]),
+    ("panství a kraj", ["z Bašnic, poddaný panství Hořice, kraj Benešov"], True, ["Bašnice"]),
+    ("obec kaplana", ["* 1790 Bašnice, křtil kaplan Václav Novák z Hořic"], True, ["Bašnice"]),
 ]
 for nazev, fakty, muz, cekam in PRIPADY:
     vyslo = obce(fakty, muz)
@@ -88,6 +93,22 @@ try:
     ok("kontrola: počet předků bez obce", "5 doložených předků" in radek, radek or r.stdout + r.stderr)
     ok("kontrola: vypíše všechny, ne jen tři", all(f"Jan Novák {k}" in radek for k in (2, 4, 8, 16)), radek)
     ok("kontrola: obec matky se nepočítá", "Anna Šivková" in radek, radek)
+    # obec daleko od ostatních obcí osoby a její nejbližší rodiny
+    P = {8: dict(n="Jan Novák", st="doc", f=["* 1850 Hořice"]), 16: dict(n="Petr Novák", st="doc", f=["* 1820 Hořice", "koupil Chlum"]),
+         17: dict(n="Anna Malá", st="doc", f=["* 1822 Bašnice"])}
+    body = {"Hořice": 50.0, "Bašnice": 50.1, "Chlum": 51.0}
+    with open(os.path.join(d, "data", "osoby.py"), "w", encoding="utf-8") as f:
+        f.write(f"P = {P!r}\n")
+    with open(os.path.join(d, "data", "mista.json"), "w", encoding="utf-8") as f:
+        json.dump({n: dict(re=MISTA[n], lat=y, lon=15.0) for n, y in body.items()}, f, ensure_ascii=False)
+    for web, cekam in (({}, 1), ({"mapa_daleko_schvaleno": ["16 Chlum"]}, 0)):
+        with open(os.path.join(d, "data", "web.json"), "w", encoding="utf-8") as f:
+            json.dump(web, f, ensure_ascii=False)
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(d, "tools", "kontrola.py")],
+                           capture_output=True, text=True, encoding="utf-8")
+        radky = [l for l in r.stdout.splitlines() if "km od ostatních obcí" in l]
+        ok(f"kontrola: vzdálená obec, schváleno {bool(web)}", len(radky) == cekam and all("16 Petr Novák" in l and "Chlum" in l for l in radky),
+           r.stdout + r.stderr)
     with open(os.path.join(d, "tools", "export_web.py"), "w", encoding="utf-8") as f:
         f.write("def to_je(:\n")   # místně rozbitý export_web.py (SyntaxError při načtení)
     r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(d, "tools", "kontrola.py")],

@@ -66,7 +66,9 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   `kontrola.py` je pak nehlásí jako `CITLIVÉ`. Úryvek musí obsahovat hlášené slovo; když se text změní, hlásí se znovu.
 - `mapa_bez_obce_schvaleno`: čísla doložených předků, u kterých obec v zápisu nejde určit (nečitelná, zaniklá) –
   `kontrola.py` je pak nehlásí mezi předky bez obce na mapě, např. `[370, 586]`.
-- `mapa_fary`: mapa ukazuje jen obce, kde osoba sama žila. S `true` přidá i obce uvedené jako „fara …“ (kde byl křest nebo
+- `mapa_daleko_schvaleno`: `kontrola.py` hlásí obec přes 40 km od ostatních obcí předka i jeho nejbližší rodiny (bývá to jiná
+  ves stejného jména, kniha nebo příjmení). Ověř ji v zápisu; když tam opravdu žil, zapiš `["72 Olomouc"]`.
+- `mapa_fary`: mapa ukazuje jen obce, kde osoba sama žila (ne panství, okres, kraj). S `true` přidá i obce uvedené jako „fara …“ (kde byl křest nebo
   sňatek).
 
 ## Zveřejnění na Cloudflare (výchozí, zdarma)

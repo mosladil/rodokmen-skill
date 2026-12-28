@@ -203,7 +203,8 @@ def years(y):
 # („Chlum u Hořic“), rodnou obec matky („roz. Nováková z Bašnic“, „a Juliany z Hovězí“, „a Rosiny, dcery sedláka
 # z Hovězí“) a u muže obec nevěsty („× 1758 Hořice Kateřina z Bašnic“). U ženy obec muže zůstává – po svatbě
 # obvykle žila u něj. Nejisté jméno „(?)“ vzor nepřeruší („a Marie Josífkové (?) z Humpolce“).
-MISTO_CIZI = re.compile(r"(?:\bu|\bfara|\bokres|\boddíl|\bsňatků|\brodu z)\s+$")
+MISTO_CIZI = re.compile(r"(?:\bu|\bfara|\bokres\w*|\bkraj\w*|\bpanství\w*|\boddíl|\bsňatků|\brodu z"
+                        r"|\b(?:kaplan|farář|děkan)\w*(?:\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][\w.]*){0,3}\s+ze?)\s+$")
 FARA = re.compile(r"\bfara\s+$")
 _Q = r"(?:\s*\(\?\))?"
 _JMENO = r"[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]\w+"
@@ -240,10 +241,18 @@ def vlastni_text(fakty, muz):
     return " ".join(out)
 
 
+def jen_nazev(text, m):
+    """Shoda `m` je přídavné jméno v názvu knihy nebo území („v Bílé knize“, „Červené panství“), ne obec."""
+    slovo = re.compile(r"\w*").match(text, m.end())
+    return bool(re.search(r"(?:[ýáé]|ou|ém|ého|ým)$", text[m.start():slovo.end()])
+                and re.compile(r"\s+(?:kni[hz]|matri[kc]|panstv|kraj)").match(text, slovo.end()))
+
+
 def zil_v(text, rx, fary=False):
     """Obec `rx` je ve vlastním textu osoby jinde než za „fara“, „okres“, „u“ (Chlum u Hořic)…
     S `fary` (web.json: mapa_fary) se počítá i obec za „fara“ – místo křtu nebo sňatku."""
-    return any(fary and FARA.search(text[:m.start()]) or not MISTO_CIZI.search(text[:m.start()]) for m in rx.finditer(text))
+    return any(not jen_nazev(text, m) and (fary and FARA.search(text[:m.start()]) or not MISTO_CIZI.search(text[:m.start()]))
+               for m in rx.finditer(text))
 
 
 def gen(k):

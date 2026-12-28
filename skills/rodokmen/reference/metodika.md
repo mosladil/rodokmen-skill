@@ -67,12 +67,16 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Vojáci:** dva znaky jsou **pluk a domovská obec** (z kmenového listu), ne jen místo narození.
 - Před zápisem „tatáž osoba“ vyjmenuj **ostatní kandidáty** stejného jména ve farnosti a u každého, proč nesedí
   (do `note` nebo do deníku). A napiš, jaký nový doklad by závěr vyvrátil.
+- **Časté jméno ve vsi: nejdřív rozliš muže, teprve pak vyber otce.** Z rejstříku křtů vypiš děti všech otců toho jména
+  s matkou a číslem domu; dvě matky nebo dva domy střídavě = dva muži. Našeho určí jeho vlastní křest (i v sousední faře,
+  věk sedí na rok) a dům, kde později žil. Bez vlastního křtu je otec `prob` a starší předky přes něj nezakládej.
 - **Domněnka má podmínku předem:** než začneš hledat, napiš do deníku, co ji potvrdí (a na jaký stav), co ji vyvrátí
   a kdo je soupeřící kandidát. Teprve pak hledej, od nejlevnějšího kroku (disk → rejstřík → jednotlivý snímek).
 
 ## Chyby, na které si dát pozor
 (Doplněk k „Typickým pastem“ v `matriky.md`.)
-- **Dva muži stejného jména slití v jednoho** – poznáš podle dětí „téhož“ páru narozených 10 měsíců po sobě. Rozhodnou oddací zápisy obou a čísla domů.
+- **Dva muži stejného jména slití v jednoho** – poznáš podle dětí „téhož“ páru narozených 10 měsíců po sobě, podle
+  dvou manželek nebo dvou gruntů ve stejné době. Rozhodnou oddací zápisy obou, čísla domů a gruntovní kniha.
 - **Otec nemanželského dítěte domyšlený** bez legitimační poznámky – hledej poznámku, pozdější sňatek matky, kmotry.
 - **Špatná fara kvůli reorganizaci far po 1784** (nové lokálie a fary) – ves v očekávané knize chybí; ověř rok
   založení fary a starší zápisy hledej v mateřské faře.
