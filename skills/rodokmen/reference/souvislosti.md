@@ -44,7 +44,7 @@ Každý bod je postup, který model zvládne sám a který v jednom rodinném pr
 - Kramerius API v5 (`kramerius5.nkp.cz`) funguje i pro neveřejné dokumenty – vrací úryvek s hledaným slovem
   (příklad: hledání „Batanagar“ + příjmení → kniha Čechoslováci na březích Gangu 1946 a Sdělení zaměstnanců firmy Baťa 1939).
 - Paměť národa (pametnaroda.cz) – vzpomínky pamětníků; život ve 20. století (emigrace, 1951, srpen 1968), často s fotografiemi.
-- **VÚA – databáze padlých v 1. sv. válce** (vuapraha.cz/databaze-vha, bez přihlášení): záznam o padlém, místo a datum úmrtí, útvar.
+- **Padlí a vojáci 1914–1945** (databáze VÚA, pomníky v obcích): `portaly.md`, Hroby a hřbitovy.
 - **eBadatelna SOA Praha – Archiválie** (jen v prohlížeči eBadatelny – SOA Praha stahovací nástroje zakázala; `ebadatelna.py` už jen odkazy a výřez ze snímku uloženého z prohlížeče): obecní kroniky Letky do 1924 (id 386),
   Žalov do 1960 (396), Libčice 1946–48 (387), Nelahozeves 1901–58 (414), farní 2301–2302, školní 2299–2300; sčítání 1921
   Nelahozeves (8298–8300).
@@ -133,7 +133,7 @@ Stav ověření: ✔ ověřeno vyhledáním pramene, ? zatím jen kandidát.
   (FamilySearch katalog „Grundbuchblätter Diverse: Böhmen, Mähren, Schlesien, 1820–1864“, id 489271) – pro muže narozené po ~1800, tedy 19. století, ne pro napoleonskou dobu.
 - ✔ **archivinformationssystem.at** – katalog Kriegsarchivu (1809: protokoly armádních sborů, indexy Böhmisch-Mährisches Armeekommando, Landwehr/Landsturm); jen soupisy fondů, ne jednotlivci.
 - ✔ **Vojenský ústřední archiv – Vojenský historický archiv (VÚA-VHA) Praha** drží podle Kriegsarchivu **vojenské matriky** a část konskripcí; online jen databáze padlých 1. a 2. sv. války
-  (už používáme, vuapraha.cz/databaze-vha). Pro napoleonskou dobu online nic nenalezeno (? zkusit katalog NAD/VÚA).
+  (`portaly.md`, Hroby a hřbitovy). Pro napoleonskou dobu online nic nenalezeno (? zkusit katalog NAD/VÚA).
 - ✔ **Kniha o odvodech v Čechách 1775–1835** (monografie; prameny: matriky, vojenské konskripce, soupisy poddaných, velkostatkové fondy) – návod, kde hledat; velkostatkové fondy jsou stejné jako v oddíle E.
 - ? **Konskripce a verbovací okresy**: každá ves patřila k pěšímu pluku (verbovací okres); seznamy odvedenců bývají ve velkostatkových fondech (SOA) a v Kriegsarchivu.
 - ? **Ztrátové listiny 1809/1813–1815** a **Landwehr 1809** – katalog Kriegsarchivu je zmiňuje, jmenné seznamy online nenalezeny.

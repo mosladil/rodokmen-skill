@@ -70,6 +70,10 @@ jobs:
           zkus python3 -I tests/drobne/test_drobne.py
           zkus python3 -I tests/ebadatelna/test_ebadatelna.py
           zkus python3 -I tests/fary/test_fary.py $S
+          zkus python3 -I tests/hroby/test_hroby.py
+          zkus python3 -I tests/hroby/test_valecne_hroby.py
+          zkus python3 -I tests/narp/test_narp.py
+          zkus python3 -I tests/vyrez/test_zesil_snimek.py
           zkus python3 -I tests/ged_import/test_ged_import.py
           zkus python3 -I tests/knihy/test_knihy.py $S
           zkus python3 -I tests/kontrola/test_denik.py

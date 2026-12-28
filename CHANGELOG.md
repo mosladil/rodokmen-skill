@@ -6,6 +6,19 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.13 – 28. 12. 2026
+
+**Nové**
+- **`valecne_hroby.py`**: pomníky padlých v obci s nápisem a jmény a evidence padlých vojáků rakousko-uherské armády.
+- **`hroby.py`**: zemřelí z hřbitovních pasportů obcí (GisOnline.cz). Pasport tu má zatím jen málo obcí.
+- **`narp.py`**: které archivy mají fondy k obci nebo panství, kolik v nich je knih a jestli jsou přístupné.
+- **`zesil_snimek.py`**: vybledlý zápis zesílí a ukáže pod originálem.
+
+Nástroje pocházejí ze skillu [dejiny-domu](https://github.com/vzoha/dejiny-domu-skill) (Vojtěch Žoha).
+
+**Návody**
+- Databáze vojáků 1914–1945 Vojenského ústředního archivu dál funguje, návod mylně tvrdil opak. Je v něm adresa i postup.
+
 ## 0.13.1+mos.12 – 28. 12. 2026
 
 **Nové**

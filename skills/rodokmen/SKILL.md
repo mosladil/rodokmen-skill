@@ -375,7 +375,8 @@ místo, jinak archiv zablokuje požadavky.
 | `policie_prihlasky.py` | pražské policejní přihlášky 1850–1914 |
 | `obeti.py`, `arolsen.py`, `mauthausen.py` | oběti 2. světové války (holocaust.cz, Arolsen, Mauthausen); první dva chtějí **souhlas uživatele** (`portaly.md` → Oběti) |
 | `soal_zoomify.py` | snímek SOA Litoměřice (knihu najdi v prohlížeči); ZA Opava jen v prohlížeči (`portaly.md`) |
-| `cintoriny.py` | hroby na slovenských hřbitovech (cintoriny.sk) |
+| `cintoriny.py`, `hroby.py`, `valecne_hroby.py` | hroby: slovenské hřbitovy, pasporty českých obcí, pomníky a evidence padlých (`portaly.md`) |
+| `narp.py` | který archiv má fondy k obci nebo panství (`zadosti.md`) |
 | `zayt.py` | židovské matriky a familiantské knihy (zayt.org) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko, Bavorsko, Polsko…) |
 | `kniha.py`, `sazba.py`, `kniha_podklady.py`, `stara_mapa.py` | tištěná rodinná kniha (PDF A4); česká typografie pro tisk; staré mapy obcí, reliéf a řeky pro knihu (`kniha.md`) |
@@ -394,6 +395,7 @@ místo, jinak archiv zablokuje požadavky.
 | `ged_import.py`, `ftb_export.py` | rodinný strom (GEDCOM, záloha MyHeritage); `--ged-id` vazba osob na strom (`ged`, `uid`) – `data.md` |
 | `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder) – `data.md` |
 | `davka_zapisu.py` | dávkový zápis nálezů: svazek, snímek, výřez, záznam s odkazem, přepis, rámeček, odkaz z osoby |
+| `zesil_snimek.py` | vybledlé písmo: originál a zesílená verze pod sebou |
 | `vyrez.py`, `ramecek.py`, `overit.py` | výřez zápisu (zlomky stránky; `--pripoj` druhá stránka), rámeček (zlomky výřezu, `--pozn` poznámka), ověření čtení na dvou polovinách |
 | `naslepo.py` | zápisy bez jmen souborů pro nezávislou kontrolu (`kontroly.md`) |
 | `zapis.py` | zápis do `data/*.json` a odkazů `r`, faktů `f` v `osoby.py` beze změny formátu |
