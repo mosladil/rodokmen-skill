@@ -33,9 +33,10 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší předek", "text": "Kovář Jan, asi 1825."}]
 }
 ```
-- **Strom (`/strom/`):** Vývod (předci vybrané osoby, 3–6 generací podle šířky okna; karty mají pevnou šířku, na mobilu se plátno posouvá) a Rozrod (děti a vnoučata); kliknutí na osobu
-  strom „přelistuje“, druhé kliknutí otevře její stránku, adresa `#vyvod/<slug>` / `#rozrod/<slug>`. Rozrod ukazuje plně jen dítě
-  v linii; ostatní děti jsou šedé kartičky z bočních příbuzných rodiny (`families[ownFamily].side`), u výchozí osoby její sourozenci.
+- **Strom (`/strom/`):** Vývod (předci vybrané osoby, 3–6 generací podle šířky okna; karty mají pevnou šířku, na mobilu se
+  plátno posouvá) a Rozrod (známí potomci s partnery, 5 generací); kliknutí na osobu strom „přelistuje“, druhé kliknutí otevře
+  její stránku, adresa `#vyvod/<slug>` / `#rozrod/<slug>`. Rozrod bere rodiny předků, jednoznačné sourozence ze `SIDE` a další
+  osoby a svazky z `data/rodiny.json` (`data.md`); koho nejde bezpečně zařadit, vypíše pod stromem.
 - **Žijící jen na webu u sebe:** `"zijici_lokalne": true` ve `web.json` ukáže žijící lidi ve všech přehledech (Jména, Kalendář,
   Časová osa, Statistiky, Doby, Místa, Osm rodů) a nahoře žlutý pruh „Místní náhled“. Platí jen pro `npm run data` u uživatele:
   nasazení (`nasadit`, `nasadit-cloudflare`, `pripravit-apache`, `deploy-caprover` volají `data -- --nasazeni`) žijící vždy
