@@ -1,5 +1,17 @@
 # Co je nového ve skillu rodokmen-podcast
 
+## 0.3.29 – 28. 12. 2026
+- Nový návod `reference/cestina.md`: přirozená a spisovná čeština, kontrola textu před namluvením a výslovnosti v nahrávce.
+
+## 0.3.28 – 22. 12. 2026
+- `cely_dil.py rozdel`: část končí za svým posledním slovem, nádech před další částí už nezazní před znělkou.
+
+## 0.3.27 – 21. 12. 2026
+- Citát z pamětí a dopisů doslova, i s chybou nebo zvláštností pisatele.
+
+## 0.3.26 – 21. 12. 2026
+- Citát se uvádí slovesem, nebo vůbec; bez hodnocení délky, tónu a stylu („shrnul jednou větou“, „suše“, „po svém“). `podcast.py pocty` je hlásí (mez 0).
+
 ## 0.3.25 – 18. 12. 2026
 - `namluveni.py` přijme i krátký text (oprava jednoho odstavce), dřív ho hlásil jako chybu.
 

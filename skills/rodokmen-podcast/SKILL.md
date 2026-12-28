@@ -19,6 +19,7 @@ Pracuje se v kořeni projektu rodokmenu (načti skill `rodokmen` kvůli pravidl�
 | `reference/dejepis.md` | kroky 2, 4 a 5 | osa dějin, podle které se vymezí díly a jejich části; co posluchač zná ze školy |
 | `reference/sumar.md` | krok 5 | co je sumář, druhy tvrzení, osnova |
 | `reference/vzpominky.md` | kroky 4–7 u vzpomínkového dílu | souhlas, co je jinak, sumář a kontrola dílu podle pamětí |
+| `reference/cestina.md` | kroky 6, 7 a namluvení | přirozená a spisovná čeština, kontrola textu a výslovnosti |
 | `reference/pro_autora.md` | kroky 4, 5 a 6 | jak se má vyprávět, délka částí, odevzdání |
 
 ## Zásady
@@ -206,8 +207,8 @@ Zeptej se, kdo ho napíše, a doporuč podle toho, co je k dispozici:
    působí nejvíc. Druhý smí zůstat, jen když přidá něco nového. Nejvíc se opakuje na začátcích a koncích částí a tam,
    kde děj stojí několik částí na jednom místě.
    `podcast.py svy podcast/<rod>/<díl>` porovná konec každé části se začátkem další a hlásí společná jména, čísla a slova.
-   `podcast.py pocty podcast/<rod>/<díl>` spočítá věk, „kdo je doma“, „nevíme“ a předbíhání („budou jednou“) za celý díl
-   a mezi částmi vypíše jména, která mají výklad ve víc částech. Co přes mez, přečti a nech jen výskyt, který nese děj.
+   `podcast.py pocty podcast/<rod>/<díl>` spočítá věk, „kdo je doma“, „nevíme“, předbíhání („budou jednou“) a hodnotící
+   uvození citátů („shrnul jednou větou“, „suše“, „po svém“; mez 0) za celý díl a mezi částmi vypíše jména, která mají výklad ve víc částech. Co přes mez, přečti a nech jen výskyt, který nese děj.
 4. `python3 -I PODCAST_DIR/tools/podcast.py kontrola podcast/<rod>/<díl>` ukáže délku částí a hustotu jmen a letopočtů.
    Jsou to ukazatele, ne zákazy.
    **Závěr:** odpověď na otázku dílu má dvě tři věty a jednu myšlenku. Výčet „zaprvé, zadruhé“, znovu vyjmenované osoby,
@@ -268,6 +269,8 @@ neobnovuj, jen vyměň text. Po chybě (kvóta) zůstává ke stažení předcho
 Má to být rychlé, celý přepis nedělej. Zeptej se jen, kam uživatel nahrávky stáhl; na jménech souborů a pořadí nezáleží.
 0. **Je-li celý díl v jedné nahrávce:** `python PODCAST_DIR/tools/cely_dil.py rozdel podcast/<rod>/<díl> <model> <nahrávka.wav>…`
    přepíše celou nahrávku (asi desetinu její délky), zarovná ji s textem a řeže v pauze před první větou každé části.
+   Každá část končí v první pauze po svém posledním slově: nádech, kterým hlas začíná další větu, by jinak zazněl
+   před znělkou. Nádechy uvnitř části zůstávají, jsou přirozené.
    Části uloží do `zvuk/` v původní kvalitě a vypíše místa, kde hlas něco vynechal, přidal nebo řekl jinak (ta ať uživatel
    poslechne). Víc nahrávek (`cely_dil_cast1.txt` …) dej najednou: každou přiřadí podle začátku k jejímu textu a ohlásí text
    bez nahrávky nebo namluvený dvakrát. Čísla se při porovnání vynechávají: hlas je říká slovy, přepis číslicemi, a části

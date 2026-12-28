@@ -6,6 +6,23 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.12 – 28. 12. 2026
+
+**Nové**
+- **Rozrod ukazuje všechny známé potomky** (5 generací) i s partnery; plátno se posouvá tažením a přibližuje. Další manželství,
+  partnerství a potomky sourozenců jde zapsat do nepovinného `data/rodiny.json`. Žijící se na webu ukážou jen jako „Žijící osoba“.
+- **Strom využije celou šířku okna**: podle ní ukáže 3 až 6 generací předků, karty zůstávají stejně velké.
+- **Kontrola: jiná matka ve křtu.** Když křest předka nejmenuje matku ze stromu, `kontrola.py` upozorní, že může jít o jmenovce.
+- **Kontrola: obec daleko od rodiny.** Hlásí obec přes 40 km od ostatních obcí předka a jeho nejbližších.
+- **`precteno.py`**: co už je z knihy přečtené, než se znovu otevře.
+- **Podcast 0.3.29 a animace 0.4.4**: návod na přirozenou češtinu, hlídání opakování a krátkých záběrů, čistší konce částí nahrávky.
+
+**Opravy**
+- **Mapa** nebere jako obec název knihy, panství ani kraje („v Červené knize“).
+
+**Návody**
+- Časté jméno ve vsi: nejdřív rozlišit muže, teprve pak vybrat otce.
+
 ## 0.13.1+mos.11 – 28. 12. 2026
 
 **Opravy**

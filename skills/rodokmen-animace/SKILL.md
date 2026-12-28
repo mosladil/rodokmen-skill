@@ -19,10 +19,10 @@ Scénář (podoba, tabulka faktů, výslovnost, značky AI Studia): `reference/s
 ## Kroky
 1. **Scénář píše Fable** (agent `model: "fable"`), nikdy hlavní model. Zadání podle `reference/scenar.md`. Odevzdá
    `<rod>/<díl>/scenar.md`, `vypravec.txt` a `vypravec_ai_studio.txt`.
-2. **Uživatel schválí storyboard** dřív, než se kreslí. U prvního dílu rodu ať nejdřív namluví asi minutu (pilot) a potvrdí hlas a tón.
+2. **Uživatel schválí osnovu a storyboard** dřív, než se kreslí. Předtím projdi tabulku „Kdo a kde“ (`reference/scenar.md`, oddíl 8) očima dítěte, které rodinu nezná. Spusť `tools/opakovani.py` na text a přečti ho vcelku, jestli baví a neopakuje se. U prvního dílu rodu ať nejdřív namluví asi minutu (pilot) a potvrdí hlas a tón.
 3. **Namluvení:** uživatel vloží text do Google AI Studia (https://aistudio.google.com/generate-speech) a stáhne WAV
    jako `<rod>/<díl>/vypravec.wav`. Nebo namluv sám přes prohlížeč: `reference/namluveni.md` skillu rodokmen-podcast
-   (`namluveni.py skript … --mluvci <hlas> --styl <styl>`). Letopočty vždy ověř (`namluveni.py cisla`), hlas je občas řekne špatně. Hlas a styl, které si vybral, zapiš do `animace/POSTUP.md` projektu; další díly stejně.
+   (`namluveni.py skript … --mluvci <hlas> --styl <styl>`). Letopočty vždy ověř (`namluveni.py cisla`), hlas je občas řekne špatně. Hlas a styl, které si vybral, zapiš do `animace/POSTUP.md` projektu; další díly stejně. Doporučení: animace jiným hlasem než podcast, aby se od něj odlišila; osvědčil se mluvčí Fenrir se stylem Promote (živý vypravěč pro děti).
    Zvuk k animaci patří do gitu i jako WAV, video se často překresluje (na rozdíl od nahrávek podcastu; výjimka `!animace/**/*.wav` v `.gitignore`).
 4. **Kreslení:** zkopíruj `ANIMACE_DIR/tools/sablona/*` do `animace/<rod>/<díl>/` a scény piš podle `reference/kresba.md`.
 5. **Časování:** `<python s faster-whisper> casy.py <díl>/vypravec.wav <model>` vypíše začátky vět. Dvojice
@@ -37,6 +37,8 @@ Scénář (podoba, tabulka faktů, výslovnost, značky AI Studia): `reference/s
    b) Pohled: `node nahled.mjs <díl>/scena.html <složka> --scena 5 12 30` uloží snímky v daných vteřinách; skládej je
    `montage` do jednoho obrázku a prohlédni. Každý záběr aspoň dvakrát (před
       hlavním dějem a po něm), nejdelší titulky, začátek, prostředek a konec každé pauzy. Automatika nepozná, že je obraz divný.
+   c) Délka záběrů: spočítej, jak dlouho je každý obraz vidět (i výměny uvnitř scény). Pod 2,5 vteřiny ho zruš a větu nech
+      k předchozímu záběru, nebo ho prodluž pauzou v tichu na jeho konci (`reference/scenar.md` → Podoba).
    Hlášky `CHYBA:` (pauza uprostřed přechodu, chyba skriptu, u titulků přetečení a rok slovy) oprav před renderem.
 7. **Úvod a závěr:** `uvod.html` (`uvod({rod, dil})`, živá pohlednice vesnice s názvem, 7 s) a `zaver.html`
    (`zaver({nazev, zdroje, radky})`, pergamen se zdroji ze scénáře a datem).
@@ -51,8 +53,12 @@ Scénář (podoba, tabulka faktů, výslovnost, značky AI Studia): `reference/s
    Cloudflare má limit 25 MiB na soubor. Každé video dostane vlastní obrázek před spuštěním (`<video poster="…">`), úvodní pohlednice
    je u všech dílů stejná: `bash obrazek.sh <video> <vteřina> "<Rod 1>" "<Název dílu>" <výstup.jpg>`. Vyber typický záběr dílu;
    horních 180 px zakryje název, dole jsou tlačítka přehrávače.
+   Ve videu musí jít přeskakovat: server k tomu musí umět části souboru (odpověď 206).
+   Po nasazení to vyzkoušej; nejde-li to, řekni to uživateli.
 
 ## Zásady
+- **Zábava na prvním místě:** vtipné, živé a přirozené vyprávění. Děti mají vědět, kdo je kdo a kde jsme, ale bez odříkávání:
+  co jde, ukáže obraz, a žádný fakt nezazní dvakrát bez důvodu (`reference/scenar.md` → Aby se děti neztratily, Řekni to jednou).
 - **Fakta jen ze sumáře** dílu podcastu. Co v něm není, ve scénáři ani v obraze nebude (ani „pro vtip“).
 - **Žádné „nevíme“:** vypravěč dětem říká, jak to bylo. Věty „kdo to postavil, nevíme“ nebo „zapsané to není“ do textu nepatří,
   do obrazu ani otazníky. Postup je v `reference/scenar.md` → Nejistota.

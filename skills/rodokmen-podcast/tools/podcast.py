@@ -11,7 +11,7 @@ python3 -I podcast.py mereni    <složka dílu>   změří díl a zapíše ho do
 python3 -I podcast.py namluveno <složka dílu> [část…]   zapamatuje texty, ke kterým je hotový zvuk
 python3 -I podcast.py stav      <složka dílu>   co je potřeba znovu namluvit
 python3 -I podcast.py svy       <složka dílu>   neopakuje začátek části, co řekl konec předchozí?
-python3 -I podcast.py pocty     <složka dílu>   věk, „kdo je doma“, „nevíme“, předbíhání a výklad ve víc částech za celý díl
+python3 -I podcast.py pocty     <složka dílu>   věk, „kdo je doma“, „nevíme“, předbíhání, hodnotící uvození citátů a výklad ve víc částech za celý díl
 """
 import csv
 import hashlib
@@ -367,6 +367,9 @@ DOMA = re.compile(r"\b(?:doma|v chalupě|na chalupě|v domě)\b[^.]{0,60}\b(?:js
                   r"|\bzůstal[aiy]? +(?:doma|sama?|sám)\b", re.I)
 NEZNAME = re.compile(r"\bnevíme\b|\bneznáme\b|\bneví se\b|\bnení (?:to )?jist\w*|\bnedochoval\w*|\bnikdo nezapsal|\bnikdy ne(?:řekl|vyprávěl|mluvil|přiznal)\w*"
                      r"|\bne(?:řekl|vyprávěl)\w* +(?:svým +)?dět", re.I)
+UVOZENI = re.compile(r"\b(?:jednou|jedinou|jedné) +vět\w*|\bpár +slov\w*|\b(?:jedno|dvě|tři|čtyři|pět) +(?:slov[oa]?|vět[ay]?)\b"
+                     r"|\b(?:jedním|dvěma|třemi|čtyřmi|několika) +(?:slov|vět)\w*|\bslov[oa]? +navíc\b|\bshrnul\w*|\bsuše\b"
+                     r"|\bpo svém\b|\bs uznáním\b|\bslovy doby\b|\bvěcně *:", re.I)
 PREDBIHANI = re.compile(r"\bjednou\b[^.]{0,40}\bbud(?:e|ou)\b|\bbud(?:e|ou)\b[^.]{0,40}\bjednou\b|\bpřijd\w*\b[^.]{0,40}\bza\b[^.]{0,30}\blet"
                         r"|\bza\b[^.]{0,30}\blet\b[^.]{0,30}\bpřijd", re.I)
 
@@ -376,10 +379,12 @@ def pocty(dil):
     texty = {s.stem: s.read_text(encoding="utf-8") for s in casti(dil)}
     tempo, druh = hl.get("tempo", "?").strip(), hl.get("druh", "?").strip()
     meze = {"věk": 3 if tempo.startswith("měsíc") else None, "kdo je doma": 3, "nevíme": 3,
-            "předbíhání": 0 if druh == "o místě" else None}
+            "předbíhání": 0 if druh == "o místě" else None, "hodnotící uvození citátu": 0}
     print(f"druh: {druh}, tempo: {tempo}")
-    for nazev, vyraz in (("věk", VEK), ("kdo je doma", DOMA), ("nevíme", NEZNAME), ("předbíhání", PREDBIHANI)):
-        mista = [(c, v) for c, t in texty.items() for v in vety(t) if vyraz.search(v)]
+    for nazev, vyraz in (("věk", VEK), ("kdo je doma", DOMA), ("nevíme", NEZNAME), ("předbíhání", PREDBIHANI),
+                         ("hodnotící uvození citátu", UVOZENI)):
+        mista = [(c, v) for c, t in texty.items() for v in vety(t) if vyraz.search(v)
+                 and (vyraz is not UVOZENI or re.search(r"[:„]|\b(?:na|za|po|z)?psal\b|\břekl\b", v))]
         mez = meze[nazev]
         stav = "" if mez is None else (" PŘES MEZ" if len(mista) > mez else " v mezích")
         print(f"\n{nazev}: {len(mista)}×{'' if mez is None else f' (mez {mez})'}{stav}")

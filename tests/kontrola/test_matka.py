@@ -27,6 +27,9 @@ check("jiný otec: je to zápis o někom jiném", "Helena", "Jan, syn Tomáše a
 check("křest syna stejného jména cituje i manželka", "Helena", "Jan, syn Josefa a Anny.", False,
       dalsi={3: dict(n="Anna", r=["lhota_krest_jan_novak_1771"])})
 check("křest jiného dítěte", "Helena", "Matěj, syn Josefa a Anny.", False, klic="lhota_krest_matej_novak_1771")
+check("Lenora = Eleonora", "Eleonora", "Jan, syn Josefa a Lenory.", False)
+check("Alena = Helena", "Alena", "Jan, syn Josefa a Heleny.", False)
+check("zápis matku nejmenuje", "Dorota", "Josef Novák dal pokřtít syna Jana. Matka v zápisu není jmenována.", False)
 check("neznámá matka", "matka neuvedena", "Jan, syn Josefa a Anny.", False)
 check("odškrtnuto v overeno", "Helena", "Jan, syn Josefa a Anny.", False, overeno={"matka-ve-krtu": "omyl faráře"})
 print(f"\n{sum(V)} z {len(V)} správně")

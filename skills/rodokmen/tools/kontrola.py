@@ -78,7 +78,8 @@ KMENY_ZEN = [("kat", "kath", "cath", "kac"), ("mar", "maj", "mag", "mand", "may"
              ("lud", "lid", "lyd"), ("zof", "sof", "soph"), ("joh", "joan", "jan"), ("roz", "ros", "ruz"), ("zuz", "sus", "zus"),
              ("urs", "vor", "wor", "ors"), ("ter", "ther"), ("bar", "var"), ("eva", "evy", "evu", "evo", "eve", "ewa", "eff"),
              ("fran", "ffr"), ("jud", "jit"), ("anez", "agn", "anies", "agni"), ("ver", "wer"), ("vik", "wik", "vic"), ("apo", "app", "abel"),
-             ("ann",), ("ant",)]
+             ("ann",), ("ant",), ("hel", "ale"), ("ele", "len", "leo")]
+BEZ_MATKY = re.compile(r"\bmatk\w*[^.]*\b(?:neni|neuved|nejmen|nezapsan|chybi|skrtl|nedopsal)")   # zápis matku nejmenuje: není s čím porovnat
 
 
 def bez_hacku(s):
@@ -101,7 +102,7 @@ def jina_matka_ve_krtu(P, zaz, prep):
             m = re.search(r"_krest_([a-z]+)", r)
             t = texty.get(r)
             deti = [r2 for x in (k // 2, k ^ 1) for r2 in P.get(x, {}).get("r", [])]   # křest jejího dítěte stejného jména
-            if (t and m and m[1].startswith(vlastni) and r not in deti and (not tata or tata in t)
+            if (t and m and not BEZ_MATKY.search(t) and m[1].startswith(vlastni) and r not in deti and (not tata or tata in t)
                     and not re.search(r"\b(?:" + "|".join(kmeny) + ")", t)):
                 nalezy.append((k, r, matka["n"]))
     return nalezy

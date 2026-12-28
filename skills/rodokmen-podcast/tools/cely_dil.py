@@ -9,7 +9,8 @@ Použití:
       textů (cely_dil_cast1.txt, cely_dil_cast2.txt …) se dá namluvit zvlášť: každou nahrávku nástroj podle začátku
       přiřadí k jejímu textu a ohlásí, když některý text chybí nebo je namluvený dvakrát.
       Přepíše celou nahrávku (asi desetinu její délky), zarovná ji s textem a řeže v pauze před první větou každé
-      části. Vypíše místa, kde hlas něco vynechal, přidal nebo řekl jinak.
+      části. Část končí v první pauze po svém posledním slově, nádech před další částí do ní nepatří.
+      Vypíše místa, kde hlas něco vynechal, přidal nebo řekl jinak.
   python cely_dil.py over <složka dílu> <model> <nahrávka.wav>...
       Jen kontrola bez řezání: vypíše s časem, co hlas vynechal, přidal navíc nebo řekl jinak.
   python cely_dil.py usek <model> <nahrávka.wav> <od> <do>
@@ -186,12 +187,19 @@ def rozdel_jednu(dil, m, nahravka, moje):
         rezy.append(rez)
         print(f"{nazev}: {rez:.1f} s{'' if j == prvni else f' (prvních {j - prvni} slov nepoznáno)'}{'' if pred else ', bez pauzy'}")
     rezy.append(delka)
+    konce = []
+    for (nazev, _), a, b in zip(moje, rezy, rezy[1:]):
+        moje_slova = [j for j, c in enumerate(cast) if c == nazev]
+        konec = next((j for j in reversed(moje_slova[-3:]) if j in kde), None)
+        posledni = casy[kde[konec]] if konec is not None else None
+        po = [p for p in pauzy if posledni is not None and posledni < p[1] < b]
+        konce.append(min(b, po[0][1] + 0.15) if po else b)
     with wave.open(nahravka) as w:
         puvodni = w.getframerate()
     plne = nacti(nahravka)
     cil = dil / "zvuk"
     cil.mkdir(exist_ok=True)
-    for (nazev, _), a, b in zip(moje, rezy, rezy[1:]):
+    for (nazev, _), a, b in zip(moje, rezy, konce):
         with wave.open(str(cil / f"{nazev}.wav"), "wb") as w:
             w.setnchannels(1)
             w.setsampwidth(2)
