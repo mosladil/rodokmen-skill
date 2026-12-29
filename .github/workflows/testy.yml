@@ -87,6 +87,10 @@ jobs:
           zkus python3 -I tests/souhlas/test_souhlas.py
           zkus python3 -I tests/web/test_ramecky.py $S
           zkus python3 -I tests/zayt/test_zayt.py $T
+          zkus python3 -I tests/pribehy/test_kontrola.py
+          zkus python3 -I tests/uvod/test_kontrola.py
+          zkus node tests/pribehy/test_poradi.mjs
+          zkus node tests/uvod/test_uvod.mjs
           exit $rc
 
       - name: Ukázkový web (novy_projekt --ukazka, data, build)

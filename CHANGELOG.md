@@ -6,6 +6,27 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.14 – 29. 12. 2026
+
+**Nové**
+- **Úvodní stránka se skládá z dat.** Při každém sestavení webu ukáže čtyři příběhy a tři zajímavosti (střídají se), novinky, rody, mapu
+  okolí domova, čísla a nejstaršího předka. Ručně zůstává jen krátký úvodní text.
+- **Čtení příběhů za sebou.** Příběhy jdou podle doby, o které vyprávějí, a z každého se přejde na předchozí a další, na počítači
+  i šipkami. Dobu má příběh v hlavičce (`doba: 1757–1795`); bez ní se řadí podle rodů.
+- **Místa života** na stránce předka: mapka, kde se narodil, bydlel, zemřel a kde je pohřben (podle návrhu #353 v originálu, Adam Hauner).
+- **Výlet po stopách předka**: trasa přes tato místa v Google Maps nebo na Mapy.com.
+- **Odkazy do Google Maps a na Mapy.com** u obcí, domů a v okénkách map, i s naplánováním cesty.
+- **Kontrola textů úvodu**: `kontrola.py` upozorní, když v úvodu zastará nejstarší předek nebo počet předků.
+- **Kontrola příběhů**: `pribehy_kontrola.py` upozorní na odstavec začínající datem, web by ho ukázal jako číslovaný seznam.
+
+**Opravy**
+- U odhadnutého roku úmrtí zůstane na webu značka odhadu.
+
+**Návody**
+- Knihy bez rejstříku: hledat rok půlením (podle PR #354 v originálu, KSonny4).
+- Listiny klášterů na Monasterium.net.
+- README je rozcestník, každá funkce má popis s obrázkem v `docs/funkce/`.
+
 ## 0.13.1+mos.13 – 28. 12. 2026
 
 **Nové**
