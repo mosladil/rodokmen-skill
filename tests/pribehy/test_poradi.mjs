@@ -1,0 +1,28 @@
+// Pořadí příběhů a přechod mezi nimi. Spuštění: node tests/pribehy/test_poradi.mjs
+import assert from 'node:assert/strict';
+import { rokPribehu, seradPribehy, sousedi, poStoletich, kotvaPribehu, pocetPribehu } from '../../skills/rodokmen/template/web/src/lib/poradi-pribehu.js';
+
+assert.deepEqual([rokPribehu('1757–1795'), rokPribehu(1900), rokPribehu('asi 1649'), rokPribehu('dávno'), rokPribehu(undefined)], [1757, 1900, 1649, null, null]);
+
+const p = (slug, doba) => ({ href: `/pribehy/${slug}/`, title: slug, doba });
+const jmena = (x) => x.poradi.map((s) => s.title).join(' ');
+
+// bez doby zůstává pořadí z nastavení, opakovaný příběh je jednou
+const bez = seradPribehy([p('b'), p('a'), p('b')]);
+assert.equal(bez.podleDoby, false);
+assert.equal(jmena(bez), 'b a');
+
+// s dobou podle ní, stejný rok a příběhy bez doby drží pořadí
+const s = seradPribehy([p('x'), p('novy', '1900–1908'), p('stary', 1649), p('stejny', '1649–1948'), p('y')]);
+assert.equal(s.podleDoby, true);
+assert.equal(jmena(s), 'stary stejny novy x y');
+assert.deepEqual(poStoletich(s.poradi).map(([n, l]) => [n, l.length]), [['Od roku 1600', 2], ['Od roku 1900', 1], ['Další příběhy', 2]]);
+
+// krajní příběhy mají jen jednoho souseda, neznámý žádného
+assert.deepEqual([sousedi(s.poradi, '/pribehy/stary/')].map((n) => [n.cislo, n.celkem, n.pred, n.dalsi.title]), [[1, 5, undefined, 'stejny']]);
+assert.equal(sousedi(s.poradi, '/pribehy/y/').dalsi, undefined);
+assert.equal(sousedi(s.poradi, '/pribehy/neni/'), null);
+
+assert.equal(kotvaPribehu('/pribehy/zlaty-gryf/'), 'p-zlaty-gryf');
+assert.deepEqual([1, 3, 5, 21].map(pocetPribehu), ['1 příběh', '3 příběhy', '5 příběhů', '21 příběhů']);
+console.log('Pořadí příběhů: OK');

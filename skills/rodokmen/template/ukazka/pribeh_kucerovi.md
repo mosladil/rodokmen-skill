@@ -1,5 +1,6 @@
 ---
 title: Příběh Kučerů
+doba: 1773–1925
 lead: Mlýn ve Slatiňanech, pět generací u jednoho kola. (Ukázka – vymyšlená rodina.)
 rod: 13
 ---

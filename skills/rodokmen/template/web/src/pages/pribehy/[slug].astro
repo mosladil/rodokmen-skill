@@ -1,8 +1,8 @@
 ---
 // Další příběh – seznam v lib/pribehy.js (hlavní příběh je v [rod].astro)
 import Base from '../../layouts/Base.astro';
-import { config, docs, lineByK, href } from '../../lib/data.js';
-import { mainHref } from '../../lib/stories.js';
+import { docs, lineByK, href } from '../../lib/data.js';
+import PribehNav from '../../components/PribehNav.astro';
 import { pribehy } from '../../lib/pribehy.js';
 
 export function getStaticPaths() {
@@ -12,11 +12,10 @@ export function getStaticPaths() {
 const p = pribehy.find((x) => x.slug === Astro.props.slug);
 const { Content, frontmatter } = p.mod;
 const line = lineByK[p.rod];
-const ostatni = pribehy.filter((x) => x.slug !== p.slug);
-if (mainHref) ostatni.unshift({ url: mainHref, title: config.pribeh?.tlacitko || 'Hlavní příběh' });
 ---
 <Base title={frontmatter.title}>
-  <p class="crumbs"><a href="/pribehy/">všechny příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">zajímavosti</a></p>
+  <p class="crumbs"><a href="/pribehy/">Příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">zajímavosti</a></p>
+  <PribehNav href={p.url} />
   <h1>{frontmatter.title}</h1>
   {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
   {frontmatter.obrazek && (
@@ -27,11 +26,7 @@ if (mainHref) ostatni.unshift({ url: mainHref, title: config.pribeh?.tlacitko ||
   )}
   <div class="prose"><Content /></div>
 
-  <div class="next-step">
-    <p><strong>Chcete víc?</strong> Přečtěte si i další příběhy z rodokmenu.</p>
-    {ostatni.map((x) => <a class="btn" href={x.url}>{x.tlacitko || x.menu || x.title} →</a>)}
-    <a class="btn" href="/zajimavosti/">Zajímavosti z rodokmenu →</a>
-  </div>
+  <PribehNav href={p.url} dole />
 
   {p.hlavni && docs.length > 0 && (
     <>

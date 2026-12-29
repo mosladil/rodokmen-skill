@@ -1,5 +1,6 @@
 ---
 title: Příběh Nováků
+doba: 1665–1944
 lead: Jedenáct generací kovářů – z Ostřetína do Holic a z kovárny až k železnici. (Ukázka – vymyšlená rodina.)
 rod: 8
 ---

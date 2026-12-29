@@ -1,9 +1,10 @@
 ---
-// Příběhy: rozcestník – za každý rod jedna karta s jeho příběhem (nebo „zatím nenapsáno“ a odkaz na data rodu),
-// pod nimi zajímavosti a rodinné dokumenty. Příběhy v lib/stories.js (hlavní + web.json → pribehy_rodu).
+// Příběhy: rozcestník. Mají-li příběhy v hlavičce „doba“, jdou za sebou podle ní po stoletích; jinak za každý rod jedna
+// karta s jeho příběhem (nebo „zatím nenapsáno“ a odkaz na data rodu). Příběhy v lib/stories.js.
 import Base from '../../layouts/Base.astro';
-import { config, docs, lines, people, href } from '../../lib/data.js';
-import { storyByK, extraStories } from '../../lib/stories.js';
+import { config, lines, lineByK, people, href } from '../../lib/data.js';
+import { storyByK, extraStories, poradi, podleDoby } from '../../lib/stories.js';
+import { poStoletich, kotvaPribehu, pocetPribehu } from '../../lib/poradi-pribehu.js';
 
 const list = Object.values(lines).sort((a, b) => a.k - b.k);
 const groups = [['Po otci', list.filter((l) => l.k < 12)], ['Po matce', list.filter((l) => l.k >= 12)]].filter((g) => g[1].length);
@@ -11,22 +12,47 @@ const groups = [['Po otci', list.filter((l) => l.k < 12)], ['Po matce', list.fil
 const naKartach = new Set(list.map((l) => String(l.k)));
 // příběh rodu, který tu nemá kartu, se ukáže mezi dalšími příběhy
 const loose = Object.entries(storyByK).filter(([k]) => !naKartach.has(k)).map(([, s]) => s).concat(extraStories);
+const bezPribehu = list.filter((l) => !storyByK[l.k]);
 const written = list.filter((l) => storyByK[l.k]).length;
 ---
 <Base title="Příběhy">
   <h1>Příběhy</h1>
-  <p class="lead">Za každý z {list.length ? `${list.length} rodů` : 'rodů'} jeden příběh – odkud rod přišel, čím se živil a co ho potkalo.{' '}
-    {list.length > 0 && <>Napsané jsou zatím {written} z {list.length}; ostatní přibudou, jak bude hledání pokračovat.</>}</p>
+  {podleDoby
+    ? <p class="lead">{pocetPribehu(poradi.length)} od nejstaršího po dnešek, podle doby, ve které začínají.</p>
+    : <p class="lead">Za každý z {list.length ? `${list.length} rodů` : 'rodů'} jeden příběh – odkud rod přišel, čím se živil a co ho potkalo.{' '}
+    {list.length > 0 && <>Napsané jsou zatím {written} z {list.length}; ostatní přibudou, jak bude hledání pokračovat.</>}</p>}
   {config.maKroniku && <p class="small">Všechny detaily ze zápisů, rod po rodu, jsou v <a href="/kronika/">kronice</a>.</p>}
 
-  {groups.map(([title, ls]) => (
+  {podleDoby && poStoletich(poradi).map(([od, ps]) => (
+    <section>
+      <h2>{od}</h2>
+      <div class="pr-cards pr-cas">
+        {ps.map((s) => {
+          const l = lineByK[s.rod];
+          return (
+            <article class="pr-card" id={kotvaPribehu(s.href)} style={l && `--c:${l.color}`}>
+              {s.obr && <a class={`pr-obr${s.erb ? ' erb' : ''}`} href={s.href} tabindex="-1" aria-hidden="true"><img src={`/img/ilustrace/${s.obr}`} alt="" loading="lazy" /></a>}
+              <div class="pr-text">
+                <p class="pr-line">{s.doba}{l && <span class="muted small">{s.doba && ' · '}<a href={href.line(l.slug)}>{l.name}</a></span>}</p>
+                <h3><a href={s.href}>{s.title}</a></h3>
+                {s.lead && <p class="small pr-lead">{s.lead}</p>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+  {podleDoby && bezPribehu.length > 0 && <p class="small muted">Na příběh zatím čekají: {bezPribehu.map((l, i) => <>{i > 0 && ', '}<a href={href.line(l.slug)}>{l.name}</a></>)}.</p>}
+
+  {!podleDoby && groups.map(([title, ls]) => (
     <section>
       <h2>{title}</h2>
       <div class="pr-cards">
         {ls.map((l) => {
           const s = storyByK[l.k];
           return (
-            <article class={`pr-card${s ? '' : ' pr-none'}`} style={`--c:${l.color}`}>
+            <article class={`pr-card${s ? '' : ' pr-none'}`} id={s && kotvaPribehu(s.href)} style={`--c:${l.color}`}>
               <p class="pr-line"><a href={href.line(l.slug)}>{l.name}</a> <span class="muted small">· {people[l.root]?.name}</span></p>
               {s ? <>
                 {s.obr && <a class={`pr-obr${s.erb ? ' erb' : ''}`} href={s.href}><img src={`/img/ilustrace/${s.obr}`} alt="" loading="lazy" /></a>}
@@ -43,8 +69,8 @@ const written = list.filter((l) => storyByK[l.k]).length;
       </div>
     </section>
   ))}
-  {loose.length > 0 && <div class="pr-cards">{loose.map((s) => (
-    <article class="pr-card">{s.obr && <a class={`pr-obr${s.erb ? ' erb' : ''}`} href={s.href}><img src={`/img/ilustrace/${s.obr}`} alt="" loading="lazy" /></a>}<h3><a href={s.href}>{s.title}</a></h3>{s.lead && <p class="small">{s.lead}</p>}<a class="pr-go" href={s.href}>Číst příběh →</a></article>
+  {!podleDoby && loose.length > 0 && <div class="pr-cards">{loose.map((s) => (
+    <article class="pr-card" id={kotvaPribehu(s.href)}>{s.obr && <a class={`pr-obr${s.erb ? ' erb' : ''}`} href={s.href}><img src={`/img/ilustrace/${s.obr}`} alt="" loading="lazy" /></a>}<h3><a href={s.href}>{s.title}</a></h3>{s.lead && <p class="small">{s.lead}</p>}<a class="pr-go" href={s.href}>Číst příběh →</a></article>
   ))}</div>}
 
   <div class="next-step">
@@ -68,5 +94,14 @@ const written = list.filter((l) => storyByK[l.k]).length;
   .pr-line { font-size: .85rem; font-weight: 600; }
   .pr-line a { color: inherit; }
   .pr-go { margin-top: auto; padding-top: .4rem; font-weight: 600; font-size: .9rem; }
+  .pr-text { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+  .pr-card:target { outline: 3px solid var(--accent); outline-offset: 2px; }   /* návrat z příběhu na jeho kartu */
+  @media (max-width: 520px) {   /* telefon: dlouhý seznam zkrátí malý obrázek vedle textu */
+    .pr-cas { gap: .6rem; }
+    .pr-cas .pr-card { flex-direction: row; gap: .8rem; padding: .7rem; }
+    .pr-cas .pr-obr { flex: 0 0 34%; }
+    .pr-cas h3 { font-size: 1.12rem; }
+    .pr-cas .pr-lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  }
   .pr-none { background: transparent; border-style: dashed; border-top-style: solid; }
 </style>

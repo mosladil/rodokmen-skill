@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { lineByK, href } from '../../lib/data.js';
 import { Content, frontmatter } from '../../generated/pribeh.md';
 import { MAIN_K, mainHref, mainSlug } from '../../lib/stories.js';
-import { pribehy } from '../../lib/pribehy.js';
+import PribehNav from '../../components/PribehNav.astro';
 
 // hlavní příběh rodu (data/pribeh.md) – stránka /pribehy/<rod>/; rozcestník všech příběhů je /pribehy/
 export function getStaticPaths() {
@@ -12,7 +12,8 @@ export function getStaticPaths() {
 const line = lineByK[MAIN_K];
 ---
 <Base title={frontmatter.title}>
-  <p class="crumbs"><a href="/pribehy/">Příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">další zajímavosti</a></p>
+  <p class="crumbs"><a href="/pribehy/">Příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">zajímavosti</a></p>
+  <PribehNav href={mainHref} />
   <h1>{frontmatter.title}</h1>
   {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
   {frontmatter.obrazek && (
@@ -23,10 +24,5 @@ const line = lineByK[MAIN_K];
   )}
   <div class="prose"><Content /></div>
 
-  <div class="next-step">
-    <p><strong>Chcete víc?</strong> {pribehy.length > 0 ? 'Přečtěte si i další příběhy z rodokmenu.' : 'Další objevy z rodokmenu najdete v zajímavostech.'}</p>
-    {pribehy.map((x) => <a class="btn" href={x.url}>{x.tlacitko || x.menu || x.title} →</a>)}
-    <a class="btn" href="/zajimavosti/">Zajímavosti z rodokmenu →</a>
-  </div>
-
+  <PribehNav href={mainHref} dole />
 </Base>

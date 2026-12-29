@@ -58,8 +58,10 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   fotkou, když je ve výřezech obrázek jen té osoby (`docs` s jedinou osobou); počet předků a generací, nejstarší stopa
   rodu (obec a rok) a odkaz na příběh rodu. Další příběhy rodů (vlastní stránky) přidej do `web.json`:
   `"pribehy_rodu": [{"rod": 12, "odkaz": "/pribehy/homolkovi/", "nazev": "Příběh Homolků", "perex": "jedna věta"}]`.
-- **Příběhy** v menu = rozcestník `/pribehy/` (karta za každý rod: jeho příběh, nebo „příběh se teprve píše“ s odkazem
-  na data rodu; pod tím zajímavosti a rodinné dokumenty). Hlavní příběh (`pribeh.md`) má stránku `/pribehy/<rod>/`
+- **Další příběhy** s vlastní stránkou: text `data/pribeh_<slug>.md` (hlavička jako `pribeh.md`) a ve `web.json`
+  `"dalsi_pribehy": [{"soubor": "pribeh_mlyn.md", "slug": "mlyn", "menu": "Mlýn", "rod": 10}]` (`rod` nepovinný).
+- **Příběhy** v menu = rozcestník `/pribehy/`. Mají-li příběhy v hlavičce `doba`, jdou za sebou podle ní, jinak podle rodů (karta
+  za každý rod: jeho příběh, nebo „příběh se teprve píše“). V témže pořadí vedou odkazy na předchozí a další příběh. Hlavní příběh (`pribeh.md`) má stránku `/pribehy/<rod>/`
   (např. `/pribehy/novakovi/`). Seznam příběhů je v `src/lib/stories.js`; stránka rodu má tlačítko na svůj příběh.
   Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
 - Šablona `web.json` je prázdná – název nastav hned, jak znáš příjmení výchozí osoby (`kontrola.py` hlásí zbytky ukázky).

@@ -24,6 +24,15 @@
   "menu": "Příběh Nováků",
   "rod": 8
  },
+ "dalsi_pribehy": [
+  {"soubor": "pribeh_pokorni.md", "slug": "pokorni", "menu": "Statek v Dolní Rovni", "rod": 9},
+  {"soubor": "pribeh_kralovi.md", "slug": "kralovi", "menu": "Rolníci z čp. 41", "rod": 10},
+  {"soubor": "pribeh_hrubi.md", "slug": "hrubi", "menu": "Soukeníci z Vysokého Mýta", "rod": 11},
+  {"soubor": "pribeh_dvorakovi.md", "slug": "dvorakovi", "menu": "Od stavu k lokomotivě", "rod": 12},
+  {"soubor": "pribeh_kucerovi.md", "slug": "kucerovi", "menu": "Příběh Kučerů", "rod": 13},
+  {"soubor": "pribeh_simkovi.md", "slug": "simkovi", "menu": "Dílna v čp. 77", "rod": 14},
+  {"soubor": "pribeh_vondrackovi.md", "slug": "vondrackovi", "menu": "Hrnčíři pod Chlumkem", "rod": 15}
+ ],
  "zajimavosti_na_uvodu": [
   {
    "nadpis": "158 let v jedné kovárně",

@@ -13,6 +13,16 @@ a co se za jeho života dělo.
 - **Řekněte Claudovi:** „Napiš vyprávění k Janu Novákovi.“
 - **Potřebuje:** vyprávění v `data/vypraveni.md`. Fakta a doba se doplní samy, bez vyprávění stránka ukáže jen je.
 
+## Čtení příběhů za sebou
+Příběhy jsou seřazené podle doby, o které vyprávějí. Pod každým je karta dalšího a předchozího, nahoře řádek „Příběh 4 z 8“, ze
+kterého se vrátíte na totéž místo v seznamu. Na počítači fungují i šipky ← →.
+
+![Konec příběhu s kartou předchozího a dalšího](../fork/pribehy.jpg)
+
+- **Na webu:** Příběhy, a pak nahoře a dole v každém příběhu.
+- **Řekněte Claudovi:** „Doplň k příběhům dobu, ať jdou za sebou.“
+- **Potřebuje:** aspoň dva příběhy. Podle doby se řadí, když ji mají v hlavičce (`doba: 1757–1795`), jinak podle rodů.
+
 ## Procházka životem
 Život předka krok za krokem: rok, událost, věk, výřez zápisu, co se mezitím dělo ve světě, a mapa, která ukazuje cestu z místa na
 místo. Ovládá se tlačítky, šipkami i přejetím prstem.

@@ -1,5 +1,6 @@
 ---
 title: Statek v Dolní Rovni
+doba: 1827–1919
 lead: Sedláci na čp. 7, kde se hospodařilo přes sto let. (Ukázka – vymyšlená rodina.)
 rod: 9
 ---

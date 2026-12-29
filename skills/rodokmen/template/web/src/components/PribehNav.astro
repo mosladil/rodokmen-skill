@@ -1,0 +1,78 @@
+---
+// Přechod mezi příběhy: nahoře úzký řádek, dole (dole) karta dalšího a předchozího příběhu. Pořadí je v lib/stories.js.
+import { poradi } from '../lib/stories.js';
+import { sousedi, kotvaPribehu } from '../lib/poradi-pribehu.js';
+const { href, dole = false } = Astro.props;
+const s = sousedi(poradi, href);
+const seznam = `/pribehy/#${kotvaPribehu(href)}`;
+---
+{!dole && s && s.celkem > 1 && (
+  <nav class="pn-rada" aria-label="Přechod mezi příběhy">
+    {s.pred ? <a href={s.pred.href} rel="prev" title={s.pred.title}><span aria-hidden="true">←</span> Předchozí</a> : <span />}
+    <a class="pn-seznam" href={seznam}>Příběh {s.cislo} z {s.celkem}</a>
+    {s.dalsi ? <a href={s.dalsi.href} rel="next" title={s.dalsi.title}>Další <span aria-hidden="true">→</span></a> : <span />}
+  </nav>
+)}
+{dole && (
+  <nav class="pn-dole" aria-label="Další čtení">
+    {s?.dalsi && (
+      <a class="pn-karta pn-dalsi" href={s.dalsi.href} rel="next">
+        {s.dalsi.obr && <img class:list={{ erb: s.dalsi.erb }} src={`/img/ilustrace/${s.dalsi.obr}`} alt="" loading="lazy" />}
+        <span class="pn-text">
+          <span class="pn-kam">Další příběh{s.dalsi.doba && ` · ${s.dalsi.doba}`} <span aria-hidden="true">→</span></span>
+          <strong>{s.dalsi.title}</strong>
+          {s.dalsi.lead && <span class="pn-lead">{s.dalsi.lead}</span>}
+        </span>
+      </a>
+    )}
+    {s?.pred && (
+      <a class="pn-karta pn-pred" href={s.pred.href} rel="prev">
+        <span class="pn-text">
+          <span class="pn-kam"><span aria-hidden="true">←</span> Předchozí příběh{s.pred.doba && ` · ${s.pred.doba}`}</span>
+          <strong>{s.pred.title}</strong>
+        </span>
+      </a>
+    )}
+    <p class="pn-odkazy"><a href={seznam}>Všechny příběhy</a> <a href="/zajimavosti/">Zajímavosti z rodokmenu</a></p>
+  </nav>
+)}
+
+<style>
+  .pn-rada { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; max-width: 56rem; margin: .3rem 0 .6rem; border-block: 1px solid var(--line); font-size: .95rem; }
+  .pn-rada a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .pn-rada a:hover { text-decoration: underline; }
+  .pn-rada > :last-child { justify-self: end; }
+  .pn-rada .pn-seznam { padding: 0 .8rem; color: var(--muted); font-weight: 400; }
+  .pn-dole { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .9rem; max-width: 56rem; margin-top: 2.5rem; }
+  .pn-karta { display: flex; gap: 1rem; padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+  .pn-karta:hover { border-color: var(--accent); }
+  .pn-karta:hover strong { color: var(--accent); }
+  .pn-dalsi { grid-column: 2; grid-row: 1; align-items: center; background: var(--accent-soft); }
+  .pn-dalsi:only-of-type { grid-column: 1 / -1; }
+  .pn-pred:only-of-type { grid-column: 1 / -1; }
+  .pn-dalsi img { flex: none; width: 42%; height: auto; border-radius: calc(var(--radius) / 2); }
+  .pn-dalsi img.erb { width: 6rem; }
+  .pn-text { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+  .pn-kam { font-size: .9rem; font-weight: 600; color: var(--accent); }
+  .pn-karta strong { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; line-height: 1.2; }
+  .pn-pred strong { font-size: 1.1rem; }
+  .pn-lead { font-size: .92rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pn-odkazy { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
+  .pn-odkazy a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 640px) {
+    .pn-dole { grid-template-columns: minmax(0, 1fr); }
+    .pn-dalsi { grid-column: 1; flex-direction: column; align-items: stretch; }
+    .pn-dalsi img { width: 100%; }
+    .pn-dalsi img.erb { width: 7rem; margin: 0 auto; }
+  }
+</style>
+
+<script>
+  // na počítači i šipkami ← →, když zrovna nepíšete, není otevřené menu ani nic označené
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+    if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable], details[open], .leaflet-container, .table-box, audio, video')) return;
+    const rel = { ArrowRight: 'next', ArrowLeft: 'prev' }[e.key];
+    if (rel) document.querySelector<HTMLAnchorElement>(`.pn-rada a[rel=${rel}]`)?.click();
+  });
+</script>

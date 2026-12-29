@@ -101,6 +101,7 @@ jde později doplnit. `kontrola.py` na to upozorní. Uživateli to nabídni, i k
    ```markdown
    ---
    title: Příběh Novákových
+   doba: 1700–1945
    lead: Jedna věta, která chytí – od koho k komu příběh vede.
    ---
 
@@ -109,6 +110,7 @@ jde později doplnit. `kontrola.py` na to upozorní. Uživateli to nabídni, i k
    ## Kováři z čísla 112 (1777–1874)
    …
    ```
+   `doba` = o kterých letech příběh vypráví; podle prvního roku se příběhy na webu řadí, proto ji dej ke každému.
 4. Nastav `web.json` → `"pribeh": {"menu": "Příběh Novákových", "rod": 8, "tlacitko": "Přečíst příběh Novákových"}`
    a úvod (`uvod.nadpis`, 2–3 odstavce lákadla, fotka). Bez úvodu se na úvodní stránce ukáže aspoň název a `lead` příběhu.
 

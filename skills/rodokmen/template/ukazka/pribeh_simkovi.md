@@ -1,5 +1,6 @@
 ---
 title: Dílna v čp. 77
+doba: 1803–1931
 lead: Čtyři generace truhlářů v jednom chrudimském domě. (Ukázka – vymyšlená rodina.)
 rod: 14
 ---

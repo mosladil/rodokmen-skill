@@ -1,5 +1,6 @@
 ---
 title: Od stavu k lokomotivě
+doba: 1807–1917
 lead: Tkalci z Hlinska a Chrudimi, kteří přešli na dráhu. (Ukázka – vymyšlená rodina.)
 rod: 12
 ---

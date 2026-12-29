@@ -1,5 +1,6 @@
 ---
 title: Rolníci z čp. 41
+doba: 1832–1918
 lead: Tři generace Králů na polích za Holicemi. (Ukázka – vymyšlená rodina.)
 rod: 10
 ---

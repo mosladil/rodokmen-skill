@@ -1,5 +1,6 @@
 ---
 title: Soukeníci z Vysokého Mýta
+doba: 1805–1924
 lead: Tři generace u tkalcovského stavu v domě čp. 260 na předměstí. (Ukázka – vymyšlená rodina.)
 rod: 11
 ---
