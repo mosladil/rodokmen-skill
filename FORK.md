@@ -29,6 +29,8 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
 | mosladil (vlastní) | mos.8: opravy stránek Jména a Statistiky (`jmena.js`, `pocty.js`), testy `tests/jmena`; mos.9: osoby se dvěma příjmeními |
 | mosladil (vlastní) | mobilní menu pod názvem webu a jeho zavírání (`global.css`, `Base.astro`; první část je oprava chyby originálu), stránky na mobilu bez přetékání, test `tests/web/test_mobil.py` |
 | [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (MIT), přes fork mosladil | `valecne_hroby.py`, `hroby.py`, `narp.py`, `zesil_snimek.py`. Upraveno: `hroby.py` bere jen vrstvy s číslem hrobu (dřív i dopravní značky), `padli --obec` vypíše zvlášť vojáky, u kterých evidence obec nemá |
+| [issue #353](https://github.com/sarsonj/rodokmen-skill/issues/353) originálu (Adam Hauner) | mapka na stránce osoby (`PersonMap.astro`, `mapka_osoby` v `export_web.py`). Upraveno: jen od dvou různých míst, bydliště jen z vět o osobě samé, hrob jen z věty o pohřbu, jedna obec = jeden štítek, seznam míst s odkazy, mapa se načte až po dojetí. Vynecháno: polohy hřbitovů v `mista.json` |
+| [PR #354](https://github.com/sarsonj/rodokmen-skill/pull/354) originálu (KSonny4) | hledání půlením v knihách bez rejstříku (`matriky.md`, zadání pomocníků). Zkráceno |
 
 ## Jak jsou spojené překryvy
 

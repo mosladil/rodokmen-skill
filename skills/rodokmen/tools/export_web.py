@@ -8,7 +8,7 @@ web/nginx.conf, web/apache.htaccess a web/netlify/edge-functions/brana.js.
 
 Spouští se z web/ příkazem `npm run data` (nebo přímo `python3 -I tools/export_web.py`, na Windows `python -I -X utf8 …`).
 """
-import hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
+import datetime, hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
     sys.exit(__doc__.strip())
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
@@ -253,6 +253,74 @@ def zil_v(text, rx, fary=False):
     S `fary` (web.json: mapa_fary) se počítá i obec za „fara“ – místo křtu nebo sňatku."""
     return any(not jen_nazev(text, m) and (fary and FARA.search(text[:m.start()]) or not MISTO_CIZI.search(text[:m.start()]))
                for m in rx.finditer(text))
+
+
+# Mapka na stránce osoby. Bydliště jen z vět o osobě samé: kde je řeč o příbuzném, kmotrovi, svědkovi nebo cizí události,
+# místo se vynechá (radši méně míst než cizí).
+ZNACKA = re.compile(r"^\s*(?:\d\.?\s*|(?:velmi|nejspíš|pravděpodobně|snad|asi)\s+)*([*×⚭†])", re.I)
+POHREB = re.compile(r"\bpohř(?:ben[aoy]?|eb)\b[^,;]*|\b(?:urna )?uložen[ay]?\s+\d[^;]*", re.I)
+CIZI_VETA = re.compile(
+    r"\b(?:syn|dcer|dět[ie]|dítě|vnu[kč]|vnouč|rodič|ot(?:ec|ce)|matk|mat(?:eř|ce)|brat[rř]|sest[rř]|sourozen|manžel|muž\b|muže|žen[aouy]\b|vdov[aouě]?\s+po|"
+    r"nevlastní|tchán|tchyn|zeť|zet[ěi]|švagr|strý|tet[ay]|neteř|synov|bratran|děd|bab|nevěst|ženich|sňat|svatb|oddá|oddac|ohlášk|"
+    r"provd|vdala|vdáv|oženil|kmot|svěd|křest|křt|pokřt|naroz|zemřel|úmrt|pohř|zaopat|mimo|původ|domovsk|příslušn|panstv|poddan|farnost|když|brala?\b|"
+    r"psán|zapsán|rejstřík|jmenov|zmín|nenalezen|není|nejsou|nebyd|vylouč|nepotvrz|hypot|domněn|možná|může|jeho\b|její\b)", re.I)
+
+
+def mapka_osoby(fakty, muz, geo):
+    """Místa života osoby: [{t: birth|marriage|home|death|grave, name, slug, lat, lon, text}]; geo = [(obec z places, výraz)].
+    Prázdné, když by na mapce bylo jen jedno místo."""
+    def obce(text):
+        zavorky = re.sub(r"\([^()]*\)?", lambda m: " " * len(m.group()), text)
+        out, konec = [], -1
+        for a, _, b, m, pl in sorted(((m.start(), -m.end(), m.end(), m, pl) for pl, rx in geo for m in rx.finditer(zavorky)),
+                                     key=lambda h: h[:3]):
+            if a >= konec and not MISTO_CIZI.search(text[:a]) and not jen_nazev(text, m):   # překryv: delší název vyhrává
+                out.append((a, pl))
+                konec = b
+        return out
+
+    body = {}
+    def pridej(t, pl, udaj):
+        body.setdefault((t, pl["slug"]), dict(t=t, name=pl["name"], slug=pl["slug"], lat=pl["lat"], lon=pl["lon"], text=udaj.strip()))
+
+    for f in fakty:
+        zn = ZNACKA.match(f)
+        cisty = vlastni_text([f], muz)
+        hrob = POHREB.search(cisty)
+        if hrob and (zn and zn.group(1) == "†" or not CIZI_VETA.search(cisty[:hrob.start()].replace("zemřel", ""))):   # jen obec ve větě o pohřbu, ne „pohřben v Dolanech, z Lhoty“
+            for _, pl in obce(re.sub(r"\bze?\s+.*", "", hrob.group()))[-1:]:
+                pridej("grave", pl, f)
+        if zn:
+            t = {"*": "birth", "†": "death"}.get(zn.group(1), "marriage")
+            text = cisty[:hrob.start()] if hrob else cisty
+            if t == "marriage":   # původ snoubenců („Marie Nová z Dolan“) není místo sňatku
+                text = re.sub(r"\bze?\s+[^,;]*", "", text)
+            veta = CIZI_VETA.search(text, zn.end()) if t != "birth" else re.search(r"\b(?:syn|dcera|rodiče|otec|matka)\b", text)
+            for _, pl in obce(text[:veta.start()] if veta else text)[:1]:
+                pridej(t, pl, f)
+        elif re.match(r"(?:nejspíš |pravděpodobně )?(?:pokřtěn[ay]?|křest)\b", f.strip(), re.I):
+            veta = re.search(r"[;]|\b(?:syn|dcera|děti|dětí|rodiče|otec|matka|z|ze)\b", cisty)
+            for _, pl in obce(cisty[:veta.start()] if veta else cisty)[:1]:
+                pridej("birth", pl, f)
+        elif not hrob:
+            for veta in re.split(r"[;:]", re.sub(r"\([^()]*\)?", " ", cisty)):
+                if PRIBUZNY.match(veta) or re.match(r"\s*vylouč", veta, re.I):
+                    break   # další věty mluví o příbuzném nebo o zavržené možnosti
+                cizi = CIZI_VETA.search(veta)
+                for _, pl in obce(veta[:cizi.start()] if cizi else veta):
+                    pridej("home", pl, f)
+                if cizi:
+                    break   # „1745 svatba …, dcera …“ – co je za středníkem, patří k téže události
+    return list(body.values()) if len({(b["lat"], b["lon"]) for b in body.values()}) > 1 else []
+
+
+def muze_zit(p, letos):
+    """Úmrtí neznáme a narození je mladší než 100 let (u rodičů a prarodičů i neznámé): mapku bez souhlasu neukazovat."""
+    y = p["y"] or ""
+    if "†" in y or re.search(r"–\D*\d{4}", y) or any(re.match(r"\s*†", f) for f in p["facts"]):
+        return False
+    roky = [int(r) for r in re.findall(r"\b[12]\d{3}\b", y)]
+    return letos - max(roky) < 100 if roky else p["gen"] <= 2
 
 
 def gen(k):
@@ -577,6 +645,10 @@ def main():
     if cfg.get("zijici_lokalne") and not zijici:
         print("Nasazení: žijící osoby se na web nedávají (zijici_lokalne platí jen pro web u vás v počítači).")
     events = place_events(people, places, jload("mista.json", {}), zijici)
+    geo = [(m, re.compile(m["re"])) for m in places if not m["hypothesis"]]
+    for p in people.values():
+        skryt = not zijici and (p.get("living") or "Žijící" in (p.get("note") or "") or muze_zit(p, datetime.date.today().year))
+        p["pins"] = [] if skryt else mapka_osoby(p["facts"], p["sex"] == "M", geo)
     houses = house_data(jload("domy.json", {}), jload("dnes_domy.json", {}), slugs, places)
 
     known = [p for p in people.values() if p["k"] > 1]

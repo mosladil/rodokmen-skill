@@ -5,6 +5,7 @@ import Record from '../../components/Record.astro';
 import Pedigree from '../../components/Pedigree.astro';
 import MobileTree from '../../components/MobileTree.astro';
 import DobaOsoby from '../../components/DobaOsoby.astro';
+import PersonMap from '../../components/PersonMap.astro';
 import { zmínky, dumOsoby, povolaniSeZdrojem, osaZivota, vVejiri, vypraveni, doba } from '../../lib/osoba.js';
 import { maZivot } from '../../lib/zivot-osoby.js';
 import { skupinyFaktu } from '../../lib/skupiny-faktu.js';
@@ -73,6 +74,7 @@ const maDobu = !!doba(p);   // pravý sloupec s dobou, fotografií nebo kresbou 
       return <li id={`fakt-${n}`}><span class="fakt-cislo">{n}</span><span class="fakt-text">{f}{pribeh.fakta.has(n) && <a class="do-pribehu" href={`#z-pribehu-${n}`} aria-label="Zpět do příběhu" title="Zpět do příběhu">↑</a>}</span></li>;
     })}</ul></section>
   ))}</div>}
+  {p.pins?.length > 0 && <section class="mista-zivota"><h3>Místa života</h3><PersonMap pins={p.pins} color={line?.color} /></section>}
   {p.note && <div class="note"><h3>Poznámka k pramenům</h3><p>{p.note}</p></div>}
   </div>
   </div>
@@ -149,7 +151,7 @@ const maDobu = !!doba(p);   // pravý sloupec s dobou, fotografií nebo kresbou 
   .vypraveni { max-width: 42rem; font-size: 1.12rem; line-height: 1.7; }
   .cast-fakta { margin-top: 2.2rem; padding-top: 1.4rem; border-top: 2px solid var(--line); }
   .fakta-skupiny section { margin: 1rem 0; max-width: 56rem; }
-  .fakta-skupiny h3, .note h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+  .fakta-skupiny h3, .mista-zivota h3, .note h3 { margin: 0 0 0.3rem; font-size: 1rem; }
   .vypraveni :global(.na-fakt) { line-height: 0; font-size: .68em; }
   .vypraveni :global(.na-fakt a) { position: relative; padding: 0 .15em; text-decoration: none; font-weight: 600; }
   .vypraveni :global(.na-fakt a::after) { content: ""; position: absolute; inset: -.9em -.35em; }   /* větší plocha pro prst */

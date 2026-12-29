@@ -166,6 +166,8 @@ nebo dotaz s větší obcí či okresem. U **víceznačných názvů** (Podolí,
 víc než 50 km od všech ostatních míst projektu (nejspíš jiná obec stejného jména). Kontrola mapy (`kontrola.py`) u
 předků bez obce vypíše v hranatých závorkách slova z faktů, která vypadají jako obec. Když je obec v `mista.json`,
 jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek`) – uprav výraz (`Přese?[kc]`).
+Mapka na stránce osoby bere bydliště jen z vět o osobě samé („sedlák v Holicích č. 7“). Příbuzné, kmotry a svědky piš do
+vlastního údaje nebo za středník, jinak se obec za nimi nezapočítá.
 
 ## `dokumenty.json` – rodinné fotky a dokumenty na webu
 `[{"img": "foto_svatba_1919", "popis": "Svatba Jana a Josefy, Holice 1919.", "osoby": [8, 9]}]` – `popis` je na webu

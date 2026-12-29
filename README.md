@@ -26,6 +26,11 @@ kresbou v dobovém oblečení a s tím, co se za jeho života dělo.
 
 ![Stránka osoby s příběhem a panelem doby](docs/fork/osoba.jpg)
 
+**Místa života.** Na stránce osoby je mapka, kde se člověk narodil, oženil nebo vdal, bydlel, zemřel a kde je pohřben. Po klepnutí na
+značku se ukáže údaj, ze kterého místo pochází. Mapku má jen ten, u koho známe aspoň dvě různá místa.
+
+![Mapka míst života Josefa Pokorného](docs/fork/mapka.jpg)
+
 **Kronika rodu.** Události všech rodů na jedné ose od nejstaršího předka po dnešek, i s dobami, které rodina prožila. Vlevo je rok
 a uzel se znakem narození, sňatku nebo úmrtí; při posouvání zůstává nahoře vidět, kde v čase právě jste. Vybírat jde podle rodu,
 století a druhu události. Stejnou osu má i stránka osoby, domu a doby.
@@ -56,6 +61,8 @@ pozná nové zprávy podle štítku.
 - **Padlí a hroby:** `valecne_hroby.py` najde pomníky v obci se jmény padlých a evidenci vojáků rakousko-uherské armády,
   `hroby.py` zemřelé z hřbitovních pasportů obcí.
 - **Archivní fondy:** `narp.py` řekne, který archiv má fondy k obci nebo panství.
+- **Knihy bez rejstříku:** Claude hledá správný rok půlením, ne snímek po snímku. Ve 200 snímcích mu stačí nejvýš asi 8 stažení.
+- **Staré listiny:** návod, jak na Monasterium.net najít listiny o obcích, které patřily klášterům.
 - **Vybledlé zápisy:** `zesil_snimek.py` písmo zesílí a ukáže pod originálem.
 - **Žádosti archivům a úřadům:** přehled, na co se čeká, kontrola a volitelná stránka s plánem.
 
