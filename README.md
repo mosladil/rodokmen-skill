@@ -29,7 +29,10 @@ kresbou v dobovém oblečení a s tím, co se za jeho života dělo.
 **Místa života.** Na stránce osoby je mapka, kde se člověk narodil, oženil nebo vdal, bydlel, zemřel a kde je pohřben. Po klepnutí na
 značku se ukáže údaj, ze kterého místo pochází. Mapku má jen ten, u koho známe aspoň dvě různá místa.
 
-![Mapka míst života Josefa Pokorného](docs/fork/mapka.jpg)
+**Výlet po stopách.** Pod mapkou míst života je trasa od místa narození až po hrob. Jedním klepnutím se otevře v Google Maps nebo na
+Mapy.com, kratší i na kole nebo pěšky. Místa dál než jednodenní cesta, třeba za oceánem, se do trasy nepočítají.
+
+![Mapka míst života a výlet po stopách Josefa Pokorného](docs/fork/mapka.jpg)
 
 **Cesta na místo.** U obcí, domů a v okénkách map jsou odkazy, které místo otevřou v Google Maps nebo na Mapy.com a naplánují k němu
 cestu. U domu vedou do středu obce, protože jeho přesnou polohu neznáme.

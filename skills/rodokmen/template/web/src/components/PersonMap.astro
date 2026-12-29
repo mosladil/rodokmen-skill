@@ -3,6 +3,7 @@
 // (issue 353 originálu). Mapa se načte, až na ni čtenář dojede; seznam pod ní funguje i bez JavaScriptu.
 import 'leaflet/dist/leaflet.css';
 import site from '../data/site.json';
+import { vyletPoStopach } from '../lib/externi-mapa.js';
 const { pins, color = '#8a6d52' } = Astro.props;
 const DRUHY = [['birth', 'narození'], ['marriage', 'sňatek'], ['home', 'bydliště'], ['death', 'úmrtí'], ['grave', 'hrob']];
 const ZNAK = {
@@ -14,6 +15,7 @@ const ZNAK = {
 };
 const stranka = new Set(site.places.map((m) => m.slug));
 const radky = DRUHY.map(([t, nazev]) => ({ t, nazev, mista: pins.filter((x) => x.t === t) })).filter((r) => r.mista.length);
+const vylet = vyletPoStopach(pins);
 const data = JSON.stringify(radky.flatMap((r) => r.mista.map((m) => ({ ...m, nazev: r.nazev }))));
 ---
 <figure class="pmap-wrap" style={`--c:${color}`} data-pagefind-ignore>
@@ -21,6 +23,12 @@ const data = JSON.stringify(radky.flatMap((r) => r.mista.map((m) => ({ ...m, naz
   <figcaption><ul>{radky.map((r) => (
     <li><i set:html={ZNAK[r.t]}></i><span><span class="muted">{r.nazev}:</span> {r.mista.map((m, i) => <>{i > 0 && ', '}{stranka.has(m.slug) ? <a href={`/misto/${m.slug}/`}>{m.name}</a> : m.name}</>)}</span></li>
   ))}</ul></figcaption>
+  {vylet && <div class="vylet">
+    <h4>Výlet po stopách</h4>
+    <p>{vylet.mista.map((m) => m.name).join(' → ')}<span class="muted"> · {vylet.km < 1 ? 'do 1' : `asi ${vylet.km}`} km vzdušnou čarou</span></p>
+    <p>Otevřít trasu: {vylet.odkazy.map(([popis, url], i) => <>{i > 0 && ' · '}<a href={url} target="_blank" rel="noopener noreferrer">{popis}</a></>)}</p>
+    {vylet.vynechano.length > 0 && <p class="muted">Moc daleko na jeden výlet: {vylet.vynechano.map((m) => m.name).join(', ')}.</p>}
+  </div>}
 </figure>
 
 <script>
@@ -63,5 +71,8 @@ const data = JSON.stringify(radky.flatMap((r) => r.mista.map((m) => ({ ...m, naz
   .pmap .leaflet-popup-content { font-size: .85rem; line-height: 1.4; }
   .pmap-wrap ul { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .92rem; }
   .pmap-wrap li { display: flex; align-items: flex-start; gap: .35rem; }
+  .vylet { margin-top: .8rem; padding: .6rem .9rem .7rem; background: var(--accent-soft); border-radius: var(--radius); font-size: .92rem; }
+  .vylet h4 { margin: 0; font-size: .95rem; }
+  .vylet p { margin: .2rem 0 0; line-height: 1.7; }
   .pmap-wrap li svg { display: block; width: 18px; height: 18px; margin-top: .15rem; }
 </style>
