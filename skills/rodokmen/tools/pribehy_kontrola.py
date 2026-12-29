@@ -4,6 +4,7 @@
 Spouštět po `npm run data`:
   python3 -I tools/pribehy_kontrola.py            vypíše změny u osob, na které příběhy odkazují (kód 1 = něco se změnilo)
   python3 -I tools/pribehy_kontrola.py --schval   příběhy jsou přečtené a upravené, uložit stav (data/pribehy_stav.json)
+Vždy upozorní i na odstavec, který začíná datem („20. prosince 1943 …“): web by ho ukázal jako číslovaný seznam.
 """
 import json, os, re, sys
 
@@ -18,6 +19,20 @@ def nacti(p):
         return json.load(f)
 
 
+DATUM = re.compile(r"\s{0,3}(?:>\s*)*(\d{1,2})\.\s+(?:led|únor|břez|dub|květ|červ|srp|září|říj|listopad|prosin|\d{1,2}\.|[12]\d{3}\b)", re.I)
+
+
+def data_na_zacatku(text):
+    """Řádky, které markdown kvůli datu na začátku odstavce vykreslí jako číslovaný seznam (uvnitř odstavce to dělá jen „1.“)."""
+    out, pred = [], ""
+    for i, radek in enumerate(text.splitlines(), 1):
+        m = DATUM.match(radek)
+        if m and (not pred.strip(" >") or pred.startswith("#") or m[1] == "1"):
+            out.append((i, radek.strip()))
+        pred = radek
+    return out
+
+
 def main():
     site = nacti(os.path.join(ROOT, "web", "src", "data", "site.json"))
     lide = site["people"]
@@ -28,7 +43,10 @@ def main():
         if not os.path.exists(cesta):
             continue
         with open(cesta, encoding="utf-8-sig") as f:
-            slugy = sorted(set(re.findall(r"/osoba/([^/)#]+)/", f.read())))
+            text = f.read()
+        slugy = sorted(set(re.findall(r"/osoba/([^/)#]+)/", text)))
+        for i, radek in data_na_zacatku(text):
+            print(f"POZOR {s}, řádek {i}: „{radek[:50]}“ začíná datem a na webu bude číslovaný seznam. Napiš třeba „Dne {radek.lstrip('> ')[:12]}…“")
         ted[s] = {}
         for slug in slugy:
             p = lide.get(slug)
@@ -74,4 +92,5 @@ def main():
     return 1 if zmen else 0
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())
