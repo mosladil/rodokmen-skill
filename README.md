@@ -22,6 +22,7 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 |---|---|
 | [Příběh a doba vedle sebe](docs/funkce/pribehy.md#příběh-a-doba-vedle-sebe) | na stránce předka je vyprávění a vedle něj doba, ve které žil |
 | [Čtení příběhů za sebou](docs/funkce/pribehy.md#čtení-příběhů-za-sebou) | příběhy jdou podle doby, z jednoho přejdete rovnou na další |
+| [Úvodní stránka z dat](docs/funkce/pribehy.md#úvodní-stránka-z-dat) | příběhy, novinky a čísla se na úvodu obnoví samy |
 | [Procházka životem](docs/funkce/pribehy.md#procházka-životem) | život krok za krokem s věkem, zápisy a mapou |
 | [Kronika rodu](docs/funkce/pribehy.md#kronika-rodu) | události všech rodů na jedné ose |
 | [Proměna rodu](docs/funkce/pribehy.md#proměna-rodu) | předkové jedné linie v oblečení své doby |

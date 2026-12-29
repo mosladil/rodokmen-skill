@@ -29,8 +29,7 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
  "kontakt": {"jmeno": "Petrovi", "email": "petr@example.cz"},
  "prihlaseni": {"uvod": "Tenhle web je jen pro rodinu.", "otazka": "Jak se jmenoval pes u babičky v Holicích?", "odpoved": "Alík"},
  "uvod": {"nadpis": "Lákavý nadpis", "odstavce": ["2–3 věty, které chytí"], "foto": "klic_obrazku_ve_vyrezech", "foto_popis": "…"},
- "pribeh": {"menu": "Příběh Nováků", "rod": 8, "tlacitko": "Přečíst příběh Nováků"},
- "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší předek", "text": "Kovář Jan, asi 1825."}]
+ "pribeh": {"menu": "Příběh Nováků", "rod": 8, "tlacitko": "Přečíst příběh Nováků"}
 }
 ```
 - **Strom (`/strom/`):** Vývod (předci vybrané osoby, 3–6 generací podle šířky okna; karty mají pevnou šířku, na mobilu se
@@ -52,6 +51,10 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   proto ať ji uživatel nepoužívá jako heslo jinde. Bez odpovědi nasazení (`npm run nasadit-cloudflare`, `nasadit`, `deploy-caprover`)
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
+- **Úvodní stránka** se skládá z dat při každém sestavení: čtyři příběhy a tři zajímavosti (střídají se podle dne), novinky, rody,
+  mapa okolí domova, čísla a nejstarší předek. Nejstaršího předka ani počty proto do `uvod` nepiš, zastarají. První dva odstavce
+  `uvod` jsou vidět hned, další pod „Číst dál“. Nepovinně: `"pribehy_na_uvodu": ["mlyn"]` (slugy příběhů, které tam mají být
+  vždy) a `zajimavosti_na_uvodu` (vlastní karty místo výběru ze `zajimavosti.md`).
 - `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
 - Úvod ukazuje **Osm rodů** (`components/OsmRodu.astro`): kartu za každého pradědečka a prababičku s monogramem, nebo

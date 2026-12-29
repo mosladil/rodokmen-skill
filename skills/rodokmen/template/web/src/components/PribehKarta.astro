@@ -1,0 +1,42 @@
+---
+// Karta příběhu: obrázek, doba, rod, název a perex. Na rozcestníku /pribehy/ a na úvodu; na telefonu malý obrázek vedle textu.
+import { lineByK, href } from '../lib/data.js';
+import { kotvaPribehu } from '../lib/poradi-pribehu.js';
+const { s } = Astro.props;
+const l = lineByK[s.rod];
+---
+<article class="pr-card" id={kotvaPribehu(s.href)} style={l && `--c:${l.color}`}>
+  {s.obr && <a class={`pr-obr${s.erb ? ' erb' : ''}`} href={s.href} tabindex="-1" aria-hidden="true"><img src={`/img/ilustrace/${s.obr}`} alt="" loading="lazy" /></a>}
+  <div class="pr-text">
+    {(s.doba || l) && <p class="pr-line">{s.doba}{l && <span class="muted small">{s.doba && ' · '}<a href={href.line(l.slug)}>{l.name}</a></span>}</p>}
+    <h3><a href={s.href}>{s.title}</a></h3>
+    {s.lead && <p class="small pr-lead">{s.lead}</p>}
+  </div>
+</article>
+
+<style is:global>
+  .pr-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
+  @media (max-width: 1000px) { .pr-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .pr-cards { grid-template-columns: 1fr; } }
+  .pr-card { display: flex; flex-direction: column; gap: .35rem; background: var(--paper); border: 1px solid var(--line); border-top: 6px solid var(--c, var(--accent));
+    border-radius: var(--radius); padding: .8rem 1rem 1rem; }
+  .pr-card h3 { margin: 0; font-size: 1.3rem; }
+  .pr-card h3 a { color: inherit; text-decoration: none; }
+  .pr-card h3 a:hover { color: var(--accent); }
+  .pr-card p { margin: 0; }
+  .pr-obr img { display: block; width: 100%; height: auto; }
+  .pr-obr.erb img { max-width: 9rem; margin: 0 auto; }
+  .pr-line { font-size: .85rem; font-weight: 600; }
+  .pr-line a { color: inherit; }
+  .pr-go { margin-top: auto; padding-top: .4rem; font-weight: 600; font-size: .9rem; }
+  .pr-text { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+  .pr-card:target { outline: 3px solid var(--accent); outline-offset: 2px; }   /* návrat z příběhu na jeho kartu */
+  @media (max-width: 520px) {   /* telefon: dlouhý seznam zkrátí malý obrázek vedle textu */
+    .pr-cas { gap: .6rem; }
+    .pr-cas .pr-card { flex-direction: row; gap: .8rem; padding: .7rem; }
+    .pr-cas .pr-obr { flex: 0 0 34%; }
+    .pr-cas h3 { font-size: 1.12rem; }
+    .pr-cas .pr-lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  }
+  .pr-none { background: transparent; border-style: dashed; border-top-style: solid; }
+</style>

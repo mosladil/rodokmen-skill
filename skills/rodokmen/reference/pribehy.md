@@ -54,7 +54,7 @@ Co bývá zajímavé (všechno z jednoho skutečného rodokmenu):
 | Noviny | výstřižek o jmenování, vyznamenání, penzi, parte – přidej obrázek do `dokumenty.json` |
 
 Styl: nadpis `## Krátký a zvědavý`, 2–5 vět, odkazy na osoby `[Jméno](/osoba/<slug>/)`; dál platí Jak psát, aby se to četlo (níže).
-Nejlepší 2–4 dej i na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
+Na úvod webu se vybírají samy (`web.md` → Úvodní stránka).
 Citlivé věci z 20. století (sebevraždy, nemoci, rozvody, nemanželské děti u nedávno žijících) piš jen se souhlasem
 uživatele (`reference/soukromi.md`). `kontrola.py` je hlídá.
 

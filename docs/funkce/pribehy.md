@@ -23,6 +23,16 @@ kterého se vrátíte na totéž místo v seznamu. Na počítači fungují i ši
 - **Řekněte Claudovi:** „Doplň k příběhům dobu, ať jdou za sebou.“
 - **Potřebuje:** aspoň dva příběhy. Podle doby se řadí, když ji mají v hlavičce (`doba: 1757–1795`), jinak podle rodů.
 
+## Úvodní stránka z dat
+Úvod se skládá z dat při každém sestavení webu. Ukazuje čtyři příběhy a tři zajímavosti, které se střídají, poslední novinky, rody,
+mapu okolí domova a nejstaršího známého předka. Ručně se píše jen krátký úvodní text.
+
+![Úvodní stránka s příběhy](../fork/uvod.jpg)
+
+- **Na webu:** první stránka.
+- **Řekněte Claudovi:** „Na úvodu chci mít vždycky příběh o mlýnu.“
+- **Potřebuje:** nic. Část, pro kterou nejsou data, se neukáže. Na zastaralou větu v úvodním textu upozorní kontrola dat.
+
 ## Procházka životem
 Život předka krok za krokem: rok, událost, věk, výřez zápisu, co se mezitím dělo ve světě, a mapa, která ukazuje cestu z místa na
 místo. Ovládá se tlačítky, šipkami i přejetím prstem.

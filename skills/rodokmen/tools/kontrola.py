@@ -527,6 +527,27 @@ def main():
     if any(u in json.dumps(cfg, ensure_ascii=False) for u in ukazka) and "Novák" not in P.get(1, {}).get("n", ""):
         warn.append("web.json: jsou v něm ještě ukázkové texty (Novákovi) – nastav název, příběh a kontakt")
 
+    # Ručně psané texty na úvodu webu zastarávají: nejstarší předek a počet předků (web je jinak počítá sám, lib/uvod.js).
+    # Rok narození se čte stejně jako rokNarozeni() v lib/uvod.js.
+    def rok_narozeni(p):
+        m = re.match(r"[\s*~≈]*(?:(?:asi|kolem|okolo|před|cca)\s+)?(\d{4})", p.get("y") or "")
+        return int(m[1]) if m else None
+    znami = {k: p for k, p in P.items() if isinstance(k, int) and k > 1 and not neznamy(p)}
+    dle_roku = sorted((r, k) for k, p in znami.items() if (r := rok_narozeni(p)))
+    nejst = dle_roku[:1] + [x for x in dle_roku if znami[x[1]].get("st") == "doc"][:1]
+    uv = cfg.get("uvod") or {}
+    texty_uvodu = [uv.get("nadpis") or "", *(uv.get("odstavce") or [])]
+    texty_uvodu += [f"{c.get('nadpis', '')}: {c.get('text', '')}" for c in cfg.get("zajimavosti_na_uvodu") or []]
+    for veta in (v for t in texty_uvodu for v in re.split(r"(?<=[.!?])\s+(?=[A-ZÁ-Ž])", t)):
+        if nejst and re.search(r"nejstarší\b[^.]*\bpřed(?:ek|k)", veta, re.I):
+            slova = bez_hacku(veta).lower()
+            if not any(bez_hacku(re.sub(r"\(.*?\)", "", znami[k]["n"])).split()[-1].lower()[:5] in slova for _, k in nejst):
+                kdo = "; ".join(f"{znami[k]['n']} ({znami[k].get('y')})" for k in dict.fromkeys(k for _, k in nejst))
+                warn.append(f"web.json: na úvodu je „{veta[:90]}“, ale nejstarší v datech je {kdo}. Web to ukazuje sám, větu smaž nebo oprav")
+        for m in re.finditer(r"(?<![\d.])(\d[\d ]*) (?:známých )?předků", veta):
+            if int(m[1].replace(" ", "")) != len(znami):
+                warn.append(f"web.json: na úvodu je „{m[0]}“, v datech je jich {len(znami)}. Číslo ukazuje web sám, smaž ho nebo oprav")
+
     # Citlivé věci, které jdou na web: ISSUES („Co hledáme“), poznámky a fakta osob, boční příbuzní, texty.
     citlive = re.compile(r"sebevra|vzal[a]? si život|oběsil|zastřelil[a]? se|utopil[a]? se|alkohol|vězen|kriminál|"
                          r"rozvod|rozvedl|psychiatr|léčebn|duševn|rakovin|nemanželsk|cizoložst|dluh|exekuc|interrupc|potrat|"
