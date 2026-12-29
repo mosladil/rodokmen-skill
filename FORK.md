@@ -31,6 +31,7 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
 | [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (MIT), přes fork mosladil | `valecne_hroby.py`, `hroby.py`, `narp.py`, `zesil_snimek.py`. Upraveno: `hroby.py` bere jen vrstvy s číslem hrobu (dřív i dopravní značky), `padli --obec` vypíše zvlášť vojáky, u kterých evidence obec nemá |
 | [issue #353](https://github.com/sarsonj/rodokmen-skill/issues/353) originálu (Adam Hauner) | mapka na stránce osoby (`PersonMap.astro`, `mapka_osoby` v `export_web.py`). Upraveno: jen od dvou různých míst, bydliště jen z vět o osobě samé, hrob jen z věty o pohřbu, jedna obec = jeden štítek, seznam míst s odkazy, mapa se načte až po dojetí. Vynecháno: polohy hřbitovů v `mista.json` |
 | [PR #354](https://github.com/sarsonj/rodokmen-skill/pull/354) originálu (KSonny4) | hledání půlením v knihách bez rejstříku (`matriky.md`, zadání pomocníků). Zkráceno |
+| mosladil (vlastní) | odkazy do Google Maps a Mapy.com a plánování cesty u obcí, domů a v okénkách map (`web/src/lib/externi-mapa.js`, `MapaVen.astro`) |
 
 ## Jak jsou spojené překryvy
 

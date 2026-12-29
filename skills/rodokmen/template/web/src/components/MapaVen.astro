@@ -1,0 +1,6 @@
+---
+// Řádek „Otevřít v Google Maps · Mapy.com · Naplánovat cestu“ pod nadpisem nebo mapou.
+import { externiMapy } from '../lib/externi-mapa.js';
+const { lat, lon } = Astro.props;
+---
+<p class="small mapa-ven" data-pagefind-ignore><span class="muted">Otevřít v mapě:</span> {externiMapy(lat, lon).map(([popis, url], i) => <>{i > 0 && ' · '}<a href={url} target="_blank" rel="noopener noreferrer">{popis}</a></>)}</p>

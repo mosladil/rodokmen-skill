@@ -3,6 +3,7 @@
 // v čase a domy předků na mapě stabilního katastru s posuvníkem „tehdy / dnes“ (data/domy.json, tools/dnes_domy.py).
 // Podle webu Matrika (lunashirley/rodokmen-matrika, MIT); data z map-data.ts, stejná jako na stránce Místa.
 import Base from '../../layouts/Base.astro';
+import MapaVen from '../../components/MapaVen.astro';
 import '../../styles/mista.css';
 import { mapData, HOUSES, HOUSES_META, personName } from '../../lib/map-data';
 import { DECADES, KX, KY, fit, geometry, lineColor, radii, svgInner, type MapData } from '../../lib/map-core';
@@ -40,6 +41,7 @@ const kontext = (t: string) => t.replace(/\[\[([^\]]*)\]\]/g, (_, slug) => (slug
     <p class="small"><a href={`/mista/?obec=${p.slug}`}>← Místa</a></p>
     <h1>{p.name}</h1>
     <p class="m-lede">{s[`sub_${p.slug}`]}</p>
+    <MapaVen lat={p.lat} lon={p.lon} />
     <span class="m-v-bar misto-bar" aria-hidden="true">{p.segs.map((g) => <i style={`flex:${g.who.length};background:${lineColor(g.k)}`}></i>)}</span>
 
     <div class="misto-top">

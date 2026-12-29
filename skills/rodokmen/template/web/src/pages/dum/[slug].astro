@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import HouseMap from '../../components/HouseMap.astro';
+import MapaVen from '../../components/MapaVen.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
 import { domy, people, records, lineByK, href, dateKey } from '../../lib/data.js';
@@ -31,6 +32,7 @@ const dalsi = domy.filter((x) => x.obec === h.obec && x.slug !== h.slug);
     {lineK.map((k) => <a class="chip" href={href.line(lineByK[k].slug)}><span class="dot" style={`display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:${lineByK[k].color};margin-right:.3rem`}></span>rod {lineByK[k].name}</a>)}
   </div>
   {h.lat && <HouseMap points={[{ lat: h.lat, lon: h.lon, label: `${h.obec} čp. ${h.cp}`, n: 2 }]} height="320px" zoom={14} />}
+  {h.lat && <MapaVen lat={h.lat} lon={h.lon} />}
   <p class="small muted">Poloha je střed dnešní obce {h.obec} (OpenStreetMap) – přesnou polohu domu neznáme. Čísla domů se v 19. století občas měnila, dnešní stavení nemusí být to původní.</p>
 
   <h2>Kdo tu žil</h2>

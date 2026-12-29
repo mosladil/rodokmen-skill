@@ -31,6 +31,9 @@ značku se ukáže údaj, ze kterého místo pochází. Mapku má jen ten, u koh
 
 ![Mapka míst života Josefa Pokorného](docs/fork/mapka.jpg)
 
+**Cesta na místo.** U obcí, domů a v okénkách map jsou odkazy, které místo otevřou v Google Maps nebo na Mapy.com a naplánují k němu
+cestu. U domu vedou do středu obce, protože jeho přesnou polohu neznáme.
+
 **Kronika rodu.** Události všech rodů na jedné ose od nejstaršího předka po dnešek, i s dobami, které rodina prožila. Vlevo je rok
 a uzel se znakem narození, sňatku nebo úmrtí; při posouvání zůstává nahoře vidět, kde v čase právě jste. Vybírat jde podle rodu,
 století a druhu události. Stejnou osu má i stránka osoby, domu a doby.

@@ -25,6 +25,7 @@ const data = JSON.stringify(radky.flatMap((r) => r.mista.map((m) => ({ ...m, naz
 
 <script>
   import L from 'leaflet';
+  import { externiMapyHtml } from '../lib/externi-mapa.js';
   type Pin = { t: string; name: string; lat: number; lon: number; text: string; nazev: string };
   function nakresli(el: HTMLElement) {
     const pins: Pin[] = JSON.parse(el.dataset.pmap!), znak = JSON.parse(el.dataset.znak!);
@@ -38,10 +39,11 @@ const data = JSON.stringify(radky.flatMap((r) => r.mista.map((m) => ({ ...m, naz
       const popis = document.createElement('div');
       const b = document.createElement('strong'); b.textContent = skup[0].name; popis.append(b);
       for (const x of skup) { const r = document.createElement('div'); r.textContent = `${x.nazev}: ${x.text.length > 160 ? x.text.slice(0, 160).trimEnd() + '…' : x.text}`; popis.append(r); }
+      popis.insertAdjacentHTML('beforeend', externiMapyHtml(skup[0].lat, skup[0].lon));
       L.marker([skup[0].lat, skup[0].lon], {
         title: skup[0].name, alt: `${skup[0].name}: ${skup.map((x) => x.nazev).join(', ')}`,
         icon: L.divIcon({ className: 'pmap-ico', html: skup.map((x) => znak[x.t]).join(''), iconSize: [w, 28], iconAnchor: [w / 2, 14] }),
-      }).addTo(mapa).bindPopup(popis, { maxWidth: 240, offset: [0, -8], autoPanPaddingTopLeft: [52, 8] });
+      }).addTo(mapa).bindPopup(popis, { maxWidth: 270, offset: [0, -8], autoPanPaddingTopLeft: [52, 8] });
     }
     const hranice = L.latLngBounds(pins.map((x) => [x.lat, x.lon] as [number, number]));
     const srovnej = () => { mapa.invalidateSize(); mapa.fitBounds(hranice, { padding: [45, 35], maxZoom: 13, animate: false }); };

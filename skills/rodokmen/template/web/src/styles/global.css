@@ -56,6 +56,8 @@ main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a S
 .card h3 { margin-top: 0; }
 .facts { margin: 0.3rem 0; padding-left: 1.2rem; }
 .facts li { margin: 0.2rem 0; }
+.ven { margin-top: .5rem; padding-top: .4rem; border-top: 1px solid var(--line); line-height: 1.9; }
+.mapa-ven { margin: .5rem 0; line-height: 1.9; }
 .note { background: #fff8ea; border-left: 3px solid #efb45f; padding: 0.6rem 0.9rem; border-radius: 4px; }
 
 .person-link { text-decoration: none; }
