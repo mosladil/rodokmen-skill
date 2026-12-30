@@ -3,7 +3,9 @@
 /** Přídomek za jménem, který není příjmení: „Jan Novák starší“, „Jan Novák ml.“. */
 const PRIDOMEK = /\s+(?:nej)?(?:star|mlad)ší$|\s+(?:st|ml)\.?$/iu;
 /** Druhé příjmení nebo příjmí s uvozujícím slovem: „Jan Novák zvaný Kovář“, „Marie Nováková roz. Malá“ – od něj dál už křestní jméno není. */
-const DRUHE = /\s+(?:zvan[ýá]|řečen[ýá]|psan[ýá]|jinak|vulgo|alias|recte|rozen[ýá]|roz\.|ovdovělá|provdaná)(?=\s).*$/iu;
+const DRUHE = /\s+(?:zvan[ýá]|řečen[ýá]|psan[ýá]|jinak|vulgo|alias|recte|také|též|rozen[ýá]|roz\.|ovdovělá|provdaná|vdov(?:a|ec)|manžel(?:ka)?|žena|dcera|syn|matka|otec)(?=\s).*$/iu;
+/** Šlechtický přídomek nebo cizí předložka před příjmením: „Uršula von Lhota“, „Jan Novák de Lhota“. */
+const SLECHTA = /\s+(?:von|vom|van|zu[mr]?|de|di|da|du|del|della)\s+\p{L}.*$/u;
 /** Místo za příjmením: „Jan Novák z Lhoty“, „Anna Nováková ze Lhoty u Hor“ (příjmení začínající na z je velkým písmenem). */
 const PUVOD = /\s+(?:ze?|od|v|ve)\s+\p{Lu}.*$/u;
 /** Zástupný znak místo neznámého jména („N. Novák“, „NN Novák“) nebo pouhá iniciála – není to křestní jméno. */
@@ -14,7 +16,8 @@ export function krestniJmena(jmeno) {
   const bezPrijmeni = /\([^)]*příjmení (?:neznám|nezjiš|není)/i.test(jmeno || '');   // „Anna Marie (rodné příjmení neznámé)“ – obě jsou křestní
   let n = (jmeno || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   if (/^otec|^matka|neuveden/i.test(n)) return [];
-  n = n.replace(DRUHE, '');
+  n = n.replace(/\s*,.*$/, '');                                   // „Kateřina, vdova Nováková“, „Jan Novák, také Kovář“: za čárkou jméno není
+  n = n.replace(DRUHE, '').replace(SLECHTA, '');
   n = n.replace(PUVOD, '');
   while (PRIDOMEK.test(n)) n = n.replace(PRIDOMEK, '');
   const toks = n.split(' ').filter(Boolean);
