@@ -1,5 +1,6 @@
 ---
 // Co ještě najít: události předků bez zápisu, od nejsnazší. Seznam skládá tools/co_najit.py při npm run data.
+import Prepinac from '../components/Prepinac.astro';
 import Base from '../layouts/Base.astro';
 import CoNajit from '../components/CoNajit.astro';
 import Znalost from '../components/Znalost.astro';
@@ -11,9 +12,10 @@ const skupiny = [
 const n = toFind.zbytek;
 const NAJEDNOU = 40;
 ---
-<Base title="Co ještě najít">
-  <h1>Co ještě najít</h1>
-  <p class="lead">Narození, svatby a úmrtí předků, ke kterým zatím nemáme zápis. Nahoře je to, co se hledá nejsnáz.</p>
+<Base title="Chybějící zápisy">
+  <Prepinac skupina="hledani" />
+  <h1>Chybějící zápisy</h1>
+  <p class="lead">Narození, svatby a úmrtí předků, ke kterým nemáme zápis. Nahoře to nejsnazší.</p>
   {skupiny.map((s) => <>
     <h2>{s.nadpis} <span class="muted small">({s.polozky.length})</span></h2>
     <p class="muted">{s.popis}</p>
@@ -22,7 +24,6 @@ const NAJEDNOU = 40;
   {!skupiny.length && <p>Teď nevíme o ničem, co by šlo hledat podle roku a obce.</p>}
   {n > 0 && <p class="muted">{n === 1 ? 'Další událost nemá' : `Dalších událostí bez zápisu: ${n}. Nemají`} zatím dost údajů, podle kterých by se dalo hledat.</p>}
   <Znalost />
-  <p><a href="/hledame/">Otevřené otázky a deník hledání →</a></p>
 </Base>
 
 <style>

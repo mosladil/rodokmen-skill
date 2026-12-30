@@ -4,7 +4,7 @@
 Obrázky jsou z ukázkového webu s vymyšlenou rodinou Novákových.
 
 ## Příběh a doba vedle sebe
-Na stránce osoby je vlevo vyprávění a pod ním fakta, vpravo doba, ve které člověk žil: fotografie nebo kresba v dobovém oblečení
+Na stránce osoby je vlevo vyprávění a pod ním rodina, život a údaje ze zápisů, vpravo doba, ve které člověk žil: fotografie nebo kresba v dobovém oblečení
 a co se za jeho života dělo.
 
 ![Stránka osoby s příběhem a panelem doby](../fork/osoba.jpg)
@@ -41,7 +41,7 @@ zůstávají na stránkách osob.
 
 ![Vzorec v rodině s řadou lidí](../fork/vzorce.jpg)
 
-- **Na webu:** Příběhy → Zajímavosti.
+- **Na webu:** Zajímavosti.
 - **Řekněte Claudovi:** „Co se v naší rodině opakuje?“ nebo „Udělej ze zajímavostí výběr.“ Chybí-li data: „Kde máme neúplné rodiny?“
 - **Potřebuje:** data narození, svateb a úmrtí, čím víc generací, tím líp. Claude u vzorce spočítá, jestli to není jen náhoda.
 
@@ -60,7 +60,7 @@ Pod zajímavostí se rozbalí výřez přesného místa v zápisu a řádek o to
 
 ![Výřez zápisu pod zajímavostí](../fork/doklady.jpg)
 
-- **Na webu:** Příběhy → Zajímavosti → Odkud to víme, i na stránce osoby.
+- **Na webu:** Zajímavosti → Odkud to víme, i na stránce osoby.
 - **Řekněte Claudovi:** „Doplň k zajímavostem, odkud to víme.“
 - **Potřebuje:** výřezy zápisů a `data/zajimavosti_doklady.json`, obojí připraví Claude.
 
@@ -77,10 +77,10 @@ literatura nebo vyprávění rodiny.
 
 ## Úvodní stránka z dat
 Úvod se skládá z dat při každém sestavení webu. Vedle krátkého textu o rodině stojí jména předků po otci s roky, od
-nejstaršího k dnešku čím dál větší, a každé vede na svůj krok Cesty časem. Pod nimi jsou čtyři příběhy, které se střídají, novinky,
-rody, mapa okolí domova a nejstarší známý předek. Ručně se píše jen úvodní text.
+nejstaršího k dnešku čím dál větší, a každé vede na svůj krok Cesty časem. Pod nimi jsou čtyři příběhy, které se střídají, vějíř
+předků s novinkami, rody a mapa okolí domova. Ručně se píše jen úvodní text.
 
-![Úvodní stránka s příběhy](../fork/uvod.jpg)
+![Úvodní stránka s příběhy a vějířem](../fork/uvod.jpg)
 
 - **Na webu:** první stránka.
 - **Řekněte Claudovi:** „Na úvodu chci mít vždycky příběh o mlýnu.“
@@ -110,7 +110,7 @@ vidět, kde v čase právě jste. Vybírat jde podle rodu, století a druhu udá
 
 ![Kronika rodu Novákových, 1757–1857](../fork/kronika.jpg)
 
-- **Na webu:** Příběhy → Kronika rodu.
+- **Na webu:** Archiv → Kronika rodu.
 - **Řekněte Claudovi:** „Sepiš kroniku rodu.“
 - **Potřebuje:** `data/kronika.md`. Dokud je prázdná, stránka v menu není.
 
@@ -127,17 +127,25 @@ Krátké zprávy o posledních nálezech s výřezem zápisu. Kdo se na web vrá
 
 ![Stránka Co je nového](../fork/novinky.jpg)
 
-- **Na webu:** úvodní stránka a Příběhy → Co je nového.
+- **Na webu:** úvodní stránka a Archiv → Co je nového.
 - **Řekněte Claudovi:** „Přidej na web zprávu o tomhle nálezu.“
 - **Potřebuje:** zprávy v `data/novinky.md`. Bez nich stránka v menu není.
 
 ## Přehledné menu
-Dvacet stránek je ve čtyřech skupinách (Příběhy, Předci, Místa a doby, Prameny) a u každé je napsané, k čemu slouží. Na mobilu se
-tytéž skupiny rozbalují pod sebou.
+Příběhy, Zajímavosti, Statistiky a Jména jsou po ruce jedním klepnutím, ostatní stránky ve třech skupinách: Předci, Místa a doby
+a Archiv. Různé pohledy na totéž, třeba strom a vějíř, se přepínají tlačítky nahoře na stránce.
 
 ![Menu s rozbalenou skupinou Předci](../fork/menu.jpg)
 
-<img src="../fork/mobil.jpg" alt="Menu a procházka životem na mobilu" width="620">
+<img src="../fork/mobil.jpg" alt="Menu, procházka životem a stránka osoby na mobilu" width="620">
 
-- **Na webu:** nahoře na každé stránce.
+- **Na webu:** nahoře na každé stránce. Dole je Větší písmo a Vytisknout stránku.
 - **Potřebuje:** nic. Stránky, pro které nejsou data, se v menu neukážou.
+
+## Rychlé hledání
+Začnete psát a hned vidíte lidi, obce, příběhy a zápisy. Háčky a čárky psát nemusíte.
+
+![Hledání jména Jan Novák](../fork/hledani.jpg)
+
+- **Na webu:** lupa vpravo nahoře, na počítači i klávesa `/`.
+- **Potřebuje:** nic.

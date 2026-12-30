@@ -1,6 +1,7 @@
 ---
 // Cesta časem: jedna větev od dneška do minulosti, předek za předkem. Letopočet drží vlevo, dokud se čte jeho krok (jen CSS);
 // tlačítka a šipky na klávesnici přidává skript, bez něj se stránkou prostě listuje.
+import Vztah from '../../components/Vztah.astro';
 import Base from '../../layouts/Base.astro';
 import { people, lineByK, href, toFind } from '../../lib/data.js';
 import { doba } from '../../lib/osoba.js';
@@ -39,7 +40,7 @@ const rod = lineByK[posledni.rod ?? posledni.line];
       <li class="ct-krok" id={p.slug} style={x && `--doba:${x.hlavni.color}`}>
         <p class="ct-rok">{i === 0 ? 'Dnes' : rokText(p.slug).startsWith('asi ') ? <><small>asi</small> {rokText(p.slug).slice(4)}</> : rokText(p.slug) || '?'}</p>
         <div class="ct-telo">
-          <p class="ct-vztah">{i === 0 ? 'Tady cesta začíná' : velke(p.rel)}</p>
+          <p class="ct-vztah">{i === 0 ? 'Tady cesta začíná' : <Vztah rel={velke(p.rel)} />}</p>
           <h2 tabindex="-1"><a href={href.person(p.slug)}>{p.name}</a></h2>
           <p class="ct-meta">{[p.years, misto?.name].filter(Boolean).join(' · ')}{km && <span>, {km}</span>}</p>
           {x && <div class="ct-obr">{p.portrait
@@ -59,7 +60,7 @@ const rod = lineByK[posledni.rod ?? posledni.line];
       <p class="ct-rok">?</p>
       <div class="ct-telo">
         <h2 tabindex="-1">Dál zatím nevidíme</h2>
-        <p class="ct-text">Rodiče, které měl{posledni.sex === 'F' && 'a'} {posledni.name}, ještě neznáme.{chybi && <> Co by mohlo pomoct, je v seznamu <a href="/co-najit/">Co ještě najít</a>.</>}</p>
+        <p class="ct-text">Rodiče, které měl{posledni.sex === 'F' && 'a'} {posledni.name}, ještě neznáme.{chybi && <> Co by mohlo pomoct, je v seznamu <a href="/co-najit/">Chybějící zápisy</a>.</>}</p>
         <p class="ct-dal"><span>Zkusit jiný rod:</span>{rozcestnik.filter((r) => r.konec !== konec).map((r) => <a href={`/cesta/${r.konec}/`}>{r.line.name}</a>)}</p>
       </div>
     </li>

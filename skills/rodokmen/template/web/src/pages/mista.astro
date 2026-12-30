@@ -3,22 +3,24 @@
 // (z místa narození do místa sňatku), časová osa po desetiletích s přehráváním a panel obce s lidmi.
 // Převzato z webu Matrika (lunashirley/rodokmen-matrika, MIT) a upraveno pro data tohoto skillu (podklad OpenStreetMap místo reliéfu,
 // stránek obcí a domů). Vše se kreslí při stavbě (src/lib/map-core.ts); src/scripts/mista.ts hýbe stejnými prvky.
+import Prepinac from '../components/Prepinac.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/mista.css';
 import { mapData, nPlaces } from '../lib/map-data';
-import { DECADES, FIT, donut, fit, geometry, lineColor, placesOf, radii, svgInner } from '../lib/map-core';
+import { DECADES, FIT, donut, fit, geometry, lineColor, okoli, placesOf, radii, svgInner } from '../lib/map-core';
 
 const d = mapData();
 const s = d.s;
 const DW = 1200, DH = 533, PW = 343, PH = 480, SH = 120;
 const empty = d.places.length === 0;
+const blizko = okoli(d.places), daleko = d.places.filter((p) => !blizko.includes(p));
 const rDesk = radii(d, 6, 14), rPort = radii(d, 7, 14), rStrip = radii(d, 2.4, 4.8);
 const [px, py, pm] = FIT.desk.all;
-const desk = empty ? '' : svgInner(d, geometry(d, fit(d.places, DW, DH, px, py, pm), DW, DH, rDesk), rDesk, { interactive: true, labels: true, note: true, rMin: 6, rMax: 14 });
+const desk = empty ? '' : svgInner(d, geometry(d, fit(blizko, DW, DH, px, py, pm), DW, DH, rDesk), rDesk, { interactive: true, labels: true, note: true, rMin: 6, rMax: 14 });
 const REGIONS = placesOf(d, 'B').length > 0 && placesOf(d, 'D').length > 0;
-const B = placesOf(d, 'B').length ? placesOf(d, 'B') : d.places;
+const B = placesOf(d, 'B').length ? placesOf(d, 'B') : blizko;
 const port = empty ? '' : svgInner(d, geometry(d, fit(B, PW, PH, FIT.portrait[0], FIT.portrait[1], FIT.portrait[2]), PW, PH, rPort), rPort, { interactive: true, labels: true, rMin: 7, rMax: 14 });
-const strip = empty ? '' : svgInner(d, geometry(d, fit(d.places, PW, SH, FIT.strip[0], FIT.strip[1], FIT.strip[2]), PW, SH, rStrip), rStrip, { interactive: false, arcs: false, rMin: 2.4, rMax: 4.8 });
+const strip = empty ? '' : svgInner(d, geometry(d, fit(blizko, PW, SH, FIT.strip[0], FIT.strip[1], FIT.strip[2]), PW, SH, rStrip), rStrip, { interactive: false, arcs: false, rMin: 2.4, rMax: 4.8 });
 const list = d.places.map((p, i) => ({ p, i })).sort((a, b) => (a.p.years?.[0] ?? 9999) - (b.p.years?.[0] ?? 9999));
 const histMax = Math.max(...d.hist, 1);
 const ticks = DECADES.filter((y) => y % 50 === 0);
@@ -30,8 +32,9 @@ const json = JSON.stringify(d).replace(/</g, '\\u003c');
   <div class="mista" id="mista">
     <section class="m-root">
       <header class="m-top">
-        <h1>Kde žili naši předci</h1>
-        <p class="m-lede">{nPlaces(d.places.length)} · přehrajte si, jak se rody během staletí stěhovaly a kam se kdo vdával nebo ženil.</p>
+        <Prepinac skupina="mapa" />
+        <h1>Obce a stěhování</h1>
+        <p class="m-lede">{nPlaces(d.places.length)}. Přehrajte si, jak se rody stěhovaly.{daleko.length > 0 && <> Dál od domova: {daleko.map((p, i) => <>{i > 0 && ', '}<a href={`${d.urls.place}${p.slug}/`} data-open={d.places.indexOf(p)}>{p.name}</a></>)}.</>}</p>
         <ul class="m-legend" aria-hidden="true">
           <li><svg width="26" height="18" viewBox="-13 -9 26 18" set:html={donut(legendSegs, 8)} />Kroužek: rody v obci</li>
           <li><svg width="26" height="18" viewBox="-13 -9 26 18"><circle r="7" class="lg-dash" /></svg>Čárkovaně: zatím bez doloženého roku</li>
@@ -83,7 +86,7 @@ const json = JSON.stringify(d).replace(/</g, '\\u003c');
           ))}
         </ul>
       </section>
-      <p class="small muted">Polohy obcí z OpenStreetMap (střed dnešní obce). Roky a cesty jen z doložených údajů (narození, sňatek, úmrtí, bydliště s rokem). Klasická mapa s podkladem je na stránce <a href="/mapa/">Mapa</a>.</p>
+      <p class="small muted">Polohy obcí z OpenStreetMap (střed dnešní obce).</p>
       </>}
     </section>
     <div class="m-scrim" hidden></div>

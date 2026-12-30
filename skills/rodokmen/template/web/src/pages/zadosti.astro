@@ -1,6 +1,7 @@
 ---
 // Žádosti archivům a úřadům z data/zadosti.md (tools/zadosti.py → export_web.py). Stránka vznikne jen při
 // web.json "zadosti_na_webu": true; bez žádostí ukáže jen krátkou zprávu a v menu není.
+import Prepinac from '../components/Prepinac.astro';
 import Base from '../layouts/Base.astro';
 import { requests, requestsUpdated, href } from '../lib/data.js';
 
@@ -31,8 +32,9 @@ const deps = requests.filter((r) => r.druh !== 'uzavrena' && unlocks(r.id).lengt
 const tip = (id) => (byId[id] ? title(byId[id]) : '');
 ---
 <Base title="Žádosti" wide>
+  <Prepinac skupina="hledani" />
   <h1>Žádosti archivům a úřadům</h1>
-  <p class="lead">Co je potřeba poslat, na co se čeká a co na čem závisí. Stránka vzniká z <code>data/zadosti.md</code>; texty žádostí jsou v <code>pracovni/zadosti/</code>.</p>
+  <p class="lead">Co je potřeba poslat a na co se čeká.</p>
   {requestsUpdated && <p class="small muted">Stav k {iso(requestsUpdated)}.</p>}
 
   {requests.length === 0 ? <p class="muted">Zatím žádné žádosti.</p> : (

@@ -5,6 +5,8 @@
 //    Logika je v lib/rozrod-graf.js a lib/rozrod.js, rozložení v lib/rozrod-rozlozeni.js, plátno v scripts/rozrod-platno.ts.
 // Kliknutí na osobu z ní udělá vybranou (strom se přelistuje), druhé kliknutí na vybranou otevře její stránku.
 // Adresa #vyvod/<slug> nebo #rozrod/<slug> jde poslat dál a funguje i tlačítko Zpět v prohlížeči.
+import { zkratVztah } from '../lib/vztah.js';
+import Prepinac from '../components/Prepinac.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/rozrod.css';
 import { people, lineByK, root } from '../lib/data.js';
@@ -20,7 +22,7 @@ const placeOf = (p) => {
 const P = {};
 for (const p of Object.values(people)) {
   P[p.slug] = {
-    n: p.name, y: p.years || '', sx: p.sex || '', rel: p.rel || '', pl: placeOf(p),
+    n: p.name, y: p.years || '', sx: p.sex || '', rel: zkratVztah(p.rel).kratce, pl: placeOf(p),
     c: p.line && lineByK[p.line] ? lineByK[p.line].color : '', ln: p.line && lineByK[p.line] ? lineByK[p.line].name : '',
     f: p.father || null, m: p.mother || null, fu: !!p.fatherUnknown, mu: !!p.motherUnknown,
     ch: p.children?.length ? p.children : p.child ? [p.child] : [],
@@ -31,20 +33,21 @@ for (const m of G.problemy) console.warn(`POZOR: data/rodiny.json – ${m}`);
 const json = JSON.stringify({ P, G: proStranku(G), root: root.slug }).replace(/</g, '\\u003c');
 ---
 <Base title="Strom" wide>
+  <Prepinac skupina="strom" />
   <h1 class="st-h1">Strom</h1>
-  <p class="lead st-lead">Klikněte na kohokoli a strom se přelistuje na něj. Ve <strong>vývodu</strong> vidíte jeho předky, v <strong>rozrodu</strong> jeho potomky. Druhým kliknutím na vybranou osobu otevřete její stránku.</p>
+  <p class="lead st-lead">Klepněte na kohokoli, druhé klepnutí otevře jeho stránku.</p>
 
   <div class="st-bar">
     <div class="st-mode" role="group" aria-label="Pohled">
-      <button type="button" data-mode="vyvod" aria-pressed="true">Vývod <span class="muted">· předci</span></button>
-      <button type="button" data-mode="rozrod" aria-pressed="false">Rozrod <span class="muted">· potomci</span></button>
+      <button type="button" data-mode="vyvod" aria-pressed="true">Předci</button>
+      <button type="button" data-mode="rozrod" aria-pressed="false">Potomci</button>
     </div>
     <button type="button" class="st-home">↺ Zpět na {root.name.split(' ')[0]}</button>
   </div>
   <nav class="st-crumbs" aria-label="Cesta k výchozí osobě"></nav>
   <div class="st-info"></div>
   <div class="st-stage bleed"><div class="st-view"></div></div>
-  <p class="small muted">Barevný proužek = rod. Čárkovaný rámeček = předek, kterého zatím hledáme. Rozrod se posouvá tažením a přibližuje kolečkem nebo dvěma prsty; kdo nemá vlastní stránku, je v něm z poznámek.</p>
+  <p class="small muted">Barva je rod. Čárkovaně ti, které teprve hledáme.</p>
   <noscript><p class="note">Strom potřebuje zapnutý JavaScript. Všechny osoby najdete i na stránce <a href="/predci/">Předci</a>.</p></noscript>
   <script type="application/json" id="strom-data" set:html={json} />
 </Base>

@@ -1,9 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
+import Prepinac from '../components/Prepinac.astro';
 import { Content } from '../generated/denik.md';
 ---
 <Base title="Výzkumný deník" wide>
+  <Prepinac skupina="hledani" />
   <h1>Výzkumný deník</h1>
-  <p class="lead">Každé hledání v matrikách – kde, co, s jakým výsledkem. I neúspěšná hledání jsou důležitá: říkají, kde už hledat nemusíme.</p>
-  <div class="table-box small"><Content /></div>
+  <p class="lead">Kde jsme hledali a s jakým výsledkem, nejnovější nahoře.</p>
+  <div class="hledani dn-filtr" hidden><input type="search" placeholder="Obec, archiv, jméno nebo rok…" aria-label="Hledat v deníku" autocomplete="off" /></div>
+  <p class="muted dn-stav" aria-live="polite"></p>
+  <div class="table-box small karty se-sloupcem denik"><Content /></div>
+  <button type="button" class="vic-tlacitko" hidden>Ukázat další</button>
 </Base>
+<script>
+  import { bezDiakritiky, slova } from '../lib/hledani.js';
+  // nejnovější nahoře a po padesáti: deník má i přes tisíc řádků
+  const tela = [...document.querySelectorAll<HTMLElement>('.denik tbody')];
+  const radky = tela.flatMap((t) => [...t.rows]).reverse().map((r) => ({ r, s: bezDiakritiky(r.textContent) }));
+  const box = document.querySelector<HTMLElement>('.dn-filtr')!, q = box.querySelector('input')!, dalsi = document.querySelector<HTMLButtonElement>('.vic-tlacitko')!, stav = document.querySelector('.dn-stav')!;
+  let max = 50;
+  const ukaz = () => {
+    const w = slova(q.value), x = radky.filter((z) => w.every((h) => z.s.includes(h)));
+    tela[0]?.replaceChildren(...x.slice(0, max).map((z) => z.r));
+    stav.textContent = w.length ? `Nalezeno ${x.length} z ${radky.length}` : `${radky.length} hledání`;
+    dalsi.hidden = x.length <= max;
+  };
+  if (radky.length) { box.hidden = false; q.addEventListener('input', () => { max = 50; ukaz(); }); dalsi.addEventListener('click', () => { max += 100; ukaz(); }); ukaz(); }
+</script>
+<style is:global>
+  .denik td, .denik th { overflow-wrap: anywhere; }
+  .denik td:nth-child(2) { white-space: nowrap; }
+  @media (max-width: 760px) { .denik td:first-child { display: none; } }
+  .denik > p { padding: 0 1rem; }
+  .dn-filtr { max-width: 44rem; }
+</style>

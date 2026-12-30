@@ -199,7 +199,7 @@
   .mista .m-root { padding-block: 0 calc(var(--tabbar-h) + var(--sp-5)); }
   .mista .m-top { margin-bottom: var(--sp-3); }
   .mista .m-lede { font-size: var(--fs-ui); }
-  .mista .m-strip { height: 120px; border: 1px solid var(--rule); border-radius: var(--r-2); overflow: hidden; background: var(--paper); }
+  .mista .m-strip { display: none; }   /* na mobilu stačí jedna mapa */
   .mista .m-tabs { display: flex; margin-top: var(--sp-3); width: 100%; }
   .mista .m-tabs button { flex: 1; min-height: var(--target); }
   .mista .m-portrait { height: 480px; margin-top: var(--sp-2); border: 1px solid var(--rule); border-radius: var(--r-2); overflow: hidden; background: var(--paper); box-shadow: var(--e-1); }

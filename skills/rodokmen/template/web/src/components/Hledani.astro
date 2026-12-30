@@ -1,0 +1,9 @@
+---
+// Hledací pole s našeptáváním: lidé, rody, místa a příběhy podle názvu, pod nimi hledání v textu (Pagefind).
+// Používá ho okno v hlavičce (Base.astro) i stránka /hledat/.
+---
+<div class="hledani" role="search" data-pagefind-ignore>
+  <input type="search" placeholder="Jméno, obec, povolání…" aria-label="Hledat" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+  <div class="hl-vysledky" aria-live="polite"></div>
+</div>
+<script>import '../scripts/hledani.ts';</script>

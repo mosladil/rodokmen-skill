@@ -4,6 +4,7 @@
 // Převzato z webu Matrika (lunashirley/rodokmen-matrika, MIT), bez podkladu s reliéfem: plocha papíru,
 // projekce equirectangular, x zkrácené cos(střední šířky). Marks: one per village, a donut split by family line, radius by the square root of people, dashed for
 // villages without an attested year. Arcs: birthplace to wedding place, bulging 25 % of their length.
+import { kolemDomova } from './uvod.js';
 export interface Bounds { west: number; east: number; south: number; north: number }
 /** Hranice, ve kterých se mapa smí posouvat: obce s okrajem (bez reliéfu jen papír). */
 export let BOUNDS: Bounds = { west: 12, east: 19, south: 48.5, north: 51.1 };
@@ -287,4 +288,6 @@ export const FIT = {
   strip: [14, 12, 9],
   locator: [40, 30, 20],
 } as const;
+/** Místa kolem domova: na ně se mapa otevře, aby kvůli jedné cestě za moře neukázala prázdný oceán. */
+export const okoli = (ps: MapPlace[]): MapPlace[] => kolemDomova(ps).blizko;
 export const placesOf = (d: MapData, c: 'all' | Cluster) => d.places.filter((p) => c === 'all' || p.cluster === c);

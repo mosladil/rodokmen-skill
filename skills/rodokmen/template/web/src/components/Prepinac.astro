@@ -1,0 +1,11 @@
+---
+// Přepínač mezi pohledy na totéž (strom / celý strom / vějíř…). Stránky, které web nemá, vynechá.
+import { POHLEDY } from '../lib/menu.js';
+import { maDomy, requests, toFind } from '../lib/data.js';
+const { skupina } = Astro.props;
+const neni = { '/domy/': !maDomy, '/co-najit/': !toFind.polozky.length, '/zadosti/': !requests.length };
+const pohledy = POHLEDY[skupina].filter(([url]) => !neni[url]);
+---
+{pohledy.length > 1 && <nav class="prepinac" aria-label="Jiný pohled" data-pagefind-ignore>
+  {pohledy.map(([url, nazev]) => <a href={url} aria-current={Astro.url.pathname.startsWith(url) ? 'page' : undefined}>{nazev}</a>)}
+</nav>}

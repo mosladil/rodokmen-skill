@@ -1,12 +1,24 @@
 # Sdílet web s rodinou
 [← Všechny funkce](../../README.md#co-je-navíc)
 
-## Vlastní adresa webu
-Web na Cloudflare může mít místo adresy `workers.dev` vaši vlastní, třeba `rodokmen.novakovi.cz`. Rodinná otázka před webem zůstává
-stejná.
+Obrázek je z ukázkového webu s vymyšlenou rodinou Novákových.
 
-- **Řekněte Claudovi:** „Chci web na adrese rodokmen.novakovi.cz.“
-- **Potřebuje:** doménu na stejném účtu Cloudflare, na kterém web běží.
+## Vlastní web na Cloudflare
+Web běží zdarma na Cloudflare za rodinnou otázkou, takže se do něj dostane jen rodina. Místo adresy `workers.dev` může mít vaši
+vlastní, třeba `rodokmen.novakovi.cz`, a na jednom účtu jich smí být víc.
+
+- **Řekněte Claudovi:** „Zveřejni web na Cloudflare.“ nebo „Chci web na adrese rodokmen.novakovi.cz.“
+- **Potřebuje:** účet Cloudflare zdarma. Pro vlastní adresu doménu na stejném účtu.
+
+## Přepínač rodokmenů
+Rodokmen jde vždy od jednoho člověka. Když máte v rodině víc rodokmenů, třeba tatínkův a maminčin, propojí je seznam pod názvem
+webu a děti přejdou z jednoho do druhého. Každý zůstává samostatný, se svými daty i heslem.
+
+![Seznam rodokmenů pod názvem webu](../fork/prepinac.jpg)
+
+- **Na webu:** název webu vlevo nahoře. Ikona vedle něj vede na úvod.
+- **Řekněte Claudovi:** „Propoj náš web s rodokmenem Dvořákových na dvorakovi.example.cz.“
+- **Potřebuje:** stejný seznam `rodokmeny` ve `web.json` všech projektů. Web, který ještě neběží, zůstane bez adresy a zatím se neukáže.
 
 ## Žijící na webu
 Žijící mají na webu jen jméno a rok narození. Když chcete, ukáže je web celé i s vyprávěním, a to buď jen u vás v počítači, nebo

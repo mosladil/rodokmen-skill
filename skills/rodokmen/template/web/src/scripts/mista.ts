@@ -3,7 +3,7 @@
 // Zoom between the whole strip and one landscape, the decade scrubber with play, the village panel (side panel on
 // desktop, bottom sheet on phones), "show this person's places and moves". Geometry comes from map-core.ts, the
 // code the build used, so nothing jumps when the island starts. Motion follows the tokens.
-import { tileSvg, setup, BOUNDS, DECADES, FIT, KX, KY, fit, geometry, lineColor, placeState, placesOf, radii, routeState, type Cluster, type Geom, type MapData, type MapPlace, type View } from '../lib/map-core';
+import { tileSvg, setup, BOUNDS, DECADES, FIT, KX, KY, fit, geometry, lineColor, okoli, placeState, placesOf, radii, routeState, type Cluster, type Geom, type MapData, type MapPlace, type View } from '../lib/map-core';
 
 const root = document.getElementById('mista');
 const dataEl = document.getElementById('map-data');
@@ -126,7 +126,7 @@ function start(root: HTMLElement, d: MapData) {
        From the whole-strip view in to 12×; the relief always fills the view. A drag of more than 4 px
        swallows the click that follows, so a drag that ends on a village does not open it. */
     let onManual = () => {};
-    const sAll = () => fit(d.places, W, H, FIT.desk.all[0], FIT.desk.all[1], FIT.desk.all[2]).s;
+    const sAll = () => fit(okoli(d.places), W, H, FIT.desk.all[0], FIT.desk.all[1], FIT.desk.all[2]).s;
     function setView(v: View) {
       const base = sAll();
       const s2 = Math.min(base * 12, Math.max(base, v.s));
@@ -205,7 +205,7 @@ function start(root: HTMLElement, d: MapData) {
 
   /* ---------- clusters ---------- */
   // a region without villages (no web.json "mapa") shows all of them, never an empty view
-  const regionPlaces = (c: 'all' | Cluster) => { const ps = placesOf(d, c); return ps.length ? ps : d.places; };
+  const regionPlaces = (c: 'all' | Cluster) => { const ps = placesOf(d, c); return ps.length && c !== 'all' ? ps : okoli(d.places); };
   let deskCl: 'all' | Cluster = 'all', phoneCl: Cluster = 'B';
   const deskBtns = [...root.querySelectorAll<HTMLButtonElement>('.m-desk .m-seg button')];
   const tabBtns = [...root.querySelectorAll<HTMLButtonElement>('.m-tabs button')];
@@ -232,7 +232,7 @@ function start(root: HTMLElement, d: MapData) {
   }));
   setDesk('all', false);
   setPhone('B', false);
-  strip.goTo(d.places, FIT.strip, false);
+  strip.goTo(okoli(d.places), FIT.strip, false);
 
   /* ---------- state, scrubber ---------- */
   const st: State & { playing: boolean } = { dec: null, place: null, person: null, playing: false };

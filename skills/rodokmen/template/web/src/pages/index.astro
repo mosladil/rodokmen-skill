@@ -28,14 +28,13 @@ const pribehy = poradi.length > 1 ? vyber(poradi, 4, dnes(), pevne) : [];
 const vlastni = (config.zajimavosti_na_uvodu ?? []).filter((c) => !(pribehy.length && c.odkaz?.startsWith('/pribehy/')));
 const cards = vlastni;   // vlastní karty z web.json; ostatní zajímavosti mají stránku v menu
 
-const { znamy, dolozeny } = nejstarsiPredci(Object.values(people));
+const { znamy } = nejstarsiPredci(Object.values(people));
 const daleko = kolemDomova(site.places).daleko;
 ---
 <Base title="" wide>
   <section class:list={['u-zacatek', { 'u-dvakrat': naUvod || uvod.foto }]}>
     <div class="u-text">
-      <h1 class:list={{ 'u-nazev': nadpis }}>{config.nazev || 'Rodokmen'}</h1>
-      {nadpis && <h2>{nadpis}</h2>}
+      <h1>{nadpis || config.nazev || 'Rodokmen'}</h1>
       {uvodem.slice(0, 1).map((t) => <p class="u-perex">{t}</p>)}
       {uvodem.length > 1 && <details class="u-vic"><summary>Číst dál</summary>{uvodem.slice(1).map((t) => <p>{t}</p>)}</details>}
       <p class="u-dal">
@@ -58,24 +57,31 @@ const daleko = kolemDomova(site.places).daleko;
     </>
   )}
 
-  {news.length > 0 && (
-    <>
-      <h2>Co je nového</h2>
-      <ul class="u-nove">{news.slice(0, 3).map((n) => <li><a href="/novinky/"><span>{n.datum}</span>{n.nadpis}</a></li>)}</ul>
-    </>
-  )}
+  <h2>Naši předci</h2>
+  <section class="u-vejir">
+    <a href="/vejir/" title="Otevřít vějíř"><img src="/vejir-nahled.svg" alt="Vějíř předků: uprostřed výchozí osoba, každý kruh je starší generace, barva je rod" loading="lazy" /></a>
+    <div>
+      <p class="u-perex">{stats.ancestors} předků v {stats.generations} generacích, {stats.documented} z nich doložených matrikou.</p>
+      {znamy && <p class="muted">Nejstarší: <a href={href.person(znamy.slug)}>{people[znamy.slug].name}</a> ({people[znamy.slug].years}).</p>}
+      <p class="u-dal"><a class="btn" href="/vejir/">Otevřít vějíř →</a> <a href="/cely-strom/">Celý strom →</a> <a href="/predci/">Seznam předků →</a></p>
+      {news.length > 0 && <>
+        <h3>Co je nového</h3>
+        <ul class="u-nove">{news.slice(0, 5).map((n) => <li><a href="/novinky/"><span>{n.datum}</span>{n.nadpis}</a></li>)}</ul>
+      </>}
+    </div>
+  </section>
 
   {lineList.length > 0 && (
     <>
       <h2>{linesTitle(lineList.length)}</h2>
       <OsmRodu />
-      <p class="u-dal"><a href="/rody/">Všechny rody s popisem →</a> <a href="/cely-strom/">Celý rodokmen →</a> <a href="/vejir/">Vějíř předků →</a></p>
+      <p class="u-dal"><a href="/rody/">Všechny rody s popisem →</a></p>
     </>
   )}
 
   {site.places.length > 0 && (
     <>
-      <h2>Kde žili naši předci</h2>
+      <h2>Kde žili</h2>
       <FamilyMap height="420px" compact />
       {daleko.length > 0 && <p class="small">Dál od domova: {daleko.map((p, i) => <>{i > 0 && ', '}<a href={`/misto/${p.slug}/`}>{p.name}</a></>)}.</p>}
       <p><a href="/mapa/">Celá mapa se jmény a filtrem rodů →</a></p>
@@ -93,12 +99,6 @@ const daleko = kolemDomova(site.places).daleko;
       <p><a href="/zajimavosti/">Všechny zajímavosti →</a></p>
     </>
   )}
-
-  <p class="u-cisla">Známe {stats.ancestors} předků v {stats.generations} generacích, {stats.documented} z nich je doloženo matrikou. Přečetli jsme {stats.records} zápisů.</p>
-  {znamy && (
-      <p class="u-cisla">Nejstarší známý předek: <a href={href.person(znamy.slug)}>{people[znamy.slug].name}</a> ({people[znamy.slug].years}{znamy.st !== 'doc' && `, ${people[znamy.slug].status}`}).
-      {dolozeny && dolozeny.slug !== znamy.slug && <> Nejstarší doložený matrikou: <a href={href.person(dolozeny.slug)}>{people[dolozeny.slug].name}</a> ({people[dolozeny.slug].years}).</>}</p>
-  )}
 </Base>
 
 <style>
@@ -109,8 +109,7 @@ const daleko = kolemDomova(site.places).daleko;
   .u-vic summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: .5rem 0; }
   .u-kratce { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .u-zacatek { display: grid; gap: 1.2rem 3.5rem; margin: 1rem 0 3rem; }
-  .u-nazev { margin: 0 0 .5rem; font: 400 1rem var(--sans); color: var(--muted); }
-  .u-zacatek h2 { margin: 0 0 1rem; padding: 0; border: 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; }
+  .u-zacatek h1 { margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; text-wrap: balance; }
   .u-perex { margin: 0; font: 1.2rem/1.6 var(--serif); }
   .u-text { max-width: 44rem; }
   .u-zacatek .u-dal { margin: 1.1rem 0 0; }
@@ -118,6 +117,9 @@ const daleko = kolemDomova(site.places).daleko;
   .u-nove a { display: grid; grid-template-columns: 7rem minmax(0, 1fr); padding: .4rem 0; color: var(--ink); text-decoration: none; }
   .u-nove a:hover { color: var(--accent); }
   .u-nove span { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .u-cisla { margin: 0; color: var(--muted); }
+  .u-vejir { display: grid; gap: 1rem 3rem; align-items: center; margin: 1rem 0 2rem; }
+  .u-vejir img { display: block; width: 100%; max-height: 42rem; object-fit: contain; }
+  .u-vejir h3 { margin: 2rem 0 .3rem; }
+  @media (min-width: 900px) { .u-vejir { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
   @media (min-width: 860px) { .u-dvakrat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
 </style>

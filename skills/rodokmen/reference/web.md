@@ -46,6 +46,10 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
 - **Žijící i na nasazeném webu:** `"zijici_na_webu": true` jen na výslovné přání majitele a jen u webu s přihlášením (bez něj ho
   export ignoruje). Předtím řekni, koho se to týká; o žijících dál jen základní údaje. Obě volby jsou bez zápisu vypnuté a platí
   i pro vyprávění žijících (`vypraveni.md`): bez bydliště, přesných dat, zdraví, vyznání a politiky.
+- **Více rodokmenů v rodině** (třeba tatínkův a maminčin): každý zůstává vlastní projekt a web, propojí je seznam
+  pod názvem webu. Stejný seznam dej do `web.json` všech projektů: `"rodokmeny": [{"nazev": "Rodokmen Dvořákových",
+  "popis": "Předci Jany", "adresa": "https://dvorakovi.example.cz"}, …]`, vlastní web se pozná sám (doména nebo `nazev`).
+  Nespuštěný web nech bez `adresa`, zatím se neukáže. Heslo má každý web svoje.
 - `kontakt.jmeno` je ve 3. pádě („Napište Petrovi na …“).
 - **Přihlášení:** otázka, na kterou zná odpověď jen rodina (ne snadno dohledatelná na sociálních sítích).
   Odpověď se porovnává bez diakritiky a velkých písmen a musí obsahovat písmena nebo číslice z latinky (azbuka
@@ -55,7 +59,7 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
 - **Úvodní stránka** se skládá z dat při každém sestavení: vedle textu `uvod` jména po otci s roky (vedou do Cesty časem), čtyři
-  příběhy (střídají se podle dne), novinky, rody, mapa okolí domova, čísla a nejstarší předek. Nejstaršího předka ani počty proto
+  příběhy (střídají se podle dne), vějíř s počty, nejstarším předkem a novinkami, rody a mapa okolí domova. Nejstaršího předka ani počty proto
   do `uvod` nepiš, zastarají. První odstavec `uvod` je vidět hned, další pod „Číst dál“. Nepovinně: `"pribehy_na_uvodu": ["mlyn"]` (slugy příběhů, které tam mají být
   vždy) a `zajimavosti_na_uvodu` (vlastní karty, bez nich tam zajímavosti nejsou).
 - `uvod.foto` (nepovinná, pod textem) = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`), `foto_odkaz` = kam vede, jinak na hlavní příběh.
@@ -158,7 +162,7 @@ náhled. Řekni to uživateli hned při prvním zveřejnění.
 **Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
 
 ## Co je nového, Čtení písma, Procházka životem, Cesta časem
-- **Co je nového** (`/novinky/`, tři nejnovější na úvodu): z `data/novinky.md`; bez zpráv stránka v menu není. Po každém kole
+- **Co je nového** (`/novinky/`, pět nejnovějších na úvodu): z `data/novinky.md`; bez zpráv stránka v menu není. Po každém kole
   s nálezem přidej 1–2 zprávy: `python3 -I tools/novinky.py pridej --nadpis "…" --text "…" --zapisy klic1,klic2`. Piš, co se rodina
   dozvěděla, 1–3 věty bez žargonu, u nejistého to řekni. Obrázek je výřez prvního zápisu, který ho má. Kontrola: `novinky.py kontrola`.
 - **Čtení písma** (`/pismo/`): cvičení se vybírá samo (z každého století nejvýš dva kratší zápisy s výřezem a přepisem). Slova
@@ -169,7 +173,7 @@ náhled. Řekni to uživateli hned při prvním zveřejnění.
 - **Co ještě najít** (`/co-najit/`): seznam z `tools/co_najit.py`, obnoví ho každé `npm run data`.
 - **Procházka životem** (`/zivot/<osoba>/`): vzniká sama z osy života, datovaných faktů o práci a bydlení a míst; jen s aspoň třemi
   kroky a ne u žijících. Chybný krok oprav v datech (fakt s rokem na začátku, shrnutí zápisu), ne na stránce.
-- **Menu** je v `web/src/layouts/Base.astro` (`groups`: skupina, stránky a krátký popis).
+- **Menu** a přepínače pohledů jsou v `web/src/lib/menu.js`.
 
 ## Stránky Kronika rodu a Žádosti (volitelné)
 - **Kronika rodu** (`/kronika/`): vykreslí `data/kronika.md`; v menu jen když soubor má obsah. Co do kroniky patří:
@@ -266,13 +270,12 @@ bledne (PR #241, arcao). Žijící osoby obě stránky vynechávají (`web/src/l
 
 ## Stránka osoby a vějíř od osoby
 Stránka má dvě části. Nahoře **Příběh**: vyprávění z `data/vypraveni.md` a zajímavosti, kde je osoba jako první odkaz
-(`pribehy.md` → Vyprávění u osob). Pod ním **Fakta**: všechna `f` seskupená pod nadpisy Narození a křest, Svatba, Rodiče,
+(`pribehy.md` → Vyprávění u osob). Pod ním rodina, život, předci, místa a sbalené **Údaje ze zápisů**: všechna `f` seskupená pod nadpisy Narození a křest, Svatba, Rodiče,
 děti a příbuzní, Práce, bydliště a majetek, Smrt a pohřeb, Jak je psáno jméno, Další podrobnosti (`web/src/lib/skupiny-faktu.js`, test
 `tests/osoba`); nic se nevynechává, jen řadí podle začátku faktu.
 **Odkazy ve vyprávění** si web doplní při sestavení sám (`web/src/lib/odkazy-pribehu.js`), jen podstatné: jména rodičů, manžela
 či manželky a dětí v linii vedou na jejich stránky; malé číslo posune stránku na fakt o narození, svatbě a smrti a nejvýš na jednu
 další datovanou událost (koupě, stěhování), šipka u faktu zpět. Shoda se hledá podle jmen, let a slov; kde není jasná, odkaz chybí. Chceš-li ho jinde, napiš ve `vypraveni.md` `[Jméno](/osoba/<adresa>/)`.
- Pak poznámka k pramenům, osa, rodina a zápisy.
 Stránka osoby ukazuje navíc (vzniká samo z dat, u žijících nic z toho kromě zmínek):
 - **Doba, ve které žil** (pravý sloupec): doba z `web/src/lib/doby.json`, ve které prožil nejvíc dospělých let, portrét
   (`dokumenty.json` → `portret`), jinak kresba podle roku, pohlaví a doloženého povolání (`postava.js`), a `jak_se_zilo`. Texty jsou

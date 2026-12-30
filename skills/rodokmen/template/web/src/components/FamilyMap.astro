@@ -10,8 +10,8 @@ const lines = Object.fromEntries(Object.values(lineByK).map((l) => [l.k, { name:
 lines[0] = { name: 'rodiče a prarodiče', color: ROOT_COLOR, slug: null };
 const names = {};
 for (const pl of site.places) for (const l of pl.lines) for (const s of l.people) names[s] = [people[s].name, people[s].years, href.person(s)];
-// malá mapa (úvod) se otevře na okolí domova, daleká místa jsou vidět po oddálení
-const vyrez = compact ? kolemDomova(site.places).blizko.map((p) => [p.lat, p.lon]) : null;
+// mapa se otevře na okolí domova, daleká místa jsou vidět po oddálení
+const vyrez = kolemDomova(site.places).blizko.map((p) => [p.lat, p.lon]);
 const payload = JSON.stringify({ places: site.places, lines, names, compact, vyrez });
 ---
 <div class="fmap" style={`height:${height}`} data-map={payload}></div>

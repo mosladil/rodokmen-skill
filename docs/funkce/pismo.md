@@ -8,7 +8,7 @@ V přepisu zápisu klepnete na podtržené slovo a hned vidíte, co znamená.
 
 ![Přepis zápisu s vysvětlením slova dczera](../fork/prepis.jpg)
 
-- **Na webu:** každý zápis s přepisem (Prameny → Zápisy z matrik).
+- **Na webu:** každý zápis s přepisem (Archiv → Zápisy z matrik).
 - **Potřebuje:** přepis zápisu, slova z vestavěného slovníčku se v něm podtrhnou sama.
 
 ## Cvičení a slovníček
@@ -16,7 +16,7 @@ Cvičení ve čtení na vašich vlastních zápisech, tabulka starého pravopisu
 
 ![Cvičení ve čtení a tabulka starého pravopisu](../fork/pismo.jpg)
 
-- **Na webu:** Prameny → Čtení starého písma.
+- **Na webu:** Archiv → Čtení starého písma.
 - **Potřebuje:** pro cvičení aspoň jeden kratší zápis s výřezem a přepisem. Tabulka a slovníček jsou tam vždy.
 
 ## Vybledlé zápisy

@@ -6,32 +6,23 @@ const list = Object.values(lines).sort((a, b) => a.k - b.k);
 ---
 <Base title="Rody">
   <h1>{linesTitle(list.length)}</h1>
-  <p class="lead">Rodokmen se větví podle osmi pradědečků a prababiček – rodičů dědečků a babiček. Každý rod je jedna z těchto větví se všemi svými předky.</p>
+  <p class="lead">Každý rod začíná u jednoho z pradědečků nebo prababiček.</p>
   {list.length === 0 && <p>Rody se ukážou, až budou v rodokmenu známí pradědečkové a prababičky.</p>}
-  <h2>Po otci</h2>
+  {[['Po otci', list.filter((l) => l.k < 12)], ['Po matce', list.filter((l) => l.k >= 12)]].filter(([, r]) => r.length).map(([nadpis, rody]) => <>
+  <h2>{nadpis}</h2>
   <div class="grid2">
-    {list.filter((l) => l.k < 12).map((l) => (
+    {rody.map((l) => (
       <a class="card line-card card-link" style={`--c:${l.color}`} href={href.line(l.slug)}>
         <h3>{l.name}</h3>
         <p class="small">{l.desc}</p>
-        <p class="small muted">{l.people.length} předků · začíná u {people[l.root].name}</p>
+        <p class="small muted">{l.people.length} předků</p>
       </a>
     ))}
-  </div>
-  <h2>Po matce</h2>
-  <div class="grid2">
-    {list.filter((l) => l.k >= 12).map((l) => (
-      <a class="card line-card card-link" style={`--c:${l.color}`} href={href.line(l.slug)}>
-        <h3>{l.name}</h3>
-        <p class="small">{l.desc}</p>
-        <p class="small muted">{l.people.length} předků · začíná u {people[l.root].name}</p>
-      </a>
-    ))}
-  </div>
+  </div></>)}
   {subLines.length > 0 && (
     <>
       <h2>Rody ve větvích</h2>
-      <p class="small muted">Rody, které se do rodokmenu přivdaly hlouběji v minulosti – každý od předka, jehož dcera se provdala do naší linie, po meči i s manželkami.</p>
+      <p class="small muted">Rody, které se přivdaly hlouběji v minulosti.</p>
       <div class="grid2">
         {subLines.map((l) => (
           <a class="card line-card card-link" style={`--c:${l.color}`} href={href.line(l.slug)}>

@@ -35,7 +35,7 @@ roky odhadnutými podle rodiny. Kde je po ruce kniha, vede na ni odkaz.
 
 ![Seznam chybějících zápisů](../fork/co-najit.jpg)
 
-- **Na webu:** Prameny → Co ještě najít.
+- **Na webu:** Archiv → Co hledáme → Chybějící zápisy.
 - **Řekněte Claudovi:** „Co se dá najít nejsnáz?“ nebo „Co nám chybí u Jana Nováka?“
 - **Potřebuje:** nic, vzniká z dat. Zápis, který se najít nedá, Claude odškrtne i s důvodem.
 
@@ -55,6 +55,6 @@ Claude hledá správný rok půlením, ne snímek po snímku. Ve dvou stech sní
 ## Žádosti archivům a úřadům
 Přehled, co se komu poslalo, na co se čeká a co na čem závisí. Claude text připraví, odesíláte ho vy.
 
-- **Na webu:** Prameny → Žádosti, jen když si stránku zapnete.
+- **Na webu:** Archiv → Žádosti, jen když si stránku zapnete.
 - **Řekněte Claudovi:** „Připrav žádost matričnímu úřadu.“ nebo „Na co ještě čekáme?“
 - **Potřebuje:** `data/zadosti.md`, pro stránku na webu volbu `zadosti_na_webu` ve `web.json`.

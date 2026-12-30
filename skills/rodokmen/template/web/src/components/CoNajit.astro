@@ -1,5 +1,6 @@
 ---
 // Řádky seznamu Co ještě najít: co chybí, u koho, kdy a kde hledat.
+import Vztah from './Vztah.astro';
 import PersonLink from './PersonLink.astro';
 import { people } from '../lib/data.js';
 const { polozky } = Astro.props;
@@ -8,7 +9,7 @@ const { polozky } = Astro.props;
   {polozky.map((x) => (
     <li>
       <span class="cn-co">{x.druh}</span>
-      <span class="cn-kdo"><PersonLink slug={x.slug} />{x.partner && people[x.partner] && <> a <PersonLink slug={x.partner} /></>}<small>{people[x.slug].rel}</small></span>
+      <span class="cn-kdo"><PersonLink slug={x.slug} />{x.partner && people[x.partner] && <> a <PersonLink slug={x.partner} /></>}<small><Vztah rel={people[x.slug].rel} /></small></span>
       <span class="cn-kde"><b>{x.roky}</b>, {x.asi && 'asi '}{x.misto}
         {x.kniha && <small>{x.kniha.url ? <a href={x.kniha.url} target="_blank" rel="noopener">{x.kniha.nazev}</a> : x.kniha.nazev}</small>}
         {x.urad && <small>kniha může být ještě na matričním úřadě</small>}</span>

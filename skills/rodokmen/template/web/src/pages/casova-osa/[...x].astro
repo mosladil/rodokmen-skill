@@ -16,7 +16,7 @@ const odhad = rows.filter((r) => r.bq === 'est' || r.dq === 'est').length;
 ---
 <Base title="Časová osa" wide>
   <h1>Časová osa předků</h1>
-  <p class="lead">Každý předek je jeden pruh od narození do smrti, seřazení podle roku narození a obarvení podle rodu (šedá = nejbližší rodina). Kde přesný rok neznáme, je odhadnutý (z dětí, sňatku nebo rodičů) a pruh tam <em>vybledá do ztracena</em> – tím víc, čím je odhad nejistější. Tečka = narození, čárka = úmrtí, kroužek = sňatek. Při posouvání nahoru a dolů se osa sama přizpůsobí období předků, které právě vidíte.</p>
+  <p class="lead">Kdo s kým žil. Kde pruh bledne, rok jen odhadujeme.</p>
   <div class="tl-bar">
     <div class="tl-mode" role="group" aria-label="Rozsah osy">
       <button type="button" data-m="auto" aria-pressed="true">podle viditelných</button>
@@ -31,7 +31,7 @@ const odhad = rows.filter((r) => r.bq === 'est' || r.dq === 'est').length;
     <svg class="tl-axis" aria-hidden="true"></svg>
     <div class="tl-view"><svg class="tl-svg" aria-label="Časová osa předků – pruhy jsou odkazy na stránky předků"></svg></div>
   </div>
-  <p class="small muted">{rows.length} předků na ose (u {odhad} je alespoň jeden rok odhad){showLiving ? '; na ose jsou i žijící.' : '; žijící lidé na ose nejsou.'} Myší: najetím se ukáže rok a kolik předků tehdy žilo, kliknutím na pruh stránka předka. Na dotykovém displeji: první klepnutí na pruh ho vybere a ukáže rok, druhé otevře stránku předka. Totéž jako seznam: <a href="/predci/">Předci</a>.</p>
+  <p class="small muted">Tečka je narození, kroužek svatba, čárka úmrtí. U {odhad} z {rows.length} předků je některý rok jen odhad.</p>
   <noscript><p>Časová osa potřebuje zapnutý JavaScript.</p></noscript>
   <script type="application/json" id="tl-data" set:html={json} />
   <script is:inline>
@@ -41,7 +41,7 @@ const odhad = rows.filter((r) => r.bq === 'est' || r.dq === 'est').length;
       const header = document.querySelector('.site-header'), bar = document.querySelector('.tl-bar');
       const NS = 'http://www.w3.org/2000/svg';
       const coarse = matchMedia('(pointer: coarse)').matches;
-      const H = coarse ? 17 : 14;                       // výška řádku
+      const H = coarse ? 28 : 18;                       // výška řádku
       const full = [Math.floor(Math.min(...R.map((r) => r.x0)) / 10) * 10, NOW + 5];
       let mode = 'auto', cur = [...full], target = [...full], W = 0, hoverYear = null, sel = null, raf = 0, ptr = 'mouse';
       const el = (n, a, parent) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
@@ -85,7 +85,7 @@ const odhad = rows.filter((r) => r.bq === 'est' || r.dq === 'est').length;
           const tw = r.n.length * (coarse ? 6.4 : 5.9), tx = Math.max(4, X(r.b) + 4);
           if (tx + tw > W - 2) { e.text.setAttribute('x', Math.max(tw + 4, Math.min(W - 4, x0 - 3))); e.text.setAttribute('text-anchor', 'end'); }
           else { e.text.setAttribute('x', tx); e.text.setAttribute('text-anchor', 'start'); }
-          e.text.setAttribute('y', y + H - 4);
+          e.text.setAttribute('y', y + H / 2 + 4);
           e.a.classList.toggle('sel', r.s === sel);
         }
       }

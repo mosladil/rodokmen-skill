@@ -10,8 +10,8 @@ const osa = config.kronikaOsa;
 <Base title="Kronika rodu">
   <h1>Kronika rodu</h1>
   {osa
-    ? <p class="lead">Příběh rodu v čase – od nejstaršího známého předka po současnost, napříč všemi rody. Barva karty říká, ke kterému rodu událost patří; na ose jsou i doby, které předci prožili. Podrobnosti ke každé události najdete v odkazovaných zápisech.</p>
-    : <p class="lead">Co v zápisech stojí, po liniích a generacích od nejmladší do minulosti – se vším, co zápis uvádí: povolání, čísla domů, kmotři, svědci, víra, příčiny smrti, děti i ostatní členové rodu. Podklad pro další bádání; vyprávění je v <a href="/pribehy/">příbězích</a>.</p>}
+    ? <p class="lead">Co se dělo ve všech rodech najednou. Otevřete dobu, nebo si vyberte rod či století.</p>
+    : <p class="lead">Vše, co stojí v zápisech, po rodech a generacích. Vyprávění je v <a href="/pribehy/">příbězích</a>.</p>}
   {osa && config.maKroniku && (
     <div class="kr-filtr" hidden>
       <select data-typ="rod" aria-label="Rod"></select>
@@ -51,18 +51,31 @@ const osa = config.kronikaOsa;
           vyber[t].append(new Option(vse[t], '', true), ...[...new Set(ev.flatMap(hodnoty[t]))].filter(Boolean).sort(radit[t]).map((v) => new Option(nazev[t](v), v)));
           vyber[t].addEventListener('change', () => apply(true));
         }
+        // bez výběru jsou události sbalené pod svou dobou; doba ukazuje, kolik jich v ní je a kolika rodů se týkají
+        const kapitoly = new Map(); let kap = null;
+        for (const e of radky) { if (e.classList.contains('kr-doba')) kapitoly.set(kap = e, []); else if (kap) kapitoly.get(kap).push(e); }
+        const sklon = (n, a, b, c) => `${n} ${n === 1 ? a : n > 1 && n < 5 ? b : c}`;
+        for (const [d, ud] of kapitoly) {
+          if (!ud.length) continue;
+          const b = document.createElement('button'), rodu = new Set(ud.flatMap(hodnoty.rod)).size;
+          b.type = 'button'; b.className = 'kr-otevrit'; b.setAttribute('aria-expanded', 'false');
+          b.textContent = `${sklon(ud.length, 'událost', 'události', 'událostí')}, ${sklon(rodu, 'rod', 'rody', 'rodů')}`;
+          b.addEventListener('click', () => { b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); apply(false); });
+          d.querySelector('.osa-text')?.append(b);
+        }
+        const otevrena = (d) => !d || d.querySelector('.kr-otevrit')?.getAttribute('aria-expanded') === 'true';
         const zrusit = box.querySelector('.kr-zrusit');
         zrusit.addEventListener('click', () => { for (const t of druhy) vyber[t].value = ''; apply(true); });
         const zAdresy = () => { const h = new URLSearchParams(location.hash.slice(1));
           for (const t of druhy) { let v = (h.get(t) || '').split(',')[0].trim(); if (t === 'rod') v = klic(v); vyber[t].value = v; if (vyber[t].selectedIndex < 0) vyber[t].value = ''; } };
         function apply(zmena) {
-          let n = 0, doba = null;
+          let n = 0, doba = null, kapitola = null;
           const aktivni = druhy.some((t) => vyber[t].value);
           for (const e of radky) {
             // doba (války, hladomory…) zůstane při výběru jen tam, kde po ní následuje aspoň jedna zobrazená událost
-            if (e.classList.contains('kr-doba')) { e.hidden = aktivni; doba = e; continue; }
+            if (e.classList.contains('kr-doba')) { e.hidden = aktivni; doba = kapitola = e; continue; }
             const ok = sedi(e);
-            e.hidden = !ok;
+            e.hidden = !ok || (!aktivni && !otevrena(kapitola));
             if (!ok) continue;
             if (doba) { doba.hidden = false; doba = null; }
             n++;
@@ -115,6 +128,8 @@ const osa = config.kronikaOsa;
   .kr-karta b.kr-rod { color: var(--ink); }
   .kr-zapisy { font-size: 0.8rem !important; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 0.35rem; }
   .kr-doba a { display: block; margin-left: .3rem; background: var(--accent-soft); border-radius: var(--radius, 10px); padding: 0.5rem 1rem; text-decoration: none; color: inherit; }
+  .kr-otevrit { margin: .3rem 0 0 .3rem; padding: .5rem .7rem; font: inherit; font-size: .92rem; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .kr-otevrit::after { content: ' ▾'; } .kr-otevrit[aria-expanded='true']::after { content: ' ▴'; }
   .kr-doba small { display: block; font-size: 0.85rem; }
   @media (max-width: 760px) { .kr-f-info { flex-basis: 100%; } .kr-karta, .kr-doba a { padding: 0.5rem 0.7rem; } }
 </style>

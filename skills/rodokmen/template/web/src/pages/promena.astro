@@ -6,8 +6,7 @@ import { nejstarsi, jeDolozena, rody, maPromenu } from '../lib/promena.js';
 ---
 <Base title="Proměna rodu" wide>
   <h1>Proměna rodu</h1>
-  <p class="lead">Rodič, dítě, vnouče… Každý pás vede od nejstaršího známého předka k dnešku a každý je oblečený podle své doby.</p>
-  <p class="small muted">Kresby jsou ilustrace. Oblečení odpovídá době, předmět v ruce povolání ze zápisů.</p>
+  <p class="lead">Od nejstaršího předka k dnešku, každý oblečený podle své doby a práce. Kresby jsou ilustrace.</p>
   {maPromenu ? <>
     <h2>{jeDolozena ? 'Linie, kde je doložený každý krok' : 'K nejstaršímu známému předkovi'}</h2>
     <Postavy slugs={nejstarsi} popis="Linie k nejstaršímu předkovi" />

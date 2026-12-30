@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Vztah from '../../components/Vztah.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
 import { allLines as lines, people, hypotheses, href, genName, statusClass, lineByK } from '../../lib/data.js';
@@ -19,20 +20,20 @@ const hlavni = l.sub ? lineByK[l.main] : null;
   <h1><span style={`display:inline-block;width:.8em;height:.8em;border-radius:50%;background:${l.color};margin-right:.3em`}></span>{l.name}</h1>
   <p class="lead">{l.desc}</p>
   {storyByK[l.k] && <p><a class="btn" href={storyByK[l.k].href}>Přečíst {storyByK[l.k].title.replace(/^P/, 'p')} →</a></p>}
-  <p>Rod začíná u <PersonLink slug={l.root} /> ({people[l.root].rel}).
+  <p>Rod začíná u <PersonLink slug={l.root} /> (<Vztah rel={people[l.root].rel} />).
     {partnerLine && people[l.root].spouse && (
       <>{people[l.root].sex === 'M' ? ' Jeho manželka ' : ' Její manžel '}<PersonLink slug={people[l.root].spouse} /> je výchozí osobou
         sousedního rodu <a href={href.line(partnerLine.slug)}>{partnerLine.name}</a>; jejich {people[people[l.root].child].sex === 'M' ? 'syn' : 'dcera'} <PersonLink slug={people[l.root].child} />.</>
     )}
   </p>
   {l.sub
-    ? <p class="small muted">Rod ve větvi: předek a jeho otcovská linie (otec, děd…) i s manželkami. Patří do rodu <a href={href.line(hlavni.slug)}>{hlavni.name}</a>.</p>
-    : <p class="small muted">Rodokmen je rozdělený do osmi rodů podle osmi pradědečků a prababiček – každý manželský pár proto patří do dvou sousedních rodů.</p>}
+    ? <p class="small muted">Patří do rodu <a href={href.line(hlavni.slug)}>{hlavni.name}</a>.</p>
+    : null}
 
-  {gens.map((g) => (
-    <>
-      <h2>{genName(g)}</h2>
-      <div class="table-box"><table>
+  {gens.map((g, i) => (
+    <details class="podklad" open={members.length <= 30 || i < 3}>
+      <summary><h2>{genName(g)} <span class="muted small">({members.filter((p) => p.gen === g).length})</span></h2></summary>
+      <div class="table-box karty"><table>
         <thead><tr><th>Jméno</th><th>Život</th><th>Údaje</th><th>Stav</th></tr></thead>
         <tbody>
           {members.filter((p) => p.gen === g).map((p) => (
@@ -45,7 +46,7 @@ const hlavni = l.sub ? lineByK[l.main] : null;
           ))}
         </tbody>
       </table></div>
-    </>
+    </details>
   ))}
 
   {hypotheses.filter((h) => h.line === l.k).map((h) => (

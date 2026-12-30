@@ -1,20 +1,23 @@
 ---
+import Prepinac from '../components/Prepinac.astro';
 import Base from '../layouts/Base.astro';
-import { issues, hypotheses, config, requests, lineByK, href, toFind } from '../lib/data.js';
+import { issues, hypotheses, config, lineByK, href, people } from '../lib/data.js';
 import { Content as Dotazy } from '../generated/dotazy.md';
+// čísla osob (Kekulé) z pracovních poznámek čtenáři nic neříkají; roky v závorce zůstávají
+const cisla = new Set(Object.values(people).map((p) => String(p.k)));
+const bezCisel = (t) => t.replace(/ \((\d{1,4})\)/g, (cele, n) => (cisla.has(n) && +n < 1500 ? '' : cele));
 ---
-<Base title="Co hledáme">
-  <h1>Co ještě hledáme</h1>
-  <p class="lead">Otevřené otázky a hypotézy. Pokud o něčem z toho víte z rodinné paměti nebo dokumentů, ozvěte se{config.kontakt?.email ? <> na <a href={`mailto:${config.kontakt.email}`}>{config.kontakt.email}</a></> : ' autorovi rodokmenu'}.</p>
-  {toFind.polozky.length > 0 && <p><a href="/co-najit/">Které zápisy ještě chybí a kde je hledat →</a></p>}
-  <h2>Otevřené otázky</h2>
+<Base title="Otevřené otázky">
+  <Prepinac skupina="hledani" />
+  <h1>Otevřené otázky</h1>
+  <p class="lead">Víte o něčem z toho? Ozvěte se{config.kontakt?.email ? <> na <a href={`mailto:${config.kontakt.email}`}>{config.kontakt.email}</a></> : ' autorovi rodokmenu'}.</p>
   <div class="grid2">
     {issues.filter((i) => !i.text.startsWith('Vyřešeno')).map((i) => {
       const m = i.text.match(/^(Otevřené|Částečně vyřešeno|Hypotéza)(\s*\([^)]*\))?: */);
       return (
         <div class="card">
-          <h3>{i.title}</h3>
-          <p class="small">{m && <span class={`chip ${m[1] === 'Otevřené' ? 'st-unk' : m[1] === 'Hypotéza' ? 'st-prob' : 'st-fam'}`}>{m[1]}{m[2]}</span>} {m ? i.text.slice(m[0].length) : i.text}</p>
+          <h3>{bezCisel(i.title)}</h3>
+          <p class="small">{m && <span class={`chip ${m[1] === 'Otevřené' ? 'st-unk' : m[1] === 'Hypotéza' ? 'st-prob' : 'st-fam'}`}>{m[1]}{m[2]}</span>} {bezCisel(m ? i.text.slice(m[0].length) : i.text)}</p>
         </div>
       );
     })}
@@ -32,6 +35,4 @@ import { Content as Dotazy } from '../generated/dotazy.md';
   )}
   <h2>Prameny mimo online matriky</h2>
   <div class="prose small"><Dotazy /></div>
-  {requests.length > 0 && <p><a href="/zadosti/">Stav žádostí na úřady a archivy – co poslat, na co se čeká →</a></p>}
-  <p><a href="/denik/">Výzkumný deník – všechna hledání včetně neúspěšných →</a></p>
 </Base>

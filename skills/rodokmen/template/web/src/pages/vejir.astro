@@ -1,4 +1,5 @@
 ---
+import Prepinac from '../components/Prepinac.astro';
 import Base from '../layouts/Base.astro';
 import fan from '../generated/fan.svg?raw';
 import { people } from '../lib/data.js';
@@ -6,7 +7,8 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
 ---
 <Base title="Vějíř předků" full>
   <div class="fan-bar">
-    <strong>Vějíř předků</strong>
+    <h1 class="fan-nadpis">Vějíř předků</h1>
+    <Prepinac skupina="strom" />
     <form class="fan-search" autocomplete="off">
       <input list="fan-names" placeholder="Najít předka…" aria-label="Najít předka" />
       <datalist id="fan-names">{names.map((n) => <option value={n} />)}</datalist>
@@ -17,7 +19,6 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
       <button type="button" data-z="0.667" aria-label="Oddálit">−</button>
       <button type="button" data-z="0">Celý</button>
     </span>
-    <span class="small muted fan-hint">Kolečkem myši přibližujte, tažením posouvejte, klepnutím na jméno otevřete stránku (tlačítko „vějíř předků“ tam ukáže vějíř jen od té osoby).</span>
   </div>
   <div class="fan-od" hidden>Vějíř od: <strong class="fan-od-jmeno"></strong> <a class="fan-od-zpet" href="/vejir/">← zpět na celý rodokmen</a></div>
   <div class="fan-stage" set:html={fan} />

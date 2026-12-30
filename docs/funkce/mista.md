@@ -9,7 +9,7 @@ místo pochází, pod mapkou jsou odkazy na stránky obcí. Obce svědků, kmotr
 
 ![Mapka míst života a výlet po stopách Josefa Pokorného](../fork/mapka.jpg)
 
-- **Na webu:** stránka osoby, pod fakty.
+- **Na webu:** stránka osoby, oddíl Místa.
 - **Potřebuje:** aspoň dvě různá místa a jejich polohu v `data/mista.json`. Kdo může ještě žít, mapku nemá, pokud žijící na webu
   výslovně nepovolíte.
 

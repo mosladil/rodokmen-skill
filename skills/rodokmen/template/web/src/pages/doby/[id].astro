@@ -28,13 +28,13 @@ const prev = i > 0 ? SHOWN[i - 1] : null, next = i >= 0 ? SHOWN[i + 1] : null;
 
     <h2>Kdo z rodiny tehdy žil</h2>
     {e.alive.length === 0 ? <p class="muted">Z této doby zatím nikoho z předků neznáme.</p> : <>
-      <p class="small muted">Věk v roce {e.y}. „asi“ = rok narození nebo úmrtí neznáme přesně.</p>
+      <p class="small muted">Věk v roce {e.y}.</p>
       <div class="doba-groups">
         {byLine(e.alive).map((g) => (
           <section class="doba-group">
             <h3><i style={`background:${g.color}`}></i>{g.name} <span class="muted">{g.people.length}</span></h3>
             <ul>
-              {g.people.map((x) => <li><a href={href.person(x.slug)}>{x.name}</a> <span class="muted">{x.approx ? 'asi ' : ''}{x.age} let · {x.years}</span></li>)}
+              {g.people.map((x) => <li><a href={href.person(x.slug)}>{x.name}</a> <span class="muted">{x.age === 0 ? 'právě narozené dítě' : `${x.approx ? 'asi ' : ''}${x.age} ${x.age === 1 ? 'rok' : x.age < 5 ? 'roky' : 'let'}`} · {x.years}</span></li>)}
             </ul>
           </section>
         ))}

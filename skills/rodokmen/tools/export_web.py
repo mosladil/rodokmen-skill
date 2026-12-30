@@ -28,7 +28,8 @@ SUB_COLORS = ["#5B8DB8", "#C0784A", "#6A9F58", "#A45C8F", "#B8A040", "#4E9C9C", 
               "#C46A6A", "#5F9E7F", "#9C7B3C", "#6C88A8"]   # rody ve větvích (LINES s číslem > 15)
 STATUS = {"doc": "doloženo matrikou", "prob": "pravděpodobné", "fam": "údaj od rodiny",
           "mh": "jen z cizího rodokmenu", "unk": "neznámé"}
-KINDS = {"N": "křest / narození", "O": "sňatek", "Z": "úmrtí", "I": "rejstřík", "S": "sčítání lidu", "J": "jiný pramen"}
+KINDS = {"N": "křest / narození", "O": "sňatek", "Z": "úmrtí", "I": "rejstřík", "S": "sčítání lidu",
+         "G": "pozemková kniha", "K": "kniha nebo noviny", "J": "jiný pramen"}
 
 
 def jload(name, default):
@@ -518,6 +519,26 @@ def cloudflare_files(cfg, digest):
           + json.dumps(wrangler, ensure_ascii=False, indent=2) + "\n")
 
 
+def rodokmeny_pro_web(cfg):
+    """Přepínač v názvu webu (web.json → rodokmeny). Seznam smí být ve všech projektech stejný: vlastní web se pozná
+    podle cloudflare.domena nebo názvu. Rodokmen bez adresy se zatím neukáže; kde by zbyl jen jeden, přepínač není."""
+    domena = ((cfg.get("cloudflare") or {}).get("domena") or "").strip().lower()
+    out = []
+    for r in cfg.get("rodokmeny") or []:
+        nazev, adresa = (r.get("nazev") or "").strip(), (r.get("adresa") or "").strip()
+        m = re.fullmatch(r"https?://([^/\s\"'<>?#@]+)(/[^\s\"'<>]*)?", adresa, re.I)
+        tady = nazev == (cfg.get("nazev") or "").strip() or bool(m and domena and m.group(1).lower() == domena)
+        if adresa and not m:
+            sys.exit(f"CHYBA: rodokmeny v data/web.json: adresa „{adresa}“ nejde použít – celá adresa webu, např. „https://dvorakovi.example.cz“.")
+        if not nazev:
+            sys.exit("CHYBA: rodokmeny v data/web.json: každý rodokmen potřebuje nazev.")
+        if not adresa and not tady:
+            print(f"Přepínač rodokmenů: „{nazev}“ zatím nemá adresu, na webu není.")
+            continue
+        out.append({"nazev": nazev, "popis": (r.get("popis") or "").strip(), "adresa": "/" if tady else adresa, "tady": tady})
+    return out if any(not r["tady"] for r in out) else []
+
+
 def main():
     ns = load_people()
     P, LINES, SIDE, ISSUES = ns["P"], ns["LINES"], ns["SIDE"], ns["ISSUES"]
@@ -747,6 +768,7 @@ def main():
     has_story = os.path.exists(os.path.join(DATA, "pribeh.md"))
     public_cfg = {k: v for k, v in cfg.items() if k != "prihlaseni"}
     public_cfg["maPribeh"] = has_story
+    public_cfg["rodokmeny"] = rodokmeny_pro_web(cfg)
     # další příběhy (web.json → dalsi_pribehy: [{soubor, slug, menu, tlacitko, rod}]), soubory v data/
     public_cfg["dalsi_pribehy"] = [d for d in cfg.get("dalsi_pribehy", [])
                                    if os.path.exists(os.path.join(DATA, d["soubor"]))]

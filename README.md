@@ -5,7 +5,7 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.17 (vydána 30. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.18 (vydána 30. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -27,13 +27,14 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Čí je to předek](docs/funkce/pribehy.md#čí-je-to-předek) | u každého předka strana rodiny, blízký vztah a cesta až k vám |
 | [Odkud víme zajímavosti](docs/funkce/pribehy.md#odkud-víme-zajímavosti) | pod zajímavostí je výřez přesného místa v zápisu |
 | [Zdroje pod příběhem](docs/funkce/pribehy.md#zdroje-pod-příběhem) | z příběhu se dostanete k zápisům, ze kterých vznikl |
-| [Úvodní stránka z dat](docs/funkce/pribehy.md#úvodní-stránka-z-dat) | jména předků po otci, příběhy a novinky se na úvodu obnoví samy |
+| [Úvodní stránka z dat](docs/funkce/pribehy.md#úvodní-stránka-z-dat) | jména předků po otci, příběhy, vějíř a novinky se na úvodu obnoví samy |
 | [Procházka životem](docs/funkce/pribehy.md#procházka-životem) | život krok za krokem s věkem, zápisy a mapou |
 | [Cesta časem](docs/funkce/pribehy.md#cesta-časem) | od dneška rodič za rodičem k nejstaršímu předkovi |
 | [Kronika rodu](docs/funkce/pribehy.md#kronika-rodu) | události všech rodů na jedné ose |
 | [Proměna rodu](docs/funkce/pribehy.md#proměna-rodu) | předkové jedné linie v oblečení své doby |
 | [Co je nového](docs/funkce/pribehy.md#co-je-nového) | krátké zprávy o posledních nálezech |
-| [Přehledné menu](docs/funkce/pribehy.md#přehledné-menu) | stránky ve čtyřech skupinách, i na mobilu |
+| [Přehledné menu](docs/funkce/pribehy.md#přehledné-menu) | nejčtenější stránky jedním klepnutím, ostatní ve třech skupinách |
+| [Rychlé hledání](docs/funkce/pribehy.md#rychlé-hledání) | lidé, obce, příběhy a zápisy hned při psaní, i bez háčků |
 
 ### Vydat se na místa
 | Funkce | K čemu je |
@@ -65,7 +66,8 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 ### Sdílet web s rodinou
 | Funkce | K čemu je |
 |---|---|
-| [Vlastní adresa webu](docs/funkce/sdileni.md#vlastní-adresa-webu) | web za rodinnou otázkou na vaší doméně |
+| [Vlastní web na Cloudflare](docs/funkce/sdileni.md#vlastní-web-na-cloudflare) | web zdarma na Cloudflare, za rodinnou otázkou a na vaší doméně |
+| [Přepínač rodokmenů](docs/funkce/sdileni.md#přepínač-rodokmenů) | víc rodokmenů v rodině propojených pod názvem webu |
 | [Žijící na webu](docs/funkce/sdileni.md#žijící-na-webu) | sami určíte, jestli o nich web ukáže víc než jméno a rok narození |
 
 ## Instalace

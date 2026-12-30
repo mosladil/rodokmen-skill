@@ -6,6 +6,24 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.18 – 30. 12. 2026
+
+**Nové**
+- **Přepínač rodokmenů.** Víc rodokmenů v rodině (tatínkův, maminčin) propojí seznam pod názvem webu. Stačí stejný seznam `rodokmeny`
+  ve `web.json` všech projektů, web bez adresy se zatím neukáže. Název má malou značku, která vede na úvod a je i na kartě prohlížeče.
+- **Jednodušší menu.** Příběhy, Zajímavosti, Statistiky a Jména jedním klepnutím, zbytek ve skupinách Předci, Místa a doby, Archiv.
+  Pohledy na totéž (strom a vějíř, mapa a obce) přepínají tlačítka nahoře na stránce.
+- **Rychlé hledání** přes lupu nebo klávesu `/`: lidé, obce, příběhy a zápisy hned při psaní, i bez háčků a čárek.
+- **Vějíř předků na úvodu** s počty a novinkami.
+- **Stránka osoby** má odkazy na části a ikony, údaje a zápisy jsou sbalené, složitý vztah je zkrácený a po klepnutí celý.
+- Celý strom se rozbaluje po větvích, tabulky jsou na mobilu jako karty, dole je Větší písmo a tisk. Statistiky mají části v kartách.
+
+**Opravy**
+- Mapa na úvodu ukazuje okolí domova, ne celý svět. Texty nevysvětlují zjevné věci a zajímavosti využívají celou šířku.
+
+**Návody**
+- Přehled funkcí má nové obrázky a oddíly Vlastní web na Cloudflare, Přepínač rodokmenů a Rychlé hledání.
+
 ## 0.13.1+mos.17 – 30. 12. 2026
 
 **Opravy**

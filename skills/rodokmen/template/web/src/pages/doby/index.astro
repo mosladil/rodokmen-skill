@@ -10,6 +10,7 @@ const width = (e) => ((e.b - e.a + 1) / (LAST - FIRST + 1)) * 100;
 const ticks = [];
 for (let y = Math.ceil(FIRST / 50) * 50; y <= LAST; y += 50) ticks.push(y);
 const count = (e, t) => e.events.filter((x) => x.t === t).length;
+const vek = (x) => (x.age === 0 ? 'právě narozené dítě' : `${x.approx ? 'asi ' : ''}${x.age} ${x.age === 1 ? 'rok' : x.age < 5 ? 'roky' : 'let'}`);
 ---
 <Base title="Doby a události" wide>
   <h1>{title}</h1>
@@ -48,7 +49,7 @@ const count = (e, t) => e.events.filter((x) => x.t === t).length;
         )}
         {e.alive.length > 0 && (
           <p class="doba-who small">
-            {e.alive.slice(0, 8).map((x, i) => <>{i > 0 && ', '}<a href={href.person(x.slug)}>{x.name}</a> <span class="muted">({x.approx ? 'asi ' : ''}{x.age} let)</span></>)}
+            {e.alive.slice(0, 8).map((x, i) => <>{i > 0 && ', '}<a href={href.person(x.slug)}>{x.name}</a> <span class="muted">({vek(x)})</span></>)}
             {e.alive.length > 8 && <> … <a href={`/doby/${e.id}/`}>všech {e.alive.length}</a></>}
           </p>
         )}

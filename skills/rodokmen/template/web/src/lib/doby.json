@@ -1,9 +1,9 @@
 {
   "nadpis": "Doby, které prožili",
   "uvod": [
-    "Matriky říkají, kdy se kdo narodil, vzal a zemřel. Tady je to, co se kolem toho dělo v českých zemích – a kdo z rodiny to zažil."
+    "Co se dělo v českých zemích a kdo z rodiny to zažil."
   ],
-  "jak_cist": "U každé doby je dole seznam, kdo z rodiny tehdy žil a kolik mu bylo (počítá se z dat ve stromě, věk s „asi“ je jen přibližný).",
+  "jak_cist": "",
   "epochy": [
     {
       "id": "pred-bilou-horou",

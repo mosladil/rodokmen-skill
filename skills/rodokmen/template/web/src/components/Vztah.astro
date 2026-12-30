@@ -1,0 +1,7 @@
+---
+// Vztah k výchozí osobě bez dlouhého „praprapra…“: „předek v 9. generaci“; celé slovo se ukáže po klepnutí.
+import { zkratVztah } from '../lib/vztah.js';
+const { rel } = Astro.props;
+const { kratce, cele } = zkratVztah(rel);
+---
+{cele ? <details class="vztah"><summary title={cele}>{kratce}</summary> {cele}</details> : <Fragment>{kratce}</Fragment>}
