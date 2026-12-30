@@ -6,7 +6,7 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
-## Nevydáno
+## 0.13.1+mos.15 – 30. 12. 2026
 
 **Nové**
 - **Zdroje pod příběhem.** Zápisy, na které příběh odkazuje, a řádky `Zápisy: …` a `Zdroj: …` se ukážou sbalené pod textem i s knihou,
