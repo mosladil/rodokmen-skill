@@ -1,6 +1,6 @@
 // Cesta časem: výběr větví, vzdálenost, začátek vyprávění. Vymyšlené údaje. Spuštění: node tests/web/test_cesta.mjs
 import assert from 'node:assert/strict';
-import { rokyZivota } from '../../skills/rodokmen/template/web/src/lib/roky-zivota.js';
+import { rokyZivota, presneRoky } from '../../skills/rodokmen/template/web/src/lib/roky-zivota.js';
 import { doRoku, kmText, krokuText, mezitim, najdiCesty, poOtci, vzdalenost, zacatek } from '../../skills/rodokmen/template/web/src/lib/cesta.js';
 
 const lide = {
@@ -34,4 +34,7 @@ assert.deepEqual(mezitim(u, null, 1830), []);
 const roz = (y) => { const r = rokyZivota(y); return [r.b, r.d, r.zil]; };
 assert.deepEqual(['* ? – po 1718', '? – po 1701 (?)', '† po 1701', '? – před 1743', 'doložena 1651–1660', '≈1721–1787', '† 1668', '* 1836', ''].map(roz),
   [[null, null, [1718]], [null, null, [1701]], [null, null, [1701]], [null, 1743, undefined], [null, null, [1651, 1660]], [1721, 1787, undefined], [null, 1668, undefined], [1836, null, undefined], [null, null, undefined]]);
+const pr = (y) => { const r = presneRoky(y); return [r.b, r.d]; };
+assert.deepEqual(['1810–1870', '* 1826', '≈1700–1760', '1700–před 1743', '† 1668', 'žil 1724–1728', 'doložen 1724–1728', ''].map(pr),
+  [[1810, 1870], [1826, null], [null, 1760], [1700, null], [null, 1668], [null, null], [null, null], [null, null]]);
 console.log('Cesta časem: OK');

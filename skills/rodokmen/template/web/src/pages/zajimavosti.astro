@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Doklady from '../components/Doklady.astro';
+import Ikona from '../components/Ikona.astro';
+import { ikonaTematu } from '../lib/ikony.js';
 import Strana from '../components/Strana.astro';
 import CestaKNam from '../components/CestaKNam.astro';
 import { strana, druhLinie, most } from '../lib/strana.js';
@@ -18,10 +20,10 @@ const ruzne = (z) => z.rada.length > 1 && new Set(z.rada.map((r) => strana(r.p.k
     <>
       <div class="prose prose-full"><Fragment set:html={zajimavostiUvod} /></div>
       <p class="small muted">Příbuzenství počítáme od osoby {root.name}.</p>
-      {zajimavostiTemata.length > 1 && <nav class="zaj-temata" aria-label="Témata">{zajimavostiTemata.map((t, i) => <a href={`#tema-${i}`}>{t.tema}</a>)}</nav>}
+      {zajimavostiTemata.length > 1 && <nav class="zaj-temata" aria-label="Témata">{zajimavostiTemata.map((t, i) => <a href={`#tema-${i}`}><Ikona jmeno={ikonaTematu(t.tema)} />{t.tema}</a>)}</nav>}
       {zajimavostiTemata.map((t, i) => (
         <section class:list={['zaj-tema', { vzorce: t.tema === VZORCE || t.tema === OSUDY }]}>
-          <h2 id={`tema-${i}`}>{t.tema}</h2>
+          <h2 id={`tema-${i}`} class="s-ikonou"><Ikona jmeno={ikonaTematu(t.tema)} />{t.tema}</h2>
           {t.tema === VZORCE && <p class="muted">Co se opakovalo v jedné rodině, z rodičů na děti.</p>}
           {t.tema === OSUDY && <p class="muted">Co potkalo různé rodiny našich předků, které spolu často neměly nic společného.</p>}
           <div class="zaj-karty">

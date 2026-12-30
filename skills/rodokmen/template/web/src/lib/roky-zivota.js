@@ -20,3 +20,18 @@ export function rokyZivota(y) {
   }
   return r;
 }
+
+/** Přesný rok narození (b) a úmrtí (d) pro počítání: „* 1826“, „1810–1870“. Odhady (≈, ?, před, po) a roky, kdy osoba jen
+ *  prokazatelně žila („žil 1718“, „doložen 1724–1728“), jsou null. */
+export function presneRoky(y) {
+  y = (y || '').trim();
+  const num = (s) => {
+    if (!s || /[≈?]|před|po /.test(s)) return null;
+    const m = s.match(/\b(\d{4})\b/);
+    return m ? Number(m[1]) : null;
+  };
+  if (/^(žil|dolož|zmi|uv[aá]d)/i.test(y)) return { b: null, d: null };
+  if (y.startsWith('†')) return { b: null, d: num(y) };
+  const [b, d] = y.replace(/^\* /, '').split('–');
+  return { b: num(b), d: num(d) };
+}

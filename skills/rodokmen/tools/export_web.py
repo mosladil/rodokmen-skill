@@ -167,12 +167,15 @@ def norm_answer(text):
     return re.sub(r"[^a-z0-9]", "", t)
 
 
-def years(y):
+def years(y, zena=False):
+    zil = "žila " if zena else "žil "
     ODHAD = r"^(asi|≈|~|nejspíš|snad|kolem)"   # odhad nesmí vypadat jako doložený rok
     y = (y or "").strip()
     ys = re.findall(r"\d{4}", y)
     if not ys:
         return ""
+    if re.match(r"(žil|dolož|zmi|uv[aá]d)", y, re.I):   # „doložen 1724–1728“: roky, kdy žil, ne narození a úmrtí
+        return zil + (ys[0] if len(ys) == 1 or ys[0] == ys[-1] else f"{ys[0]}–{ys[-1]}")
     if re.match(r"\*\s*\?", y):   # „* ? – po 1750“: rok patří úmrtí nebo životu, narození neznáme
         y = y[1:].strip()
     if y.startswith("*"):
@@ -188,7 +191,7 @@ def years(y):
     if y.startswith(("?", "†")) or (dash and not re.search(r"\d", head)) or re.match(r"po\b", y):
         # neznámé narození: ukázat jen úmrtí („? – před 1743“ → „† před 1743“, „– po 1921“ → „žil 1921“)
         if re.search(r"\bpo\b", tail or y):
-            return "žil " + ys[-1]
+            return zil + ys[-1]
         return "† " + ("před " if "před" in y else "≈" if re.search(r"†\s*(asi|≈|~|kolem)", y) else "") + ys[-1]
     jiste = "?" if "(?)" in head else ""   # „1750 (?) – 1820“ → „1750?–1820“
     if len(ys) == 1:
@@ -599,7 +602,7 @@ def main():
             path.append(slugs.get(c))
             c //= 2
         people[slugs[k]] = dict(
-            k=k, slug=slugs[k], name=p["n"], y=p.get("y", ""), years=years(p.get("y")), st=p.get("st", "unk"),
+            k=k, slug=slugs[k], name=p["n"], y=p.get("y", ""), years=years(p.get("y"), k % 2 == 1 and (k > 1 or p.get("sex") == "F")), st=p.get("st", "unk"),
             status=STATUS.get(p.get("st"), ""), gen=gen(k), sex="M" if k == 1 and p.get("sex", "M") == "M" or k > 1 and k % 2 == 0 else "F",
             rel=relation(k), line=line_of(k), facts=p.get("f", []), life=p.get("zivot", {}), story=stories.get(k, ""), note=p.get("note", ""), records=[r for r in p.get("r", []) if r in recs],
             father=slugs.get(2 * k), mother=slugs.get(2 * k + 1),

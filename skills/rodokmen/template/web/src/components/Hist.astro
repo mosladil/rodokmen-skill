@@ -1,36 +1,50 @@
 ---
-// Jednoduchý sloupcový graf bez knihoven. rows: [{ label, vals: [číslo, …], who?: [slug, …] }], series: [{ name, color }]
+// Vodorovný graf bez knihoven. rows: [{ label, vals: [číslo, …], who?: [slug, …] }], series: [{ name, color }]
+// Víc řad = dílky jednoho pruhu; `podSebou` = každá řada má v řádku vlastní pruh a číslo (muži nad ženami).
 // Klepnutím na řádek (pokud má who) se zobrazí, o koho jde.
 import PersonLink from './PersonLink.astro';
-const { rows, series = [{ name: '', color: '#8a6d52' }], unit = '', labelW = '5.5rem' } = Astro.props;
-const max = Math.max(1, ...rows.flatMap((r) => r.vals));
+const { rows, series = [{ name: '', color: '#8a6d52' }], labelW = '5.5rem', podSebou = false, max: spolecne, legenda = true } = Astro.props;   // max = společné měřítko pro víc grafů
+const soucet = (r) => r.vals.reduce((a, b) => a + b, 0);
+const max = spolecne ?? Math.max(1, ...rows.map((r) => (podSebou ? Math.max(...r.vals) : soucet(r))));
+const popis = (r) => (series.length > 1 ? series.map((s, i) => (r.vals[i] ? `${s.name} ${r.vals[i]}` : '')).filter(Boolean).join(', ') : null);
 ---
-<div class="hs-hist">
-  {series.length > 1 && (
+<div class:list={['hs-hist', { podSebou }]}>
+  {legenda && series.length > 1 && (
     <div class="hs-legend">{series.map((s) => <span><i style={`background:${s.color}`}></i>{s.name}</span>)}</div>
   )}
-  {rows.map((r) => (
-    <details class="hs-row" open={false} style={`--lw:${labelW}`}>
-      <summary>
-        <span class="hs-l">{r.label}</span>
-        <span class="hs-b">
-          {r.vals.map((v, i) => <span class="hs-bar" style={`width:${(v / max) * 100}%;background:${series[i].color}`} title={`${series[i].name} ${v}${unit}`}></span>)}
-        </span>
-        <span class="hs-n">{r.vals.join(' / ')}</span>
-      </summary>
-      {r.who && r.who.length > 0 && <div class="small hs-kdo">{r.who.map((s, i) => <>{i > 0 && ', '}<PersonLink slug={s} /></>)}</div>}
-    </details>
-  ))}
+  {rows.map((r) => {
+    const Radek = r.who?.length ? 'details' : 'div', Hlava = r.who?.length ? 'summary' : 'div';
+    return (
+    <Radek class="hs-row" style={`--lw:${labelW}`}>
+      <Hlava class="hs-hlava" title={popis(r)}>
+        {podSebou ? <>
+          <span class="hs-l">{r.label}</span>
+          <span>{r.vals.map((v, i) => <span class="hs-b"><span class="hs-bar" hidden={!v} style={`width:${(v / max) * 100}%;background:${series[i].color}`}></span><span class="hs-n">{v}</span></span>)}</span>
+        </> : <>
+          <span class="hs-l">{r.label}</span>
+          <span class="hs-b">{r.vals.map((v, i) => v > 0 && <span class="hs-bar" style={`width:${(v / max) * 100}%;background:${series[i].color}`}></span>)}<span class="hs-n">{soucet(r)}</span></span>
+        </>}
+      </Hlava>
+      {r.who?.length > 0 && <div class="small hs-kdo">{r.who.map((s, i) => <>{i > 0 && ', '}<PersonLink slug={s} /></>)}</div>}
+    </Radek>
+    );
+  })}
 </div>
 <style>
-  .hs-hist { margin: .8rem 0 1.4rem; max-width: 46rem; }
-  .hs-legend { display: flex; gap: 1rem; font-size: .85rem; margin-bottom: .4rem; }
-  .hs-legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .3rem; }
-  .hs-row > summary { display: grid; grid-template-columns: var(--lw, 5.5rem) 1fr 4rem; gap: .5rem; align-items: center; cursor: pointer; list-style: none; padding: .1rem 0; }
-  .hs-row > summary::-webkit-details-marker { display: none; }
-  .hs-l { font-size: .9rem; }
-  .hs-b { display: flex; flex-direction: column; gap: 2px; }
-  .hs-bar { display: block; height: .55rem; border-radius: 2px; min-width: 1px; }
-  .hs-n { font-size: .8rem; opacity: .7; text-align: right; font-variant-numeric: tabular-nums; }
-  .hs-kdo { padding: .3rem 0 .6rem 1rem; }
+  .hs-hist { margin: .8rem 0 1rem; }
+  .hs-legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .85rem; margin-bottom: .5rem; color: var(--muted); }
+  .hs-legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+  .hs-hlava { display: grid; grid-template-columns: var(--lw, 5.5rem) 1fr; gap: .7rem; align-items: center; list-style: none; padding: .28rem .3rem; border-radius: 6px; }
+  .hs-hlava::-webkit-details-marker { display: none; }
+  summary.hs-hlava { cursor: pointer; }
+  summary.hs-hlava:hover { background: var(--accent-soft); }
+  .hs-l { font-size: .92rem; line-height: 1.25; }
+  .hs-b { display: flex; align-items: center; gap: 2px; padding-right: 2.2rem; }
+  .hs-bar { flex: none; height: 1.05rem; min-width: 2px; }
+  .hs-bar:last-of-type, .hs-bar:nth-last-child(2) { border-radius: 0 4px 4px 0; }
+  .hs-n { margin-left: .35rem; margin-right: -2.2rem; font-size: .88rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hs-kdo { padding: .3rem .3rem .7rem 1rem; }
+  .podSebou .hs-bar { height: .8rem; border-radius: 0 4px 4px 0; }
+  .podSebou .hs-n { font-size: .82rem; line-height: 1.05rem; }
+  .podSebou .hs-l { font-variant-numeric: tabular-nums; }
 </style>

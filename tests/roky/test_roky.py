@@ -40,11 +40,15 @@ PRIKLADY = [
     ("* nejspíš 1760", "* ≈1760"),
     ("1750 (?) – 1820", "1750?–1820"),
     ("před 1740 – 1790", "před 1740–1790"),
+    ("doložen 1724–1728", "žil 1724–1728"),    # dřív „1724–1728“: vypadalo to jako čtyřleté dítě
+    ("doložena 1715", "žil 1715"),
 ]
 
 chyby = 0
 for modul in ("export_web", "fan_chart"):
     m = nacti(modul)
+    if [m.years(y, True) for y in ("doložena 1715", "* ? – po 1750", "1700–1750")] != ["žila 1715", "žila 1750", "1700–1750"]:
+        chyby += 1; print(f"CHYBA {modul}: u ženy má být „žila“")
     for vstup, cekam in PRIKLADY:
         dostal = m.years(vstup)
         ok = dostal == cekam

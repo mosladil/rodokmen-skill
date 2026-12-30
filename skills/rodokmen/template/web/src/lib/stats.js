@@ -6,6 +6,7 @@ import { living, parseFact, firstNames, showLiving } from './zivoty.js';
 export { showLiving };
 import { sestavSkupiny, trid } from './povolani.js';
 import { zakladJmena } from './jmena.js';
+import { presneRoky } from './roky-zivota.js';
 
 const all = Object.values(people);
 const ok = (p) => p && !living.has(p.slug);
@@ -15,32 +16,15 @@ export const MIN_OSOB = 15;
 /** Kolik údajů musí mít jednotlivá část stránky (třeba věk při svatbě), aby se zobrazila. */
 export const MIN_ROW = 5;
 
-/** Rok narození a úmrtí z textu „* 1826“, „1810–1870“, „† před 1743“ – jen přesné roky (ne ≈, ?, před, po, „žil“). */
-export function lifeYears(p) {
-  const y = (p.years || '').trim();
-  const num = (s) => {
-    if (!s || /[≈?]|před|po /.test(s)) return null;
-    const m = s.match(/\b(\d{4})\b/);
-    return m ? Number(m[1]) : null;
-  };
-  if (y.startsWith('†')) return { b: null, d: num(y) };
-  if (y.startsWith('žil')) return { b: null, d: null };
-  const [b, d] = y.replace(/^\* /, '').split('–');
-  return { b: num(b), d: num(d) };
-}
+const lifeYears = (p) => presneRoky(p.years);
 
 /** Počet zemřelých osob s doloženým rokem narození (základ prahu MIN_OSOB). */
 export const nDolozeno = all.filter((p) => ok(p) && lifeYears(p).b !== null).length;
 export const maStatistiky = nDolozeno >= MIN_OSOB;
 
-/** Úplné datum narození z faktu „* 3. 5. 1921 …“ (ne křest, ne odhad). */
-const fullBirth = (p) => {
-  for (const f of p.facts) {
-    const r = parseFact(f);
-    if (r && r.t === 'b' && r.exact && !r.krest) return r;
-  }
-  return null;
-};
+/** Úplné datum narození („* 3. 5. 1921 …“, ne křest) nebo úmrtí („† …“) z faktů, ne odhad. */
+const fullDate = (p, t) => p.facts.map(parseFact).find((r) => r && r.t === t && r.exact && !r.krest) ?? null;
+const fullBirth = (p) => fullDate(p, 'b');
 // věk k datu; není-li známý den narození, počítáme jen z roků
 const exactAge = (bd, y1, m1, d1) =>
   bd && bd.d && bd.m ? y1 - bd.y - ((m1 || 12) < bd.m || ((m1 || 12) === bd.m && (d1 || 31) < bd.d) ? 1 : 0) : null;
@@ -155,7 +139,9 @@ export function lifespans() {
     if (!ok(p)) continue;
     const ly = lifeYears(p);
     if (ly.b === null || ly.d === null || ly.d < ly.b) continue;
-    rows[p.sex === 'F' ? 'F' : 'M'].push({ age: ly.d - ly.b, p });
+    const um = fullDate(p, 'd');
+    const age = (um && um.y === ly.d ? exactAge(fullBirth(p), um.y, um.m, um.d) : null) ?? ly.d - ly.b;
+    rows[p.sex === 'F' ? 'F' : 'M'].push({ age, p });
   }
   return rows;
 }
@@ -223,7 +209,8 @@ export const stoleti = (y) => Math.floor((y - 1) / 100) + 1;
 export const median = (a) => { const b = [...a].sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : null; };
 
 
-/** Počty osob v každé skupině povolání podle století narození (nebo úmrtí): { stol: [17, 18, …], rows: [{ name, byCent: {18: n}, total, people }] }. */
+/** Povolání podle století narození (nebo úmrtí): { known, stol: [17, 18, …], rows: [{ name, people, vals }] }.
+ *  `vals` jde po stoletích ze `stol`, poslední číslo jsou lidé, u kterých století neznáme. */
 export function professionsByCentury() {
   const pr = professions();
   const cent = (slug) => {
@@ -231,22 +218,8 @@ export function professionsByCentury() {
     const y = ly.b ?? ly.d;
     return y === null ? null : stoleti(y);
   };
-  const cs = new Set();
-  const rows = [];
-  for (const r of pr.rows) {
-    const byCent = {};
-    let total = 0;
-    for (const s of r.people) {
-      const c = cent(s);
-      if (c === null) continue;
-      byCent[c] = (byCent[c] || 0) + 1;
-      cs.add(c);
-      total++;
-    }
-    if (total >= 3) rows.push({ name: r.name, byCent, total, people: r.people });
-  }
-  const sorted = [...cs].sort((a, b) => a - b);
-  return { stol: sorted, rows, totals: Object.fromEntries(sorted.map((c) => [c, rows.reduce((t, r) => t + (r.byCent[c] || 0), 0)])) };
+  const stol = [...new Set(pr.rows.flatMap((r) => r.people.map(cent)))].filter((c) => c !== null).sort((a, b) => a - b);
+  return { known: pr.known, stol, rows: pr.rows.map((r) => ({ ...r, vals: [...stol, null].map((c) => r.people.filter((s) => cent(s) === c).length) })) };
 }
 
 /** Rodiče podle století narození dítěte: průměrný věk otce a matky. */

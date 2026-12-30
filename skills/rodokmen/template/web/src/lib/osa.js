@@ -53,7 +53,7 @@ export function sestavOsu(p, recs, { deti = [], partner = null, svatby = [] } = 
   const fakty = fakta(p.facts);
   const nar = fakty.find((e) => e.r.t === 'b')?.r ?? null;
   const smrtF = fakty.find((e) => e.r.t === 'd');
-  const smrtRok = String(p.years || '').match(/(?:†|–)\s*(\d{4})\s*$/);
+  const smrtRok = String(p.years || '').replace(/^žil.*/, '').match(/(?:†|–)\s*(\d{4})\s*$/);
   const smrt = smrtF ? (/^†\s*po\s/i.test(smrtF.f) ? null : smrtF.r) : smrtRok ? { y: +smrtRok[1] } : null;
 
   // svatba z řádku rodiny jen tehdy, když ji osoba sama ve faktech nemá (jinak by byla na ose dvakrát)

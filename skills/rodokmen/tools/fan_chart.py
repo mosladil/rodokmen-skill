@@ -48,12 +48,15 @@ def mix(hex_, t):
     return "#%02X%02X%02X" % tuple(round(c + (255 - c) * t) for c in (r, g, b))
 
 
-def years(y):
+def years(y, zena=False):
+    zil = "žila " if zena else "žil "
     ODHAD = r"^(asi|≈|~|nejspíš|snad|kolem)"   # odhad nesmí vypadat jako doložený rok
     y = (y or "").strip()
     ys = re.findall(r"\d{4}", y)
     if not ys:
         return ""
+    if re.match(r"(žil|dolož|zmi|uv[aá]d)", y, re.I):   # „doložen 1724–1728“: roky, kdy žil, ne narození a úmrtí
+        return zil + (ys[0] if len(ys) == 1 or ys[0] == ys[-1] else f"{ys[0]}–{ys[-1]}")
     if re.match(r"\*\s*\?", y):   # „* ? – po 1750“: rok patří úmrtí nebo životu, narození neznáme
         y = y[1:].strip()
     if y.startswith("*"):
@@ -69,7 +72,7 @@ def years(y):
     if y.startswith(("?", "†")) or (dash and not re.search(r"\d", head)) or re.match(r"po\b", y):
         # neznámé narození: ukázat jen úmrtí („? – před 1743“ → „† před 1743“, „– po 1921“ → „žil 1921“)
         if re.search(r"\bpo\b", tail or y):
-            return "žil " + ys[-1]
+            return zil + ys[-1]
         return "† " + ("před " if "před" in y else "") + ys[-1]
     jiste = "?" if "(?)" in head else ""   # „1750 (?) – 1820“ → „1750?–1820“
     if len(ys) == 1:
@@ -149,7 +152,7 @@ for k in slots:
     p = P.get(k)
     if not p:
         continue
-    name, yrs, st = p["n"], years(p.get("y")), p.get("st")
+    name, yrs, st = p["n"], years(p.get("y"), k % 2 == 1 and (k > 1 or p.get("sex") == "F")), p.get("st")
     if k in HREFS:
         shape = (f'<circle cx="{CX}" cy="{CY}" r="{r1}"/>' if g == 0 else f'<path d="{sector(r0, r1, a0, a1)}"/>')
         links.append(f'<a href="{HREFS[k]}"><title>{html.escape(name)} {html.escape(yrs)}</title>{shape}</a>')
@@ -276,7 +279,7 @@ if WEB:
     pocet = {}
     for _k, _h in HREFS.items():
         pocet[_h] = pocet.get(_h, 0) + 1
-    lidi = {str(_k): {"n": _p["n"], "y": years(_p.get("y")), "st": _p.get("st") or "", "h": HREFS.get(_k, ""), "t": pocet.get(HREFS.get(_k), 1)}
+    lidi = {str(_k): {"n": _p["n"], "y": years(_p.get("y"), _k % 2 == 1 and (_k > 1 or _p.get("sex") == "F")), "st": _p.get("st") or "", "h": HREFS.get(_k, ""), "t": pocet.get(HREFS.get(_k), 1)}
             for _k, _p in sorted(P.items())}
     json.dump({"people": lidi, "lines": {str(_k): _v[0] for _k, _v in LINES.items()}},
               open(os.path.join(os.path.dirname(OUT), "fan_data.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False)

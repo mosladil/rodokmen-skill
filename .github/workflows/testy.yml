@@ -100,6 +100,7 @@ jobs:
           zkus node tests/web/test_cesta.mjs
           zkus node tests/pribehy/test_poradi.mjs
           zkus node tests/strana/test_strana.mjs
+          zkus node tests/web/test_statistiky.mjs
           zkus node tests/uvod/test_uvod.mjs
           exit $rc
 

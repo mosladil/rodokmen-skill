@@ -288,8 +288,8 @@ Stránka osoby ukazuje navíc (vzniká samo z dat, u žijících nic z toho krom
   obsahuje jen údaje, které jsou i v celém vějíři.
 
 ## Stránka Statistiky (volitelná)
-`/statistiky/`: čím se předci živili, věk při svatbě a při narození dítěte, kdy se brali, délka života, dědění jmen, rodové
-obce a domy, kolik předků v které generaci známe. Počítá se jen z doložených údajů, žijící osoby se nevyužívají
+`/statistiky/`: svatba a rodina, práce a domov, život a jména. Nadpis každé části je zjištění složené z dat, výpočet je sbalený
+pod grafem. Kolik předků v které generaci známe, je na `/co-najit/#zname`. Počítá se jen z doložených údajů, žijící osoby se nevyužívají
 (stejné pravidlo jako u stránky Jména, `web/src/lib/zivoty.js`). Stránka **vznikne a v menu je jen tehdy**, když je
 v rodokmenu aspoň **15 zemřelých osob s doloženým rokem narození** (`MIN_OSOB` v `web/src/lib/stats.js`); jinak se
 nevygeneruje vůbec. Jednotlivé části (svatby, rodiče, děti, délka života, jména, obce) se ukážou, jen když mají aspoň

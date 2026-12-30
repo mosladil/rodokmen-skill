@@ -6,6 +6,19 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.16 – 30. 12. 2026
+
+**Nové**
+- **Přehlednější Statistiky.** Nahoře pět čísel, pod nimi tři celky. Nadpis každé části rovnou říká, co z dat vychází („Nejvíc svateb bylo
+  v listopadu a v úterý“), a složí se sám. Grafy jsou větší a čitelnější, povolání mají barvu podle století a vysvětlivky jsou sbalené.
+- **Ikony u nadpisů** Statistik a témat Zajímavostí. K tématu se ikona vybere podle názvu (svatby, nemoci, domy…), neznámé téma má hvězdu.
+- Kolik předků v které generaci známe a jak jistě, je teď na stránce Co ještě najít.
+
+**Opravy**
+- **„Doložen 1724–1728“ nejsou narození a úmrtí.** Web takového předka ukazoval jako člověka, který zemřel ve čtyřech letech, a počítal ho
+  do délky života. Teď u něj stojí „žil 1724–1728“, u ženy „žila“.
+- Délka života se počítá na den přesně, když známe celé datum narození i úmrtí.
+
 ## 0.13.1+mos.15 – 30. 12. 2026
 
 **Nové**

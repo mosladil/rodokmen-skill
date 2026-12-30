@@ -1,228 +1,234 @@
 ---
+// Statistiky: nadpis každé části říká, co z čísel vychází (skládá se z dat), graf to ukáže a výpočet je sbalený pod ním.
 import Base from '../../layouts/Base.astro';
 import Hist from '../../components/Hist.astro';
+import Sloupce from '../../components/Sloupce.astro';
+import Ikona from '../../components/Ikona.astro';
 import PersonLink from '../../components/PersonLink.astro';
-import { stats } from '../../lib/data.js';
+import { stats, href } from '../../lib/data.js';
 import * as S from '../../lib/stats.js';
-import { sklon, rozsah, ROZDILY } from '../../lib/pocty.js';
+import { sklon, rozsah, ROZDILY, kdySeBrali, kratce } from '../../lib/pocty.js';
 
 // Stránka existuje jen při dostatku údajů (S.maStatistiky); jinak se nevygeneruje a není v menu.
 export function getStaticPaths() {
   return S.maStatistiky ? [{ params: { index: undefined } }] : [];
 }
 
-const SER_MF = [{ name: 'muži', color: '#5B7FA6' }, { name: 'ženy', color: '#C0766B' }];
+const SER_MF = [{ name: 'muži', color: '#6f4320' }, { name: 'ženy', color: '#d9a03f' }];
+const RAMPA = ['#c9a878', '#a87a45', '#7d5024', '#4a2c10'];   // starší století světlejší
 const MES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+const MES_KR = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
 const DNY = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
-const avg = (a) => (a.length ? Math.round((a.reduce((s, x) => s + x, 0) / a.length) * 10) / 10 : null);
-const cs = (n) => String(n).replace('.', ',');
-const fmt = (n) => n.toLocaleString('cs');
+const DNY_KR = ['po', 'út', 'st', 'čt', 'pá', 'so', 'ne'];
+const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+const cs = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+const cele = (n) => Math.round(n);
 const MIN = S.MIN_ROW;
-/** Sloupce po `step` letech od `from` do `to` pro dvě řady (muži/ženy). */
+const veky = (rows) => rows.map((r) => r.age);
+const vsichni = (rows) => [...rows.M, ...rows.F];
+/** Řádky po `step` letech pro dvě řady (muži/ženy), bez prázdných na krajích. */
 const buckets = (rows, from, to, step) => {
-  const out = [];
-  for (const a of rozsah([...rows.M, ...rows.F].map((r) => r.age), from, to, step)) {
-    const m = rows.M.filter((r) => r.age >= a && r.age < a + step), f = rows.F.filter((r) => r.age >= a && r.age < a + step);
-    out.push({ label: step === 1 ? String(a) : `${a}–${a + step - 1}`, vals: [m.length, f.length], who: [...m, ...f].map((r) => r.p.slug) });
-  }
-  return out;
+  const out = rozsah(veky(vsichni(rows)), from, to, step).map((a) => {
+    const v = (x) => x.filter((r) => r.age >= a && r.age < a + step);
+    return { label: `${a}–${a + step - 1}`, vals: [v(rows.M).length, v(rows.F).length], who: [...v(rows.M), ...v(rows.F)].map((r) => r.p.slug) };
+  });
+  const plne = out.map((r) => r.who.length > 0);
+  return out.slice(plne.indexOf(true), plne.lastIndexOf(true) + 1);
 };
 const extremes = (rows, n = 3) => {
-  const a = [...rows.M, ...rows.F].sort((x, y) => x.age - y.age);
+  const a = vsichni(rows).sort((x, y) => x.age - y.age);
   return { low: a.slice(0, n), high: a.slice(-n).reverse() };
 };
-const nM = (r) => r.M.length + r.F.length;
-
-const prof = S.professions();
-const profCent = S.professionsByCentury();
-const gaps = S.spouseGap();
-const dist = S.marriageDistances();
-const parentCent = S.parentAgeByCentury();
-const bigFam = S.biggestFamilies();
 const CENT = (c) => `${c}. století`;
-const medianCs = (a) => { const m = S.median(a); return m === null ? '–' : cs(Math.round(m * 10) / 10); };
+
+const prof = S.professionsByCentury();
+const NEJVIC = 8;
+const profHl = prof.rows.slice(0, NEJVIC), profDal = prof.rows.slice(NEJVIC);
+const profBez = profHl.some((r) => r.vals.at(-1));
+const barvaStoleti = (i, n) => (n <= RAMPA.length ? RAMPA[n === 1 ? 2 : Math.round((i * (RAMPA.length - 1)) / (n - 1))] : `color-mix(in oklab, ${RAMPA[0]}, ${RAMPA.at(-1)} ${Math.round((i / (n - 1)) * 100)}%)`);
+const profSer = [...prof.stol.map((c, i) => ({ name: CENT(c), color: barvaStoleti(i, prof.stol.length) })), ...(profBez ? [{ name: 'století neznáme', color: '#ddd8cf' }] : [])];
+const bezZavorky = (t) => t.replace(/\s*\([^)]*\)/, '');
+
+const dist = S.marriageDistances();
+const distMed = S.median(dist.map((d) => d.km));
+const kmCele = (n) => (n > 0 && n < 1 ? 'méně než 1' : cele(n));
+const distCent = [...new Set(dist.map((d) => d.cent).filter(Boolean))].sort((a, b) => a - b)
+  .map((c) => { const a = dist.filter((d) => d.cent === c); return { c, n: a.length, med: S.median(a.map((d) => d.km)) }; }).filter((x) => x.n >= 3);
+const distMax = Math.max(1, ...distCent.map((x) => x.med));
+const PASMA = [['stejná obec', 0, 0], ['do 5 km', 0, 5], ['5–10 km', 5, 10], ['10–20 km', 10, 20], ['20–50 km', 20, 50], ['50–100 km', 50, 100], ['přes 100 km', 100, Infinity]];
 const wedAge = S.ageAtMarriage();
 const wedExt = extremes(wedAge);
 const wm = S.weddingMonths();
+const gaps = S.spouseGap();
+const gapAvg = avg(gaps.map((g) => g.gap));
 const parentAge = S.parentAge();
 const parentExt = extremes(parentAge);
 const kids = S.childrenCounts();
+const bigFam = S.biggestFamilies();
 const life = S.lifespans();
+const lifeAll = vsichni(life);
 const lifeExt = extremes(life);
 const nap = S.nameAfterParent();
-const houses = S.maDomy ? S.houses().filter((h) => h.n >= 3).sort((a, b) => b.span - a.span || b.n - a.n) : [];
+const houses = S.maDomy ? S.houses().filter((h) => h.n >= 3 && h.span > 0).sort((a, b) => b.span - a.span || b.n - a.n) : [];
 const villages = S.villages();
-const knowAll = S.knowledge(Math.min(stats.generations, 14));
-const lastKnown = Math.max(0, ...knowAll.filter((r) => r.missing < r.total).map((r) => r.g));
-const know = knowAll.filter((r) => r.g <= lastKnown + 1);
-const pct = (n, t) => String(Math.round((n / t) * 1000) / 10).replace('.', ',');
-const kidsRows = [];
-for (let n = 2; n <= Math.max(2, ...kids.map((k) => k.n)); n++) kidsRows.push({ label: `${n} ${sklon(n, 'dítě', 'děti', 'dětí')}`, vals: [kids.filter((k) => k.n === n).length], who: kids.filter((k) => k.n === n).map((k) => k.p.slug) });
-const lifeRows = buckets(life, 20, 100, 10);
-const topMonths = wm.mon.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+const kidsItems = [];
+for (let n = 2; n <= Math.max(2, ...kids.map((k) => k.n)); n++) { const r = kids.filter((k) => k.n === n); kidsItems.push({ label: n, nazev: `${n} ${sklon(n, 'dítě', 'děti', 'dětí')}`, v: r.length, who: r.map((k) => k.p.slug) }); }
 
 // které části mají dost údajů
 const show = {
-  profese: prof.known >= MIN,
-  svatba: wedAge.M.length >= MIN && wedAge.F.length >= MIN,
-  rozdil: gaps.length >= MIN,
-  vzdalenost: dist.length >= MIN,
-  kdy: wm.n >= MIN,
-  rodice: parentAge.M.length >= MIN && parentAge.F.length >= MIN,
-  deti: kids.length >= MIN,
-  zivot: nM(life) >= MIN,
-  jmena: nap.sons >= MIN && nap.daus >= MIN,
-  domy: houses.length >= 1,
-  obce: villages.length >= 2,
+  vzdalenost: dist.length >= MIN, kdy: wm.n >= MIN,
+  svatba: wedAge.M.length >= MIN && wedAge.F.length >= MIN, rozdil: gaps.length >= MIN,
+  rodice: parentAge.M.length >= MIN && parentAge.F.length >= MIN, deti: kids.length >= MIN,
+  profese: prof.known >= MIN, domy: houses.length >= 1, obce: villages.length >= 2,
+  zivot: lifeAll.length >= MIN, jmena: nap.sons >= MIN && nap.daus >= MIN,
 };
-const toc = [
-  ['profese', 'Čím se živili'], ['svatba', 'Věk při svatbě'], ['rozdil', 'Věkový rozdíl manželů'], ['vzdalenost', 'Jak daleko si brali partnera'], ['kdy', 'Kdy se brali'], ['rodice', 'Věk rodičů'], ['deti', 'Děti v rodině'],
-  ['zivot', 'Délka života'], ['jmena', 'Jména'], ['domy', 'Rodové domy'], ['obce', 'Rodové obce'], ['zname', 'Kolik předků známe'],
-].filter(([id]) => id === 'zname' || show[id]);
+const cisla = [
+  { n: stats.ancestors, co: sklon(stats.ancestors, 'známý předek', 'známí předkové', 'známých předků'), kam: '/predci/' },
+  show.obce && { n: villages.length, co: sklon(villages.length, 'obec, kde žili', 'obce, kde žili', 'obcí, kde žili'), kam: '/mista/' },
+  show.domy && { n: houses[0].span, co: `let v jednom domě, ${houses[0].h.obec} čp. ${houses[0].h.cp}`, kam: `/dum/${houses[0].h.slug}/` },
+  show.deti && { n: bigFam[0].n, co: `${sklon(bigFam[0].n, 'dítě', 'děti', 'dětí')} v jedné rodině, ${bigFam[0].p.name}`, kam: href.person(bigFam[0].p.slug) },
+  show.zivot && { n: lifeExt.high[0].age, co: `let, nejdelší život, ${lifeExt.high[0].p.name}`, kam: href.person(lifeExt.high[0].p.slug) },
+].filter(Boolean);
+const celky = [
+  ['svatby', 'Svatba a rodina', show.vzdalenost || show.kdy || show.svatba || show.rozdil || show.rodice || show.deti],
+  ['prace', 'Práce a domov', show.profese || show.domy || show.obce],
+  ['zivoty', 'Život a jména', show.zivot || show.jmena],
+].filter(([, , je]) => je);
+const je = (id) => celky.some(([x]) => x === id);
 ---
 <Base title="Statistiky">
   <h1>Statistiky</h1>
-  <p class="lead">Co prozradí čísla o našich předcích: čím se živili, kdy se ženili a vdávaly, v kolika letech měli děti a jak dlouho žili. Počítá se jen z údajů, které jsou v rodokmenu doložené – u starších generací je jich méně, proto berte čísla jako zajímavost, ne jako vědu. {S.showLiving ? 'Počítají se i žijící.' : 'Žijící osoby se nepočítají.'} Části, na které je údajů málo (méně než {MIN}), se nezobrazují. Klepnutím na řádek grafu zobrazíte, o koho jde.</p>
-  <ul class="stat-toc small">
-    {toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+  <p class="lead">Co o našich předcích prozradí čísla, když se dají dohromady. Klepnutím na řádek nebo sloupec grafu zjistíte, o koho jde.</p>
+
+  <ul class="cisla">
+    {cisla.map((c) => <li><a href={c.kam}><strong>{c.n.toLocaleString('cs')}</strong><span>{c.co}</span></a></li>)}
   </ul>
+  {celky.length > 1 && <p class="stat-toc">{celky.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</p>}
 
-  {show.profese && <>
-  <h2 id="profese">Čím se živili</h2>
-  <p>Povolání známe u {prof.known} předků – z matrik (u sňatku, u křtu dítěte), ze sčítání lidu a od rodiny. Kdo měl víc živností, počítá se ve všech skupinách. Skupiny jsou hrubé, třeba „sedlák“ a „rolník“ jsou spolu (matriky píšou česky, německy i latinsky, rozpoznají se všechny tři). Povolání, které žádná skupina nezná, má řádek sama za sebe.</p>
-  <Hist rows={prof.rows.map((r) => ({ label: r.name, vals: [r.people.length], who: r.people }))} labelW="min(13rem, 42%)" />
-  {profCent.stol.length >= 2 && profCent.rows.length >= 2 && <>
-  <h3>Jak se obživa měnila</h3>
-  <p class="small muted">Podle století narození (u koho není rok narození, podle úmrtí). Kdo měl víc živností, počítá se ve všech skupinách.</p>
-  <div class="table-box"><table class="stat-table">
-    <thead><tr><th>povolání</th>{profCent.stol.map((c) => <th>{CENT(c)}</th>)}</tr></thead>
-    <tbody>
-      {profCent.rows.map((r) => <tr><td>{r.name}</td>{profCent.stol.map((c) => <td>{r.byCent[c] ?? ''}</td>)}</tr>)}
-    </tbody>
-  </table></div>
-  </>}
-  </>}
+  {je('svatby') && <><h2 id="svatby">Svatba a rodina</h2>
+  <div class="celek">
+  {show.vzdalenost && <section id="vzdalenost">
+  <h3><Ikona jmeno="cesta" /><span>{distMed > 0 ? `Polovina párů pocházela z obcí nejvýš ${distMed < 1 ? 1 : cele(distMed)} km od sebe` : 'Nejčastěji si brali někoho ze stejné obce'}</span></h3>
+  <p>Ze stejné obce {sklon(dist.filter((d) => d.same).length, 'byl', 'byly', 'bylo')} {dist.filter((d) => d.same).length} z {dist.length} párů.{distCent.length >= 2 && ' Vzdálenost, do které se vešla polovina párů:'}</p>
+  {distCent.length >= 2 && <div class="dalka">
+    {distCent.map((x) => <div class="dalka-r"><span>{CENT(x.c)}<small>{x.n} {sklon(x.n, 'pár', 'páry', 'párů')}</small></span><span class="dalka-b"><i style={`width:${(x.med / distMax) * 100}%`}></i><b>{x.med > 0 ? `do ${kmCele(x.med)} km` : 'stejná obec'}</b></span></div>)}
+  </div>}
+  <p>Nejdál to k sobě měli {[...dist].sort((a, b) => b.km - a.km).slice(0, 1).map((d) => <><PersonLink slug={d.father.slug} /> a <PersonLink slug={d.mother.slug} /> ({d.a.name} – {d.b.name}, {cele(d.km).toLocaleString('cs')} km)</>)}.</p>
+  <details class="vic"><summary>Všechny páry podle vzdálenosti</summary>
+    <Hist rows={PASMA.map(([label, lo, hi]) => { const m = dist.filter((d) => (hi === 0 ? d.same : !d.same && d.km >= lo && d.km < hi)); return { label, vals: [m.length], who: m.map((d) => d.father.slug) }; })} labelW="7rem" />
+  </details>
+  <details class="vic"><summary>Jak se to počítá</summary><p>Vzdušná čára mezi obcemi, kde se narodili ženich a nevěsta, podle mapy. Jen páry, u kterých známe obě obce. U století s několika málo páry berte číslo s rezervou.</p></details>
+  </section>}
 
-  {show.svatba && <>
-  <h2 id="svatba">Věk při svatbě</h2>
-  <p>U {wedAge.M.length} mužů a {wedAge.F.length} žen známe rok narození i sňatku. Průměrně se muži ženili v {cs(avg(wedAge.M.map((r) => r.age)))} letech a ženy vdávaly v {cs(avg(wedAge.F.map((r) => r.age)))} letech.</p>
-  <Hist rows={buckets(wedAge, 15, 55, 5)} series={SER_MF} />
-  <p class="small">Nejmladší: {wedExt.low.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}. Nejstarší: {wedExt.high.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
-  <p class="small muted">Věk je rozdíl roků (u zapsaného úplného data narození přesně), proto může o rok kolísat. Počítá se sňatek, o kterém máme datum – nemusí být první.</p>
-  </>}
-
+  {show.svatba && <section id="svatba">
+  <h3><Ikona jmeno="prsteny" /><span>Nevěstám bylo průměrně {cele(avg(veky(wedAge.F)))} let, ženichům {cele(avg(veky(wedAge.M)))}</span></h3>
+  <Hist podSebou rows={buckets(wedAge, 15, 55, 5)} series={SER_MF} labelW="3.6rem" />
+  <p>Nejmladší: {wedExt.low.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}. Nejstarší: {wedExt.high.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
   {show.rozdil && <>
-  <h2 id="rozdil">Věkový rozdíl manželů</h2>
-  <p>U {gaps.length} manželských párů známe rok narození obou. Muž byl v průměru o {cs(avg(gaps.map((g) => g.gap)))} let starší než žena; párů, kde byla starší žena: {gaps.filter((g) => g.gap < 0).length}.</p>
-  <Hist rows={ROZDILY.map(([label, od, po]) => { const m = gaps.filter((g) => g.gap >= od && g.gap <= po); return { label, vals: [m.length], who: m.map((g) => g.m.father.slug) }; })} labelW="min(12.5rem, 48%)" />
-  <p class="small muted">Rozdíl se počítá z roků narození, proto může o rok kolísat.</p>
-  </>}
+  <p>Muž byl v průměru o {cs(gapAvg)} roku starší. Žena byla starší {sklon(gaps.filter((g) => g.gap < 0).length, 'v', 've', 'v')} {gaps.filter((g) => g.gap < 0).length} z {gaps.length} párů.</p>
+  <details class="vic"><summary>Věkový rozdíl manželů</summary>
+    <Hist rows={ROZDILY.map(([label, od, po]) => { const m = gaps.filter((g) => g.gap >= od && g.gap <= po); return { label, vals: [m.length], who: m.map((g) => g.m.father.slug) }; })} labelW="min(12.5rem, 48%)" />
+  </details></>}
+  <details class="vic"><summary>Jak se to počítá</summary><p>{wedAge.M.length} mužů a {wedAge.F.length} žen, u kterých známe rok narození i svatby. Kde neznáme přesný den, může se věk o rok lišit. Svatba, o které máme zápis, nemusela být první.</p></details>
+  </section>}
 
-  {show.vzdalenost && <>
-  <h2 id="vzdalenost">Jak daleko si brali partnera</h2>
-  <p>Vzdušná čára mezi rodnými obcemi ženicha a nevěsty u {dist.length} párů, kde známe obě. Párů ze stejné obce: <strong>{dist.filter((d) => d.same).length}</strong>.{S.median(dist.map((d) => d.km)) > 0 && <> Polovina párů měla rodné obce nejvýš <strong>{medianCs(dist.map((d) => d.km))} km</strong> od sebe.</>} Vzdálenost je jen přibližná (podle obcí z mapy).</p>
-  <Hist rows={[['stejná obec', 0, 0], ['do 5 km', 0.001, 5], ['5–10 km', 5, 10], ['10–20 km', 10, 20], ['20–50 km', 20, 50], ['50–100 km', 50, 100], ['přes 100 km', 100, 1e9]].map(([label, lo, hi]) => { const m = dist.filter((d) => (lo === 0 && hi === 0 ? d.same : !d.same && d.km >= lo && d.km < hi)); return { label, vals: [m.length], who: m.map((d) => d.father.slug) }; })} labelW="7rem" />
-  {(() => { const cents = [...new Set(dist.filter((d) => d.cent).map((d) => d.cent))].sort((a, b) => a - b).filter((c) => dist.filter((d) => d.cent === c).length >= 3); return cents.length >= 2 && (
-  <div class="table-box"><table class="stat-table">
-    <thead><tr><th>sňatků ve století</th><th>párů</th><th>polovina do</th></tr></thead>
-    <tbody>{cents.map((c) => { const a = dist.filter((d) => d.cent === c); return <tr><td>{CENT(c)}</td><td>{a.length}</td><td>{medianCs(a.map((d) => d.km))} km</td></tr>; })}</tbody>
-  </table></div>); })()}
-  <p class="small">Nejdál: {[...dist].sort((a, b) => b.km - a.km).slice(0, 3).map((d, i) => <>{i > 0 && ', '}<PersonLink slug={d.father.slug} /> a <PersonLink slug={d.mother.slug} /> ({d.a.name} – {d.b.name}, {Math.round(d.km)} km)</>)}.</p>
-  </>}
-
-  {show.kdy && <>
-  <h2 id="kdy">Kdy se brali</h2>
-  <p>{wm.n} svateb s přesným datem. {topMonths[0][0] ? `Nejvíc svateb bylo v měsíci ${MES[topMonths[0][1]]} (${topMonths[0][0]})${topMonths[1][0] ? ` a ${MES[topMonths[1][1]]} (${topMonths[1][0]})` : ''}.` : ''} Na vsi se tradičně ženilo hlavně po sklizni a v masopustu těsně před půstem.</p>
-  <Hist rows={wm.mon.map((v, i) => ({ label: MES[i], vals: [v], who: wm.who[i] }))} />
-  <h3>Den v týdnu</h3>
-  <Hist rows={wm.wd.map((v, i) => ({ label: DNY[i], vals: [v], who: wm.wdWho[i] }))} />
-  </>}
-
-  {show.rodice && <>
-  <h2 id="rodice">Věk rodičů při narození dítěte</h2>
-  <p>Kolik bylo otci a matce, když se narodil ten z jejich dětí, který je naším předkem (známe {parentAge.M.length} otců a {parentAge.F.length} matek). Průměr otců {cs(avg(parentAge.M.map((r) => r.age)))} let, matek {cs(avg(parentAge.F.map((r) => r.age)))} let. Nemusí to být první dítě.</p>
-  <Hist rows={buckets(parentAge, 15, 55, 5)} series={SER_MF} />
-  {Object.keys(parentCent).length >= 2 && <div class="table-box"><table class="stat-table">
-    <thead><tr><th>dítě narozeno v</th><th>průměrný věk otce</th><th>průměrný věk matky</th></tr></thead>
-    <tbody>{Object.keys(parentCent).sort((a, b) => a - b).map((c) => <tr><td>{CENT(c)}</td><td>{parentCent[c].M.length >= 3 ? `${cs(avg(parentCent[c].M))} (${parentCent[c].M.length})` : '–'}</td><td>{parentCent[c].F.length >= 3 ? `${cs(avg(parentCent[c].F))} (${parentCent[c].F.length})` : '–'}</td></tr>)}</tbody>
-  </table></div>}
-  <p class="small">Nejmladší rodiče: {parentExt.low.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}. Nejstarší: {parentExt.high.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
-  </>}
-
-  {show.deti && <>
-  <h2 id="deti">Děti v rodině</h2>
-  <p>U {kids.length} rodin předků známe z rejstříků aspoň dvě děti – průměrně {cs(avg(kids.map((k) => k.n)))} dítěte na rodinu. Skutečně jich bylo víc: známe jen ty, které jsme potkali v rejstřících, a mrtvě narozené nebo hned zemřelé děti se do nich často nedostaly.</p>
-  <Hist rows={kidsRows} />
-  {bigFam.length >= 3 && <>
-  <p>Nejpočetnější známé rodiny: {bigFam.slice(0, 5).map((r, i) => <>{i > 0 && '; '}<PersonLink slug={r.p.slug} />{r.partner && <> a <PersonLink slug={r.partner.slug} /></>} ({r.n} {sklon(r.n, 'dítě', 'děti', 'dětí')})</>)}. Rodin s aspoň 8 známými dětmi: {bigFam.filter((r) => r.n >= 8).length}.</p>
-  </>}
-  </>}
-
-  {show.zivot && <>
-  <h2 id="zivot">Délka života</h2>
-  <p>Předci, u nichž známe rok narození i úmrtí ({nM(life)} lidí). Všichni se dožili aspoň dospělosti – jinak by neměli děti – takže kojenecká úmrtnost, která tehdy srážela průměr, se tu neprojeví. {life.M.length ? `Průměr mužů ${cs(avg(life.M.map((r) => r.age)))} let` : ''}{life.M.length && life.F.length ? ', ' : ''}{life.F.length ? `žen ${cs(avg(life.F.map((r) => r.age)))} let` : ''}.</p>
-  <Hist rows={lifeRows} series={SER_MF} />
-  <p class="small">Nejdéle žili: {lifeExt.high.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
-  </>}
-
-  {show.jmena && <>
-  <h2 id="jmena">Jména</h2>
-  <p>Syn dostal jméno po otci v {Math.round((nap.same / nap.sons) * 100)} % případů ({nap.same} z {nap.sons}), dcera po matce v {Math.round((nap.sameD / nap.daus) * 100)} % ({nap.sameD} z {nap.daus}). Jméno se často dávalo i po kmotrovi nebo po světci dne křtu. Která jména se dědí a jak často, je na stránce <a href="/jmena/">Jména</a>.</p>
-  </>}
-
-  {show.domy && <>
-  <h2 id="domy">Rodové domy</h2>
-  <p>Číslo popisné, ke kterému se váží aspoň tři předci, je v rodokmenu {houses.length}×. Nejdéle doložené domy (rozdíl nejstaršího a nejnovějšího roku, kdy je u někoho z rodiny adresa zapsána – rodina tam mohla žít déle, jen o tom nemáme zápis):</p>
-  <div class="table-box"><table class="stat-table">
-    <thead><tr><th>Dům</th><th>Doloženo v domě</th><th>Let</th><th>Předků</th><th>Předáno rodiči dítěti</th></tr></thead>
-    <tbody>
-      {houses.slice(0, 15).map((x) => (
-        <tr><td><a href={`/dum/${x.h.slug}/`}>{x.h.obec} čp. {x.h.cp}</a></td><td>{isFinite(x.from) ? `${x.from}–${x.to}` : '–'}</td><td>{x.span}</td><td>{x.n}</td><td>{x.inherited > 0 ? `ano (${x.inherited})` : 'ne'}</td></tr>
-      ))}
-    </tbody>
-  </table></div>
-  <p class="small muted">Všechny domy předků jsou v přehledu <a href="/domy/">Domy</a>. Čísla popisná se čtou z textů o osobách a zápisů; kde se číslo domu později změnilo, může se jeden dům objevit pod dvěma čísly.</p>
-  </>}
-
-  {show.obce && <>
-  <h2 id="obce">Rodové obce</h2>
-  <p>V kolika obcích žili předci a kolik jich je z které vsi (každý předek se počítá jednou za obec{S.showLiving ? '' : ', žijící ne'}):</p>
-  <Hist rows={villages.slice(0, 15).map((v) => ({ label: v.name, vals: [v.n] }))} labelW="8rem" />
-  <p class="small muted">Celkem {villages.length} obcí z <a href="/mapa/">mapy</a>.</p>
-  </>}
-
-  <h2 id="zname">Kolik předků známe a jak jistě</h2>
-  <p>V každé generaci se počet předků zdvojnásobí (2, 4, 8, … míst). Každý řádek ukazuje všechna místa generace: koho už známe a jak jistě, kdo je ve stromě podruhé a kdo ještě chybí. Celkem známe {stats.ancestors} předků, z toho {stats.documented} doložených přímo v matrice. Číslo před proužkem je generace: 1 = rodiče, 2 = prarodiče, 3 = praprarodiče a tak dál.</p>
-  <div class="know-legend small">
-    <span><i class="k-doc"></i>doloženo v matrice</span><span><i class="k-fam"></i>údaj od rodiny</span><span><i class="k-prob"></i>pravděpodobné</span><span><i class="k-mh"></i>převzato, neověřeno</span><span><i class="k-twice"></i>podruhé ve stromě</span><span><i class="k-miss"></i>chybí</span>
+  {show.kdy && <section id="kdy" class="siroka">
+  <h3><Ikona jmeno="kalendar" /><span>{kdySeBrali(wm.mon, wm.wd)}</span></h3>
+  <p>Ženilo se po sklizni a v masopustu. V postní době a v adventu se svatby zpravidla nekonaly, proto je jich v březnu {wm.mon[2]} a v prosinci {wm.mon[11]}.</p>
+  <div class="dvojice">
+    <Sloupce popis="Svatby podle měsíce" items={wm.mon.map((v, i) => ({ label: MES_KR[i], nazev: MES[i], v, who: wm.who[i] }))} />
+    <Sloupce popis="Svatby podle dne v týdnu" items={wm.wd.map((v, i) => ({ label: DNY_KR[i], nazev: DNY[i], v, who: wm.wdWho[i] }))} />
   </div>
-  <div class="know">
-    {know.map((r) => {
-      const seg = [['doc', r.doc], ['fam', r.fam], ['prob', r.prob], ['mh', r.mh + r.unk], ['twice', r.twice], ['miss', r.missing]];
-      const have = r.total - r.missing;
-      return (
-        <div class="know-row">
-          <span class="know-g">{r.g}.</span>
-          <span class="know-bar">{seg.filter(([, n]) => n > 0).map(([c, n]) => <span class={`k-${c}`} style={`width:${(n / r.total) * 100}%`} title={`${n} z ${r.total}`}></span>)}</span>
-          <span class="know-n">{have} z {fmt(r.total)} ({pct(have, r.total)} %)</span>
-        </div>
-      );
-    })}
-  </div>
-  <p class="small muted">Řádek dává dohromady 100 % = všechna místa v generaci (2ⁿ). „Podruhé ve stromě“ je předek, který stojí na víc místech (příbuzní předků se vzali) – počítá se jako známý. Přesné počty se ukážou po najetí myší na proužek.</p>
+  <details class="vic"><summary>Jak se to počítá</summary><p>{wm.n} svateb předků, u kterých známe přesné datum.</p></details>
+  </section>}
+
+  {show.deti && <section id="deti">
+  <h3><Ikona jmeno="deti" /><span>Největší rodina měla {bigFam[0].n} {sklon(bigFam[0].n, 'dítě', 'děti', 'dětí')}</span></h3>
+  <p>{bigFam.slice(0, 3).map((r, i) => <>{i > 0 && '; '}<PersonLink slug={r.p.slug} />{r.partner && <> a <PersonLink slug={r.partner.slug} /></>} ({r.n})</>)}. Průměrně známe {cs(avg(kids.map((k) => k.n)))} dítěte na rodinu.</p>
+  <p class="osa-popis small muted">Kolik rodin mělo kolik dětí</p>
+  <Sloupce popis="Počet rodin podle počtu dětí" items={kidsItems} />
+  <details class="vic"><summary>Jak se to počítá</summary><p>{kids.length} rodin, u kterých známe aspoň dvě děti. Skutečně jich bylo víc: počítají se jen ty, které jsme našli v matrikách.</p></details>
+  </section>}
+
+  {show.rodice && <section id="rodice">
+  <h3><Ikona jmeno="rodic" /><span>Otcům bylo průměrně {cele(avg(veky(parentAge.M)))} let, matkám {cele(avg(veky(parentAge.F)))}</span></h3>
+  <p>Tolik jim bylo, když se narodilo dítě, ze kterého pocházíme. Nejmladší: {parentExt.low.slice(0, 1).map((r) => <><PersonLink slug={r.p.slug} /> ({r.age})</>)}, nejstarší: {parentExt.high.slice(0, 1).map((r) => <><PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
+  <Hist podSebou rows={buckets(parentAge, 15, 55, 5)} series={SER_MF} labelW="3.6rem" />
+  </section>}
+
+  </div></>}
+
+  {je('prace') && <><h2 id="prace">Práce a domov</h2>
+  <div class="celek">
+
+  {show.profese && <section id="profese" class="siroka">
+  <h3><Ikona jmeno="klas" /><span>Nejčastěji to byli {kratce(prof.rows[0].name)}{prof.rows[1] && `, pak ${kratce(prof.rows[1].name)}`}</span></h3>
+  <p>Povolání známe u {prof.known} předků. Barva ukazuje století, kdy se narodili.</p>
+  <Hist rows={profHl.map((r) => ({ label: bezZavorky(r.name), vals: r.vals, who: r.people }))} series={profSer} labelW="min(19rem, 42%)" />
+  {profDal.length > 0 && <details class="vic"><summary>{sklon(profDal.length, 'Další', 'Další', 'Dalších')} {profDal.length} {sklon(profDal.length, 'skupina', 'skupiny', 'skupin')}</summary><Hist rows={profDal.map((r) => ({ label: bezZavorky(r.name), vals: r.vals, who: r.people }))} series={profSer} labelW="min(19rem, 42%)" max={prof.rows[0].people.length} legenda={false} /></details>}
+  <details class="vic"><summary>Jak se to počítá</summary><p>Z matrik, sčítání lidu a od rodiny. Kdo měl víc živností, je ve všech skupinách. Kde neznáme rok narození, rozhoduje rok úmrtí.</p></details>
+  </section>}
+
+  {show.domy && <section id="domy">
+  <h3><Ikona jmeno="dum" /><span>Nejdéle doložený dům: {houses[0].span} let</span></h3>
+  <ol class="poradi">{houses.slice(0, 3).map((x) => <li><a href={`/dum/${x.h.slug}/`}>{x.h.obec} čp. {x.h.cp}</a> {x.from}–{x.to}, {x.n} {sklon(x.n, 'předek', 'předci', 'předků')}</li>)}</ol>
+  <p><a href="/domy/">Všechny domy předků →</a></p>
+  <details class="vic"><summary>Jak se to počítá</summary><p>Rozdíl mezi nejstarším a nejnovějším rokem, kdy je u někoho z předků toto číslo domu zapsané. Počítají se domy aspoň se třemi předky. Číslo se mohlo časem změnit.</p></details>
+  </section>}
+
+  {show.obce && <section id="obce">
+  <h3><Ikona jmeno="obec" /><span>Nejvíc předků žilo v obci {villages[0].name}</span></h3>
+  <ol class="poradi">{villages.slice(0, 3).map((v) => <li><strong>{v.name}</strong> {v.n} {sklon(v.n, 'předek', 'předci', 'předků')}</li>)}</ol>
+  <p><a href="/mista/">Všechny obce →</a></p>
+  </section>}
+
+  </div></>}
+
+  {je('zivoty') && <><h2 id="zivoty">Život a jména</h2>
+  <div class="celek">
+
+  {show.zivot && <section id="zivot">
+  <h3><Ikona jmeno="hodiny" /><span>Dožívali se průměrně {cele(avg(veky(lifeAll)))} let, sedmdesátky se dožilo {cele((lifeAll.filter((r) => r.age >= 70).length / lifeAll.length) * 100)} %</span></h3>
+  <Hist podSebou rows={buckets(life, 20, 100, 10)} series={SER_MF} labelW="3.6rem" />
+  <p>Nejdéle žili: {lifeExt.high.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
+  <details class="vic"><summary>Jak se to počítá</summary><p>{lifeAll.length} předků, u kterých známe rok narození i úmrtí. Všichni se dožili dospělosti, jinak by neměli děti. Skutečný průměr té doby byl kvůli úmrtím malých dětí mnohem nižší.</p></details>
+  </section>}
+
+  {show.jmena && <section id="jmena">
+  <h3><Ikona jmeno="pero" /><span>Jméno po otci dostalo {cele((nap.same / nap.sons) * 100)} % synů, po matce {cele((nap.sameD / nap.daus) * 100)} % dcer</span></h3>
+  <p>Často se dávalo i po kmotrovi nebo po světci. Která jména se v rodině dědí, je na stránce <a href="/jmena/">Jména</a>.</p>
+  </section>}
+
+  </div></>}
+
+  <p class="muted konec">{S.showLiving ? 'Počítají se i žijící.' : 'Žijící se nepočítají.'} U starších generací je údajů méně, proto berte čísla jako zajímavost. <a href="/co-najit/#zname">Kolik předků v které generaci známe →</a></p>
 </Base>
 <style>
-  .stat-toc { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; list-style: none; padding: 0; margin: 1rem 0 2rem; }
-  .stat-table th, .stat-table td { padding: .3rem .6rem; text-align: left; }
-  .know-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .8rem 0 .5rem; }
-  .know-legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; }
-  .know { max-width: 46rem; }
-  .know-row { display: grid; grid-template-columns: 2rem 1fr 9.5rem; gap: .5rem; align-items: center; margin: .25rem 0; }
-  .know-g { font-size: .85rem; opacity: .7; text-align: right; }
-  .know-bar { display: flex; height: .9rem; background: #eee6d8; border-radius: 3px; overflow: hidden; }
-  .know-bar span { display: block; height: 100%; }
-  .know-n { font-size: .8rem; opacity: .75; font-variant-numeric: tabular-nums; }
-  .k-doc { background: #4f7f4a; } .k-fam { background: #5B7FA6; } .k-prob { background: #D9A441; }
-  .k-mh { background: #b9a98f; } .k-twice { background: #8e6ab5; } .k-miss { background: #eee6d8; }
-  .k-miss i, i.k-miss { border: 1px solid #cdbfa8; }
+  .cisla { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0 1.6rem; list-style: none; margin: 1.6rem 0 1.2rem; padding: 0; }
+  .cisla li { border-top: 2px solid var(--accent); }
+  .cisla a { display: block; padding: .5rem 0 1rem; color: inherit; text-decoration: none; }
+  .cisla strong { display: block; font: 2.4rem/1.15 var(--serif); }
+  .cisla span { font-size: .92rem; color: var(--muted); }
+  .cisla a:hover span { color: var(--accent); text-decoration: underline; }
+  .stat-toc { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+  h2 { margin-top: 2.8rem; }
+  section { max-width: 46rem; margin: 0 0 2.6rem; }
+  @media (min-width: 1000px) { .celek { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; } .siroka { grid-column: 1 / -1; max-width: none; } }
+  section h3 { display: flex; gap: .6rem; align-items: flex-start; font: 1.35rem/1.3 var(--serif); margin: 1.4rem 0 .4rem; text-wrap: balance; }
+  section h3 :global(.ikona) { margin-top: .05rem; }
+  section p { margin: .4rem 0; }
+  .vic > summary { width: fit-content; padding: .3rem 0; color: var(--accent); font-size: .92rem; cursor: pointer; }
+  .vic > p { font-size: .92rem; color: var(--muted); margin: 0 0 .5rem; }
+  .osa-popis { margin: .9rem 0 -.4rem; }
+  .dvojice { display: grid; grid-template-columns: 12fr 8fr; gap: 0 4rem; }
+  .poradi { margin: .4rem 0; padding-left: 1.3rem; }
+  .poradi li { padding: .15rem 0; }
+  .dalka { margin: .8rem 0 1rem; }
+  .dalka-r { display: grid; grid-template-columns: 7rem 1fr; gap: .7rem; align-items: center; padding: .3rem 0; }
+  .dalka-r small { display: block; color: var(--muted); font-size: .82rem; }
+  .dalka-b { display: flex; align-items: center; padding-right: 6.5rem; }
+  .dalka-b i { flex: none; height: 1.05rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--accent); }
+  .dalka-b b { margin: 0 -6.5rem 0 .5rem; font-size: .95rem; white-space: nowrap; }
+  .konec { max-width: 46rem; }
+  @media (max-width: 640px) { .dvojice { grid-template-columns: 1fr; } .cisla { grid-template-columns: 1fr 1fr; } }
 </style>

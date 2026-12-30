@@ -2,6 +2,7 @@
 // Co ještě najít: události předků bez zápisu, od nejsnazší. Seznam skládá tools/co_najit.py při npm run data.
 import Base from '../layouts/Base.astro';
 import CoNajit from '../components/CoNajit.astro';
+import Znalost from '../components/Znalost.astro';
 import { people, toFind } from '../lib/data.js';
 const skupiny = [
   [1, 'Známe rok i obec', 'Tady stačí najít správnou knihu a projít jeden až tři roky.'],
@@ -20,6 +21,7 @@ const NAJEDNOU = 40;
   </>)}
   {!skupiny.length && <p>Teď nevíme o ničem, co by šlo hledat podle roku a obce.</p>}
   {n > 0 && <p class="muted">{n === 1 ? 'Další událost nemá' : `Dalších událostí bez zápisu: ${n}. Nemají`} zatím dost údajů, podle kterých by se dalo hledat.</p>}
+  <Znalost />
   <p><a href="/hledame/">Otevřené otázky a deník hledání →</a></p>
 </Base>
 

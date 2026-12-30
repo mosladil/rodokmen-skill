@@ -1,0 +1,41 @@
+---
+// Kolik předků v které generaci známe a jak jistě (stránka Co ještě najít).
+import { stats } from '../lib/data.js';
+import { knowledge } from '../lib/stats.js';
+const vse = knowledge(Math.min(stats.generations, 14));
+const posledni = Math.max(0, ...vse.filter((r) => r.missing < r.total).map((r) => r.g));
+const know = vse.filter((r) => r.g <= posledni + 1);
+const pct = (n, t) => String(Math.round((n / t) * 1000) / 10).replace('.', ',');
+---
+<h2 id="zname">Kolik předků známe a jak jistě</h2>
+<p>Celkem známe {stats.ancestors} předků, z toho {stats.documented} doložených přímo v matrice. Číslo před proužkem je generace: 1 = rodiče, 2 = prarodiče a tak dál. S každou se počet míst zdvojnásobí a proužek ukazuje, kolik jich je obsazených.</p>
+<div class="know-legend small">
+  <span><i class="k-doc"></i>doloženo v matrice</span><span><i class="k-fam"></i>údaj od rodiny</span><span><i class="k-prob"></i>pravděpodobné</span><span><i class="k-mh"></i>převzato, neověřeno</span><span><i class="k-twice"></i>podruhé ve stromě</span><span><i class="k-miss"></i>chybí</span>
+</div>
+<div class="know">
+  {know.map((r) => {
+    const seg = [['doc', r.doc], ['fam', r.fam], ['prob', r.prob], ['mh', r.mh + r.unk], ['twice', r.twice], ['miss', r.missing]];
+    const have = r.total - r.missing;
+    return (
+      <div class="know-row">
+        <span class="know-g">{r.g}.</span>
+        <span class="know-bar">{seg.filter(([, n]) => n > 0).map(([c, n]) => <span class={`k-${c}`} style={`width:${(n / r.total) * 100}%`} title={`${n} z ${r.total}`}></span>)}</span>
+        <span class="know-n">{have} z {r.total.toLocaleString('cs')} ({pct(have, r.total)} %)</span>
+      </div>
+    );
+  })}
+</div>
+<p class="small muted">„Podruhé ve stromě“ je předek, který stojí na víc místech, protože se vzali příbuzní. Počítá se jako známý.</p>
+<style>
+  .know-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .8rem 0 .5rem; }
+  .know-legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; }
+  .know { max-width: 46rem; }
+  .know-row { display: grid; grid-template-columns: 2rem 1fr 9.5rem; gap: .5rem; align-items: center; margin: .25rem 0; }
+  .know-g { font-size: .85rem; color: var(--muted); text-align: right; }
+  .know-bar { display: flex; height: .9rem; background: #eee6d8; border-radius: 3px; overflow: hidden; }
+  .know-bar span { display: block; height: 100%; }
+  .know-n { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .k-doc { background: #4f7f4a; } .k-fam { background: #5B7FA6; } .k-prob { background: #D9A441; }
+  .k-mh { background: #b9a98f; } .k-twice { background: #8e6ab5; } .k-miss { background: #eee6d8; }
+  i.k-miss { border: 1px solid #cdbfa8; }
+</style>

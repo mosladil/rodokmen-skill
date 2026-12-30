@@ -15,3 +15,17 @@ export const ROZDILY = [
   ['žena starší o 11 a víc let', -Infinity, -11], ['žena starší o 6–10 let', -10, -6], ['žena starší o 1–5 let', -5, -1], ['narozeni ve stejném roce', 0, 0],
   ['muž starší o 1–5 let', 1, 5], ['muž starší o 6–10 let', 6, 10], ['muž starší o 11–15 let', 11, 15], ['muž starší o 16 a víc let', 16, Infinity],
 ];
+
+const MESICE_V = ['v lednu', 'v únoru', 'v březnu', 'v dubnu', 'v květnu', 'v červnu', 'v červenci', 'v srpnu', 'v září', 'v říjnu', 'v listopadu', 'v prosinci'];
+const DNY_V = ['v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu', 'v neděli'];
+const nej = (a) => a.map((v, i) => i).filter((i) => a[i] === Math.max(...a));
+
+/** Nadpis o svatbách: „Nejvíc svateb bylo v listopadu a v úterý“. Při shodě víc dnů nebo měsíců se nic nevybírá. */
+export function kdySeBrali(mesice, dny) {
+  const m = nej(mesice), d = nej(dny);
+  const co = [m.length === 1 && MESICE_V[m[0]], d.length === 1 && DNY_V[d[0]]].filter(Boolean);
+  return co.length ? `Nejvíc svateb bylo ${co.join(' a ')}` : 'Kdy se brali';
+}
+
+/** První slovo názvu skupiny do věty: „Sedláci, rolníci, statkáři“ → „sedláci“. */
+export const kratce = (nazev) => nazev.split(/,|\(| a /)[0].trim().toLowerCase();
