@@ -6,7 +6,7 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
-## Nevydáno
+## 0.13.1+mos.17 – 30. 12. 2026
 
 **Opravy**
 - **Stránka Jména** už nepočítá mezi křestní jména slova „von“, „vdova“, „manželka“ nebo „také“ a příjmení před nimi („Uršula von Lhota“,
