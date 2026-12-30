@@ -39,10 +39,13 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
 - **Žijící jen na webu u sebe:** `"zijici_lokalne": true` ve `web.json` ukáže žijící lidi ve všech přehledech (Jména, Kalendář,
   Časová osa, Statistiky, Doby, Místa, Osm rodů) a nahoře žlutý pruh „Místní náhled“. Platí jen pro `npm run data` u uživatele:
   nasazení (`nasadit`, `nasadit-cloudflare`, `pripravit-apache`, `deploy-caprover` volají `data -- --nasazeni`) žijící vždy
-  vynechá, ať je přepínač jakkoli. Kdo je žijící: poznámka „Žijící…“, nebo bez úmrtí a narozen v posledních 110 letech
-  (`web/src/lib/zivoty.js`); u předků bez zapsaného úmrtí se zeptej, jestli žijí, a poznámku doplň.
+  vynechá, ať je přepínač jakkoli. Bez přepínačů má žijící na své stránce a u příbuzných jen jméno a rok narození; údaje, poznámka,
+  zápisy a dokumenty se do webu vůbec nedostanou. Neplatí to pro volné texty (příběhy, kronika, zajímavosti): ty projdi sám. Kdo je žijící: poznámka „Žijící…“, nebo bez úmrtí a narozen v posledních 110 letech
+  (`web/src/lib/zivoty.js`); u předků bez zapsaného úmrtí se zeptej, jestli žijí, a doplň poznámku,
+  nebo „† datum neznámé“ (`npm run data` je vypíše).
 - **Žijící i na nasazeném webu:** `"zijici_na_webu": true` jen na výslovné přání majitele a jen u webu s přihlášením (bez něj ho
-  export ignoruje). Předtím řekni, koho se to týká; o žijících dál jen základní údaje.
+  export ignoruje). Předtím řekni, koho se to týká; o žijících dál jen základní údaje. Obě volby jsou bez zápisu vypnuté a platí
+  i pro vyprávění žijících (`vypraveni.md`): bez bydliště, přesných dat, zdraví, vyznání a politiky.
 - `kontakt.jmeno` je ve 3. pádě („Napište Petrovi na …“).
 - **Přihlášení:** otázka, na kterou zná odpověď jen rodina (ne snadno dohledatelná na sociálních sítích).
   Odpověď se porovnává bez diakritiky a velkých písmen a musí obsahovat písmena nebo číslice z latinky (azbuka
@@ -51,11 +54,11 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   proto ať ji uživatel nepoužívá jako heslo jinde. Bez odpovědi nasazení (`npm run nasadit-cloudflare`, `nasadit`, `deploy-caprover`)
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
-- **Úvodní stránka** se skládá z dat při každém sestavení: čtyři příběhy a tři zajímavosti (střídají se podle dne), novinky, rody,
-  mapa okolí domova, čísla a nejstarší předek. Nejstaršího předka ani počty proto do `uvod` nepiš, zastarají. První dva odstavce
-  `uvod` jsou vidět hned, další pod „Číst dál“. Nepovinně: `"pribehy_na_uvodu": ["mlyn"]` (slugy příběhů, které tam mají být
-  vždy) a `zajimavosti_na_uvodu` (vlastní karty místo výběru ze `zajimavosti.md`).
-- `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
+- **Úvodní stránka** se skládá z dat při každém sestavení: vedle textu `uvod` jména po otci s roky (vedou do Cesty časem), čtyři
+  příběhy (střídají se podle dne), novinky, rody, mapa okolí domova, čísla a nejstarší předek. Nejstaršího předka ani počty proto
+  do `uvod` nepiš, zastarají. První odstavec `uvod` je vidět hned, další pod „Číst dál“. Nepovinně: `"pribehy_na_uvodu": ["mlyn"]` (slugy příběhů, které tam mají být
+  vždy) a `zajimavosti_na_uvodu` (vlastní karty, bez nich tam zajímavosti nejsou).
+- `uvod.foto` (nepovinná, pod textem) = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`), `foto_odkaz` = kam vede, jinak na hlavní příběh.
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
 - Úvod ukazuje **Osm rodů** (`components/OsmRodu.astro`): kartu za každého pradědečka a prababičku s monogramem, nebo
   fotkou, když je ve výřezech obrázek jen té osoby (`docs` s jedinou osobou); počet předků a generací, nejstarší stopa
@@ -102,6 +105,8 @@ Nasazování i přenos jsou zdarma bez limitu; brána běží před každým sou
    `rodokmen-dvorakovi`), zapiš `"cloudflare": {"web": "rodokmen-dvorakovi"}` a ukaž celou adresu
    `https://rodokmen-dvorakovi.<subdoména>.workers.dev`. Nasazení to samo hlídá: když web s tím názvem na účtu už je
    a z téhle složky se ještě nenasazoval, skončí s radou (tentýž projekt z jiného počítače: `node scripts/nasadit_cloudflare.mjs --prepsat`).
+   **Vlastní adresa** (`rodokmen.novakovi.cz`): doména musí být na témž účtu Cloudflare. Zapiš `"cloudflare": {"web": "rodokmen-novakovi",
+   "domena": "rodokmen.novakovi.cz"}`; web pak běží jen na ní, `workers.dev` se vypne. Adresu a certifikát založí nasazení samo.
 4. **Nasazení:** `cd web && npm run nasadit-cloudflare` (spusť sám). Vypíše adresu a sám spustí kontrolu
    `scripts/overit.mjs`. U nové adresy kontrola počká, až se rozšíří (pár minut); když ji počítač ještě nezná, řekne to
    a skončí bez chyby – pak ověř později `npm run overit`. Do té doby adresu v prohlížeči neotvírej: počítač nebo
@@ -152,13 +157,16 @@ náhled. Řekni to uživateli hned při prvním zveřejnění.
 
 **Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
 
-## Co je nového, Čtení písma, Procházka životem
+## Co je nového, Čtení písma, Procházka životem, Cesta časem
 - **Co je nového** (`/novinky/`, tři nejnovější na úvodu): z `data/novinky.md`; bez zpráv stránka v menu není. Po každém kole
   s nálezem přidej 1–2 zprávy: `python3 -I tools/novinky.py pridej --nadpis "…" --text "…" --zapisy klic1,klic2`. Piš, co se rodina
   dozvěděla, 1–3 věty bez žargonu, u nejistého to řekni. Obrázek je výřez prvního zápisu, který ho má. Kontrola: `novinky.py kontrola`.
 - **Čtení písma** (`/pismo/`): cvičení se vybírá samo (z každého století nejvýš dva kratší zápisy s výřezem a přepisem). Slova
   k vysvětlení jsou v `web/src/lib/slovnicek.json`; `t` je vzor ve **zjednodušeném pravopisu** (`pismo.js` → `zjednodus`: w→v, y→i, j→i,
   cz→c, rz→r, bez háčků a zdvojených písmen), jinak nikdy nezabere. Hlídá to `tests/pismo`.
+- **Cesta časem** (`/cesta/`): od výchozí osoby po jedné větvi k nejstaršímu předkovi. Vzniká sama; text kroku je začátek
+  vyprávění z `data/vypraveni.md` (celé věty do 280 znaků), proto ať první věty obstojí samy.
+- **Co ještě najít** (`/co-najit/`): seznam z `tools/co_najit.py`, obnoví ho každé `npm run data`.
 - **Procházka životem** (`/zivot/<osoba>/`): vzniká sama z osy života, datovaných faktů o práci a bydlení a míst; jen s aspoň třemi
   kroky a ne u žijících. Chybný krok oprav v datech (fakt s rokem na začátku, shrnutí zápisu), ne na stránce.
 - **Menu** je v `web/src/layouts/Base.astro` (`groups`: skupina, stránky a krátký popis).

@@ -314,13 +314,71 @@ def mapka_osoby(fakty, muz, geo):
     return list(body.values()) if len({(b["lat"], b["lon"]) for b in body.values()}) > 1 else []
 
 
+ZIVOT_LET = 110   # bez zapsaného úmrtí může žít, kdo se narodil v posledních 110 letech (stejně web/src/lib/zivoty.js, export_domy.py)
+ZAKLAD = "Žijící – údaje jen základní."
+
+
+def rok_narozeni(y, facts):
+    for t in [f for f in facts if f.lstrip().startswith("*")] + [y or ""]:
+        m = re.search(r"\b[12]\d{3}\b", t)
+        if m:
+            return int(m[0])
+    return None
+
+
+def oznacen_zijici(p):
+    return bool(p.get("living")) or "žijící" in (p.get("note") or "").lower()
+
+
 def muze_zit(p, letos):
-    """Úmrtí neznáme a narození je mladší než 100 let (u rodičů a prarodičů i neznámé): mapku bez souhlasu neukazovat."""
+    """Úmrtí neznáme a narození je mladší než 110 let (u rodičů a prarodičů i neznámé)."""
     y = p["y"] or ""
-    if "†" in y or re.search(r"–\D*\d{4}", y) or any(re.match(r"\s*†", f) for f in p["facts"]):
+    if "†" in y or re.search(r"–\D*\d{4}", y) or any(re.match(r"\s*(†|zemřel|padl|pohřben)", f) for f in p["facts"]):
         return False
-    roky = [int(r) for r in re.findall(r"\b[12]\d{3}\b", y)]
-    return letos - max(roky) < 100 if roky else p["gen"] <= 2
+    rok = rok_narozeni(y, p["facts"])
+    return letos - rok < ZIVOT_LET if rok else p["gen"] <= 2
+
+
+def zije_pribuzny(s, letos):
+    """Příbuzný ze SIDE: „Jan (* 1975)“ a text o něm."""
+    text = f"{s.get('n', '')} {s.get('t', '')}"
+    if "žijící" in text.lower():
+        return True
+    if re.search(r"†|zemřel|padl|pohřben|\d{4}\s*[–-]\s*\D{0,8}\d{4}", text):
+        return False
+    m = re.search(r"\*[^\d]*(?:\d{1,2}\.\s*\d{1,2}\.\s*)?([12]\d{3})", text)
+    return bool(m) and letos - int(m[1]) < ZIVOT_LET
+
+
+def jen_zaklad(p):
+    """Žijící bez povolení na webu: zůstane jméno, rok narození a místo ve stromu (reference/soukromi.md)."""
+    rok = rok_narozeni(p["y"], p["facts"])
+    y = f"* {rok}" if rok else ""
+    p.update(y=y, years=years(y), facts=[y] if y else [], life={}, story="", note=ZAKLAD, records=[], docs=[], portrait=None, pins=[])
+
+
+def pribuzny_na_web(s, recs, chranit, letos):
+    if chranit and zije_pribuzny(s, letos):
+        m = re.search(r"\*[^)]*?([12]\d{3})", s["n"])
+        jmeno = re.sub(r"\s*\([^)]*\)|\s*\*.*$", "", s["n"]).strip()
+        return dict(name=jmeno + (f" (* {m[1]})" if m else ""), text=ZAKLAD, records=[])
+    return dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs])
+
+
+def skryte_klice(P, SIDE, same, zije, recs, docs, letos):
+    """Zápisy a dokumenty, které patří jen žijícím, a zápisy o narození žijících (jsou i u rodičů). Na web nejdou."""
+    komu = {}   # klíč zápisu → [týká se žijícího?, …]
+    for k, p in P.items():
+        for r in p.get("r", []):
+            komu.setdefault(r, []).append(same.get(k, k) in zije)
+    for s in SIDE:
+        for r in s.get("r", []):
+            komu.setdefault(r, []).append(zije_pribuzny(s, letos))
+    def rok(r):
+        return max((int(x) for x in re.findall(r"\b[12]\d{3}\b", str(recs[r]["date"]))), default=0)
+    zapisy = {r for r, kdo in komu.items() if r in recs and (all(kdo) or any(kdo) and recs[r]["kind"] == "N" and letos - rok(r) < ZIVOT_LET)}
+    dokumenty = {d["img"] for d in docs if d.get("osoby") and all(same.get(k, k) in zije for k in d["osoby"])}
+    return zapisy, dokumenty
 
 
 def gen(k):
@@ -434,18 +492,24 @@ def cloudflare_files(cfg, digest):
             sys.exit(f"CHYBA: cloudflare.{pole} v data/web.json „{hodnota}“ nejde použít – jen malá písmena bez diakritiky, "
                      f"číslice a pomlčky (nejvýš 50 znaků), např. „{priklad}“.")
     web_nazev = (cf.get("web") or "").strip() or "rodokmen"
+    domena = (cf.get("domena") or "").strip().lower()   # vlastní adresa místo workers.dev; doména musí být na témž účtu
+    if domena and not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}", domena):
+        sys.exit(f"CHYBA: cloudflare.domena v data/web.json „{domena}“ nejde použít – jen adresa bez https:// a lomítek, "
+                 "např. „rodokmen.novakovi.cz“.")
     worker = (open(tpl, encoding="utf-8").read().replace("{{HASH}}", digest)
               .replace("{{OTEVRENY}}", "false" if digest else "true"))
     write(os.path.join(WEB, "cloudflare", "worker.js"), worker)
     wrangler = {
         "name": web_nazev,
         "main": "cloudflare/worker.js",
-        "compatibility_date": "2026-10-01",
-        "workers_dev": True,      # adresa https://<web>.<subdoména>.workers.dev
+        "compatibility_date": "2026-12-01",
+        "workers_dev": not domena,   # adresa https://<web>.<subdoména>.workers.dev
         "preview_urls": False,    # bez zvláštních adres pro jednotlivé verze
         "assets": {"directory": "./dist", "binding": "ASSETS", "run_worker_first": True,
                    "not_found_handling": "404-page"},
     }
+    if domena:
+        wrangler["routes"] = [{"pattern": domena, "custom_domain": True}]
     write(os.path.join(WEB, "wrangler.jsonc"),
           "// Vyrábí tools/export_web.py – ručně neupravovat. Nasazení: npm run nasadit-cloudflare.\n"
           + json.dumps(wrangler, ensure_ascii=False, indent=2) + "\n")
@@ -494,12 +558,35 @@ def main():
         g = gen(k)
         return k >> (g - 3) if g >= 3 else None
 
+    # Žijící na webu: "zijici_na_webu": true = i po nasazení (jen web za heslem, na výslovné přání majitele);
+    # "zijici_lokalne": true = jen při sestavení u sebe, při nasazení (--nasazeni) bez nich
+    na_webu = bool(cfg.get("zijici_na_webu"))
+    if na_webu and not (cfg.get("prihlaseni") or {}).get("odpoved"):
+        print("POZOR: zijici_na_webu platí jen pro web s přihlášením (web.json → prihlaseni) – žijící se vynechávají.")
+        na_webu = False
+    zijici = na_webu or (bool(cfg.get("zijici_lokalne")) and "--nasazeni" not in sys.argv)
+    if cfg.get("zijici_lokalne") and not zijici:
+        print("Nasazení: žijící osoby se na web nedávají (zijici_lokalne platí jen pro web u vás v počítači).")
+    letos, zije, skryte_dok, skryte_zap = datetime.date.today().year, set(), set(), set()
+    if not zijici:
+        for k in slugs:
+            if k not in SAME:
+                o = dict(P[k], y=P[k].get("y"), facts=P[k].get("f", []), gen=gen(k))
+                if oznacen_zijici(o) or muze_zit(o, letos):
+                    zije.add(k)
+                    if not oznacen_zijici(o):
+                        print(f"Osoba {k} ({P[k]['n']}) nemá úmrtí a mohla by žít: na webu má jen jméno a rok. "
+                              "Zemřela-li, doplň „†“ (i „† datum neznámé“), jinak poznámku „Žijící“.")
+        skryte_zap, skryte_dok = skryte_klice(P, SIDE, SAME, zije, recs, docs_cfg, letos)
+        recs = {r: x for r, x in recs.items() if r not in skryte_zap}
+        docs_cfg = [d for d in docs_cfg if d["img"] not in skryte_dok]
+
     stories, vypraveni_md = {}, os.path.join(DATA, "vypraveni.md")   # čtivý text nahoře na stránce osoby (tools/vypraveni.py)
     if os.path.exists(vypraveni_md):
         if TOOLS not in sys.path:   # python -I složku nástroje sám nepřidá
             sys.path.insert(0, TOOLS)
         import vypraveni
-        stories, hlasky = vypraveni.pro_web(open(vypraveni_md, encoding="utf-8-sig").read(), P, SAME)
+        stories, hlasky = vypraveni.pro_web(open(vypraveni_md, encoding="utf-8-sig").read(), P, SAME, zijici)
         for h in hlasky:
             print("POZOR:", h)
 
@@ -519,7 +606,7 @@ def main():
             fatherUnknown=(2 * k in P and placeholder(P[2 * k])), motherUnknown=(2 * k + 1 in P and placeholder(P[2 * k + 1])),
             child=slugs.get(k // 2) if k > 1 else None, spouse=slugs.get(k ^ 1) if k > 1 else None,
             family=None, ownFamily=None, path=path,
-            side=[dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs]) for s in SIDE if s["k"] == k],
+            side=[pribuzny_na_web(s, recs, not zijici, letos) for s in SIDE if s["k"] == k],
             docs=[dict(img=d["img"], caption=d.get("popis", "")) for d in docs_cfg if k in d.get("osoby", [])],
             portrait=next((dict(img=d["img"], caption=d.get("popis", "")) for d in docs_cfg if k in d.get("portret", [])), None),
             children=[slugs[c] for c in [k // 2] + [a // 2 for a in aliases_of.get(k, [])] if k > 1 and c in slugs],
@@ -529,6 +616,8 @@ def main():
             for a in aliases_of[k]:
                 people[slugs[k]]["records"] = list(dict.fromkeys(people[slugs[k]]["records"] + [r for r in P.get(a, {}).get("r", []) if r in recs]))
             people[slugs[k]]["facts"] = [f for f in people[slugs[k]]["facts"] if not f.startswith("TÁŽ OSOBA")]
+        if k in zije:
+            jen_zaklad(people[slugs[k]])
 
     families = {}
     for k in sorted(P):
@@ -540,6 +629,8 @@ def main():
         surname = ((P[m]["n"].split() or [""])[-1] if m in P else "").strip("()?")   # i zástupná matka bez jména
         mfacts = [x for x in P.get(f, {}).get("f", []) + P.get(m, {}).get("f", []) if x.startswith("×")]
         marriage = [x for x in mfacts if surname and surname[:5] in x] or mfacts
+        if {f, m} & zije:
+            marriage = []
         frec = P.get(f, {}).get("r", []) + P.get(m, {}).get("r", [])
         child_rec = [r for r in P[k].get("r", []) if r in recs and recs[r]["kind"] == "N"]
         rlist = [r for r in dict.fromkeys(frec) if r in recs and recs[r]["kind"] == "O"] + child_rec
@@ -635,20 +726,10 @@ def main():
         places.append(dict(name=name, slug=slugify(name), re=e.get("re") or re.escape(name), lat=e["lat"], lon=e["lon"],
                            lines=[dict(k=k, people=v) for k, v in sorted(byline.items())],
                            years=[min(yrs), max(yrs)] if yrs else None, hypothesis=bool(e.get("hypoteza"))))
-    # Žijící na webu: "zijici_na_webu": true = i po nasazení (jen web za heslem, na výslovné přání majitele);
-    # "zijici_lokalne": true = jen při sestavení u sebe, při nasazení (--nasazeni) bez nich
-    na_webu = bool(cfg.get("zijici_na_webu"))
-    if na_webu and not (cfg.get("prihlaseni") or {}).get("odpoved"):
-        print("POZOR: zijici_na_webu platí jen pro web s přihlášením (web.json → prihlaseni) – žijící se vynechávají.")
-        na_webu = False
-    zijici = na_webu or (bool(cfg.get("zijici_lokalne")) and "--nasazeni" not in sys.argv)
-    if cfg.get("zijici_lokalne") and not zijici:
-        print("Nasazení: žijící osoby se na web nedávají (zijici_lokalne platí jen pro web u vás v počítači).")
     events = place_events(people, places, jload("mista.json", {}), zijici)
     geo = [(m, re.compile(m["re"])) for m in places if not m["hypothesis"]]
     for p in people.values():
-        skryt = not zijici and (p.get("living") or "Žijící" in (p.get("note") or "") or muze_zit(p, datetime.date.today().year))
-        p["pins"] = [] if skryt else mapka_osoby(p["facts"], p["sex"] == "M", geo)
+        p["pins"] = [] if p["k"] in zije else mapka_osoby(p["facts"], p["sex"] == "M", geo)
     houses = house_data(jload("domy.json", {}), jload("dnes_domy.json", {}), slugs, places)
 
     known = [p for p in people.values() if p["k"] > 1]
@@ -711,6 +792,8 @@ def main():
     if public_cfg["kronikaOsa"]:
         for lvl, z in kron.kontrola(kronika_path, {r["key"] for r in records} if records and "key" in records[0] else None):
             print(f"POZOR (kronika): {z}" if lvl == "chyba" else f"kronika – {lvl}: {z}")
+            if lvl == "chyba" and "--nasazeni" in sys.argv:
+                sys.exit("Kronika má chybu (viz výš), web se nenasadí. Oprav data/kronika.md.")
     # Co je nového (data/novinky.md, tools/novinky.py) – úvod a stránka /novinky/
     if TOOLS not in sys.path:
         sys.path.insert(0, TOOLS)
@@ -719,11 +802,29 @@ def main():
     for h in news_hlasky:
         print("POZOR:", h)
     public_cfg.pop("zijici_lokalne", None)
+    import zdroje_pribehu
+    pribehy_md, story_sources = {}, {}   # text příběhu pro web a jeho zdroje: "" = hlavní příběh, jinak slug
+    for klic, soubor in ([("", "pribeh.md")] if has_story else []) + [(d["slug"], d["soubor"]) for d in public_cfg["dalsi_pribehy"]]:
+        with open(os.path.join(DATA, soubor), encoding="utf-8-sig") as f:
+            pribehy_md[klic], zdroje = zdroje_pribehu.rozeber(strip_comments(f.read()))
+        for z in zdroje:
+            if z.get("zapis") and z["zapis"] not in recs and z["zapis"] not in skryte_zap:
+                print(f"POZOR: {soubor} uvádí neznámý zápis „{z['zapis']}“")
+        story_sources[klic] = [z for z in zdroje if z.get("text") or z["zapis"] in recs]
+    import co_najit   # stránka Co ještě najít: jen to, u čeho je podle čeho hledat; o ostatních jen počet
+    hledat = [x for x in co_najit.seznam(P, SAME, jload("zaznamy.json", []), jload("svazky.json", {}), jload("dokumenty.json", []),
+                                         obce=jload("mista.json", {}))
+              if x["k"] in slugs and not {x["k"], x["partner"]} & zije]
+    to_find = dict(zbytek=sum(x["uroven"] == 3 for x in hledat), polozky=[
+        dict(slug=slugs[x["k"]], partner=slugs.get(x["partner"]), druh=co_najit.DRUHY[x["druh"]][1], roky=co_najit.roky_text(x), misto=x["misto"],
+             asi=x["misto_asi"], uroven=x["uroven"], urad=x["urad"], kniha=x["kniha"] and dict(nazev=x["kniha"]["nazev"], url=x["kniha"]["url"]))
+        for x in hledat if x["uroven"] < 3])
     site = dict(config=public_cfg, places=places, root=slugs[1], aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, rodiny=jload("rodiny.json", {}), records=records, lines=lines, events=events, houses=houses,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
                 stats=stats, hypotheses=hypotheses, requests=requests, requestsUpdated=requests_updated, news=news,
+                storySources=story_sources, toFind=to_find,
                 docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs])
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 
@@ -736,6 +837,13 @@ def main():
         text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
         if src == "zajimavosti.md":   # „Zápisy: klic1, klic2“ → čitelné názvy s odkazem na zápis
             text = zapisy_odkazy(text, {r["key"]: r.get("title") or r["key"] for r in records})
+            nadpisy, vsechny = set(re.findall(r"(?m)^## (.+?)\s*$", text)), {z["klic"] for z in jload("zaznamy.json", [])}
+            for nadpis, z in jload("zajimavosti_doklady.json", {}).items():   # „Odkud to víme“ (web/src/lib/doklady.js)
+                if nadpis not in nadpisy:
+                    print(f"POZOR: zajimavosti_doklady.json: zajímavost „{nadpis}“ v zajimavosti.md není (přejmenovaná?).")
+                for d in z.get("doklady", []):
+                    if not d.get("odkaz") and d.get("zapis") not in vsechny:
+                        print(f"POZOR: zajimavosti_doklady.json: „{nadpis}“ odkazuje na neznámý zápis {d.get('zapis')}.")
         write(os.path.join(gen_dir, dst), text)
     if public_cfg["kronikaOsa"]:   # časová osa: události jako karty vlevo/vpravo od osy, doby jako milníky
         doby_path = os.path.join(WEB, "src", "lib", "doby.json")
@@ -743,8 +851,7 @@ def main():
         nazvy = {r.get("key"): (r.get("title") or r.get("nazev") or r.get("key")) for r in records}
         write(os.path.join(gen_dir, "kronika.md"), kron.pro_web(kronika_path, {l["name"]: l["color"] for l in lines.values()}, epochy, nazvy,
                                                                {r.get("key"): r.get("kind") for r in records}))
-    story = os.path.join(DATA, "pribeh.md")
-    write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    write(os.path.join(gen_dir, "pribeh.md"), pribehy_md[""] if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     # obrázky k příběhům (hlavička příběhu „obrazek: x.svg“): data/ilustrace/ → public/img/ilustrace/
     ilustrace = os.path.join(DATA, "ilustrace")
     if os.path.isdir(ilustrace):
@@ -754,7 +861,7 @@ def main():
     for f in os.listdir(extra_dir):
         os.remove(os.path.join(extra_dir, f))
     for d in public_cfg["dalsi_pribehy"]:
-        write(os.path.join(extra_dir, d["slug"] + ".md"), strip_comments(open(os.path.join(DATA, d["soubor"]), encoding="utf-8-sig").read()))
+        write(os.path.join(extra_dir, d["slug"] + ".md"), pribehy_md[d["slug"]])
     rody_dir = os.path.join(gen_dir, "rody")   # příběhy rodin pro stránky rodů (viz rod_secs výše)
     os.makedirs(rody_dir, exist_ok=True)
     for f in os.listdir(rody_dir):
@@ -777,6 +884,11 @@ def main():
 
     gated = login_files(cfg)
 
+    for key in skryte_zap | skryte_dok:   # obrázky, které tu zůstaly z místního náhledu se žijícími
+        for sub in ("img", "zdroje"):
+            stary = os.path.join(WEB, "public", sub, key + ".jpg")
+            if os.path.exists(stary):
+                os.remove(stary)
     copied = 0
     # rámečky už nakreslené do public/zdroje (klíč → rámečky): překreslit jen snímky, jejichž rámečky se změnily.
     # Dřív se po každé změně data/zvyrazneni.json (každý ramecek.py) překreslovaly všechny plné snímky s rámečky
@@ -840,6 +952,13 @@ def main():
     texts["osoby.py (hypotézy)"] = json.dumps(hypotheses, ensure_ascii=False)
     broken = [(f, m.group(0)) for f, t in texts.items()
               for m in re.finditer(r"/(osoba|zdroj|rod|rodina|misto)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
+    # příběhy: /pribehy/<slug>/, hlavní na adrese svého rodu (web/src/lib/stories.js)
+    hlavni_rod = (cfg.get("pribeh") or {}).get("rod") or 8
+    pribehy_ok = {d["slug"] for d in public_cfg["dalsi_pribehy"]}
+    if has_story:
+        pribehy_ok.add(next((l["slug"] for l in lines.values() if l["k"] == hlavni_rod), "rod"))
+    broken += [(f, m.group(0)) for f, t in texts.items() for m in re.finditer(r"(?<![\w/.-])/(pribehy?)/([^/\s)\"'#?<>\]\\]+)", t)
+               if m.group(1) == "pribeh" or m.group(2) not in pribehy_ok]
     for f, link in dict.fromkeys(broken):
         print(f"POZOR: nefunkční odkaz {link}/ v {f} – oprav ho (adresy stránek jsou ve web/src/data/site.json)")
 

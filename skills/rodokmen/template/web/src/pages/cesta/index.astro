@@ -1,0 +1,31 @@
+---
+// Rozcestník Cesty časem: nejhlubší větev každého rodu. Jednotlivé cesty: [slug].astro.
+import Base from '../../layouts/Base.astro';
+import { people } from '../../lib/data.js';
+import { doRoku, krokuText } from '../../lib/cesta.js';
+import { rozcestnik, nejdal, linie, rokText } from '../../lib/cesty.js';
+---
+<Base title="Cesta časem">
+  <h1>Cesta časem</h1>
+  {nejdal ? <>
+    <p class="lead">Jděte od dneška rodič za rodičem do minulosti. Nejdál vede cesta k předkovi, který se jmenoval {people[nejdal].name}{rokText(nejdal) && ` (* ${rokText(nejdal)})`}.</p>
+    <p><a class="btn" href={`/cesta/${nejdal}/`}>Vydat se nejdál →</a></p>
+    {rozcestnik.length > 0 && <>
+      <h2>Nebo si vyberte rod</h2>
+      <ul class="cesty">
+        {rozcestnik.map(({ line, konec }) => (
+          <li style={`--rod:${line.color}`}><a href={`/cesta/${konec}/`}><strong>{line.name}</strong><span>{rokText(konec) ? doRoku(rokText(konec)) : 'rok neznáme'}, {krokuText(linie(konec).length - 1)}</span></a></li>
+        ))}
+      </ul>
+    </>}
+    <p class="muted">Do kterékoli jiné větve se dostanete ze stránky předka odkazem „Cesta časem až sem“.</p>
+  </> : <p>Až bude v rodokmenu víc generací, objeví se tady.</p>}
+</Base>
+
+<style>
+  .cesty { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .8rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+  .cesty a { display: block; padding: .9rem 1.1rem; border: 1px solid var(--line); border-left: 6px solid var(--rod); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-decoration: none; }
+  .cesty a:hover { border-color: var(--rod); }
+  .cesty strong { display: block; font: 400 1.25rem var(--serif); }
+  .cesty span { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+</style>

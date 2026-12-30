@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
+import { zajimavostiZapisu } from '../../lib/doklady.js';
+import { zajimavostHref } from '../../lib/osoba.js';
 import Prepis from '../../components/Prepis.astro';
 import Vyrez from '../../components/Vyrez.astro';
 import { records, recordList } from '../../lib/data.js';
@@ -10,6 +12,7 @@ export function getStaticPaths() {
   return recordList.map((r) => ({ params: { key: r.key } }));
 }
 const r = records[Astro.params.key];
+const zaj = zajimavostiZapisu(r.key).map((z) => ({ ...z, href: zajimavostHref(z.nadpis) }));
 const pomer = r.img && r.orig ? pomerVyrezu(r.key) : null;
 const vedle = pomer !== null && pomer < 1.9;
 ---
@@ -43,6 +46,12 @@ const vedle = pomer !== null && pomer < 1.9;
       </div>
     )}
   </div>
+  {zaj.length > 0 && (
+    <>
+      <h2>Co jsme z něj vyčetli do zajímavostí</h2>
+      <ul>{zaj.map((z) => <li><a href={z.href}>{z.nadpis}</a>: {z.texty.join(' ')}</li>)}</ul>
+    </>
+  )}
 </Base>
 
 <style>

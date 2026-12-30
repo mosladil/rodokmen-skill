@@ -23,9 +23,62 @@ kterého se vrátíte na totéž místo v seznamu. Na počítači fungují i ši
 - **Řekněte Claudovi:** „Doplň k příběhům dobu, ať jdou za sebou.“
 - **Potřebuje:** aspoň dva příběhy. Podle doby se řadí, když ji mají v hlavičce (`doba: 1757–1795`), jinak podle rodů.
 
+## Kresby a obrázky v příbězích
+Každý příběh má nahoře kresbu ve stejném stylu a v textu dobové obrázky: výřez zápisu, starou mapu, pohlednici. Příběhy jsou krátké,
+každý o jedné věci, třeba o mlýně, vojně nebo cestě za moře.
+
+![Rozcestník příběhů s kresbami](../fork/kresby.jpg)
+
+- **Na webu:** Příběhy, a nahoře v každém příběhu.
+- **Řekněte Claudovi:** „Rozděl náš dlouhý příběh na kratší a ke každému nakresli obrázek.“
+- **Potřebuje:** nic, kresby skládá Claude z hotových dílů. Co příběhu chybí, vypíše kontrola příběhů.
+
+## Rodinné vzorce a výběr zajímavostí
+Zajímavosti nejsou dlouhý seznam, ale nejvýš třicet krátkých kousků po tématech. První jsou vzorce, které se v rodině opakují přes
+generace: děti před svatbou, brzká ztráta rodiče, druhé svatby, řemeslo. U vzorce jsou vedle sebe lidé, kterých se týká.
+Co potkalo různé rodiny, je zvlášť jako „Osudy, které se opakovaly“, aby to nevypadalo jako vlastnost rodu. Drobnosti
+zůstávají na stránkách osob.
+
+![Vzorec v rodině s řadou lidí](../fork/vzorce.jpg)
+
+- **Na webu:** Příběhy → Zajímavosti.
+- **Řekněte Claudovi:** „Co se v naší rodině opakuje?“ nebo „Udělej ze zajímavostí výběr.“ Chybí-li data: „Kde máme neúplné rodiny?“
+- **Potřebuje:** data narození, svateb a úmrtí, čím víc generací, tím líp. Claude u vzorce spočítá, jestli to není jen náhoda.
+
+## Čí je to předek
+Kdo zná jen babičky a dědečky, u cizího příjmení tápe. U zajímavostí, příběhů a předků je proto barevný štítek strany rodiny, vztah
+k někomu blízkému, předkyně, se kterou se rod přidal k vašemu, a cesta až k vám. U různých rodin má štítek každý zvlášť.
+
+![Štítek strany rodiny a cesta k výchozí osobě](../fork/strana.jpg)
+
+- **Na webu:** Zajímavosti, Příběhy a stránka každého předka.
+- **Řekněte Claudovi:** nic, web to spočítá z rodokmenu. Na linie samotné: „Co víme o mužské a ženské linii?“
+- **Potřebuje:** nic navíc.
+
+## Odkud víme zajímavosti
+Pod zajímavostí se rozbalí výřez přesného místa v zápisu a řádek o tom, co tam stojí. Od zápisu vede odkaz zpět k zajímavosti.
+
+![Výřez zápisu pod zajímavostí](../fork/doklady.jpg)
+
+- **Na webu:** Příběhy → Zajímavosti → Odkud to víme, i na stránce osoby.
+- **Řekněte Claudovi:** „Doplň k zajímavostem, odkud to víme.“
+- **Potřebuje:** výřezy zápisů a `data/zajimavosti_doklady.json`, obojí připraví Claude.
+
+## Zdroje pod příběhem
+Pod každým příběhem je sbalený seznam toho, z čeho vznikl: zápisy z matrik s knihou, snímkem a odkazem do archivu, a vedle nich
+literatura nebo vyprávění rodiny.
+
+![Rozbalené zdroje pod příběhem](../fork/zdroje.jpg)
+
+- **Na webu:** „Zdroje“ na konci příběhu.
+- **Řekněte Claudovi:** „Doplň k příběhům zdroje.“
+- **Potřebuje:** v textu odkaz na zápis, nebo na konci oddílu řádek `Zápisy: klíč, klíč` či `Zdroj: kniha, strana`. Příběh bez zdroje
+  vypíše kontrola příběhů, na webu se nic nezmění.
+
 ## Úvodní stránka z dat
-Úvod se skládá z dat při každém sestavení webu. Ukazuje čtyři příběhy a tři zajímavosti, které se střídají, poslední novinky, rody,
-mapu okolí domova a nejstaršího známého předka. Ručně se píše jen krátký úvodní text.
+Úvod se skládá z dat při každém sestavení webu. Vedle krátkého textu o rodině stojí jména předků po otci s roky, od
+nejstaršího k dnešku čím dál větší, a každé vede na svůj krok Cesty časem. Pod nimi jsou čtyři příběhy, které se střídají, novinky,
+rody, mapa okolí domova a nejstarší známý předek. Ručně se píše jen úvodní text.
 
 ![Úvodní stránka s příběhy](../fork/uvod.jpg)
 
@@ -41,6 +94,15 @@ místo. Ovládá se tlačítky, šipkami i přejetím prstem.
 
 - **Na webu:** tlačítko „Projít životem krok za krokem“ na stránce osoby.
 - **Potřebuje:** aspoň tři události s rokem, vznikne z nich sama. Žijící ji nemají.
+
+## Cesta časem
+Jdete od sebe do minulosti, rodič za rodičem. U každého předka je velký letopočet, kresba v oblečení doby, obec, začátek jeho
+příběhu a co se mezitím dělo v zemi. Kdykoli můžete odbočit do jiné větve.
+
+![Cesta časem, krok s letopočtem a příběhem](../fork/cesta.jpg)
+
+- **Na webu:** Předci → Cesta časem, nebo „Cesta časem až sem“ na stránce předka.
+- **Potřebuje:** linii aspoň o čtyřech lidech, vznikne z ní sama. Texty bere z vyprávění u osob.
 
 ## Kronika rodu
 Události všech rodů na jedné ose od nejstaršího předka po dnešek, i s dobami, které rodina prožila. Při posouvání zůstává nahoře

@@ -25,6 +25,33 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 DETI = re.compile(r"^děti(\s|:|$)", re.I)
 ROK = re.compile(r"\d{4}")
+SOUROZENEC = re.compile(r"\b(sest[rř]|brat[rř]|sourozen|dvojč|syn|dcer)", re.I)
+JINY = re.compile(r"\b(mace[cš]|otčím|manžel|tet[ay]\b|strý[cč]|bratran|sestřen|švag|kmot|svěd|babičk|děd|tchá|tchyn|neteř|synov[ec])", re.I)
+
+
+def neni_dite(t):
+    """Macecha, druhá manželka, teta… vedená v SIDE u dítěte: rozhoduje, které slovo o vztahu je v popisu první."""
+    j, s = JINY.search(t[:80]), SOUROZENEC.search(t[:80])
+    return bool(j and (not s or j.start() <= s.start()))
+
+
+def cizi(t, c):
+    """Podle textu to není sourozenec osoby c: jen jmenovec, nebo vlastní dítě osoby c (vnouče páru)."""
+    if re.search(r"jen příbuzn|jiného páru|jiných rodičů|jmenov(?:ec|kyn)", t[:200], re.I):
+        return True
+    m = re.search(r"\b(syn|dcer|dět)", t[:80], re.I)
+    if not m or re.search(r"\b(sest[rř]|brat[rř]|sourozen|dvojč)", t[:80], re.I):
+        return False
+    return bool(re.search(rf"\({c}\)|\bosoby {c}\b", t[:80]))
+
+
+def rozdel(n, t):
+    """„Josef a Kateřina Malí (1760)“ s dvojčaty v popisu → [„Josef (1760)“, „Kateřina Malí (1760)“]."""
+    m = re.match(r"(\w+) a (\w+ .*)$", n)
+    if not m or not re.search(r"\bdvojč", t[:200], re.I):
+        return [n]
+    z = re.search(r"\([^)]*\)", n)
+    return [m[1] + (" " + z[0] if z else ""), m[2]]
 
 
 def zapis_modul():
@@ -69,12 +96,16 @@ def main():
         sys.exit(f"Data nejdou načíst ({e}) – oprav je nejdřív (git diff ukáže poslední změnu).")
     P, SIDE = ns.get("P", {}), ns.get("SIDE", [])
 
-    def rok_krtu(klice):
+    def rok_krtu(klice, jmeno):
+        """Rok z vlastního křtu. U osoby bývá i křest jejího dítěte (je v něm jako rodič), proto musí sedět jméno v názvu zápisu."""
+        roky = []
         for kl in klice or []:
             z = zaz.get(kl) or {}
             if z.get("druh") == "N" and ROK.findall(str(z.get("datum", ""))):
-                return int(ROK.findall(z["datum"])[-1])
-        return None
+                koho = re.match(r"\s*(?:[Kk]řest|[Nn]arození)\s+(\w+)", str(z.get("nazev", "")))
+                if not koho or bez_diakritiky(koho[1])[:3] == bez_diakritiky(jmeno)[:3]:
+                    roky.append(int(ROK.findall(z["datum"])[-1]))
+        return min(roky, default=None)
 
     def deti_paru(c):
         """[(jméno, rok, zdroj)], [(jméno, důvod)] pro děti rodičů 2c a 2c+1."""
@@ -83,16 +114,17 @@ def main():
         if c in P and not zastupna(P[c]):
             kandidati.append((P[c]["n"], P[c].get("y"), P[c].get("r"), f"osoba {c}", (P[c].get("note") or "").startswith("Žijící")))
         for s in SIDE:
-            if s.get("k") == c:
+            if s.get("k") == c and not neni_dite(s.get("t") or "") and not cizi(s.get("t") or "", c):
                 zavorka = re.search(r"\(([^)]*)\)", s.get("n", ""))
-                kandidati.append((s["n"], zavorka.group(1) if zavorka else "", s.get("r"), "SIDE", (s.get("t") or "").startswith("Žijící")))
+                for n in rozdel(s["n"], s.get("t") or ""):
+                    kandidati.append((n, zavorka.group(1) if zavorka else "", s.get("r"), "SIDE", (s.get("t") or "").startswith("Žijící")))
         for n, y, r, zdroj, zije_pozn in kandidati:
             rok, zije = pocet_let(y)
             if zije_pozn or zije:
                 vynech.append((kresni(n), "žijící – neuvádí se"))
                 continue
             if rok is None:
-                rok = rok_krtu(r)
+                rok = rok_krtu(r, kresni(n))
             if rok is None or not kresni(n):
                 vynech.append((kresni(n) or n, "bez roku narození"))
                 continue

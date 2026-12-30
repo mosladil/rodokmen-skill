@@ -168,7 +168,7 @@ def main():
         print(f"\n## {title}")
         for i in items[:12]:
             print(" -", i)
-    print("\nJsou to jen náměty z dat. Každý ověř v zápisu, pak ho napiš jako krátký příběh do data/zajimavosti.md.")
+    print("\nJsou to jen náměty z dat. Každý ověř v zápisu a rozhodni, kam patří (reference/pribehy.md → Zajímavosti). Co se opakuje: tools/zajimavosti.py vzorce.")
 
 
 if __name__ == "__main__":

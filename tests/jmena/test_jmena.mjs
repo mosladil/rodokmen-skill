@@ -8,6 +8,7 @@ const pripady = {
   'Marie Anna Nováková': ['Marie', 'Anna'], 'Dorota': ['Dorota'], 'Eva Nováková (?)': ['Eva'], 'Jan Novák (Dvořák)': ['Jan'], 'Jan Novák starší (?)': ['Jan'],
   'Jan Novák zvaný Kovář': ['Jan'], 'Marie Anna Nováková zvaná Kovářka': ['Marie', 'Anna'], 'Jan Novák starší zvaný Kovář': ['Jan'], 'Marie Nováková roz. Malá': ['Marie'], 'Jan Novák jinak Kovář': ['Jan'], 'Zvan Novák': ['Zvan'],
   'N. Novák': [], 'NN Novák': [], 'N.': [], '? Novák': [], 'Markéta / Mariana': ['Markéta', 'Mariana'], 'otec neuveden': [], '': [], 'Ota Novák': ['Ota'],
+  'Jan Novák z Lhoty': ['Jan'], 'Anna Nováková ze Lhoty u Hor': ['Anna'], 'Jan Zelený': ['Jan'], 'Anna Marie (rodné příjmení neznámé)': ['Anna', 'Marie'],
 };
 for (const [jmeno, ma] of Object.entries(pripady)) assert.deepEqual(k(jmeno), ma, jmeno);
 assert.equal(z('Lidmila'), 'Ludmila'); assert.equal(z('Jiřík'), 'Jiří'); assert.equal(z('Johann'), 'Johann'); assert.equal(z('Mařena'), 'Mařena'); assert.equal(z(undefined), undefined);

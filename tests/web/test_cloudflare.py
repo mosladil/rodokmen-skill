@@ -123,6 +123,14 @@ try:
     r = export(projekt, {"otazka": "Řemeslo?", "odpoved": "kovář"}, {"nazev": "Rod.Nováků"})
     check("neplatný název: export skončí srozumitelnou chybou", r.returncode != 0 and "cloudflare" in (r.stdout + r.stderr).lower(), (r.returncode, r.stdout[-300:], r.stderr[-300:]))
 
+    # --- vlastní adresa (cloudflare.domena) ---
+    r = export(projekt, {"otazka": "Řemeslo?", "odpoved": "kovář"}, {"web": "rodokmen-novakovi", "domena": "rodokmen.novakovi.cz"})
+    cfg = jsonc(wrangler) if r.returncode == 0 else {}
+    check("vlastní adresa: routes, workers.dev vypnuté, brána zůstává", cfg.get("routes") == [{"pattern": "rodokmen.novakovi.cz", "custom_domain": True}]
+          and cfg.get("workers_dev") is False and cfg["assets"]["run_worker_first"] is True, (r.stderr, cfg))
+    r = export(projekt, {"otazka": "Řemeslo?", "odpoved": "kovář"}, {"domena": "https://novakovi.cz/"})
+    check("neplatná adresa: export skončí chybou", r.returncode != 0 and "cloudflare.domena" in r.stdout + r.stderr, r.stderr[-300:])
+
     # --- odpověď bez písmen a číslic z latinky (azbuka, symboly) ---
     r = export(projekt, {"otazka": "Kde?", "odpoved": "Москва"}, None, "--nasazeni")
     out = r.stdout + r.stderr

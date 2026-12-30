@@ -4,11 +4,15 @@
 Spouštět po `npm run data`:
   python3 -I tools/pribehy_kontrola.py            vypíše změny u osob, na které příběhy odkazují (kód 1 = něco se změnilo)
   python3 -I tools/pribehy_kontrola.py --schval   příběhy jsou přečtené a upravené, uložit stav (data/pribehy_stav.json)
-Vždy upozorní i na odstavec, který začíná datem („20. prosince 1943 …“): web by ho ukázal jako číslovaný seznam.
+Vždy upozorní i na odstavec, který začíná datem („20. prosince 1943 …“): web by ho ukázal jako číslovaný seznam,
+a na příběh bez jediného zdroje (odkaz na zápis, řádek „Zápisy:“ nebo „Zdroj:“, viz zdroje_pribehu.py), příběh bez kresby nebo s chybějícím obrázkem, obrázek bez popisku, příběh zahlcený daty
+a příběh, který by se měl rozdělit (pravidla: reference/pribehy.md).
 """
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I složku nástroje sám nepřidá
+import zdroje_pribehu
 DATA = os.path.join(ROOT, "data")
 STAV = os.path.join(DATA, "pribehy_stav.json")
 POLE = ("name", "years", "status", "note", "father", "mother", "spouse")
@@ -33,6 +37,35 @@ def data_na_zacatku(text):
     return out
 
 
+MESIC = "ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince"
+PRESNE = re.compile(rf"\b\d{{1,2}}\. ?(?:{MESIC}|\d{{1,2}}\.) ?[12]\d{{3}}\b")
+NEJVIC_SLOV, NEJVIC_DAT = 2000, 5   # celý příběh; přesná data na tisíc slov
+
+
+def podoba(text, slozka):
+    """Připomínky k tomu, jak příběh vypadá: kresba, obrázky, délka a hustota dat."""
+    out = []
+    hlavicka = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    telo = re.sub(r"<!--.*?-->", "", text[hlavicka.end():] if hlavicka else text, flags=re.S)
+    m = re.search(r"^obrazek:\s*[\"']?([^\s\"']+)", hlavicka[1] if hlavicka else "", re.M)
+    if not m:
+        out.append("nemá kresbu (hlavička `obrazek:`), viz tools/kresba.py")
+    for soubor in ([m[1]] if m else []) + re.findall(r'src="/img/ilustrace/([^"]+)"', telo):
+        if not os.path.exists(os.path.join(slozka, soubor)):
+            out.append(f"obrázek data/ilustrace/{soubor} chybí")
+    for f in re.findall(r"<figure\b.*?</figure>", telo, re.S):
+        if "<figcaption" not in f or not re.sub(r"<[^>]*>", "", f).strip():
+            out.append("obrázek nemá popisek se zdrojem: " + (re.findall(r'src="([^"]+)"', f) or ["?"])[0])
+    cisty = re.sub(r"<figure\b.*?</figure>", "", telo, flags=re.S)
+    cisty = re.sub(r"^(?:Zápisy|Zdroje?|Prameny):.*$", "", cisty, flags=re.M)
+    slov, dat = len(cisty.split()), len(PRESNE.findall(cisty))
+    if slov > NEJVIC_SLOV:
+        out.append(f"má {slov} slov. Rozděl ho: každé téma do vlastního příběhu")
+    if dat > 3 and dat * 1000 > NEJVIC_DAT * slov:
+        out.append(f"má {dat} přesných dat na {slov} slov a špatně se čte. Data nech ve faktech, piš roční dobu, věk nebo odstup")
+    return out
+
+
 def main():
     site = nacti(os.path.join(ROOT, "web", "src", "data", "site.json"))
     lide = site["people"]
@@ -47,6 +80,10 @@ def main():
         slugy = sorted(set(re.findall(r"/osoba/([^/)#]+)/", text)))
         for i, radek in data_na_zacatku(text):
             print(f"POZOR {s}, řádek {i}: „{radek[:50]}“ začíná datem a na webu bude číslovaný seznam. Napiš třeba „Dne {radek.lstrip('> ')[:12]}…“")
+        if not zdroje_pribehu.rozeber(re.sub(r"<!--.*?-->", "", text, flags=re.S))[1]:
+            print(f"POZOR {s}: příběh nemá žádný zdroj. Doplň na konec oddílu řádek „Zápisy: klíč, klíč“ nebo „Zdroj: kniha, strana“.")
+        for p in podoba(text, os.path.join(DATA, "ilustrace")):
+            print(f"POZOR {s}: příběh {p}." if not p.startswith("obrázek") else f"POZOR {s}: {p}.")
         ted[s] = {}
         for slug in slugy:
             p = lide.get(slug)

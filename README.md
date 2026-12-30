@@ -22,8 +22,14 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 |---|---|
 | [Příběh a doba vedle sebe](docs/funkce/pribehy.md#příběh-a-doba-vedle-sebe) | na stránce předka je vyprávění a vedle něj doba, ve které žil |
 | [Čtení příběhů za sebou](docs/funkce/pribehy.md#čtení-příběhů-za-sebou) | příběhy jdou podle doby, z jednoho přejdete rovnou na další |
-| [Úvodní stránka z dat](docs/funkce/pribehy.md#úvodní-stránka-z-dat) | příběhy, novinky a čísla se na úvodu obnoví samy |
+| [Kresby a obrázky v příbězích](docs/funkce/pribehy.md#kresby-a-obrázky-v-příbězích) | příběhy mají kresby v jednom stylu a dobové obrázky |
+| [Rodinné vzorce a výběr zajímavostí](docs/funkce/pribehy.md#rodinné-vzorce-a-výběr-zajímavostí) | co se v rodině opakuje přes generace, a to nejlepší po tématech |
+| [Čí je to předek](docs/funkce/pribehy.md#čí-je-to-předek) | u každého předka strana rodiny, blízký vztah a cesta až k vám |
+| [Odkud víme zajímavosti](docs/funkce/pribehy.md#odkud-víme-zajímavosti) | pod zajímavostí je výřez přesného místa v zápisu |
+| [Zdroje pod příběhem](docs/funkce/pribehy.md#zdroje-pod-příběhem) | z příběhu se dostanete k zápisům, ze kterých vznikl |
+| [Úvodní stránka z dat](docs/funkce/pribehy.md#úvodní-stránka-z-dat) | jména předků po otci, příběhy a novinky se na úvodu obnoví samy |
 | [Procházka životem](docs/funkce/pribehy.md#procházka-životem) | život krok za krokem s věkem, zápisy a mapou |
+| [Cesta časem](docs/funkce/pribehy.md#cesta-časem) | od dneška rodič za rodičem k nejstaršímu předkovi |
 | [Kronika rodu](docs/funkce/pribehy.md#kronika-rodu) | události všech rodů na jedné ose |
 | [Proměna rodu](docs/funkce/pribehy.md#proměna-rodu) | předkové jedné linie v oblečení své doby |
 | [Co je nového](docs/funkce/pribehy.md#co-je-nového) | krátké zprávy o posledních nálezech |
@@ -35,6 +41,7 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Místa života](docs/funkce/mista.md#místa-života) | mapka, kde se předek narodil, bydlel, zemřel a kde je pohřben |
 | [Výlet po stopách](docs/funkce/mista.md#výlet-po-stopách) | trasa přes tato místa v Google Maps nebo na Mapy.com |
 | [Cesta na místo](docs/funkce/mista.md#cesta-na-místo) | každou obec otevřete v mapě a naplánujete k ní cestu |
+| [Stará mapa obce](docs/funkce/mista.md#stará-mapa-obce) | vojenská mapa z let 1836–1852 s vyznačenými domy předků |
 
 ### Přečíst staré zápisy
 | Funkce | K čemu je |
@@ -50,8 +57,16 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Hroby](docs/funkce/prameny.md#hroby) | zemřelí z hřbitovních pasportů obcí |
 | [Archivní fondy](docs/funkce/prameny.md#archivní-fondy) | který archiv má knihy a spisy k obci nebo panství |
 | [Staré listiny](docs/funkce/prameny.md#staré-listiny) | nejstarší listiny o obcích, hlavně klášterních |
+| [Co ještě najít](docs/funkce/prameny.md#co-ještě-najít) | chybějící zápisy od nejsnazších, s rokem, obcí a knihou |
+| [Co je v knize přečtené](docs/funkce/prameny.md#co-je-v-knize-přečtené) | nečte se dvakrát totéž a je vidět, co zbývá |
 | [Knihy bez rejstříku](docs/funkce/prameny.md#knihy-bez-rejstříku) | správný rok se najde na pár stažení |
 | [Žádosti archivům a úřadům](docs/funkce/prameny.md#žádosti-archivům-a-úřadům) | přehled, na co se čeká |
+
+### Sdílet web s rodinou
+| Funkce | K čemu je |
+|---|---|
+| [Vlastní adresa webu](docs/funkce/sdileni.md#vlastní-adresa-webu) | web za rodinnou otázkou na vaší doméně |
+| [Žijící na webu](docs/funkce/sdileni.md#žijící-na-webu) | sami určíte, jestli o nich web ukáže víc než jméno a rok narození |
 
 ## Instalace
 V terminálu (potřebujete git):

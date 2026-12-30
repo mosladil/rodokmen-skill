@@ -6,14 +6,16 @@ const list = Object.values(people).sort((a, b) => a.k - b.k);
 const gens = [...new Set(list.map((p) => p.gen))];
 // Sourozenci výchozí osoby (boční příbuzní u ní): rodokmen platí stejně pro ně, proto stojí hned u ní.
 const sibs = list.find((p) => p.gen === 0)?.side ?? [];
-const relOf = (t) => (t.match(/^(Sestra|Bratr|Sourozen\w*)\b/)?.[1] ?? 'sourozenec').toLowerCase();
+// Vztah podle prvního slova textu (Sestra, Bratr, Partner, Dcera, Děti…); stejné předky mají jen sourozenci.
+const relOf = (t) => (t.match(/^(Sestra|Bratr|Sourozen\w*|Partner\w*|Manžel\w*|Dcera|Syn|Děti partnera|Děti)(?=[\s,.])/u)?.[1] ?? 'sourozenec').toLowerCase();
+const sameAnc = (t) => ['sestra', 'bratr'].includes(relOf(t)) || relOf(t).startsWith('sourozen');
 ---
 <Base title="Předci">
   <h1>Všichni předci</h1>
   <p class="lead">Po generacích, v pořadí podle Kekulého čísla (otec má číslo 2n, matka 2n + 1). U každé generace vidíte, kolik předků z možného počtu už známe – ty ostatní teprve hledáme. Podívejte se, <a href="/hledame/">co ještě hledáme</a>, třeba víte víc.</p>
   {gens.map((g) => (
     <>
-      <h2 class="predci-gen">{genName(g)}{g === 0 && sibs.length > 0 && ' a sourozenci'} <span class="muted small">({list.filter((p) => p.gen === g).length} z {2 ** g})</span></h2>
+      <h2 class="predci-gen">{genName(g)}{g === 0 && sibs.length > 0 && ' a nejbližší rodina'} <span class="muted small">({list.filter((p) => p.gen === g).length} z {2 ** g})</span></h2>
       <div class="table-box"><table class="predci-table">
         <colgroup><col class="c-k" /><col class="c-name" /><col class="c-rel" /><col class="c-line" /><col class="c-st" /></colgroup>
         <thead><tr><th>#</th><th>Jméno</th><th>Vztah</th><th>Rod</th><th>Stav</th></tr></thead>
@@ -33,7 +35,7 @@ const relOf = (t) => (t.match(/^(Sestra|Bratr|Sourozen\w*)\b/)?.[1] ?? 'sourozen
               <td>{s.name}</td>
               <td class="small">{relOf(s.text)}</td>
               <td class="small"></td>
-              <td class="stav small muted">stejní předci</td>
+              <td class="stav small muted">{sameAnc(s.text) ? 'stejní předci' : ''}</td>
             </tr>
           ))}
         </tbody>

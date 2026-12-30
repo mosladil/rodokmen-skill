@@ -1,12 +1,50 @@
 ---
 import Base from '../layouts/Base.astro';
-import { Content } from '../generated/zajimavosti.md';
-import { lines, linesTitle } from '../lib/data.js';
+import Doklady from '../components/Doklady.astro';
+import Strana from '../components/Strana.astro';
+import CestaKNam from '../components/CestaKNam.astro';
+import { strana, druhLinie, most } from '../lib/strana.js';
+import { zajimavosti, zajimavostiUvod, zajimavostiTemata, VZORCE, OSUDY } from '../lib/osoba.js';
+import { lines, linesTitle, href, root } from '../lib/data.js';
+// vzorec: strana celé řady a cesta od nejmladšího k nám; osudy: strana u každého zvlášť; ostatní podle osoby, které zajímavost patří
+const kdo = (z) => (z.rada.length ? z.rada.at(-1).p : z.owner);
+const spolu = (z, t) => kdo(z) && !ruzne(z) && t.tema !== OSUDY;
+const ruzne = (z) => z.rada.length > 1 && new Set(z.rada.map((r) => strana(r.p.k)?.q)).size > 1;
 ---
 <Base title="Zajímavosti">
   <h1>Zajímavosti z rodokmenu</h1>
   <p class="lead lead-full">Co nás při hledání nejvíc překvapilo – nejstarší předek, spojené větve, řemesla a osudy.</p>
-  <div class="prose prose-full"><Content /></div>
+  {zajimavostiTemata.length > 0 ? (
+    <>
+      <div class="prose prose-full"><Fragment set:html={zajimavostiUvod} /></div>
+      <p class="small muted">Příbuzenství počítáme od osoby {root.name}.</p>
+      {zajimavostiTemata.length > 1 && <nav class="zaj-temata" aria-label="Témata">{zajimavostiTemata.map((t, i) => <a href={`#tema-${i}`}>{t.tema}</a>)}</nav>}
+      {zajimavostiTemata.map((t, i) => (
+        <section class:list={['zaj-tema', { vzorce: t.tema === VZORCE || t.tema === OSUDY }]}>
+          <h2 id={`tema-${i}`}>{t.tema}</h2>
+          {t.tema === VZORCE && <p class="muted">Co se opakovalo v jedné rodině, z rodičů na děti.</p>}
+          {t.tema === OSUDY && <p class="muted">Co potkalo různé rodiny našich předků, které spolu často neměly nic společného.</p>}
+          <div class="zaj-karty">
+            {t.polozky.map((z) => (
+              <article class="zaj-karta">
+                {spolu(z, t) && <Strana k={kdo(z).k} />}
+                <h3 id={z.id}>{z.title}</h3>
+                <div class="prose"><Fragment set:html={z.html} /></div>
+                {druhLinie(z.rada.map((r) => r.p)) && <p class="zaj-druh">{druhLinie(z.rada.map((r) => r.p))}</p>}
+                {z.rada.length > 0 && (
+                  <ol class="zaj-rada">{z.rada.map((r, n) => <li class:list={{ dal: (r.p.children || []).includes(z.rada[n + 1]?.p.slug) }}><a href={href.person(r.p.slug)}>{r.p.name}</a><span class="muted small">{r.p.years}</span>{r.text && <strong>{r.text}</strong>}{(ruzne(z) || t.tema === OSUDY) && <Strana k={r.p.k} />}</li>)}</ol>
+                )}
+                {spolu(z, t) && (t.tema === VZORCE || most(kdo(z).k)) && <CestaKNam k={kdo(z).k} kratka />}
+                <Doklady nadpis={z.title} />
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </>
+  ) : (
+  <div class="prose prose-full"><Fragment set:html={zajimavostiUvod} />{zajimavosti.map((z) => <section><h2 id={z.id}>{z.title}</h2><Fragment set:html={z.html} /><Doklady nadpis={z.title} /></section>)}</div>
+  )}
 
   <div class="next-step">
     <p><strong>Ponořte se hlouběji:</strong> projděte si jednotlivé rody, podívejte se na mapě, kde předci žili, nebo najděte kohokoli ve vějíři všech předků.</p>

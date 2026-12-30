@@ -3,6 +3,10 @@
 import Base from '../../layouts/Base.astro';
 import { docs, lineByK, href } from '../../lib/data.js';
 import PribehNav from '../../components/PribehNav.astro';
+import Strana from '../../components/Strana.astro';
+import CestaKNam from '../../components/CestaKNam.astro';
+import { predekPribehu } from '../../lib/strana-pribehu.js';
+import PribehZdroje from '../../components/PribehZdroje.astro';
 import { pribehy } from '../../lib/pribehy.js';
 
 export function getStaticPaths() {
@@ -16,8 +20,10 @@ const line = lineByK[p.rod];
 <Base title={frontmatter.title}>
   <p class="crumbs"><a href="/pribehy/">Příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">zajímavosti</a></p>
   <PribehNav href={p.url} />
+  <Strana k={predekPribehu(p.slug, p.rod)} vice />
   <h1>{frontmatter.title}</h1>
   {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
+  <CestaKNam k={predekPribehu(p.slug, p.rod)} kratka />
   {frontmatter.obrazek && (
     <figure class={`pribeh-obr${frontmatter.obrazek_tvar === 'erb' ? ' erb' : ''}`}>
       <img src={`/img/ilustrace/${frontmatter.obrazek}`} alt={frontmatter.obrazek_popis || ''} />
@@ -25,6 +31,7 @@ const line = lineByK[p.rod];
     </figure>
   )}
   <div class="prose"><Content /></div>
+  <PribehZdroje klic={p.slug} />
 
   <PribehNav href={p.url} dole />
 

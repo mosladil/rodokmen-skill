@@ -29,6 +29,24 @@ Návod, jak na Monasterium.net najít nejstarší listiny o obci: zástavy, prod
 - **Řekněte Claudovi:** „Je naše ves v listinách na Monasterium.net?“
 - **Potřebuje:** obec, která patřila klášteru, u jiných se obvykle nic nenajde. Konkrétní příjmení musíte na webu zadat sami.
 
+## Co ještě najít
+Narození, svatby a úmrtí předků, ke kterým chybí zápis. Nahoře jsou ty, u kterých známe rok i obec, pod nimi ty s přibližnými
+roky odhadnutými podle rodiny. Kde je po ruce kniha, vede na ni odkaz.
+
+![Seznam chybějících zápisů](../fork/co-najit.jpg)
+
+- **Na webu:** Prameny → Co ještě najít.
+- **Řekněte Claudovi:** „Co se dá najít nejsnáz?“ nebo „Co nám chybí u Jana Nováka?“
+- **Potřebuje:** nic, vzniká z dat. Zápis, který se najít nedá, Claude odškrtne i s důvodem.
+
+## Co je v knize přečtené
+Claude si z deníku hledání vytáhne, které snímky knihy už někdo prošel, jestli celé, nebo jen orientačně, kde jsou mezery a co se
+četlo víckrát. Podívá se tam, než začne číst delší úsek, takže se nečte podruhé totéž.
+
+- **Na webu:** není, je to pomůcka při hledání.
+- **Řekněte Claudovi:** „Co ještě není přečtené v knize Holice 02?“
+- **Potřebuje:** v deníku u hledání knihu a rozsah snímků. Funguje i se starými řádky, u řádků s víc knihami najednou jen někdy.
+
 ## Knihy bez rejstříku
 Claude hledá správný rok půlením, ne snímek po snímku. Ve dvou stech snímcích mu stačí nejvýš asi 8 stažení, potom přečte okolí.
 

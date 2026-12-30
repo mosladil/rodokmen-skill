@@ -375,6 +375,7 @@ def nacti(konf):
             for f in sorted(os.listdir(adr)):
                 if f.endswith(".md") and (adr != os.path.join(ROOT, "data") or f.startswith("pribeh")):
                     meta, telo = cti_md(os.path.join(adr, f))
+                    telo = re.sub(r"(?m)^Zápisy?:.*\n?", "", telo).strip()   # klíče zápisů jsou jen pro web (zdroje_pribehu.py)
                     if telo:
                         d["PRIBEHY"].append((f, meta, telo))
     d["WEB"] = j("web.json", {})
@@ -1069,6 +1070,17 @@ def body_mapy(kn):
     return body
 
 
+
+def body_kraje(kn, max_lon=6.0, max_lat=3.0):
+    """Obce pro mapu kraje: bez vzdálených míst (příbuzní v zámoří), aby rám mapy nepřekročil hlavní shluk."""
+    body = body_mapy(kn)
+    if len(body) < 3:
+        return body
+    lons = sorted(b["lon"] for b in body.values())
+    lats = sorted(b["lat"] for b in body.values())
+    mlon, mlat = lons[len(lons) // 2], lats[len(lats) // 2]
+    return {k: b for k, b in body.items() if abs(b["lon"] - mlon) <= max_lon and abs(b["lat"] - mlat) <= max_lat}
+
 # ───────────────────────── předěly částí ─────────────────────────
 RIMSKE = ["", "I", "II", "III", "IV"]
 
@@ -1628,7 +1640,7 @@ def dalsi_pribehy(kn):
 # ───────────────────────── část III: kraj a doba ─────────────────────────
 def mapa_strana(kn):
     t = kn.t
-    body = body_mapy(kn)
+    body = body_kraje(kn)
     if len(body) < 2:
         return ""
     strana = kn.strany.get("k-mapa", 1)
@@ -1784,9 +1796,15 @@ def mapa_strana(kn):
                     hotovo = True
                     break
     # okolní města pro orientaci
+    blon = [b["lon"] for b in body.values()]
+    blat = [b["lat"] for b in body.values()]
+    okraj = 0.15
     for mst in sorted(osm.get("mesta", []), key=lambda q: q["druh"] != "city"):
         if mst["jmeno"] in body:
             continue
+        if mst["druh"] != "city" and not (min(blon) - okraj <= mst["lon"] <= max(blon) + okraj
+                                           and min(blat) - okraj <= mst["lat"] <= max(blat) + okraj):
+            continue   # menší města jen v kraji předků, jinde jen velká (mapa přes víc zemí nebude přeplněná)
         x, y = P_(mst["lon"], mst["lat"])
         fs = (7.5 if mst["druh"] == "city" else 6.8) * 0.3528
         w = len(mst["jmeno"]) * fs * 0.5

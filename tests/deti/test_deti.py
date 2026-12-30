@@ -22,7 +22,7 @@ OSOBY = """P = {
 SIDE = [
  dict(k=4, n='Josef Hora (1902–1960)', t='Bratr.', r=[]),
  dict(k=4, n='Anna Horová', t='Sestra, jen křest.', r=['k_krest_anna']),
- dict(k=4, n='Eva Horová', t='Sestra, rok neznámý.', r=[]),
+ dict(k=4, n='Eva Horová', t='Sestra, rok neznámý.', r=['k_krest_vnuk']),
  dict(k=4, n='Jiří Hora (* 2010)', t='Žijící.', r=[]),
 ]
 SAME = {}
@@ -34,6 +34,14 @@ def ma(nazev, ok, detail=""):
     print(("OK  " if ok else "CHYBA ") + nazev + ("" if ok else f"\n    {detail}"))
 
 
+sys.path.insert(0, TOOLS)
+import deti  # noqa: E402
+ma("dvojčata v jednom SIDE jsou dvě děti", deti.rozdel("Josef a Eva Malí (1760)", "Dvojčata.") == ["Josef (1760)", "Eva Malí (1760)"] and len(deti.rozdel("Jan a syn", "Bratr.")) == 1)
+ma("macecha není dítě", deti.neni_dite("Macecha Jana") and deti.neni_dite("Druhá manželka Karla, dcera Víta")
+   and not deti.neni_dite("Sestra Jana, manželka Víta") and not deti.neni_dite("Bratři Jana, jeden švagr"))
+ma("jmenovkyně a vnučka nejsou děti páru", deti.cizi("Nejspíš jen příbuzná stejného jména.", 5) and deti.cizi("Dcera Jana (178), * 1768.", 178)
+   and not deti.cizi("Sestra Jana (178), dcera Víta.", 178) and not deti.cizi("Dcera Víta (356).", 178))
+
 tmp = tempfile.mkdtemp(prefix="deti_")
 try:
     os.makedirs(os.path.join(tmp, "tools"))
@@ -43,6 +51,7 @@ try:
     with open(os.path.join(tmp, "data", "osoby.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write(OSOBY)
     zaz = [dict(klic="k_krest", druh="N", datum="3. 3. 1900", nazev="Křest", shrnuti="", odkaz=""),
+           dict(klic="k_krest_vnuk", druh="N", datum="1. 1. 1930", nazev="Křest Petra Nového (1930)", shrnuti="", odkaz=""),
            dict(klic="k_krest_anna", druh="N", datum="1. 1. 1905", nazev="Křest", shrnuti="", odkaz="")]
     with open(os.path.join(tmp, "data", "zaznamy.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(zaz, f, ensure_ascii=False, indent=1)

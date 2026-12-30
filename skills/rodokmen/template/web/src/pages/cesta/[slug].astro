@@ -1,0 +1,129 @@
+---
+// Cesta časem: jedna větev od dneška do minulosti, předek za předkem. Letopočet drží vlevo, dokud se čte jeho krok (jen CSS);
+// tlačítka a šipky na klávesnici přidává skript, bez něj se stránkou prostě listuje.
+import Base from '../../layouts/Base.astro';
+import { people, lineByK, href, toFind } from '../../lib/data.js';
+import { doba } from '../../lib/osoba.js';
+import { postava } from '../../lib/postava.js';
+import { maZivot } from '../../lib/zivot-osoby.js';
+import { doRoku, kmText, krokuText, mezitim, vzdalenost, zacatek } from '../../lib/cesta.js';
+import { konce, linie, living, obec, odkazCesty, rokNarozeni, rokText, rozcestnik, udalosti } from '../../lib/cesty.js';
+
+export function getStaticPaths() {
+  return konce.map((slug) => ({ params: { slug } }));
+}
+const konec = Astro.params.slug;
+const cesta = linie(konec);
+const letos = new Date().getFullYear();
+const kroky = cesta.map((slug, i) => {
+  const p = people[slug], x = i > 0 ? doba(p) : null, misto = obec(slug);
+  const drive = cesta.slice(0, i).reverse().map(obec).find(Boolean);
+  const km = misto && drive ? kmText(vzdalenost(misto, drive)) : '';
+  const s = p.spouse && people[p.spouse];
+  const vetev = i > 0 && s && !cesta.includes(s.slug) && (people[s.father] || people[s.mother]) ? odkazCesty(s.slug) : '';
+  return { p, x, misto, km: km && `${km} od místa ${drive.name}`, partner: vetev && s, vetev, text: living.has(slug) ? '' : zacatek(p.story),
+    svet: i > 0 ? mezitim(udalosti, rokNarozeni(slug), rokNarozeni(cesta[i - 1]) ?? (i === 1 ? letos : null)) : [] };
+});
+const velke = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const posledni = people[konec];
+const chybi = toFind.polozky.some((x) => x.slug === konec || x.partner === konec);
+const rod = lineByK[posledni.rod ?? posledni.line];
+---
+<Base title={`Cesta časem: ${posledni.name}`} description={`Od dneška k předkovi ${posledni.name}, ${krokuText(cesta.length - 1)}`}>
+  <p class="crumbs"><a href="/cesta/">← Jiná větev</a></p>
+  <h1>Cesta časem</h1>
+  <p class="lead">{krokuText(cesta.length - 1)} zpátky{rokText(konec) && `, ${doRoku(rokText(konec))}`}. Na konci stojí {posledni.name}{rod && `, rod ${rod.name}`}.</p>
+
+  <ol class="ct" data-pagefind-ignore>
+    {kroky.map(({ p, x, misto, km, partner, vetev, text, svet }, i) => (
+      <li class="ct-krok" id={p.slug} style={x && `--doba:${x.hlavni.color}`}>
+        <p class="ct-rok">{i === 0 ? 'Dnes' : rokText(p.slug).startsWith('asi ') ? <><small>asi</small> {rokText(p.slug).slice(4)}</> : rokText(p.slug) || '?'}</p>
+        <div class="ct-telo">
+          <p class="ct-vztah">{i === 0 ? 'Tady cesta začíná' : velke(p.rel)}</p>
+          <h2 tabindex="-1"><a href={href.person(p.slug)}>{p.name}</a></h2>
+          <p class="ct-meta">{[p.years, misto?.name].filter(Boolean).join(' · ')}{km && <span>, {km}</span>}</p>
+          {x && <div class="ct-obr">{p.portrait
+            ? <img src={`/img/${p.portrait.img}.jpg`} alt={p.portrait.caption} loading="lazy" />
+            : <Fragment set:html={postava({ rok: x.rok, sex: p.sex, seed: p.slug, povolani: x.povolani })} />}</div>}
+          {text && <p class="ct-text">{text}</p>}
+          {i > 0 && !['doc', 'fam'].includes(p.st) && <p class="ct-jistota">Jistota: {p.status}.</p>}
+          <p class="ct-dal">
+            {maZivot(p.slug) && <a href={`/zivot/${p.slug}/`}>Projít životem</a>}
+            {partner && <a href={vetev}>Odbočit: {partner.name}</a>}
+          </p>
+          {svet.length > 0 && <ul class="ct-svet" aria-label="Co se mezitím dělo">{svet.map((u) => <li><b>{u.rok}</b> {u.text}</li>)}</ul>}
+        </div>
+      </li>
+    ))}
+    <li class="ct-krok ct-konec" id="dal">
+      <p class="ct-rok">?</p>
+      <div class="ct-telo">
+        <h2 tabindex="-1">Dál zatím nevidíme</h2>
+        <p class="ct-text">Rodiče, které měl{posledni.sex === 'F' && 'a'} {posledni.name}, ještě neznáme.{chybi && <> Co by mohlo pomoct, je v seznamu <a href="/co-najit/">Co ještě najít</a>.</>}</p>
+        <p class="ct-dal"><span>Zkusit jiný rod:</span>{rozcestnik.filter((r) => r.konec !== konec).map((r) => <a href={`/cesta/${r.konec}/`}>{r.line.name}</a>)}</p>
+      </div>
+    </li>
+  </ol>
+  <div class="ct-ovladani" hidden><button type="button" class="ct-zpet">← K dnešku</button><button type="button" class="ct-dalsi">Do minulosti →</button></div>
+</Base>
+
+<script>
+  const kroky = [...document.querySelectorAll<HTMLElement>('.ct-krok')], ovl = document.querySelector<HTMLElement>('.ct-ovladani')!;
+  const zpet = ovl.querySelector<HTMLButtonElement>('.ct-zpet')!, dalsi = ovl.querySelector<HTMLButtonElement>('.ct-dalsi')!;
+  const klid = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ovl.hidden = false;
+  // krok, který se právě čte = poslední, jehož začátek už je v horní třetině okna; na konci stránky poslední
+  const tady = () => (innerHeight + scrollY >= document.documentElement.scrollHeight - 2 ? kroky.length - 1 : kroky.reduce((n, k, j) => (k.getBoundingClientRect().top <= innerHeight / 3 ? j : n), -1));
+  const stav = () => { const i = tady(); zpet.disabled = i <= 0; dalsi.disabled = i >= kroky.length - 1; };
+  function jdi(o: number) {
+    const k = kroky[Math.max(0, Math.min(kroky.length - 1, tady() + o))];
+    k.scrollIntoView({ behavior: klid ? 'auto' : 'smooth' });
+    history.replaceState(null, '', `#${k.id}`);
+    k.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
+  }
+  zpet.addEventListener('click', () => jdi(-1));
+  dalsi.addEventListener('click', () => jdi(1));
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.target as Element).closest('input, select, textarea')) return;
+    if (e.key === 'ArrowRight') jdi(1); else if (e.key === 'ArrowLeft') jdi(-1);
+  });
+  addEventListener('scroll', stav, { passive: true });
+  stav();
+</script>
+
+<style>
+  .ct { margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .ct-krok { --doba: var(--accent); scroll-margin-top: 0; padding: 1.6rem 1.2rem 2.6rem; border-top: 5px solid var(--doba); background: color-mix(in srgb, var(--doba) 9%, var(--bg)); }
+  .ct-krok:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+  .ct-konec { border-radius: 0 0 var(--radius) var(--radius); }
+  .ct-rok { margin: 0; font: 400 clamp(2.8rem, 13vw, 4rem)/1 var(--serif); color: color-mix(in srgb, var(--doba) 75%, var(--ink)); font-variant-numeric: tabular-nums; }
+  .ct-rok small { font-size: .4em; }
+  .ct-telo { max-width: 40rem; }
+  .ct-vztah { margin: .6rem 0 0; color: var(--muted); }
+  .ct-telo h2 { margin: .1rem 0 .2rem; padding: 0; border: 0; font-size: clamp(1.6rem, 6vw, 2.3rem); outline: none; }
+  .ct-telo h2 a { color: inherit; text-decoration: none; }
+  .ct-telo h2 a:hover { text-decoration: underline; }
+  .ct-meta { margin: 0 0 1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ct-obr :global(.postava), .ct-obr img { display: block; height: 12rem; width: auto; max-width: 100%; margin: 0 0 1rem; border-radius: 8px; }
+  .ct-text { margin: 0 0 .8rem; font: 1.2rem/1.6 var(--serif); }
+  .ct-jistota { margin: 0 0 .8rem; font-size: .9rem; color: var(--muted); }
+  .ct-dal { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 0; }
+  .ct-dal > * { padding: .3rem 0; }
+  .ct-svet { margin: 1.4rem 0 0; padding: .9rem 0 0; list-style: none; border-top: 1px solid color-mix(in srgb, var(--doba) 35%, var(--bg)); color: var(--muted); font-size: .95rem; }
+  .ct-svet li { padding: .15rem 0; }
+  .ct-svet b { margin-right: .4rem; font-variant-numeric: tabular-nums; }
+  .ct-ovladani { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; background: var(--bg); }
+  .ct-ovladani[hidden] { display: none; }
+  .ct-ovladani button { padding: .7rem 1.1rem; border: 0; border-radius: 8px; background: #3b2e22; color: #fbf3e6; font: 600 1rem var(--sans); cursor: pointer; }
+  .ct-ovladani button:disabled { opacity: .35; cursor: default; }
+  @media (min-width: 800px) {
+    .ct-krok { display: grid; grid-template-columns: minmax(13rem, 1fr) 3fr; gap: 2rem; min-height: 80vh; padding: 3rem 2.5rem 4rem; }
+    .ct-rok { position: sticky; top: 6rem; align-self: start; font-size: clamp(4rem, 8vw, 6.5rem); }
+    .ct-krok:first-child, .ct-konec { min-height: 0; }
+    .ct-telo { position: relative; max-width: 52rem; }
+    .ct-telo:has(.ct-obr) { padding-right: 14rem; }
+    .ct-obr { position: absolute; top: 0; right: 0; }
+    .ct-obr :global(.postava), .ct-obr img { height: 20rem; max-width: 13rem; object-fit: contain; }
+    .ct-telo:has(.ct-obr) { min-height: 21rem; }
+  }
+</style>

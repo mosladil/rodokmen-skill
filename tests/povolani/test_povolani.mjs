@@ -15,6 +15,12 @@ function zkus(povolani, cfg) {
 }
 const skup = (kam, t) => (kam[t] || []).join(' | ');
 
+// povolání jiného člověka ze stejného zápisu
+for (const [f, je] of [['křtil farář Jan Malý', 0], ['oddával kaplan Josef Bílý; svědek mlynář', 0], ['porodní bába Anna, vdova po kováři', 0], ['1801 porodní bába v Lhotě', 1], ['1801 kovář v Lhotě; pohřbil farář Malý', 1]])
+  ma('jiný člověk: ' + f, slovaPovolani(['* 1780', f], sestavSkupiny()).length === je, JSON.stringify(slovaPovolani(['* 1780', f], sestavSkupiny())));
+
+ma('porodní bába celým názvem', slovaPovolani(['povolání: porodní bába (1759)'], sestavSkupiny())[0]?.slovo === 'porodní bába');
+
 // 1. tři jazyky
 const PRIKLADY = [
   // [povolání, začátek názvu skupiny]

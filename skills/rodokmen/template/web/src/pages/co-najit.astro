@@ -1,0 +1,29 @@
+---
+// Co ještě najít: události předků bez zápisu, od nejsnazší. Seznam skládá tools/co_najit.py při npm run data.
+import Base from '../layouts/Base.astro';
+import CoNajit from '../components/CoNajit.astro';
+import { people, toFind } from '../lib/data.js';
+const skupiny = [
+  [1, 'Známe rok i obec', 'Tady stačí najít správnou knihu a projít jeden až tři roky.'],
+  [2, 'Známe jen přibližné roky', 'Rozmezí je odhad podle dětí, svatby a úmrtí. Říká, kde začít, ne kdy se to stalo.'],
+].map(([u, nadpis, popis]) => ({ nadpis, popis, polozky: toFind.polozky.filter((x) => x.uroven === u && people[x.slug]) })).filter((s) => s.polozky.length);
+const n = toFind.zbytek;
+const NAJEDNOU = 40;
+---
+<Base title="Co ještě najít">
+  <h1>Co ještě najít</h1>
+  <p class="lead">Narození, svatby a úmrtí předků, ke kterým zatím nemáme zápis. Nahoře je to, co se hledá nejsnáz.</p>
+  {skupiny.map((s) => <>
+    <h2>{s.nadpis} <span class="muted small">({s.polozky.length})</span></h2>
+    <p class="muted">{s.popis}</p>
+    {[s.polozky.slice(0, NAJEDNOU), s.polozky.slice(NAJEDNOU)].map((cast, i) => cast.length > 0 && (i ? <details><summary>Ukázat dalších {cast.length}</summary><CoNajit polozky={cast} /></details> : <CoNajit polozky={cast} />))}
+  </>)}
+  {!skupiny.length && <p>Teď nevíme o ničem, co by šlo hledat podle roku a obce.</p>}
+  {n > 0 && <p class="muted">{n === 1 ? 'Další událost nemá' : `Dalších událostí bez zápisu: ${n}. Nemají`} zatím dost údajů, podle kterých by se dalo hledat.</p>}
+  <p><a href="/hledame/">Otevřené otázky a deník hledání →</a></p>
+</Base>
+
+<style>
+  details { margin-bottom: 2rem; }
+  summary { padding: .6rem 0; font-weight: 600; color: var(--accent); cursor: pointer; }
+</style>

@@ -3,6 +3,7 @@
 import { krestniJmena } from './jmena.js';
 import { people, lineByK, config } from './data.js';
 import { parseFact } from './fakta.js';
+import { rokyZivota } from './roky-zivota.js';
 export { parseFact };
 
 /** Žijící ve všech přehledech (web.json → zijici_na_webu, nebo zijici_lokalne jen v místním náhledu; viz export_web.py). */
@@ -84,31 +85,13 @@ export function calendarEvents() {
 
 // ---------- časová osa ----------
 
-function fromY(y) {
-  // rok narození a úmrtí z pole `y` (opravdu jen první výskyt; pole bývá ošklivé: „* 1746* 24. 2. 1746“)
-  const r = { b: null, bq: null, d: null, dq: null };
-  y = (y || '').trim();
-  const ys = y.match(/\d{4}/g);
-  if (!ys) return r;
-  const head = y.split('–');
-  if (y.startsWith('†')) { r.d = +ys[0]; r.dq = /před/.test(y.split('†')[1] || '') ? 'before' : 'exact'; return r; }
-  if (y.startsWith('*')) { r.b = +ys[0]; r.bq = /\*\s*(asi|≈)/.test(y.slice(0, 12)) ? 'approx' : 'exact'; return r; }
-  if (y.startsWith('–') || y.startsWith('? ')) { r.d = +ys[ys.length - 1]; r.dq = /před/.test(y) ? 'before' : 'exact'; return r; }
-  r.b = +ys[0]; r.bq = /^(asi|≈)/.test(y) ? 'approx' : 'exact';
-  if (ys.length > 1 && head.length > 1) {
-    r.d = +ys[ys.length - 1];
-    r.dq = /před/.test(head[1]) ? 'before' : /(asi|≈|\?)/.test(head[1]) ? 'approx' : 'exact';
-  }
-  return r;
-}
-
 /** Řádky časové osy (bez žijících). Chybějící roky se odhadnou z dětí, sňatku a rodičů – takové pruhy na ose bledou. */
 export function timelineRows() {
   const list = Object.values(people).filter((p) => !living.has(p.slug));
   const info = {};
   for (const p of list) {
-    const fy = fromY(p.y);
-    const o = { b: fy.b, bq: fy.bq, d: fy.d, dq: fy.dq, m: [] };
+    const fy = rokyZivota(p.y);
+    const o = { b: fy.b, bq: fy.bq, d: fy.d, dq: fy.dq, zil: fy.zil ?? [], m: [] };
     for (const r of facts[p.slug]) {
       if (r.t === 'b' && !o.fromFactB) { o.b = r.y; o.bq = r.approx || r.before || r.uncertain ? 'approx' : 'exact'; o.fromFactB = true; }
       else if (r.t === 'd' && !o.fromFactD) { o.d = r.y; o.dq = r.before ? 'before' : r.approx ? 'approx' : 'exact'; o.fromFactD = true; }
@@ -130,6 +113,7 @@ export function timelineRows() {
       if (par.length) cands.push(Math.max(...par) + 30);
       const spb = p.spouse ? birthOf(p.spouse) : null;
       if (spb !== null) cands.push(spb);
+      if (!cands.length && o.zil.length) cands.push(o.zil[0] - 35);
       if (cands.length) { o.b = Math.round(cands.reduce((a, b) => a + b, 0) / cands.length); o.bq = 'est'; }
     }
   }
@@ -140,7 +124,7 @@ export function timelineRows() {
     if (o.b === null) { o.b = o.d - 55; o.bq = 'est'; }
     if (o.d === null) {
       const kids = p.children.map(birthOf).filter((x) => x !== null);
-      const last = Math.max(o.b + 55, ...(kids.length ? [Math.max(...kids) + 5] : []), ...(o.m.length ? [o.m[o.m.length - 1] + 10] : []));
+      const last = Math.max(o.b + 55, ...o.zil, ...(kids.length ? [Math.max(...kids) + 5] : []), ...(o.m.length ? [o.m[o.m.length - 1] + 10] : []));
       o.d = Math.min(last, NOW); o.dq = 'est';
     }
     if (o.d < o.b) o.d = o.b + 1;

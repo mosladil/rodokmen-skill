@@ -1,6 +1,19 @@
 # Žádosti archivům, matričním úřadům a obcím
 
-Postup je v SKILL.md (Fáze 2, „Žádosti“). Tady jsou podrobnosti a tři vzory.
+## Postup
+1. Nejdřív se podívej do `data/zadosti.md`, jestli už na totéž nečekáte. Na jeden archiv nanejvýš jedna otevřená
+   žádost (odpoví na všechno najednou, druhá žádost zdržuje první); další dotaz připiš k ní, nebo ho odlož.
+2. Adresu instituce ověř na jejím oficiálním webu. Koncept napiš do `pracovni/zadosti/<instituce>_<co>.md`
+   (formát níže, Koncept) a dej uživateli text ke kontrole. Posílá-li e-mailem, spusť
+   `python3 -I tools/mailto.py <koncept.md>` a dej mu odkaz; preferuje-li datovou schránku, napiš do konceptu ID
+   schránky z oficiálního seznamu (sloupec Kanál). Adresu a kontakty uživatele piš jen do konceptu, nikdy do `data/`.
+3. **Nic sám neposílej.** Do `data/zadosti.md` přidej řádek se stavem „koncept“ (s kanálem; závisí-li žádost na
+   odpovědi jiné, čísla do „Čeká na“; podrobnosti do oddílu Podrobnosti). Až uživatel řekne, že poslal, doplň datum
+   a „odesláno“. Pak `python3 -I tools/zadosti.py kontrola`; chce-li uživatel přehled na webu (stránka Žádosti
+   s plánem a závislostmi), `web.json` → `"zadosti_na_webu": true` – stránku obnovuj s každou změnou žádostí.
+4. Když přijde odpověď, shrň ji. Je-li ještě co udělat (úhrada, doklady, doplnění), žádost zůstává otevřená a do
+   Stavu přijde další krok. Vyřízenou, zamítnutou nebo opuštěnou zapiš do dat a do `research_log.md` a řádek přesuň
+   do Uzavřených.
 
 ## Kam s čím
 - **Matriční úřad** (obec s matrikou). Zákon č. 301/2000 Sb., o matrikách, rozlišuje dvě věci:

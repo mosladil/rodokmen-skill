@@ -15,7 +15,7 @@ Použití:
   python3 -I tools/vypraveni.py chybi                předci bez vyprávění
   python3 -I tools/vypraveni.py podklady 16 [17 …]   fakta a poznámky osob, ze kterých se píše (i „16-31“)
 """
-import os, re, sys
+import json, os, re, sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(TOOLS)
@@ -54,8 +54,8 @@ def _roky(p):
     return set(ROK.findall(" ".join([str(p.get("y", ""))] + [f for f in p.get("f", []) if isinstance(f, str)] + [p.get("note") or ""])))
 
 
-def pro_web(text, P, same=None):
-    """{číslo osoby: text} jen pro osoby, u kterých sedí jméno a nežijí; druhá hodnota = hlášky, co se vynechalo."""
+def pro_web(text, P, same=None, zijici=False):
+    """{číslo osoby: text} jen pro osoby, u kterých sedí jméno; žijící jen se zijici=True (volbu z web.json řeší export); druhá hodnota = hlášky, co se vynechalo."""
     same, out, hlasky = same or {}, {}, []
     sekce, chyby = nacti(text)
     for k, jmeno, telo in sekce:
@@ -63,7 +63,7 @@ def pro_web(text, P, same=None):
         p = P.get(k)
         if not p or p.get("n") != jmeno:
             hlasky.append(f"vyprávění „{k} | {jmeno}“ nepatří k žádné osobě ({'osoba ' + str(k) + ' je ' + p['n'] if p else 'číslo v osoby.py není'}), na web nejde")
-        elif telo and not je_zijici(p) and k not in out:
+        elif telo and (zijici or not je_zijici(p)) and k not in out:
             out[k] = telo
     return out, chyby + hlasky
 
@@ -74,8 +74,8 @@ def chybejici(P, same, sekce):
             if k not in (same or {}) and k not in maji and not je_zijici(P[k]) and not bez_osoby(P[k])]
 
 
-def kontrola(P, same, text):
-    """(chyby, upozornění)."""
+def kontrola(P, same, text, zijici=False):
+    """(chyby, upozornění). zijici = web.json žijící povoluje (zijici_na_webu, zijici_lokalne)."""
     same = same or {}
     sekce, err = nacti(text)
     warn, videne = [], set()
@@ -91,8 +91,8 @@ def kontrola(P, same, text):
         if k in videne:
             err.append(f"vyprávění {k} ({jmeno}) je v souboru dvakrát")
         videne.add(k)
-        if je_zijici(p):
-            warn.append(f"vyprávění {k} ({jmeno}): žijící osoba – na web nejde, text smaž")
+        if je_zijici(p) and not zijici:
+            warn.append(f"vyprávění {k} ({jmeno}): žijící osoba – na web nejde, text smaž (nebo povol žijící ve web.json, viz web.md)")
         if not telo:
             warn.append(f"vyprávění {k} ({jmeno}) je prázdné")
         if len(telo) > MAX_ZNAKU:
@@ -108,6 +108,16 @@ def kontrola(P, same, text):
     if ch:
         warn.append(f"vyprávění chybí u {len(ch)} předků (python3 -I tools/vypraveni.py chybi; pravidla reference/pribehy.md)")
     return err, warn
+
+
+def zijici_povoleni():
+    """web.json povoluje žijící na webu, nebo aspoň v místním náhledu."""
+    try:
+        with open(os.path.join(DATA, "web.json"), encoding="utf-8-sig") as f:
+            cfg = json.load(f)
+        return bool(cfg.get("zijici_na_webu") or cfg.get("zijici_lokalne"))
+    except (OSError, ValueError):
+        return False
 
 
 def _nacti_projekt():
@@ -127,7 +137,7 @@ def main(argv):
         return 0 if not argv or argv[0] in ("-h", "--help") else 2
     P, same, side, text = _nacti_projekt()
     if argv[0] == "kontrola":
-        err, warn = kontrola(P, same, text)
+        err, warn = kontrola(P, same, text, zijici_povoleni())
         for e in err:
             print("CHYBA:", e)
         for w in warn:

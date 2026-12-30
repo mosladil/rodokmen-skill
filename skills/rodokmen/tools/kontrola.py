@@ -187,6 +187,18 @@ def vzdalene_obce(P, mista, muz, fary):
                 yield k, n, round(d), f[max(0, m.start() - 30):m.end() + 20]
 
 
+def zkomolena_pole(z):
+    """(chyby, upozornění) k datu, názvu a shrnutí zápisu: skript, který vezme text místo seznamu, uloží jen první písmeno („K“)."""
+    chyby, pozor = [], []
+    for f in ("datum", "nazev", "shrnuti"):
+        h = z.get(f)
+        if h and (not isinstance(h, str) or len(h.strip()) < 2):
+            chyby.append(f"pole '{f}' je zkomolené ({h!r}) – oprav podle snímku nebo zálohy")
+        elif h and f == "datum" and not re.search(r"\d{4}", h):
+            pozor.append(f"datum „{h}“ nemá čtyřmístný rok")
+    return chyby, pozor
+
+
 def main():
     err, warn, info = [], [], []
     ns = {}
@@ -288,6 +300,9 @@ def main():
         for f in ("klic", "druh", "datum", "nazev", "shrnuti"):
             if not z.get(f):
                 err.append(f"zápis {k}: chybí pole '{f}'")
+        chyby, pozor = zkomolena_pole(z)
+        err += [f"zápis {k}: {t}" for t in chyby]
+        warn += [f"zápis {k}: {t}" for t in pozor]
         if z.get("svazek") and z["svazek"] not in svazky:
             err.append(f"zápis {k}: svazek '{z['svazek']}' není v data/svazky.json")
         if z.get("ukazka"):   # vymyšlený zápis ukázkové rodiny – nemá snímek ani přepis
@@ -632,6 +647,9 @@ def main():
     except ImportError:   # projekt se starší sadou nástrojů
         chronologie = None
     for k in sorted(k for k in P if isinstance(k, int)) if chronologie else ():
+        nh = P[k].get("nehledat")   # co se najít nedá (tools/co_najit.py)
+        if nh is not None and (not isinstance(nh, dict) or set(nh) - {"narozeni", "snatek", "umrti"}):
+            warn.append(f"osoba {k}: nehledat má být slovník s klíči narozeni, snatek, umrti a důvodem, třeba {{\"umrti\": \"kniha shořela\"}}")
         o = P[k].get("overeno")
         if o is None:
             continue
@@ -656,7 +674,7 @@ def main():
     try:   # vyprávění u osob: číslo a jméno, přesná data, roky mimo fakta, komu chybí
         import vypraveni
         if os.path.exists(os.path.join(DATA, "vypraveni.md")):
-            e_v, w_v = vypraveni.kontrola(P, SAME, open(os.path.join(DATA, "vypraveni.md"), encoding="utf-8-sig").read())
+            e_v, w_v = vypraveni.kontrola(P, SAME, open(os.path.join(DATA, "vypraveni.md"), encoding="utf-8-sig").read(), vypraveni.zijici_povoleni())
             err += e_v
             warn += w_v
     except ImportError:

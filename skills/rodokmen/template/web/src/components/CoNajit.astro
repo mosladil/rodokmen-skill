@@ -1,0 +1,26 @@
+---
+// Řádky seznamu Co ještě najít: co chybí, u koho, kdy a kde hledat.
+import PersonLink from './PersonLink.astro';
+import { people } from '../lib/data.js';
+const { polozky } = Astro.props;
+---
+<ul class="cn">
+  {polozky.map((x) => (
+    <li>
+      <span class="cn-co">{x.druh}</span>
+      <span class="cn-kdo"><PersonLink slug={x.slug} />{x.partner && people[x.partner] && <> a <PersonLink slug={x.partner} /></>}<small>{people[x.slug].rel}</small></span>
+      <span class="cn-kde"><b>{x.roky}</b>, {x.asi && 'asi '}{x.misto}
+        {x.kniha && <small>{x.kniha.url ? <a href={x.kniha.url} target="_blank" rel="noopener">{x.kniha.nazev}</a> : x.kniha.nazev}</small>}
+        {x.urad && <small>kniha může být ještě na matričním úřadě</small>}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cn { margin: 0 0 1rem; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .cn li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.2fr); gap: .2rem 1.2rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+  .cn-co { color: var(--muted); }
+  .cn small { display: block; color: var(--muted); font-size: .85rem; }
+  .cn b { font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { .cn li { grid-template-columns: 1fr; } .cn-co { font-size: .85rem; } }
+</style>

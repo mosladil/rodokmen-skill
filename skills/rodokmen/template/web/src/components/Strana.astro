@@ -1,0 +1,8 @@
+---
+// Štítek strany rodiny: jeden řádek s barevným bodem. Cesta k nám je v CestaKNam.astro.
+import { strana, gen } from '../lib/strana.js';
+const { k, vice = false } = Astro.props;   // vice = předek 1 až 3 znamená „víc stran rodiny“ (příběhy)
+const s = strana(k);
+---
+{s ? <p class={`strana strana-${s.q}`}><span class="strana-text">{s.text}</span> <span>{s.dal || s.kdo}</span></p>
+  : vice && k && gen(k) < 2 ? <p class="strana"><span class="strana-text">{k === 2 ? 'Tatínkova strana' : k === 3 ? 'Maminčina strana' : 'Obě strany rodiny'}</span></p> : null}

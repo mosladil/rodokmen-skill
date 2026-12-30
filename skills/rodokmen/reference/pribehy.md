@@ -28,35 +28,54 @@ počítá kalendář, osu života i statistiky.
   `… kontrola` (volá ji i `kontrola.py`).
 - Ve starším projektu piš po generacích od nejmladších; velké množství rozděl na dávky a po každé spusť kontrolu.
 
-## Zajímavosti („fun facts“) – sbírej průběžně
-Kdykoli při čtení zápisu narazíš na něco neobvyklého, **hned** to napiš do `data/zajimavosti.md` jako krátký odstavec
-a řekni to uživateli jako příběh. Po každém větším kole spusť `python3 -I tools/napady.py`. Nástroj projde data
-a vypíše náměty (svatby krátce před porodem, rod v jednom domě, sňatky příbuzných, dlouhověkost, epidemie…).
-Každý námět si ověř v zápisu, než ho napíšeš.
+## Zajímavosti: výběr toho, co překvapí
+Každá věc má jeden domov: velké téma příběh, drobnost ze života vyprávění osoby, na stránku Zajímavosti jen to, co zaujme
+i člověka mimo rodinu. Nejvýš **30 kousků**; přijde-li lepší, slabší z výběru vyřaď.
 
-Co bývá zajímavé (všechno z jednoho skutečného rodokmenu):
-| Typ | Příklad, jak to napsat |
-|---|---|
-| Svatby na poslední chvíli | tabulka: svatba – dítě – za kolik dní (spočítej přesně); „přesná trefa“: narozen 267 dní po svatbě – počat nejspíš o svatební noci |
-| Nemanželské děti, legitimace | „Jméno přežilo díky svobodné matce“ – příjmení se dědilo po matce; poznámka o legitimaci na okraji zápisu |
-| Sto let v jednom domě | stejné číslo popisné přes 3–5 generací, kdo se v něm narodil a zemřel |
-| Předek v rodokmenu vícekrát | děda a babička byli vzdálení příbuzní (`SAME`) – kde se větve potkaly |
-| Neobvyklá jména | křestní jméno po světici (a jak se jméno v matrikách zkomolilo) |
-| Významní svědci a kmotři | radní, rychtář, farář, vrchnostenský úředník na svatbě obyčejného řemeslníka |
-| Dispense | svatba s povolením od biskupa (příbuzenství, zákaz ohlášek, adventní doba) |
-| Řemesla v rodě | krejčí, puškaři, ranhojič, sládek… jako jeden odstavec přes všechny rody |
-| Osudy žen | dvakrát vdova během deseti let; služka, která si vzala o 25 let staršího vdovce |
-| Děti, které brzy přišly o rodiče | matka zemřela po porodu, otec v epidemii – kdo děti vychoval |
-| Epidemie a války | cholera 1831/1855/1866, prusko-rakouská válka 1866, španělská chřipka 1918 (příčina úmrtí v zápisu!) |
-| Moderní doba | civilní sňatek na úřadě a povolení soudu pro nezletilou nevěstu; přestěhování do pohraničí po 1945 |
-| Rodinné vyprávění vs. matrika | „rodina říkala Marie, ve skutečnosti Anna“; potvrzená rodinná pověst („babička byla ze statku“) |
-| Ztracený začátek | kde linie končí a proč (shořelé knihy, nemanželské dítě bez otce) |
-| Noviny | výstřižek o jmenování, vyznamenání, penzi, parte – přidej obrázek do `dokumenty.json` |
+**1. Co se opakuje** je nejcennější a na stránce první:
+nemanželské děti a děti před svatbou, mrtvě narozené a brzy zemřelé děti, brzká ztráta rodiče, násilné smrti, druhé svatby, dvojčata, řemeslo,
+příčina smrti. Po každém větším kole spusť
+`python3 -I tools/zajimavosti.py vzorce`. Rozliš, jinak zkreslíš závěr:
+- **Vzorce v rodině**: jedna linie, aspoň tři generace po sobě, nebo víc případů u jednoho páru. Stranu rodiny, vztah a cestu k výchozí osobě doplní web sám, v textu
+  je neopakuj; řadu jen přes muže nebo jen přes ženy popisuj „z otce na syna“, „z matky na dceru“ („po otci“ si čtenář splete se stranou tatínka);
+- **Osudy, které se opakovaly**: totéž v různých rodinách. O rodu nic netvrď, řekni, že spolu rodiny nesouvisely;
+- jen rodič a dítě: věta k osobám („stalo se matce i dceři“), do výběru ne.
 
-Styl: nadpis `## Krátký a zvědavý`, 2–5 vět, odkazy na osoby `[Jméno](/osoba/<slug>/)`; dál platí Jak psát, aby se to četlo (níže).
-Na úvod webu se vybírají samy (`web.md` → Úvodní stránka).
-Citlivé věci z 20. století (sebevraždy, nemoci, rozvody, nemanželské děti u nedávno žijících) piš jen se souhlasem
-uživatele (`reference/soukromi.md`). `kontrola.py` je hlídá.
+**Mužská a ženská linie** (`zajimavosti.py linie`): po mužích šlo příjmení, usedlost a řemeslo, po ženách ne, ty se stěhovaly. Hledej, kde se
+příjmení změnilo (jméno po usedlosti, dítě svobodné matky), kolik příjmení vystřídala jedna řada matek a dcer, kde se větve spojily. O pokrevnosti
+nic netvrď: matrika zná zapsané rodiče.
+
+U obojího:
+- každý případ v řadě ověř v zápisu, nejisté vazby vynech nebo přiznej;
+- řekni, kolikrát z kolika známých a jestli to v té době nebylo běžné. Napiš, co se opakovalo, ne proč: řada nedokazuje dědičnost ani příčinu;
+- hledej i to, co nástroj neumí: stejný osud matky a dcery, odchody z domova, spory, čím se jedna větev liší od druhé;
+- chybí-li děti nebo úmrtí, doplň je (`rozsireni.md` → Doplnění celých rodin); o mrtvě narozených piš citlivě, nikdy jako o kuriozitě;
+- u lidí z posledních 100 let platí `soukromi.md`.
+
+**2. Výjimečnosti**: dramatická chvíle, osobní věta písaře, záhada, omyl, slavný člověk, zvyk, který dnes udiví. Kdo čím v rodině
+vybočuje, vypíše `python3 -I tools/zajimavosti.py vyjimky` (dramata, tresty, neštěstí, krajní hodnoty), drobnější náměty
+`python3 -I tools/napady.py`. Víc stejných případů spoj do jedné zajímavosti („Šest nevěst, které to stihly“).
+**Slabé** jsou shody jmen, svědek pozdějším tchánem, dva stejnojmenní sousedé, běžné dispense a stáří. Hodí se jen na začátku,
+když má rodokmen pár osob a nic lepšího není. Pak je z výběru vyřaď.
+
+**Zápis** v `data/zajimavosti.md`:
+```markdown
+## Tři učitelé po sobě
+Téma: Vzorce v rodině
+Řada: jan-novak-1799 | školník; josef-novak-1831 | první s dekretem; karel-novak-1859 | řídící učitel
+Pointa v první větě. Pak jedna dvě věty k souvislosti a odkaz na [celý příběh](/pribehy/skola/).
+```
+- `Téma:` = je ve výběru. Přesně „Vzorce v rodině“ a „Osudy, které se opakovaly“, ostatní 3–5 témat podle rodiny (Láska a svatby, Nemoci a války,
+  Jména, Úřad a víra…). **Bez tématu** se ukáže jen u osoby, na kterou vede první odkaz; zprávy o místě bez osoby patří do kroniky.
+- `Řada:` = lidé, u kterých se to opakuje, od nejstaršího: `slug | co se u něj stalo`; u jednoho páru jen jeden z rodičů. Šipka je jen mezi rodičem a dítětem.
+- Nejvýš 45 slov, vzorec a osud 80; jedna až dvě osoby. Dál platí Jak psát, aby se to četlo.
+- Co stojí na zápisu, dostane výřez přesného místa (`data.md` → `zajimavosti_doklady.json`).
+- Citlivé věci z 20. století jen se souhlasem (`soukromi.md`), `kontrola.py` je hlídá.
+
+**Údržba:** nový nález hned řekni uživateli a rozhodni, kam patří. Vznikne-li z tématu příběh, zajímavost zkrať na návnadu s odkazem, nebo
+ji vyřaď. Před nasazením `python3 -I tools/zajimavosti.py kontrola`: hlásí vzorec, který není v jedné linii, přeplněný výběr, dlouhé texty a opakování příběhu nebo vyprávění.
+**Dlouhá stará stránka:** navrhni uživateli výběr (zůstane, spojit, k osobě, smazat jako opakování) a přepiš ji až po schválení. Než něco
+smažeš, ověř, že údaj je ve faktech, vyprávění nebo příběhu.
 
 ## Kronika (volitelné) – časová osa napříč rody
 `data/kronika.md` je kronika rodu **v čase**: od nejstaršího známého předka po současnost, napříč všemi rody. Na webu
@@ -84,44 +103,74 @@ Zápisy: hermanice_umrti_matej_brokes_1698
 - Starší kronika po liniích (`## linie`, `### téma`) se zobrazí jako dřív; převod: projdi ji celou a přepiš do událostí
   bez ztráty jediného údaje.
 
-## Příběh hlavního rodu
-**Hlavní rod** je rod výchozí osoby (rodné příjmení, většinou rod č. 8 v `LINES`). Když uživatel chce jiný, nastav
-`web.json` → `pribeh.rod`. Příběh se jmenuje **„Příběh <rodu ve 2. pádě>“** (Příběh Novákových, Příběh Dvořáků).
-Má vlastní položku v menu a je hlavní věcí na úvodní stránce.
+## Příběhy
+Web má víc krátkých příběhů, každý o jedné věci, a čtou se za sebou podle doby. **Příběh hlavního rodu** (rod výchozí osoby,
+většinou č. 8 v `LINES`, jinak `web.json` → `pribeh.rod`) je jen první z nich: „Příběh Novákových“, `data/pribeh.md`, hlavní
+tlačítko na úvodu. Vypráví jen hlavní linii, ostatní rody a odbočky dostanou vlastní příběh.
 
-**Kdy psát:** jakmile má hlavní rod zhruba 5 generací doložených matrikou. Nečekej, až bude „hotovo“, protože příběh
-jde později doplnit. `kontrola.py` na to upozorní. Uživateli to nabídni, i když dřív řekl „až bude víc dat“.
+**Kdy psát**
+- Hlavní rod: jakmile má asi 5 generací doložených matrikou. Nečekej, až bude „hotovo“.
+- **Rodová výjimečnost** je vzácná a patří jí vlastní vyprávění, ne jen zajímavost. Zaslouží si ho člověk, rodina nebo rod, který vyniká
+  **dějem** (soud, neštěstí, cesta za moře), **osudem** (co musel unést a jak žil dál), **postavením** (rychtář, učitel, zámecký úředník, vzestup
+  i pád) nebo **dobou** (válka, hlad, epidemie, zánik vsi). Po každém nálezu a z výpisu `zajimavosti.py vyjimky` se ptej: je tu víc než jeden
+  zápis, zlom a co se stalo potom? Pak piš; jinak zůstane u osoby.
+- **Místo s vlastními dějinami** (mlýn, zámek, hospoda, škola, slavný člověk ve vsi): sám dohledej, co se o nich ví (knihy,
+  weby obcí, kroniky, závěrečné práce, archivy), a napiš samostatný příběh. Projdi tak i starší nálezy a zajímavosti.
+- Nedal-li uživatel trvalé svolení (zapiš ho do `data/STAV.md`), ukaž mu nejdřív koncept v chatu: co je z matrik, co od rodiny a co jsi vynechal jako citlivé.
 
-**Postup:**
-1. Sesbírej materiál: fakta a poznámky osob hlavního rodu, `SIDE`, zajímavosti, `udaje_od_rodiny.md`,
-   rodinné paměti a dokumenty, novinové výstřižky.
-2. Napiš **koncept do chatu** a nech si ho schválit (délka, tón, co ano/ne). Pod koncept připiš, co je z matrik
-   a co od rodiny, a co jsi vynechal jako citlivé. Teprve po schválení ho ulož.
-3. Ulož do `data/pribeh.md`:
-   ```markdown
-   ---
-   title: Příběh Novákových
-   doba: 1700–1945
-   lead: Jedna věta, která chytí – od koho k komu příběh vede.
-   ---
+**Jak má vypadat**
+- 500–1000 slov (hlavní rod do 1500), 6–9 krátkých kapitol, v kapitole 1–4 odstavce po 25–45 slovech.
+- Začni scénou, ne rodokmenem: jeden člověk, jedno místo, jedna chvíle. Pak teprve souvislosti, a zpátky k našim.
+- Nadpis kapitoly láká („Šest švestek“, „Dítě z roku 1771“). Roky v nadpisech jen u příběhu hlavního rodu, ten jde po
+  generacích od nejstaršího k dnešku a o žijících řekne jen jména a vztahy.
+- Vysvětli, co znamenalo slovo, úřad nebo cena, jednou větou hned na místě. Krátké citace ze zápisu v uvozovkách.
+- Odkazuj jen na podstatné: osobu poprvé `[Jméno](/osoba/<slug>/)`, hlavní událost na její zápis `[se vdala](/zdroj/<klíč>/)`,
+  cizí údaj na jeho zdroj, jiný příběh `/pribehy/<slug>/` (hlavní `/pribehy/<slug rodu>/`). Slugy jsou ve `web/src/data/site.json`.
+- Řekni, kdo není příbuzný a co je jen pravděpodobné. Konec: „Co ještě nevíme“ a „Odkud to víme“ (kdo co zjistil, běžnou řečí).
+- Obce piš tak, jak je píše rodina („Velíš“, ne „Veliš“ z archivu), všude stejně.
 
-   ## Prolog v mlze (1700–1750)
-   …
-   ## Kováři z čísla 112 (1777–1874)
-   …
+**Soubor** `data/pribeh_<slug>.md` (zápis do `web.json` → `dalsi_pribehy`: `web.md`):
+```markdown
+---
+title: Mlýn pod hrází
+doba: 1757–1795
+lead: Jedna až tři věty, které chytí a neprozradí konec.
+obrazek: mlyn.svg
+obrazek_popis: "Mlýn se dvěma koly. Volná kresba."
+---
+
+## Kámen ve dveřích
+…
+
+Zápisy: klic1, klic2
+Zdroj: kniha, web nebo vyprávění, co není zápis
+```
+`doba` = roky, o kterých příběh vypráví; podle prvního se řadí a přechází na další. Řádky `Zápisy:` a `Zdroj:` (konec oddílu)
+ukáže web i s odkazy z textu sbalené pod příběhem; uváděj jen to, z čeho oddíl opravdu vychází.
+U hlavního rodu nastav i `web.json` → `"pribeh": {"menu": "Příběh Novákových", "rod": 8, "tlacitko": "Přečíst příběh Novákových"}`
+a úvod (`uvod.nadpis`, 2–3 odstavce).
+
+### Obrázky
+1. **Kresba nahoře** má každý příběh, ukazuje se i na kartě. Všechny jsou ve stejném stylu: skládej je z dílů `tools/kresba.py`
+   v `data/kresby.py` (postup v hlavičce nástroje), chybějící věc dokresli stejně. Jeden výrazný předmět příběhu vpředu
+   (kovadlina, kniha, loď), za ním krajina. Žádná podoba skutečného člověka. Do `obrazek_popis` napiš „Volná kresba“. Výsledek si
+   vykresli a prohlédni. `obrazek_tvar: erb` = obrázek na výšku.
+2. **Dobové obrázky v textu**, 1–4 na příběh, tam, kde se o nich mluví: výřez zápisu, stará mapa, pohlednice, rytina, fotografie.
+   Jen takové, které k místu, době nebo osobě opravdu patří; je-li z jiné doby, řekni to v popisku. Hledej na Wikimedia Commons,
+   v eSbírkách, muzeích, sbírkách pohlednic a digitálních knihovnách. Kopíruj jen díla volná nebo s licencí, která to dovoluje;
+   na ostatní odkaž, nebo ať je uživatel uloží sám. Soubor do `data/ilustrace/` (nejvýš 1400 px), do textu:
+   ```html
+   <figure class="pribeh-foto"><img src="/img/ilustrace/zapis-1772.jpg" alt="Čtyři řádky latinského textu" loading="lazy" /><figcaption>Farářova poznámka z konce roku 1772. SOA v Plzni. <a href="/zdroj/klic/">Přepis a překlad</a>.</figcaption></figure>
    ```
-   `doba` = o kterých letech příběh vypráví; podle prvního roku se příběhy na webu řadí, proto ji dej ke každému.
-4. Nastav `web.json` → `"pribeh": {"menu": "Příběh Novákových", "rod": 8, "tlacitko": "Přečíst příběh Novákových"}`
-   a úvod (`uvod.nadpis`, 2–3 odstavce lákadla, fotka). Bez úvodu se na úvodní stránce ukáže aspoň název a `lead` příběhu.
+   `alt` = co je vidět, popisek = co to je, odkdy, autor, odkud a licence. Víc malých vedle sebe obal `<div class="pribeh-fotky">`.
 
-**Jak má vypadat** (osvědčený tvar, asi 800–1500 slov):
-- Kapitoly po generacích, od nejstaršího předka k dnešku. Nadpis = člověk nebo jeho role + roky
-  („Krejčí z Holic (asi 1756–1812)“, „Služka, která zachránila jméno“).
-- Každá kapitola 1–3 krátké odstavce: kde žil, čím se živil, svatba, děti, něco lidského (zápis, svědek, nehoda, stěhování).
-- Konkrétně, ale ne datumově (Jak psát, aby se to četlo): místa, řemesla, ceny, krátké citace ze zápisu v uvozovkách. Odkazy na osoby `[Jméno](/osoba/<slug>/)`
-  (slugy ve `web/src/data/site.json`).
-- Názvy obcí: archiv a OpenStreetMap píší třeba „Veliš“, rodina a dnešní úřední podoba „Velíš“. Zeptej se, jakou podobu
-  rodina používá, a drž ji v celém textu.
-- Poctivě: co nevíme, napiš jako otázku nebo domněnku („nejspíš“, „podle rodiny“). Nic nevymýšlej kvůli plynulosti.
-- Na konci kapitola o dnešku: jen jména a vztahy žijících, bez podrobností.
-- Ostatní rody dostanou svůj prostor na stránkách rodů (popis v `LINES`, `HYPOTEZY`) a v zajímavostech.
+### Udržování
+**Mazat jen po schválení:** smazání nebo sloučení příběhu, vypuštění kapitoly i zajímavosti, kterou příběh nahradil, nejdřív předlož uživateli: co,
+proč a kam se obsah přesunul. Trvalé svolení psát nové příběhy pro mazání ani pro citlivé věci (`soukromi.md`) neplatí.
+
+Příběhy patří k datům: po nálezu a před nasazením spusť po `npm run data` `python3 -I tools/pribehy_kontrola.py`. Vypíše, co se
+u osob v příbězích změnilo, a příběhy bez zdroje, bez kresby, zahlcené daty nebo příliš dlouhé. Změny promítni do příběhu, do úvodu
+a do příběhů, které na něj navazují, a ulož `--schval`. Příběhy o týchž lidech na sebe odkazují a neodporují si.
+**Příběh, který přeroste,** nekrať na úkor děje, ale rozděl na dva nebo víc dílů: každý má vlastní téma, kresbu a konec, díly na sebe odkazují.
+**Dlouhý starý příběh** rozděl: hlavní linii přepiš podle pravidel výš, z odboček udělej vlastní příběhy. Žádný údaj neztrať
+(Jak psát).

@@ -12,6 +12,10 @@ export const subLines = Object.values(site.lines).filter((l) => l.sub).sort((a, 
 export const requests = site.requests ?? [];
 /** Co je nového (data/novinky.md, tools/novinky.py), nejnovější první: [{ datum, iso, nadpis, text, zapisy, obr }]. */
 export const news = site.news ?? [];
+/** Zdroje pod příběhy (tools/zdroje_pribehu.py): { '': hlavní příběh, <slug>: [{ zapis } | { text }] }. */
+export const storySources = site.storySources ?? {};
+/** Co ještě najít (tools/co_najit.py): { polozky: [{ slug, partner, druh, roky, misto, asi, uroven, urad, kniha }], zbytek }. */
+export const toFind = site.toFind ?? { polozky: [], zbytek: 0 };
 export const requestsUpdated = site.requestsUpdated ?? '';
 /** Domy předků (web/src/data/domy.json vyrábí tools/export_domy.py; chybí-li soubor nebo je prázdný, stránka Domy se nevytvoří). */
 const domyFile = import.meta.glob('../data/domy.json', { eager: true });

@@ -8,7 +8,12 @@ import DobaOsoby from '../../components/DobaOsoby.astro';
 import PersonMap from '../../components/PersonMap.astro';
 import { zmínky, dumOsoby, povolaniSeZdrojem, osaZivota, vVejiri, vypraveni, doba } from '../../lib/osoba.js';
 import { maZivot } from '../../lib/zivot-osoby.js';
+import { odkazCesty } from '../../lib/cesty.js';
 import { skupinyFaktu } from '../../lib/skupiny-faktu.js';
+import Doklady from '../../components/Doklady.astro';
+import Strana from '../../components/Strana.astro';
+import CestaKNam from '../../components/CestaKNam.astro';
+import { vztah, gen } from '../../lib/strana.js';
 import { people, families, lineByK, records, dateKey, href, statusClass } from '../../lib/data.js';
 
 export function getStaticPaths() {
@@ -18,7 +23,6 @@ const p = people[Astro.params.slug];
 const line = p.line ? lineByK[p.line] : null;
 const subLine = p.rod && p.rod !== p.line ? lineByK[p.rod] : null;   // rod ve větvi (Dvořákovi v rodu Nováků)
 const recs = [...new Set(p.records)].filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
-const path = [...p.path].reverse().filter(Boolean);
 const dum = dumOsoby(p.slug);
 const prof = povolaniSeZdrojem(p);
 const osa = osaZivota(p, recs.map((r) => records[r]));
@@ -27,17 +31,17 @@ const zm = zmínky(p.slug);
 const pribeh = vypraveni(p);
 const maPribeh = !!pribeh.html || zm.own.length > 0;
 const skupiny = skupinyFaktu(p.facts);
+const cesta = odkazCesty(p.slug);
 const maDobu = !!doba(p);   // pravý sloupec s dobou, fotografií nebo kresbou postavy
 ---
 <Base title={p.name} description={`${p.name} ${p.years} – ${p.rel}`}>
-  <div class="crumbs">
-    {path.map((s, i) => <>{i > 0 && <span>→</span>}{s === p.slug ? <span>{people[s].name}</span> : <a href={href.person(s)}>{people[s].name.split(' ')[0]} {people[s].years}</a>}</>)}
-  </div>
   {p.portrait && !maDobu && <a class="portret" href={`/img/${p.portrait.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${p.portrait.img}.jpg`} alt={p.portrait.caption} title={p.portrait.caption} /></a>}
+  <Strana k={p.k} />
   <h1>{p.name}</h1>
+  <CestaKNam k={p.k} />
   <div class="chips">
     {p.years && <span class="chip">{p.years}</span>}
-    <span class="chip">{p.rel}</span>
+    <span class="chip" title={p.rel}>{gen(p.k) > 4 ? `${vztah(p.k)} · ${gen(p.k)}. generace` : p.rel}</span>
     {subLine && <a class="chip" href={href.line(subLine.slug)}><span class="dot" style={`background:${subLine.color}`}></span>rod {subLine.name}</a>}
     {line && <a class="chip" href={href.line(line.slug)}><span class="dot" style={`background:${line.color}`}></span>rod {line.name}</a>}
     <span class={`chip ${statusClass(p.st)}`}>{p.status}</span>
@@ -45,7 +49,7 @@ const maDobu = !!doba(p);   // pravý sloupec s dobou, fotografií nebo kresbou 
     {p.k > 1 && (p.father || p.mother) && vVejiri(p.slug) && <a class="chip fan-chip" href={`/vejir/?od=${p.slug}`} title="Vějíř předků této osoby">◔ vějíř předků</a>}
   </div>
 
-  {maZivot(p.slug) && <p class="projit"><a class="btn" href={`/zivot/${p.slug}/`}>Projít životem krok za krokem →</a></p>}
+  {(maZivot(p.slug) || cesta) && <p class="projit">{maZivot(p.slug) && <a class="btn" href={`/zivot/${p.slug}/`}>Projít životem krok za krokem →</a>}{cesta && <a class="cesta-sem" href={cesta}>Cesta časem až sem →</a>}</p>}
 
   {p.also.length > 0 && (
     <p class="note">V rodokmenu je dvakrát, protože se větve kdysi spojily: je předkem přes {p.children.map((c, i) => <>{i > 0 && ' i přes '}<PersonLink slug={c} /></>)}.
@@ -57,7 +61,7 @@ const maDobu = !!doba(p);   // pravý sloupec s dobou, fotografií nebo kresbou 
     <section class="cast-pribeh" aria-labelledby="pribeh">
       <h2 id="pribeh">Příběh</h2>
       {pribeh.html && <div class="prose vypraveni" set:html={pribeh.html} />}
-      {zm.own.map((z) => <section class="osoba-pribeh"><h3>{z.title}</h3><div class="prose" set:html={z.html} /></section>)}
+      {zm.own.map((z) => <section class="osoba-pribeh"><h3>{z.title}</h3><div class="prose" set:html={z.html} /><Doklady nadpis={z.title} /></section>)}
     </section>
   )}
   {zm.other.length > 0 && <p class="small muted">Zmínka také v: {zm.other.map((z, i) => <>{i > 0 && ', '}<a href={z.href}>{z.title}</a></>)}</p>}
@@ -147,7 +151,8 @@ const maDobu = !!doba(p);   // pravý sloupec s dobou, fotografií nebo kresbou 
     .ma-dobu .telo-pribeh, .ma-dobu .telo-fakta { grid-column: 1; }
     .ma-dobu .telo-doba { grid-column: 2; grid-row: 1 / span 2; margin: 1rem 0 0; }
   }
-  .projit { margin: 0 0 1rem; }
+  .projit { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.2rem; margin: 0 0 1rem; }
+  .projit .btn { margin-top: 0; }
   .vypraveni { max-width: 42rem; font-size: 1.12rem; line-height: 1.7; }
   .cast-fakta { margin-top: 2.2rem; padding-top: 1.4rem; border-top: 2px solid var(--line); }
   .fakta-skupiny section { margin: 1rem 0; max-width: 56rem; }

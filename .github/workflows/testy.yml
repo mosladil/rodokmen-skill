@@ -78,6 +78,7 @@ jobs:
           zkus python3 -I tests/knihy/test_knihy.py $S
           zkus python3 -I tests/kontrola/test_denik.py
           zkus python3 -I tests/kontrola/test_pohlavi.py $T/kontrola.py
+          zkus python3 -I tests/kontrola/test_zkomolene.py
           zkus python3 -I tests/kramerius/test_kramerius.py $S
           zkus python3 -I tests/mapa/test_mapa.py
           zkus python3 -I tests/mauthausen/test_mauthausen.py
@@ -89,7 +90,16 @@ jobs:
           zkus python3 -I tests/zayt/test_zayt.py $T
           zkus python3 -I tests/pribehy/test_kontrola.py
           zkus python3 -I tests/uvod/test_kontrola.py
+          zkus python3 -I tests/pribehy/test_zdroje.py
+          zkus python3 -I tests/pribehy/test_podoba.py
+          zkus python3 -I tests/pribehy/test_zajimavosti.py
+          zkus python3 -I tests/pokryti/test_pokryti.py
+          zkus python3 -I tests/web/test_zijici.py
+          zkus python3 -I tests/web/test_odkazy_pribehu.py
+          zkus python3 -I tests/co_najit/test_co_najit.py
+          zkus node tests/web/test_cesta.mjs
           zkus node tests/pribehy/test_poradi.mjs
+          zkus node tests/strana/test_strana.mjs
           zkus node tests/uvod/test_uvod.mjs
           exit $rc
 

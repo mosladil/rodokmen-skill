@@ -18,7 +18,7 @@ Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `re
 `instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `metodika.md`
 (spojování záznamů, ztotožnění, kdy platí „nenalezeno“, zaseknutá větev, mrtvé body, prameny mimo ČR), `scitani.md` (sčítání lidu 1857–1921), `data.md` (formát dat, import stromu), `pribehy.md`,
 `web.md`, `soukromi.md`; navíc ve forku `rozsireni.md` (podrobnosti k pravidlům níže), `lokalni_knihovna.md`
-(svazky stažené na disk), `pomocnici.md` (hotová zadání pomocníků), `souvislosti.md` (kde hledat, když matrika mlčí).
+(svazky stažené na disk), `nastroje.md` (méně časté nástroje, zápis nálezu jedním příkazem, kontroly), `pomocnici.md` (hotová zadání pomocníků), `souvislosti.md` (kde hledat, když matrika mlčí).
 
 ## Pravidla uživatele (fork jandadik) – mají přednost před vším níže
 1. **Nejdřív vytěž, co uživatel řekl** (`rozsireni.md` → Fáze 0.5). Každé jméno, rok a místo je hotová stopa: hned
@@ -43,7 +43,7 @@ Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `re
 8. **Odpovědi:** česky, krátce, bez žargonu; nejdřív výsledek (koho jsem našel, nejstarší dochovaný zápis), pak co dál.
    Během dlouhé práce každých pár minut jednou větou řekni, co děláš.
 9. **Web** po větším nálezu obnov (`npm run data && npm run build`, u lokálního webu i náhled). Stránka **Celý strom**
-   (`/strom/`) ukazuje všechny známé předky najednou.
+   (`/cely-strom/`) ukazuje všechny známé předky najednou.
 
 ## Jak mluvit s uživatelem
 - **Česky, stručně, lidsky.** Žádný žargon bez vysvětlení (Kekulé, N/O/Z, apu…). Místo „commitnu“ řekni „uložím“.
@@ -132,6 +132,7 @@ Základní smyčka pro každou osobu:
    `tools/ahmp_search.sh` (do 30. 11. 2026, pak prohlížeč); SOA Praha, MZA Brno a SOA Třeboň jen v prohlížeči, ostatní
    v `reference/portaly.md`. Sňatek hledej nejdřív ve farnosti nevěsty. Je-li ke svazku rejstřík, začni jím.
 4. **Není už přečtený?** `python3 -I tools/precteno.py <id svazku nebo signatura> [snímek]` hledá v zápisech, deníku i `pracovni/`.
+   Než začneš číst delší úsek, spusť `python3 -I tools/pokryti.py <kniha> <od>-<do>`: ukáže, co z něj už kdo přečetl a co zbývá.
    **Snímek nejdřív z lokální knihovny** (`tools/knihovna.py najdi`), jinak ho **stáhni** do `pracovni/<svazek>/`
    a nech ho tam.
    Najdi zápis, **přečti ho sám ze snímku** (přiblíž si výřez v plném rozlišení).
@@ -146,29 +147,18 @@ Základní smyčka pro každou osobu:
    5. přepis originálu a český překlad do `data/prepisy.json` (nejistá místa „(?)“, nečitelná „[…]“),
    6. osobu/osoby do `data/osoby.py` (`f` fakta, `r` klíč zápisu, `st="doc"`), sourozence a kmotry-příbuzné do `SIDE`;
       klíč zápisu k existující osobě přidej `python3 -I tools/zapis.py odkaz <číslo osoby | část jména z SIDE> <klíč>`.
-   **Děti rodičů:** jakmile máš u páru přečtené křty dětí (dítě v přímé linii + sourozenci v `SIDE`), zapiš rodiči fakt
-   `děti: Jan 1820, Marie 1822` – čte ho stránka Statistiky. Větu **nepiš z hlavy**: `python3 -I tools/deti.py <číslo | jméno>`
-   ji navrhne z dat (`--zapsat` ji zapíše, `--vse` projde všechny páry); `kontrola.py` varuje, když fakt nemá tento tvar.
-   **Víc zápisů najednou** (kroky 1–4, přepis a odkaz z osoby): `python3 -I tools/davka_zapisu.py pracovni/davka.json`
-   – jeden soubor se seznamem zápisů (snímek z Porta fontium nebo soubor, výřez, záznam, přepis, rámeček), `--zkouska`
-   jen vypíše příkazy. Zápis přes dvě stránky: `vyrez.py … --pripoj <druhý snímek> [x0,y0,x1,y1]`.
+   Kroky 1–5 zvládne jeden příkaz `tools/nalez.py`, víc zápisů najednou `tools/davka_zapisu.py`. Po křtech dětí zapiš
+   rodičům fakt „děti: …“ přes `tools/deti.py`, ne z hlavy (`nastroje.md` → Zápis nálezu).
    Nová obec předků → `tools/mista.py pridej "Obec"` (mapa), nový pradědeček nebo prababička (8–15) → rod do `LINES`.
    Převzatý výzkum bez snímků: nic nedomýšlej, postup v `data.md` → `zaznamy.json`.
-   **Jedním příkazem** (kroky 1–5, odkazy u osob a řádek deníku): `python3 -I tools/nalez.py nahled pracovni/x.json`
-   zkontroluje vstup a udělá výřez s rámečkem, po prohlédnutí `nalez.py zapis pracovni/x.json` zapíše data (formát vstupu
-   vypíše `nalez.py` bez parametrů). Osoby a fakta v `osoby.py` doplň předtím, nástroj k nim přidá jen odkaz.
 6. **Zapiš hledání do deníku** `data/research_log.md` – i neúspěšné, s rozsahem (které roky / snímky jsi prošel)
    a u neúspěšného, jestli s dokladem, nebo jen orientačně (Pomocníci níže).
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
    výsledku se snímkem – je to stopa, ne doklad. Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
    Řádek přidávej `python3 -I tools/denik.py pridej --zdroj … --rozsah … --hledano … --vysledek …` (vezme další číslo,
    ohlídá sloupce, svislé čáry a prázdné řádky), **nikdy `printf >>` nebo `echo >>`** – rozbije tabulku a web ji pak neukáže.
-7. Spusť `python3 -I tools/kontrola.py` a oprav chyby. `tools/kontrola_dat.py` (volá ho `kontrola.py`, nebo samostatně)
-   hlídá obsahové chyby: roky v `y` × fakta, roky z cizího stromu u `doc`, kandidátní zápis citovaný jako doklad,
-   zastaralé věty („neověřeno“, „křest se nečetl“) a ženich „ledig“ v přepisu × „vdovec“ ve faktech.
-   `tools/chronologie.py` (také ho volá `kontrola.py`) hlídá časovou návaznost u přímých předků: věk rodičů, dítě po smrti
-   rodiče, sňatek po úmrtí. Nález je důvod znovu ověřit ztotožnění (otec × syn stejného jména), ne přepsat rok. Ověřený
-   neobvyklý údaj odškrtni polem `overeno` (`reference/data.md`).
+7. Spusť `python3 -I tools/kontrola.py` a oprav chyby. Nález v časové návaznosti (věk rodičů, dítě po smrti rodiče)
+   je důvod znovu ověřit ztotožnění, ne přepsat rok (`nastroje.md` → Kontroly).
 
 Pravidla, která chrání kvalitu:
 - **Než něco ohlásíš jako nové, prohledej** `data/osoby.py`, `data/zaznamy.json` a `data/research_log.md`
@@ -240,7 +230,7 @@ pro každý web pro všechny procesy na počítači.
 ### Pomocníci (subagenti) – šetrně
 Na velké kolo (např. „projdi 5 svazků a najdi všechny Nováky“) můžeš pustit 2–4 pomocníky paralelně, každého na
 jinou větev nebo archiv (jedno kolo ≈ 15–25 nových předků). Stojí hodně kreditů – před velkým kolem řekni uživateli,
-co plánuješ a proč, a nech si to schválit. **Spouštěj je na levnějším modelu** (Claude Code: Agent s `model: "sonnet"`; Codex: `spawn_agent` s levnějším modelem z jeho nabídky):
+co plánuješ a proč. Schválit si to nech, jen když nedal trvalé svolení (Pravidla uživatele, 2). **Spouštěj je na levnějším modelu** (Claude Code: Agent s `model: "sonnet"`; Codex: `spawn_agent` s levnějším modelem z jeho nabídky):
 hledání a první čtení zvládnou, ověření na snímku a zápis do dat děláš ty. Řekni to uživateli, ať ví, proč kredity
 tolik neubývají.
 - Přesné zadání: svazek, snímky, koho hledat, formát výsledku (klíč, snímek, souřadnice zápisu, přepis), technické
@@ -267,21 +257,8 @@ tolik neubývají.
 - Pomocníkovi dej **jednu úzkou stopu** (jedna kniha, jedna osoba). Široké zadání („4 stopy najednou“) nestihne – udělá jednu.
 
 ### Žádosti archivům, matričním úřadům a obcím
-Co jde jen přes úřad nebo badatelnu (mladší zápisy, pozemkové knihy, evidence hrobů), vyřeš žádostí. Vzory a kanály
-(i datová schránka): `reference/zadosti.md`.
-1. Nejdřív se podívej do `data/zadosti.md`, jestli už na totéž nečekáte. Na jeden archiv nanejvýš jedna otevřená
-   žádost (odpoví na všechno najednou, druhá žádost zdržuje první); další dotaz připiš k ní, nebo ho odlož.
-2. Adresu instituce ověř na jejím oficiálním webu. Koncept napiš do `pracovni/zadosti/<instituce>_<co>.md`
-   (formát v `reference/zadosti.md`) a dej uživateli text ke kontrole. Posílá-li e-mailem, spusť
-   `python3 -I tools/mailto.py <koncept.md>` a dej mu odkaz; preferuje-li datovou schránku, napiš do konceptu ID
-   schránky z oficiálního seznamu (sloupec Kanál). Adresu a kontakty uživatele piš jen do konceptu, nikdy do `data/`.
-3. **Nic sám neposílej.** Do `data/zadosti.md` přidej řádek se stavem „koncept“ (s kanálem; závisí-li žádost na
-   odpovědi jiné, čísla do „Čeká na“; podrobnosti do oddílu Podrobnosti). Až uživatel řekne, že poslal, doplň datum
-   a „odesláno“. Pak `python3 -I tools/zadosti.py kontrola`; chce-li uživatel přehled na webu (stránka Žádosti
-   s plánem a závislostmi), `web.json` → `"zadosti_na_webu": true` – stránku obnovuj s každou změnou žádostí.
-4. Když přijde odpověď, shrň ji. Je-li ještě co udělat (úhrada, doklady, doplnění), žádost zůstává otevřená a do
-   Stavu přijde další krok. Vyřízenou, zamítnutou nebo opuštěnou zapiš do dat a do `research_log.md` a řádek přesuň
-   do Uzavřených.
+Co jde jen přes úřad nebo badatelnu (mladší zápisy, pozemkové knihy, evidence hrobů), vyřeš žádostí podle
+`reference/zadosti.md` → Postup. Napiš koncept a zapiš ho do `data/zadosti.md`, **sám nic neposílej**.
 
 ### Nezávislá kontrola (nabídni po uzavřené větvi a u milníku)
 Jiný pomocník na silnějším modelu přečte zápisy naslepo, porovná je s daty a projde vazby rodič–dítě. Stojí to
@@ -295,10 +272,10 @@ větev. Průběžně aktualizuj `data/STAV.md` („Rozpracováno“), aby šlo k
 ## Fáze 3 – Zajímavosti a Příběh hlavního rodu
 Podrobně `reference/pribehy.md`. Tohle rodina na webu čte nejradši – nenechávej to na konec.
 - **Vyprávění u osob** (`data/vypraveni.md`): ke každému novému předkovi napiš pár čtivých vět, web je ukáže nahoře nad fakty.
-- **Zajímavosti** sbírej **průběžně** do `data/zajimavosti.md` a řekni je uživateli; po každém kole spusť
-  `python3 -I tools/napady.py` (svatby krátce před porodem, rod v jednom domě, dlouhověkost, epidemie…), ověř a napiš.
-- **„Příběh <hlavního rodu>“**: jakmile má hlavní rod ~5 doložených generací, nabídni ho. Koncept napiš **do chatu**
-  ke schválení, pak `data/pribeh.md` a ve `web.json` menu, tlačítko a úvod.
+- **Zajímavosti** jsou výběr nejvýš 30 kousků, první **rodinné vzorce**, které se opakují přes generace. Po každém kole spusť
+  `python3 -I tools/zajimavosti.py vzorce` a `python3 -I tools/napady.py`, ověř v zápisech a řekni uživateli.
+- **Příběhy**: hlavní rod, jakmile má ~5 doložených generací, a samostatný příběh ke každé výjimečné souvislosti (mlýn, vojna,
+  cesta za moře…), i zpětně. Krátké, s kresbou a dobovými obrázky; po každém nálezu je drž v souladu s daty.
 
 ## Fáze 4 – Web
 Podrobně `reference/web.md`. Ve zkratce:
@@ -312,12 +289,8 @@ Podrobně `reference/web.md`. Ve zkratce:
    z `kontrola.py`; schválené zapiš do `web.json` → `citlive_schvaleno`).
 
 ## Tištěná kniha (volitelné)
-Když uživatel chce knihu k tisku (dárek, sraz rodiny, babička bez internetu): `python3 -I tools/kniha.py init`,
-doplň `kniha/varianty.json` (jméno, 2. pád, název, věnování) a spusť `python3 -I tools/kniha.py <varianta>`.
-Kniha vypráví (rody, příběhy, vzpomínky), rodinné listy jsou až vzadu a končí kapitolou „Teď je řada na tobě“
-s otázkami pro rodinu podle předků čtenáře a prázdnými stránkami na jeho příběh. Životopisy píšou pomocníci podle
-pravidel v `reference/kniha.md`: jistota patří do věty, nic, co není v `osoby.py`. PDF obsahuje žijící příbuzné:
-mimo git, nikdy nezveřejňovat. Na macOS v Claude Code spusť krok s PDF mimo sandbox. Podrobně `reference/kniha.md`.
+Když uživatel chce knihu k tisku (dárek, sraz rodiny, babička bez internetu), postupuj podle `reference/kniha.md`.
+PDF obsahuje žijící příbuzné: mimo git, nikdy nezveřejňovat.
 
 ## Fáze 5 – Zveřejnění (volitelné, jen se souhlasem)
 Výchozí je **Cloudflare** (zdarma, bez limitu nasazení): `npx -y wrangler@4 login`, název adresy do `web.json`
@@ -365,6 +338,8 @@ zvětšeného zmenšeného snímku. Portály, kde se každá dlaždice stahuje z
 postup v `reference/portaly.md` – celou stránku tam v plném rozlišení neotvírej a plné rozlišení použij jen na těžko čitelné
 místo, jinak archiv zablokuje požadavky.
 
+Další nástroje (kontroly dat, texty u osob, žádosti, kniha, příbuznost, dnešní letecké snímky): `reference/nastroje.md`.
+
 | Nástroj | K čemu |
 |---|---|
 | `aron_search.py`, `aron_img.py` | ARON (SOA Zámrsk): hledání svazků; snímek, trvalý odkaz, zápis svazku; `aron_img.py odkazy [--opravit]` opraví staré odkazy, které otevřou jiný snímek |
@@ -376,43 +351,31 @@ místo, jinak archiv zablokuje požadavky.
 | `obeti.py`, `arolsen.py`, `mauthausen.py` | oběti 2. světové války (holocaust.cz, Arolsen, Mauthausen); první dva chtějí **souhlas uživatele** (`portaly.md` → Oběti) |
 | `soal_zoomify.py` | snímek SOA Litoměřice (knihu najdi v prohlížeči); ZA Opava jen v prohlížeči (`portaly.md`) |
 | `cintoriny.py`, `hroby.py`, `valecne_hroby.py` | hroby: slovenské hřbitovy, pasporty českých obcí, pomníky a evidence padlých (`portaly.md`) |
-| `narp.py` | který archiv má fondy k obci nebo panství (`zadosti.md`) |
 | `zayt.py` | židovské matriky a familiantské knihy (zayt.org) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko, Bavorsko, Polsko…) |
-| `kniha.py`, `sazba.py`, `kniha_podklady.py`, `stara_mapa.py` | tištěná rodinná kniha (PDF A4); česká typografie pro tisk; staré mapy obcí, reliéf a řeky pro knihu (`kniha.md`) |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské, `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české noviny a adresáře; licence VOLNÉ / DNNT / TERMINÁL jen pro informaci, použití řeší uživatel) |
 | `mapa_knihy.py` | mapa knihy po vsích a montáž sloupce jmen (`matriky.md`) |
 | `precteno.py <svazek> [snímek]` | co je z knihy už přečtené (zápisy, deník, stažené snímky) |
+| `co_najit.py [<číslo nebo jméno>]` | které zápisy předků chybí, od nejsnazších: rok, obec, kniha (podklad pro další kolo hledání) |
+| `pokryti.py <kniha> [<od>-<do>]` | které snímky knihy už někdo prošel, mezery a co se četlo víckrát |
 | `fary.py`, `knihy.py` | společné přehledy: ves → fara → archiv s dostupnými roky; pomůcky ke knihám (`data.md`) |
 | `folio.py` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |
 | `knihovna.py` | lokální knihovna svazků na disku: `najdi`, `zaznam(y) [--uloz]`, `soupis`, `rozbal` (`lokalni_knihovna.md`) |
 | `fronta.py [--vse]` | předci bez rodičů od nejlevnějšího dalšího kroku → `pracovni/fronta.md` (uzavřené rody vynechá) |
 | `kmotri.py` | síť kmotrů a svědků (příjmení u ≥ 2 zápisů) → `pracovni/kmotri.md`; stopa na rodinu matky |
-| `oprav_odkazy.py` | opraví v `data/pribeh.md` odkazy na osoby, jejichž adresa se změnila (po `npm run data`) |
 | `mapa_svazku.py` | co o knize víme: snímek → rok a obec, oddíly vsí, prohledané rozsahy; odhad snímku `kde` (`matriky.md`) |
-| `digiarchiv.js` | pomocník do prohlížeče DigiArchivu: přiblížení zápisu, poznámky dobrovolníků, rozpis oddílů (`portaly.md`) |
 | `cache.py` | sdílená mezipaměť snímků; uložení snímku z prohlížeče |
 | `ged_import.py`, `ftb_export.py` | rodinný strom (GEDCOM, záloha MyHeritage); `--ged-id` vazba osob na strom (`ged`, `uid`) – `data.md` |
 | `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder) – `data.md` |
-| `davka_zapisu.py` | dávkový zápis nálezů: svazek, snímek, výřez, záznam s odkazem, přepis, rámeček, odkaz z osoby |
-| `zesil_snimek.py` | vybledlé písmo: originál a zesílená verze pod sebou |
 | `vyrez.py`, `ramecek.py`, `overit.py` | výřez zápisu (zlomky stránky; `--pripoj` druhá stránka), rámeček (zlomky výřezu, `--pozn` poznámka), ověření čtení na dvou polovinách |
-| `naslepo.py` | zápisy bez jmen souborů pro nezávislou kontrolu (`kontroly.md`) |
 | `zapis.py` | zápis do `data/*.json` a odkazů `r`, faktů `f` v `osoby.py` beze změny formátu |
-| `deti.py` | navrhne (`--zapsat` zapíše) fakt „děti: Jan 1820, Marie 1822“ pro rodiče z dětí a sourozenců v datech (stránka Statistiky) |
 | `mista.py` | místa pro mapu (OpenStreetMap); `navrhni` = skutečné obce v okolí k nejistému čtení |
 | `brno_encyklopedie.py` | Encyklopedie dějin města Brna: adresy, povolání, hroby |
-| `napady.py` | náměty na zajímavosti z dat |
-| `vypraveni.py kontrola\|chybi\|podklady` | čtivé texty u osob: kontrola, komu chybí, fakta k psaní |
+| `zajimavosti.py rodiny` | neúplné rodiny: chybějící děti, jejich úmrtí, osud matky (`rozsireni.md` → Doplnění celých rodin) |
+| `zajimavosti.py vzorce` / `vyjimky` / `kontrola` | co se v rodině opakuje přes generace / dramata a krajnosti / hlídá výběr na webu (`pribehy.md`) |
+| `napady.py` | náměty na jednotlivé zajímavosti z dat |
 | `novinky.py pridej\|kontrola` | zprávy pro stránku Co je nového (po každém kole s nálezem, `web.md`) |
-| `mailto.py <koncept.md> [--gmail] [--outlook] [--seznam]` | koncept žádosti → odkaz, který otevře hotový e-mail (nic neodesílá) |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
-| `dnes_domy.py` | k domu v `data/domy.json` s výřezem skici a třemi rohy (`mapa.georef`) stáhne z ČÚZK dnešní letecký snímek ve stejném rámci (posuvník tehdy/dnes na stránce obce) |
-| `mezery.py` | mapa mezer: kolik předků známe v každé generaci po čtvrtinách stromu, hranice výzkumu a díry (chybí jeden rodič) – podklad pro výběr další větve |
-| `kontrola_dat.py` | obsahové kontroly (y × fakta, cizí stromy u `doc`, kandidáti v `r`, zastaralé věty, ledig × vdovec) |
-| `chronologie.py` | časová návaznost přímých předků (věk rodičů, dítě po smrti rodiče, sňatek do 15 let / po úmrtí, věk přes 105 let) |
-| `datumy.py "text"` | ukáže, jak `chronologie.py` čte datum nebo `y` (rozmezí od–do) |
-| `pribuznost.py` | stupeň příbuzenství manželů ve stromu (k dispensu); `--pridej 350=140` vyzkouší ztotožnění bez zápisu do dat |
 | `denik.py pridej --zdroj … --rozsah … --hledano … --vysledek … / dalsi / kontrola` | řádek deníku bez rozbití tabulky; kontrola sloupců, prázdných řádků a čísel |
 | `nalez.py nahled\|zapis vstup.json` | zápis nálezu jedním příkazem: snímek, výřez, rámeček, zápis, přepis, odkazy u osob, deník |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |

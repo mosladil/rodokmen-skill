@@ -34,6 +34,17 @@ const groups = p.segs.map((g) => ({
 const timeline = [...p.evs].sort((a, b) => a[1] - b[1]);
 const routesIn = d.routes.filter((rt) => rt.to === i), routesOut = d.routes.filter((rt) => rt.from === i);
 const houses = HOUSES.filter((h) => h.place === p.slug).sort((a, b) => (a.cp ?? 0) - (b.cp ?? 0));
+// stará vojenská mapa celé obce (tools/stara_mapa.py): dům = bod „dům: …“ z georef, umístěný afinně podle tří rohů
+const STARA = (Object.values(import.meta.glob('../../data/stara_mapa.json', { eager: true, import: 'default' }))[0] ?? {}) as any;   // soubor nemusí být
+const stara = STARA.obce?.[p.slug];
+const starePiny = !stara ? [] : houses.flatMap((h) => {
+  const b = h.mapa?.georef?.body?.find((x: any) => String(x.co).startsWith('dům'));
+  if (!b) return [];
+  const [la0, lo0] = stara.tl, ax = stara.tr[0] - la0, ay = stara.tr[1] - lo0, bx = stara.bl[0] - la0, by = stara.bl[1] - lo0;
+  const px = b.lat - la0, py = b.lon - lo0, det = ax * by - ay * bx;
+  const u = (px * by - py * bx) / det, v = (ax * py - ay * px) / det;
+  return u >= 0 && u <= 1 && v >= 0 && v <= 1 ? [{ cp: h.cp, u, v }] : [];
+});
 const kontext = (t: string) => t.replace(/\[\[([^\]]*)\]\]/g, (_, slug) => (slug ? personName(slug) : '…'));
 ---
 <Base title={p.name} wide>
@@ -88,6 +99,16 @@ const kontext = (t: string) => t.replace(/\[\[([^\]]*)\]\]/g, (_, slug) => (slug
           </details> : null}
         </article>
       ))}
+      {stara && (
+        <figure class="dum-mapa">
+          <h3>Obec na vojenské mapě z let 1836–1852</h3>
+          <div class="dum-cmp" style={`aspect-ratio:${stara.w}/${stara.h}`}>
+            <img class="dum-tehdy" src={stara.img} alt={`${p.name} na mapě II. vojenského mapování`} loading="lazy" />
+            {starePiny.map((s) => <span class="dum-pin" title={`čp. ${s.cp}`} style={`left:${(s.u * 100).toFixed(1)}%;top:${(s.v * 100).toFixed(1)}%`} aria-hidden="true"></span>)}
+          </div>
+          <figcaption class="small muted">Červená tečka = dům předků. {STARA.zdroj}, © CENIA – Laboratoř geoinformatiky UJEP.</figcaption>
+        </figure>
+      )}
     </section>}
 
     <section>

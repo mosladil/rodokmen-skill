@@ -80,7 +80,10 @@ async function cekejNaDns(host) {
   return false;
 }
 const host = new URL(url).hostname;
-if (host.endsWith(".workers.dev") && !(await cekejNaDns(host))) {
+// vlastní adresa (cloudflare.domena): nasadit_cloudflare.mjs ji zapsal do .wrangler/adresa.txt
+const cloudflare = host.endsWith(".workers.dev") ||
+  (existsSync(".wrangler/adresa.txt") && readFileSync(".wrangler/adresa.txt", "utf8").trim() === `https://${host}`);
+if (cloudflare && !(await cekejNaDns(host))) {
   konec(0, `Adresa ${url} se ještě šíří. Za pár minut ji otevři v anonymním okně nebo spusť: npm run overit`);
 }
 
@@ -91,7 +94,7 @@ for (let pokus = 0; pokus < 3; pokus++) {   // hned po nasazení může web pár
     text = await res.text();
     if (res.status !== 404 || pokus === 2) break;
   } catch (e) {
-    if (pokus === 2 && e.cause?.code === "ENOTFOUND" && host.endsWith(".workers.dev")) {
+    if (pokus === 2 && e.cause?.code === "ENOTFOUND" && cloudflare) {
       konec(0, `Web je nahraný, ale tento počítač adresu ${url} ještě nezná (nová adresa se šíří).`,
         "Počítač nebo router si „neexistuje“ může pamatovat až 30 minut. Pak ji otevři v anonymním okně",
         "nebo spusť: npm run overit (hned to jde třeba v telefonu přes mobilní data).");

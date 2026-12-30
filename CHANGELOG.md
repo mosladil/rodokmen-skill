@@ -6,6 +6,52 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## Nevydáno
+
+**Nové**
+- **Zdroje pod příběhem.** Zápisy, na které příběh odkazuje, a řádky `Zápisy: …` a `Zdroj: …` se ukážou sbalené pod textem i s knihou,
+  snímkem a odkazem do archivu. `pribehy_kontrola.py` vypíše příběh bez zdroje.
+- **Co je v knize přečtené**: `pokryti.py` z deníku ukáže prošlé snímky, mezery a opakované čtení, před čtením i pro vybraný rozsah.
+- **Co ještě najít** (`/co-najit/`, `co_najit.py`): které zápisy předků chybí, od nejsnazších, s rokem, obcí a knihou.
+- **Cesta časem** (`/cesta/`): od dneška rodič za rodičem k nejstaršímu předkovi, s odbočkami do dalších větví.
+- **Nový úvod webu.** Vedle úvodního textu jsou jména předků po otci s roky, každé vede do Cesty časem. Novinky mají jen datum a
+  nadpis, Proměna rodu, vějíř a střídané zajímavosti zůstaly v menu.
+- **Kresby k příběhům.** `kresba.py` má hotové díly (chalupa, mlýn, vlak, kniha…) v jednom stylu, ze kterých se složí obrázek nahoru
+  a na kartu. Ukázkový web je má u všech příběhů.
+- **Kontrola příběhů** upozorní i na příběh bez kresby, obrázek bez popisku, příliš mnoho přesných dat a příběh, který je lepší rozdělit.
+- **Stará mapa obce** z let 1836–1852 na stránce obce s vyznačenými domy předků, když ji stáhne `stara_mapa.py`.
+- **Kontrola povolání** (`povolani-kontrola.mjs`): co si web z faktů nově vyčetl a odkud, než web nasadíte.
+- **Rodinné vzorce.** `zajimavosti.py vzorce` najde, co se opakuje přes generace (děti před svatbou nebo bez otce, brzká ztráta rodiče,
+  druhé svatby, řemeslo, dvojčata, příčina smrti…), a srovná to s lidmi ze stejné doby. Vzorec je jen to, co se opakuje v jedné linii aspoň tři
+  generace nebo víckrát u jednoho páru; stejné příhody z různých rodin mají vlastní téma „Osudy, které se opakovaly“.
+- **Čí je to předek.** U zajímavostí, příběhů a na stránce osoby je vidět strana rodiny (čtyři barvy podle prarodičů), vztah k někomu blízkému
+  („pradědeček pradědečka“), předkyně, se kterou se cizí rod přidal, a cesta k výchozí osobě.
+- **Mužská a ženská linie.** `zajimavosti.py linie` ukáže řady z otce na syna a z matky na dceru, změny příjmení, kdo zůstal a kdo se
+  stěhoval, a kde se větve spojily.
+- **Neúplné rodiny.** `zajimavosti.py rodiny` ukáže, kde nejspíš chybí děti, jejich úmrtí nebo osud matky, a v jakých letech hledat.
+- **Zajímavosti jako výběr:** nejvýš 30 krátkých kousků po tématech, vzorce první i s řadou lidí. Ostatní jsou jen u osob.
+  `zajimavosti.py kontrola` hlídá délku, počet a opakování příběhů. Dokud nedáte zajímavostem `Téma:`, stránka zůstane jako dřív.
+- **Odkud víme zajímavosti:** pod zajímavostí výřez přesného místa v zápisu, u zápisu odkaz zpět (`zajimavosti_doklady.json`).
+- **Vlastní adresa na Cloudflare:** `"cloudflare": {"domena": "rodokmen.novakovi.cz"}` ve `web.json`, nasazení ji založí samo.
+- Volba pro žijící (`zijici_na_webu`, `zijici_lokalne`) platí i pro vyprávění. Bez ní zůstávají vypnutí.
+- Seznam předků ukáže u výchozí osoby i partnera a děti.
+
+**Opravy**
+- `kontrola.py` ohlásí jako chybu zápis, kterému se uložilo jen první písmeno data, názvu nebo shrnutí, a upozorní na datum bez roku.
+- **Žijící na webu.** Bez povolení má žijící na své stránce a u příbuzných opravdu jen jméno a rok narození. Dřív tam zůstaly i ostatní
+  údaje, poznámky, zápisy a dokumenty. Platí i pro toho, kdo nemá zapsané úmrtí a mohl by žít; takové `npm run data` vypíše.
+- **Rok „žil 1718“ není narození.** Předek, u kterého je známo jen to, že tehdy žil, měl na časové ose a v Proměně rodu tento rok jako
+  narození nebo úmrtí. Teď se narození odhadne podle dětí.
+- Návod uváděl špatnou adresu stránky Celý strom.
+- Povolání faráře, báby nebo úředníka ze stejného zápisu už web nepřipíše osobě, „Jan Novák z Lhoty“ nemá příjmení Lhota.
+- `npm run data` ohlásí i nefunkční odkaz na příběh.
+- Kniha: vzdálená místa (třeba za mořem) už nezmenší mapu kraje.
+
+**Návody**
+- Příběhy: víc krátkých příběhů, každý o jedné věci, samostatný příběh ke každé výjimečné souvislosti, pravidla pro obrázky a údržbu.
+- `SKILL.md` je kratší asi o 12 %, méně časté nástroje jsou v `reference/nastroje.md` a postup žádostí v `zadosti.md`.
+- Pomocníci: souhlas je potřeba, jen když uživatel nedal trvalé svolení (dřív si dvě pravidla odporovala).
+
 ## 0.13.1+mos.14 – 29. 12. 2026
 
 **Nové**

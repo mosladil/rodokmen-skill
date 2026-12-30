@@ -3,63 +3,49 @@
 // se střídá podle dne, nejstarší předek, čísla, novinky, rody i mapa jsou vždy aktuální.
 import Base from '../layouts/Base.astro';
 import { stats, lines, news, href, people, config, linesTitle } from '../lib/data.js';
-import fan from '../generated/fan.svg?raw';
 import FamilyMap from '../components/FamilyMap.astro';
 import OsmRodu from '../components/OsmRodu.astro';
-import Postavy from '../components/Postavy.astro';
-import Novinky from '../components/Novinky.astro';
+import UvodFoto from '../components/UvodFoto.astro';
+import CestaUvod from '../components/CestaUvod.astro';
 import PribehKarta from '../components/PribehKarta.astro';
-import { nejstarsi, jeDolozena, maPromenu } from '../lib/promena.js';
+import { maCesty, naUvod } from '../lib/cesty.js';
 import { mainHref, poradi, podleDoby } from '../lib/stories.js';
 import { pocetPribehu } from '../lib/poradi-pribehu.js';
-import { vyber, dnes, nejstarsiPredci, oddily, kolemDomova } from '../lib/uvod.js';
+import { vyber, dnes, nejstarsiPredci, kolemDomova } from '../lib/uvod.js';
 import site from '../data/site.json';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
-import { getHeadings } from '../generated/zajimavosti.md';
-import zajimavostiMd from '../generated/zajimavosti.md?raw';
 const lineList = Object.values(lines).sort((a, b) => a.k - b.k);
 const uvod = config.uvod ?? {};
 const odstavce = uvod.odstavce ?? [];
+const vlastniUvod = !!(uvod.nadpis || odstavce.length);   // jinak název a lead hlavního příběhu
+const nadpis = vlastniUvod ? uvod.nadpis : config.maPribeh && pribeh.title;
+const uvodem = vlastniUvod ? odstavce : [config.maPribeh && pribeh.lead].filter(Boolean);
 
 const pevne = poradi.filter((s) => (config.pribehy_na_uvodu ?? []).some((slug) => s.href === `/pribehy/${slug}/`));
 const pribehy = poradi.length > 1 ? vyber(poradi, 4, dnes(), pevne) : [];
 
 // zajímavosti: vlastní z web.json (bez těch, které jen vedou na příběh, ty už mají karty výš), zbytek ze zajimavosti.md
 const vlastni = (config.zajimavosti_na_uvodu ?? []).filter((c) => !(pribehy.length && c.odkaz?.startsWith('/pribehy/')));
-const kotvy = Object.fromEntries(getHeadings().map((h) => [h.text, h.slug]));
-const zListu = oddily(zajimavostiMd).filter((o) => !o.pribeh && !vlastni.some((c) => c.nadpis === o.nadpis))
-  .map((o) => ({ ...o, odkaz: `/zajimavosti/${kotvy[o.nadpis] ? `#${kotvy[o.nadpis]}` : ''}` }));
-const cards = [...vlastni, ...vyber(zListu, Math.max(0, 3 - vlastni.length), dnes())];
+const cards = vlastni;   // vlastní karty z web.json; ostatní zajímavosti mají stránku v menu
 
 const { znamy, dolozeny } = nejstarsiPredci(Object.values(people));
 const daleko = kolemDomova(site.places).daleko;
 ---
 <Base title="" wide>
-  <h1>{config.nazev || 'Rodokmen'}</h1>
-
-  {!!(uvod.nadpis || odstavce.length) && (
-    <section class="teaser">
-      <div>
-        {uvod.nadpis && <h2>{uvod.nadpis}</h2>}
-        {odstavce.slice(0, 2).map((t) => <p>{t}</p>)}
-        {odstavce.length > 2 && <details class="u-vic"><summary>Číst dál</summary>{odstavce.slice(2).map((t) => <p>{t}</p>)}</details>}
-        {config.maPribeh && <a class="btn" href={mainHref}>{config.pribeh?.tlacitko || `Přečíst: ${pribeh.title}`} →</a>}
-      </div>
-      {uvod.foto && (
-        <a class="u-foto" href={config.maPribeh ? mainHref : `/img/${uvod.foto}.jpg`}><img src={`/img/${uvod.foto}.jpg`} alt={uvod.foto_popis || ''} /></a>
-      )}
-    </section>
-  )}
-
-  {config.maPribeh && !(uvod.nadpis || odstavce.length) && (
-    <section class="teaser">
-      <div>
-        <h2>{pribeh.title}</h2>
-        {pribeh.lead && <p>{pribeh.lead}</p>}
-        <a class="btn" href={mainHref}>{config.pribeh?.tlacitko || 'Přečíst příběh'} →</a>
-      </div>
-    </section>
-  )}
+  <section class:list={['u-zacatek', { 'u-dvakrat': naUvod || uvod.foto }]}>
+    <div class="u-text">
+      <h1 class:list={{ 'u-nazev': nadpis }}>{config.nazev || 'Rodokmen'}</h1>
+      {nadpis && <h2>{nadpis}</h2>}
+      {uvodem.slice(0, 1).map((t) => <p class="u-perex">{t}</p>)}
+      {uvodem.length > 1 && <details class="u-vic"><summary>Číst dál</summary>{uvodem.slice(1).map((t) => <p>{t}</p>)}</details>}
+      <p class="u-dal">
+        {config.maPribeh && <a class="btn" href={mainHref}>{config.pribeh?.tlacitko || 'Přečíst příběh'} →</a>}
+        {maCesty && <a href="/cesta/">Cesta časem →</a>}
+      </p>
+      {naUvod && <UvodFoto />}
+    </div>
+    {naUvod ? <CestaUvod /> : <UvodFoto />}
+  </section>
 
   {pribehy.length > 0 && (
     <>
@@ -75,8 +61,7 @@ const daleko = kolemDomova(site.places).daleko;
   {news.length > 0 && (
     <>
       <h2>Co je nového</h2>
-      <Novinky news={news.slice(0, 3)} />
-      {news.length > 3 && <p><a href="/novinky/">Všechny novinky →</a></p>}
+      <ul class="u-nove">{news.slice(0, 3).map((n) => <li><a href="/novinky/"><span>{n.datum}</span>{n.nadpis}</a></li>)}</ul>
     </>
   )}
 
@@ -84,13 +69,9 @@ const daleko = kolemDomova(site.places).daleko;
     <>
       <h2>{linesTitle(lineList.length)}</h2>
       <OsmRodu />
-      <p><a href="/rody/">Všechny rody s popisem →</a></p>
+      <p class="u-dal"><a href="/rody/">Všechny rody s popisem →</a> <a href="/cely-strom/">Celý rodokmen →</a> <a href="/vejir/">Vějíř předků →</a></p>
     </>
   )}
-
-  <h2>Rodokmen</h2>
-  <div class="fan-preview"><a class="cover" href="/vejir/" aria-label="Otevřít vějíř předků přes celou obrazovku"></a><Fragment set:html={fan} /></div>
-  <p class="u-dal"><a class="btn" href="/cely-strom/">Celý rodokmen →</a> <a href="/vejir/">Vějíř přes celou obrazovku →</a> <a href="/predci/">Seznam všech předků →</a></p>
 
   {site.places.length > 0 && (
     <>
@@ -98,15 +79,6 @@ const daleko = kolemDomova(site.places).daleko;
       <FamilyMap height="420px" compact />
       {daleko.length > 0 && <p class="small">Dál od domova: {daleko.map((p, i) => <>{i > 0 && ', '}<a href={`/misto/${p.slug}/`}>{p.name}</a></>)}.</p>}
       <p><a href="/mapa/">Celá mapa se jmény a filtrem rodů →</a></p>
-    </>
-  )}
-
-  {maPromenu && (
-    <>
-      <h2>Proměna rodu</h2>
-      {jeDolozena && <p class="muted">Rodič, dítě, vnouče… Linie, ve které je doložený každý krok.</p>}
-      <Postavy slugs={nejstarsi} popis="Linie k nejstaršímu předkovi" />
-      <p><a href="/promena/">Proměna všech rodů →</a></p>
     </>
   )}
 
@@ -122,15 +94,9 @@ const daleko = kolemDomova(site.places).daleko;
     </>
   )}
 
-  <h2>Rodokmen v číslech</h2>
-  <div class="stats">
-    <div><strong>{stats.ancestors}</strong>známých předků</div>
-    <div><strong>{stats.documented}</strong>doloženo matrikou</div>
-    <div><strong>{stats.generations}</strong>generací</div>
-    <div><strong>{stats.records}</strong>matričních zápisů</div>
-  </div>
+  <p class="u-cisla">Známe {stats.ancestors} předků v {stats.generations} generacích, {stats.documented} z nich je doloženo matrikou. Přečetli jsme {stats.records} zápisů.</p>
   {znamy && (
-    <p>Nejstarší známý předek: <a href={href.person(znamy.slug)}>{people[znamy.slug].name}</a> ({people[znamy.slug].years}{znamy.st !== 'doc' && `, ${people[znamy.slug].status}`}).
+      <p class="u-cisla">Nejstarší známý předek: <a href={href.person(znamy.slug)}>{people[znamy.slug].name}</a> ({people[znamy.slug].years}{znamy.st !== 'doc' && `, ${people[znamy.slug].status}`}).
       {dolozeny && dolozeny.slug !== znamy.slug && <> Nejstarší doložený matrikou: <a href={href.person(dolozeny.slug)}>{people[dolozeny.slug].name}</a> ({people[dolozeny.slug].years}).</>}</p>
   )}
 </Base>
@@ -142,5 +108,16 @@ const daleko = kolemDomova(site.places).daleko;
   .u-vic { margin: .5rem 0; }
   .u-vic summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: .5rem 0; }
   .u-kratce { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  @media (max-width: 760px) { .u-foto { order: -1; } }   /* telefon: fotka nad textem */
+  .u-zacatek { display: grid; gap: 1.2rem 3.5rem; margin: 1rem 0 3rem; }
+  .u-nazev { margin: 0 0 .5rem; font: 400 1rem var(--sans); color: var(--muted); }
+  .u-zacatek h2 { margin: 0 0 1rem; padding: 0; border: 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; }
+  .u-perex { margin: 0; font: 1.2rem/1.6 var(--serif); }
+  .u-text { max-width: 44rem; }
+  .u-zacatek .u-dal { margin: 1.1rem 0 0; }
+  .u-nove { margin: 0 0 1rem; padding: 0; list-style: none; }
+  .u-nove a { display: grid; grid-template-columns: 7rem minmax(0, 1fr); padding: .4rem 0; color: var(--ink); text-decoration: none; }
+  .u-nove a:hover { color: var(--accent); }
+  .u-nove span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .u-cisla { margin: 0; color: var(--muted); }
+  @media (min-width: 860px) { .u-dvakrat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
 </style>

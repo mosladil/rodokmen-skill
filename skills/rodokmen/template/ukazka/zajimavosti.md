@@ -2,19 +2,18 @@
 <!-- UKÁZKA: vymyšlená rodina Novákových. Ve skutečném projektu sem patří ověřené příběhy z matrik. -->
 
 ## 158 let v jedné kovárně
-V listopadu 1786 se [Václav Novák](/osoba/vaclav-novak-1758/) z Ostřetína oženil s [Kateřinou Ryšavou](/osoba/katerina-rysava-1764/),
-dcerou holického kováře [Jakuba Ryšavého](/osoba/jakub-rysavy-1730/). Jakub syna neměl, takže kovárna v Holicích čp. 112 přešla na zetě.
-Pak už ji drželi Novákové: [Josef](/osoba/josef-novak-1791/), [Jan](/osoba/jan-novak-1824/), [Václav](/osoba/vaclav-novak-1858/)
-a [Jan](/osoba/jan-novak-1890/), který v ní kul až do své smrti v roce 1944. Jeho syn [František](/osoba/frantisek-novak-1921/) se v kovárně ještě vyučil, ale pracoval už jako zámečník.
+Téma: Domy a řemesla
+Holický kovář [Jakub Ryšavý](/osoba/jakub-rysavy-1730/) neměl syna, a tak dal kovárnu čp. 112 zeti z Ostřetína. Od svatby v roce 1786 ji Novákové drželi až do roku 1944. Víc v [Příběhu Nováků](/pribehy/novakove/).
 
-## Kovářský rod sahá do 17. století
-Ještě před Holicemi byli Novákové kováři v sousedním Ostřetíně, v domě čp. 15: [Matěj](/osoba/matej-novak-1726/),
-[Jiří](/osoba/jiri-novak-1694/) a nejstarší známý [Jakub](/osoba/jakub-novak-1665/), narozený kolem roku 1665.
-Je to jedenáct generací kovářů, s kladivem v ruce.
+## Osm kovářů po sobě
+Téma: Vzorce v rodině
+Řada: jakub-novak-1665 | Ostřetín; jiri-novak-1694 | Ostřetín; matej-novak-1726 | Ostřetín; vaclav-novak-1758 | přiženil se do Holic; josef-novak-1791 | Holice; jan-novak-1824 | Holice; vaclav-novak-1858 | Holice; jan-novak-1890 | poslední u kovadliny
+Osm generací za sebou se řemeslo předávalo z otce na syna, od sedmnáctého století až do druhé světové války. Řadu ukončil teprve [František](/osoba/frantisek-novak-1921/), který se vyučil také v kovárně, ale pracoval už jako zámečník. Víc v [Příběhu Nováků](/pribehy/novakove/).
 
 ## Cholera v roce 1855
-Kovář [Josef Novák](/osoba/josef-novak-1791/) zemřel v Holicích v roce 1855 na choleru. Kovárnu po něm převzal syn
-[Jan](/osoba/jan-novak-1824/), tehdy jednatřicetiletý a svobodný. Oženil se o dva roky později.
+Téma: Nemoci a války
+Kovář [Josef Novák](/osoba/josef-novak-1791/) zemřel v roce 1855 na choleru. Kovárnu po něm převzal syn
+[Jan](/osoba/jan-novak-1824/), tehdy jednatřicetiletý a svobodný. Víc v [Příběhu Nováků](/pribehy/novakove/).
 
 ## Mlynáři ze Slatiňan
 Mlýn ve Slatiňanech čp. 5 měli Kučerovi pět generací: [Václav](/osoba/vaclav-kucera-1773/), [Vincenc](/osoba/vincenc-kucera-1799/),
@@ -22,12 +21,12 @@ další [Vincenc](/osoba/vincenc-kucera-1831/) a [Josef](/osoba/josef-kucera-186
 se ve mlýně narodila a vdala se za chrudimského železničáře.
 
 ## Prababička, které bylo 94
-[Karolína Kubátová](/osoba/karolina-kubatova-1852/) z Luže se narodila v roce 1852 a zemřela v létě 1946.
-Přežila manžela, hrnčíře [Tomáše Vondráčka](/osoba/tomas-vondracek-1848/), o šestnáct let. Je nejdéle žijícím předkem v rodokmenu.
+[Karolína Kubátová](/osoba/karolina-kubatova-1852/) z Luže přežila manžela o šestnáct let a zemřela v létě 1946.
 
-## Svatba na poslední chvíli
-[Václav Král](/osoba/vaclav-kral-1893/) a [Ludmila Hrubá](/osoba/ludmila-hruba-1898/) se vzali v Holicích 8. listopadu 1924.
-Jejich dcera [Marie](/osoba/marie-kralova-1925/) se narodila 2. března 1925, tedy 114 dní po svatbě.
+## Tři svatby na poslední chvíli
+Téma: Osudy, které se opakovaly
+Řada: anna-vackova-1835 | 137 dní po svatbě; josef-benes-1840 | 128 dní po svatbě; marie-kralova-1925 | 114 dní po svatbě
+Ve třech různých rodinách se dítě narodilo pár měsíců po svatbě rodičů. Naposledy [Marie Králová](/osoba/marie-kralova-1925/): její rodiče se vzali v Holicích v listopadu 1924 a v březnu už ji křtili.
 
 ## Soukeníci z Vysokého Mýta
 V domě čp. 260 ve Vysokém Mýtě tkali sukno nejméně tři generace Hrubých: [Václav](/osoba/vaclav-hruby-1805/),

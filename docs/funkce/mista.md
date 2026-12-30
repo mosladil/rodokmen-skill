@@ -26,3 +26,10 @@ polohu neznáme. Mapovým službám se nic neposílá, dokud na odkaz neklepnete
 
 - **Na webu:** stránka obce, stránka domu a okénka map.
 - **Potřebuje:** polohu obce v `data/mista.json`.
+
+## Stará mapa obce
+Obec na vojenské mapě z let 1836–1852 a na ní červeně vyznačené domy, ve kterých předkové bydleli.
+
+- **Na webu:** stránka obce, pod domy předků.
+- **Řekněte Claudovi:** „Přidej k obcím starou vojenskou mapu.“
+- **Potřebuje:** dům s výřezem ze staré mapy, u kterého je známá přesná poloha. Mapu stáhne Claude ze služby CENIA.

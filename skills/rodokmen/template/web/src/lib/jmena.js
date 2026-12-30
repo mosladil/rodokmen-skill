@@ -4,19 +4,23 @@
 const PRIDOMEK = /\s+(?:nej)?(?:star|mlad)ší$|\s+(?:st|ml)\.?$/iu;
 /** Druhé příjmení nebo příjmí s uvozujícím slovem: „Jan Novák zvaný Kovář“, „Marie Nováková roz. Malá“ – od něj dál už křestní jméno není. */
 const DRUHE = /\s+(?:zvan[ýá]|řečen[ýá]|psan[ýá]|jinak|vulgo|alias|recte|rozen[ýá]|roz\.|ovdovělá|provdaná)(?=\s).*$/iu;
+/** Místo za příjmením: „Jan Novák z Lhoty“, „Anna Nováková ze Lhoty u Hor“ (příjmení začínající na z je velkým písmenem). */
+const PUVOD = /\s+(?:ze?|od|v|ve)\s+\p{Lu}.*$/u;
 /** Zástupný znak místo neznámého jména („N. Novák“, „NN Novák“) nebo pouhá iniciála – není to křestní jméno. */
 const NEZNAME = /^(?:\p{L}{1,2}\.|N{1,2}|\?+|[-–…]+)$/u;
 
 /** Křestní jména (bez příjmení, závorek, otazníků a přídomku starší/mladší; dvojité jméno = dvě jména). */
 export function krestniJmena(jmeno) {
+  const bezPrijmeni = /\([^)]*příjmení (?:neznám|nezjiš|není)/i.test(jmeno || '');   // „Anna Marie (rodné příjmení neznámé)“ – obě jsou křestní
   let n = (jmeno || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   if (/^otec|^matka|neuveden/i.test(n)) return [];
   n = n.replace(DRUHE, '');
+  n = n.replace(PUVOD, '');
   while (PRIDOMEK.test(n)) n = n.replace(PRIDOMEK, '');
   const toks = n.split(' ').filter(Boolean);
   const zna = (a) => a.filter((x) => !NEZNAME.test(x));
   if (n.includes(' / ') && !/\S+ \/ \S+ \S+/.test(n)) return zna(toks.filter((x) => x !== '/'));   // „Markéta / Mariana“ – dvě podoby jména, příjmení není
-  if (toks.length <= 1) return zna(toks);       // jen křestní jméno (bez rodného příjmení)
+  if (toks.length <= 1 || bezPrijmeni) return zna(toks);       // jen křestní jméno (bez rodného příjmení)
   return zna(toks.slice(0, -1));
 }
 

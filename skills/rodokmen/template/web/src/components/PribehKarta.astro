@@ -1,6 +1,8 @@
 ---
 // Karta příběhu: obrázek, doba, rod, název a perex. Na rozcestníku /pribehy/ a na úvodu; na telefonu malý obrázek vedle textu.
 import { lineByK, href } from '../lib/data.js';
+import Strana from './Strana.astro';
+import { predekPribehu } from '../lib/strana-pribehu.js';
 import { kotvaPribehu } from '../lib/poradi-pribehu.js';
 const { s } = Astro.props;
 const l = lineByK[s.rod];
@@ -10,6 +12,7 @@ const l = lineByK[s.rod];
   <div class="pr-text">
     {(s.doba || l) && <p class="pr-line">{s.doba}{l && <span class="muted small">{s.doba && ' · '}<a href={href.line(l.slug)}>{l.name}</a></span>}</p>}
     <h3><a href={s.href}>{s.title}</a></h3>
+    <Strana k={predekPribehu(s.slug, s.rod)} vice />
     {s.lead && <p class="small pr-lead">{s.lead}</p>}
   </div>
 </article>

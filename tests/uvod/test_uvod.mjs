@@ -1,6 +1,6 @@
 // Co se samo vybere na úvodní stránku. Spuštění: node tests/uvod/test_uvod.mjs
 import assert from 'node:assert/strict';
-import { vyber, rokNarozeni, nejstarsiPredci, oddily, kolemDomova } from '../../skills/rodokmen/template/web/src/lib/uvod.js';
+import { vyber, rokNarozeni, nejstarsiPredci, kolemDomova } from '../../skills/rodokmen/template/web/src/lib/uvod.js';
 
 const s = [...'abcdefghij'];
 assert.equal(vyber(s, 4, 0).length, 4);
@@ -16,9 +16,6 @@ assert.deepEqual(['~1590 – 1679', '* asi 1611', '1665', '≈1613–1685', '†
 const lide = [{ slug: 'x', st: 'doc', y: '1700' }, { slug: 'y', st: 'prob', y: 'asi 1650' }, { slug: 'z', st: 'doc', y: '† 1600' }];
 assert.deepEqual([nejstarsiPredci(lide).znamy.slug, nejstarsiPredci(lide).dolozeny.slug], ['y', 'x']);
 assert.deepEqual(nejstarsiPredci([]), { znamy: null, dolozeny: null });
-
-const o = oddily('# Vše\n<!-- ## skryté -->\n## První\n![foto](/a.jpg)\n\nKovář [Jan](/osoba/jan/) **kul**.\n\nDruhý odstavec.\n## Druhá\nVíc v [příběhu](/pribehy/mlyn/).\n## Prázdná\n');
-assert.deepEqual(o, [{ nadpis: 'První', text: 'Kovář Jan kul.', pribeh: false }, { nadpis: 'Druhá', text: 'Víc v příběhu.', pribeh: true }]);
 
 const m = (name, lat, lon) => ({ name, lat, lon });
 const r = kolemDomova([m('Holice', 50.07, 15.99), m('Luže', 49.89, 16.03), m('Plzeň', 49.75, 13.38), m('New York', 40.7, -74)]);

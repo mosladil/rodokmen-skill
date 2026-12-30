@@ -1,0 +1,18 @@
+---
+// „Odkud to víme“: výřezy přesných míst v zápisech pod zajímavostí.
+import { doklady } from '../lib/doklady.js';
+const d = doklady(Astro.props.nadpis);
+---
+{d && (
+  <details class="doklady">
+    <summary>Odkud to víme{d.items.length > 0 && ` (${d.items.length})`}</summary>
+    {d.items.map((x) => x.img ? (
+      <figure>
+        <div class="doklad-posun"><a class="doklad-img" href={x.href} style={x.box}><img src={x.img} alt={`${x.title}: ${x.text}`} loading="lazy" style={x.pos} /></a></div>
+        <figcaption>{x.text}<br /><a href={x.href}>Celý zápis: {x.title} →</a></figcaption>
+      </figure>
+    ) : x.title ? <p>{x.text}<br /><a href={x.odkaz}>Celý zápis: {x.title} →</a></p>
+      : <p><a href={x.odkaz} target="_blank" rel="noopener">{x.text} ↗</a></p>)}
+    {d.pozn && <p class="small muted">{d.pozn}</p>}
+  </details>
+)}

@@ -1,19 +1,20 @@
 ---
 import '../styles/global.css';
-import { config, maDomy, requests, news } from '../lib/data.js';
+import { config, maDomy, requests, news, toFind } from '../lib/data.js';
 import { hasStories } from '../lib/stories.js';
 import { maCasovouOsu } from '../lib/zivoty.js';
 import { maStatistiky } from '../lib/stats.js';
 import { maPromenu } from '../lib/promena.js';
+import { maCesty } from '../lib/cesty.js';
 const siteName = config.nazev || 'Rodokmen';
 const { title, description = config.popis || siteName, wide = false, wider = false, full = false } = Astro.props;
 const path = Astro.url.pathname;
 // Menu: čtyři rozbalovací skupiny [název, [[adresa, název, k čemu je]]] a Hledat. Úvod = název webu vlevo.
 const groups = [
   ['Příběhy', [...(hasStories ? [['/pribehy/', 'Příběhy rodů', 'delší vyprávění o rodině']] : []), ['/zajimavosti/', 'Zajímavosti', 'krátké střípky ze života předků'], ...(config.maKroniku ? [['/kronika/', 'Kronika rodu', 'všechno popořadě od nejstaršího']] : []), ...(news.length ? [['/novinky/', 'Co je nového', 'poslední nálezy']] : [])]],
-  ['Předci', [['/rody/', 'Rody', 'rodiny podle příjmení'], ['/predci/', 'Seznam předků', 'po generacích'], ['/strom/', 'Strom jedné osoby', 'její předci a potomci'], ['/cely-strom/', 'Celý strom', 'všichni najednou'], ['/vejir/', 'Vějíř', 'předci v kruhu'], ...(maCasovouOsu ? [['/casova-osa/', 'Časová osa', 'kdo s kým žil']] : []), ...(maPromenu ? [['/promena/', 'Proměna rodu', 'v oblečení své doby']] : []), ['/jmena/', 'Jména', 'která se dědila'], ...(maStatistiky ? [['/statistiky/', 'Statistiky', 'věk, děti, povolání']] : [])]],
+  ['Předci', [['/rody/', 'Rody', 'rodiny podle příjmení'], ['/predci/', 'Seznam předků', 'po generacích'], ['/strom/', 'Strom jedné osoby', 'její předci a potomci'], ['/cely-strom/', 'Celý strom', 'všichni najednou'], ['/vejir/', 'Vějíř', 'předci v kruhu'], ...(maCasovouOsu ? [['/casova-osa/', 'Časová osa', 'kdo s kým žil']] : []), ...(maCesty ? [['/cesta/', 'Cesta časem', 'rodič za rodičem do minulosti']] : []), ...(maPromenu ? [['/promena/', 'Proměna rodu', 'v oblečení své doby']] : []), ['/jmena/', 'Jména', 'která se dědila'], ...(maStatistiky ? [['/statistiky/', 'Statistiky', 'věk, děti, povolání']] : [])]],
   ['Místa a doby', [['/mapa/', 'Mapa', 'kde předci žili'], ['/mista/', 'Obce', 'vesnice a města jednotlivě'], ...(maDomy ? [['/domy/', 'Domy', 'kdo bydlel pod kterým číslem']] : []), ['/doby/', 'Doby', 'jak se tehdy žilo'], ['/kalendar/', 'Kalendář', 'výročí v rodině']]],
-  ['Prameny', [['/zapisy/', 'Zápisy z matrik', 'snímky s přepisem a překladem'], ['/pismo/', 'Čtení starého písma', 'slovníček a cvičení'], ['/hledame/', 'Co hledáme', 'otevřené otázky a deník'], ...(requests.length ? [['/zadosti/', 'Žádosti', 'dotazy na archivy a úřady']] : [])]],
+  ['Prameny', [['/zapisy/', 'Zápisy z matrik', 'snímky s přepisem a překladem'], ['/pismo/', 'Čtení starého písma', 'slovníček a cvičení'], ['/hledame/', 'Co hledáme', 'otevřené otázky a deník'], ...(toFind.polozky.length ? [['/co-najit/', 'Co ještě najít', 'chybějící zápisy od nejsnazších']] : []), ...(requests.length ? [['/zadosti/', 'Žádosti', 'dotazy na archivy a úřady']] : [])]],
 ];
 const current = (url) => ((url === '/' ? path === url : path.startsWith(url)) ? 'page' : undefined);
 ---

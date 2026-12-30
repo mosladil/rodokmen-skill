@@ -77,7 +77,7 @@ def domy(kn):
 
 def ramec(kn):
     """Výřez mapové strany v dlaždicových souřadnicích (z=11): obce nahoře, dole místo na text, poměr strany."""
-    body = kniha.body_mapy(kn)
+    body = kniha.body_kraje(kn)
     if len(body) < 2:
         return None
     xs = [kniha.merc(b["lon"], b["lat"], Z)[0] for b in body.values()]

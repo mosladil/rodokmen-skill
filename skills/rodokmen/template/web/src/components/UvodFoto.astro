@@ -1,0 +1,18 @@
+---
+// Fotka k úvodu (web.json → uvod.foto, foto_popis); foto_odkaz říká, kam vede, jinak na hlavní příběh.
+import { config } from '../lib/data.js';
+import { mainHref } from '../lib/stories.js';
+const { foto, foto_popis, foto_odkaz } = config.uvod ?? {};
+---
+{foto && (
+  <figure class="u-foto">
+    <a href={foto_odkaz || (config.maPribeh ? mainHref : `/img/${foto}.jpg`)}><img src={`/img/${foto}.jpg`} alt={foto_popis || ''} /></a>
+    {foto_popis && <figcaption>{foto_popis}</figcaption>}
+  </figure>
+)}
+
+<style>
+  .u-foto { width: min(100%, 26rem); margin: 2rem 0 0; }
+  .u-foto img { display: block; width: 100%; padding: .5rem; background: #fff; box-shadow: 0 1px 6px rgba(59, 46, 34, .25); }
+  .u-foto figcaption { margin-top: .6rem; font-size: .85rem; line-height: 1.4; color: var(--muted); }
+</style>

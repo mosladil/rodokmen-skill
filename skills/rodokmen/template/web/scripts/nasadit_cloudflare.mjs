@@ -1,6 +1,6 @@
 // Nahrání hotového webu (dist/) na Cloudflare – spouští ho `npm run nasadit-cloudflare` po exportu a buildu.
 // wrangler.jsonc a bránu cloudflare/worker.js vyrábí tools/export_web.py. Po nahrání spustí kontrolu
-// scripts/overit.mjs na adrese, kterou wrangler vypíše (https://<web>.<subdoména>.workers.dev; web = cloudflare.web
+// scripts/overit.mjs na vlastní adrese (cloudflare.domena), jinak na té, kterou wrangler vypíše (https://<web>.<subdoména>.workers.dev; web = cloudflare.web
 // z data/web.json, výchozí „rodokmen“).
 //
 // Dva projekty na jednom účtu: se stejným názvem webu by druhý přepsal první. Proto před prvním nasazením z této
@@ -25,6 +25,15 @@ function nazevWebu() {
     return JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, "")).name || "rodokmen";
   } catch {
     return "rodokmen";
+  }
+}
+
+// Vlastní adresa (cloudflare.domena z data/web.json), export ji zapíše do wrangler.jsonc jako routes.
+function vlastniDomena() {
+  try {
+    return JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, "")).routes?.[0]?.pattern || "";
+  } catch {
+    return "";
   }
 }
 
@@ -99,11 +108,12 @@ function nasad(subdomena) {
 
 // Není na účtu už web se stejným názvem z jiného projektu?
 const webNazev = nazevWebu();
+const domena = vlastniDomena();
 let minule = "";
 try {
   minule = readFileSync(resolve(".wrangler", "adresa.txt"), "utf8").trim();
 } catch {}
-if (!prepsat && !minule.startsWith(`https://${webNazev}.`)) {
+if (!prepsat && !minule.startsWith(`https://${webNazev}.`) && !(domena && minule === `https://${domena}`)) {
   const r = npxSync(["-y", "wrangler@4", "deployments", "list", "--name", webNazev, "--json"], { encoding: "utf8" });
   if (r.status === 0) {
     console.error(`\nNa účtu Cloudflare už web „${webNazev}“ je – nejspíš z jiného projektu rodokmenu. Nahráním bych ho přepsal.`,
@@ -129,6 +139,9 @@ if (vystup.kod !== 0) {
       "Pak spusť nasazení znovu – subdoména už zůstane.");
   } else if (/not (logged in|authenticated)|wrangler login/i.test(vystup.text)) {
     console.error("\nNejsi přihlášený ke Cloudflare: `npx -y wrangler@4 login` (souhlas v prohlížeči do 2 minut), pak znovu.");
+  } else if (domena && /zone|custom domain|DNS record/i.test(vystup.text)) {
+    console.error(`\nAdresu ${domena} se nepodařilo připojit. Doména musí být na stejném účtu Cloudflare (Websites) a adresa`,
+      "nesmí mít jiný DNS záznam. Ten bez uživatele nemaž.");
   } else if (/workers\/onboarding/.test(vystup.text)) {
     console.error("\nSubdoménu workers.dev se nepodařilo založit. Zvol ji jednou ručně na odkazu výše (Workers → onboarding)",
       "a spusť nasazení znovu – nebo dej do data/web.json jiný cloudflare.nazev.");
@@ -136,7 +149,7 @@ if (vystup.kod !== 0) {
   process.exit(vystup.kod ?? 1);
 }
 
-const adresa = (vystup.text.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0];
+const adresa = domena ? `https://${domena}` : (vystup.text.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0];
 if (!adresa) {
   console.log("Nahráno. Adresu webu jsem ve výstupu nenašel – zkontroluj ji: node scripts/overit.mjs --url <adresa>");
   process.exit(0);

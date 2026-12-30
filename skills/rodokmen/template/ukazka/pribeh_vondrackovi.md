@@ -2,6 +2,8 @@
 title: Hrnčíři pod Chlumkem
 doba: 1813–1923
 lead: Dům čp. 88 v Luži, hrnčířský kruh a pec na dvoře. (Ukázka – vymyšlená rodina.)
+obrazek: vondrackovi.svg
+obrazek_popis: "Hrnčířova chalupa. Volná kresba."
 rod: 15
 ---
 

@@ -31,6 +31,8 @@ P = {
   `"† 1940"` když známe jen úmrtí; jen odhad narození `"* asi 1700"`; neznámé narození `"* ? – po 1750"`; nic nevíme → `""`). Odhad („asi“, „~“, „(?)“) se na webu ukáže
   jako ≈ a stránka Statistiky ho nepočítá jako doložený rok.
 - `f` fakta: začínají `*` (narození), `×` (sňatek), `†` (úmrtí) nebo jsou volný text (řemeslo, bydliště).
+  Povolání osoby piš `povolání: kovář (1801)`, údaje o jiných lidech u zápisu (křtil, bába, svědci, kmotři, úřad) `okolnosti zápisu: …`,
+  jinak web připíše povolání faráře dělníkovi. Původní tvar jména: `v zápisech psán „Paulus“ (1721)`.
   Názvy obcí ve faktech používá mapa (`mista.json` → `re`).
   Tvar: **`značka datum místo [čp. N], doplněk (poznámka)`** – doplněk vždy **za čárkou**: u sňatku partner
   (`× 1919 Ústí nad Orlicí, Josefa Pokorná`, bez místa `× 1919 Josefa Pokorná`, další údaj za další čárkou
@@ -62,6 +64,8 @@ P = {
   V `y` značka `*` nebo `†` říká, že rozmezí je jedno datum (`"* asi 1620–1630"` = narozen 1620–1630, ne zemřel 1630);
   bez značky je pomlčka mezi narozením a úmrtím (`"1720–85"`). Hlásí se jen rozpor, který platí pro všechna možná data,
   a jen u přímých předků (`SIDE` se nekontroluje).
+- `nehledat` (nepovinné) – zápis, který najít nejde: `nehledat={"umrti": "kniha shořela 1866"}` (klíče `narozeni`, `snatek`, `umrti`).
+  Zmizí z `co_najit.py` a z webu. Marné hledání v jedné knize sem nepatří, to je řádek deníku.
 - `overeno` (nepovinné) – neobvyklý údaj, který jsi ověřil(a); upozornění u téže osoby (u pravidel o rodičích u dítěte)
   pak z `kontrola.py` zmizí: `overeno={"vek-matky": "věk 51 let potvrzuje křest i úmrtí matky"}`. Klíče:
   `umrti-pred-narozenim`, `snatek-mlady`, `snatek-po-umrti`, `otec-zemrel`, `matka-zemrela`, `vek-matky`, `vek-otce`,
@@ -185,7 +189,11 @@ Viz `web.md`.
   Po přečíslování nebo přejmenování oprav i nadpisy (`tools/vypraveni.py kontrola`). Jak psát: `pribehy.md`.
 - `novinky.md` – zprávy pro stránku Co je nového: `## 24. 12. 2026 | Nadpis`, pak 1–3 věty (smí mít odkazy) a nepovinný řádek
   `Zápisy: klic1, klic2`. Přidává `tools/novinky.py pridej`, odkazy na osoby hlídá `npm run data`.
-- `zajimavosti.md` – `## Nadpis` + text, odkazy `[Jméno](/osoba/<slug>/)`.
+- `zajimavosti.md` – `## Nadpis`, řádky `Téma:` a `Řada:`, text (`pribehy.md` → Zajímavosti).
+- `zajimavosti_doklady.json` – „Odkud to víme“ pod zajímavostí: `{"Nadpis zajímavosti": {"doklady": [{"zapis": "klic",
+  "vyrez": [0.03, 0.2, 0.94, 0.62], "text": "co na tom místě stojí"}, {"odkaz": "https://…", "text": "…"}], "pozn": "…"}}`.
+  `vyrez` = levý, horní, pravý a dolní okraj místa v obrázku `vyrezy/<klic>.jpg` jako díl šířky a výšky; prohlédni si ho.
+  Do `pozn` patří, co je jen z vyprávění nebo obecná souvislost. Po přejmenování zajímavosti oprav i tady.
 - `dalsi_pribuzni.md` (volitelné) – vedlejší větve rodu (sourozenci předků a jejich potomci), `## Rod` + text;
   web ho vyexportuje do `web/src/generated/dalsi_pribuzni.md` (bez souboru prázdný obsah).
 - `pribeh.md` – „Příběh <hlavního rodu>“: frontmatter `title`, `lead` + kapitoly `##`; když soubor neexistuje,

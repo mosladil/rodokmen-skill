@@ -21,19 +21,38 @@ const strip = (t) => t.replace(/^---[\s\S]*?\n---\n/, '');
 const osobaRx = /\]\(\/osoba\/([^/)\s]+)\/?\)/g;
 
 const slugger = new GithubSlugger();
-const zaj = strip(zajRaw).replace(/<!--[\s\S]*?-->/g, '').split(/^## /m).slice(1).map((s) => {
+const [zajZacatek, ...zajOddily] = strip(zajRaw).replace(/<!--[\s\S]*?-->/g, '').split(/^## /m);
+const radek = (s, co) => s.match(new RegExp(`^${co}:\\s*(.+?)\\s*$`, 'm'))?.[1] ?? '';
+const zaj = zajOddily.map((s) => {
   const nl = s.indexOf('\n');
   const title = s.slice(0, nl).trim();
-  const body = s.slice(nl + 1);
+  const vse = s.slice(nl + 1);
+  const tema = radek(vse, 'Téma');
+  // „Řada: slug | co se opakuje; slug | …“ – lidé, u kterých se rodinný vzorec opakuje, od nejstaršího
+  const rada = radek(vse, 'Řada').split(';').map((x) => x.split('|').map((y) => y.trim())).filter(([x]) => people[x]).map(([x, text = '']) => ({ p: people[x], text }));
+  const body = vse.replace(/^(?:Téma|Řada):.*\n?/gm, '');
   const links = [...body.matchAll(osobaRx)].map((m) => m[1]);
-  return { title, id: slugger.slug(title), body, owner: links[0] ?? null, mentions: new Set(links) };
+  return { title, id: slugger.slug(title), tema, rada, body, owner: links[0] ?? null, mentions: new Set(links) };
 });
 const pribehMentions = new Set([...strip(pribehRaw).matchAll(osobaRx)].map((m) => m[1]));
+
+/** Text před první zajímavostí a všechny zajímavosti v pořadí souboru (stránka Zajímavosti). */
+export const zajimavostiUvod = mdHtml(zajZacatek.replace(/^# .*$/m, '').trim());
+const naWeb = (z) => ({ id: z.id, title: z.title, html: mdHtml(z.body), rada: z.rada, owner: people[z.owner] ?? null });
+export const zajimavosti = zaj.map(naWeb);
+/** Výběr po tématech: jen zajímavosti s řádkem „Téma:“, vzorce první; bez témat (starší projekt) prázdný a stránka ukáže všechny. */
+export const VZORCE = 'Vzorce v rodině', OSUDY = 'Osudy, které se opakovaly';
+const poradi = (t) => (t === VZORCE ? 0 : t === OSUDY ? 1 : 2);
+export const zajimavostiTemata = [...new Set(zaj.map((z) => z.tema).filter(Boolean))].sort((a, b) => poradi(a) - poradi(b))
+  .map((tema) => ({ tema, polozky: zaj.filter((z) => z.tema === tema).map(naWeb) }));
+/** Kde je zajímavost celá: ve výběru, jinak na stránce osoby, kterou otevírá. */
+const kde = (z) => (!zajimavostiTemata.length || z.tema || !z.owner || !people[z.owner] ? `/zajimavosti/#${z.id}` : `/osoba/${z.owner}/`);
+export const zajimavostHref = (nadpis) => kde(zaj.find((z) => z.title === nadpis) ?? { tema: 'x', id: '' });
 
 /** Zajímavosti, které osoba otevírá (první odkaz na osobu), a odkazy na ostatní zmínky. */
 export function zmínky(slug) {
   const own = zaj.filter((z) => z.owner === slug).map((z) => ({ title: z.title, html: mdHtml(z.body) }));
-  const other = zaj.filter((z) => z.owner !== slug && z.mentions.has(slug)).map((z) => ({ title: z.title, href: `/zajimavosti/#${z.id}` }));
+  const other = zaj.filter((z) => z.owner !== slug && z.mentions.has(slug)).map((z) => ({ title: z.title, href: kde(z) }));
   if (pribehMentions.has(slug) && config?.pribeh) other.push({ title: config.pribeh.menu || 'Příběh', href: '/pribehy/' });
   return { own, other };
 }

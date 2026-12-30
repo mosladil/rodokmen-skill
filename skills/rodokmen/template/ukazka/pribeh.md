@@ -2,6 +2,8 @@
 title: Příběh Nováků
 doba: 1665–1944
 lead: Jedenáct generací kovářů – z Ostřetína do Holic a z kovárny až k železnici. (Ukázka – vymyšlená rodina.)
+obrazek: novakovi.svg
+obrazek_popis: "Kovárna, kovadlina a vlak. Volná kresba."
 rod: 8
 ---
 
@@ -22,8 +24,13 @@ Novákovi tu pak byli dalších 158 let.
 Jeho syn [Jan](/osoba/jan-novak-1824/) převzal kovárnu a o dva roky později se oženil. Za Janova syna [Václava](/osoba/vaclav-novak-1858/)
 přijela do Holic železnice a kovárna kromě koní kovala i kola vozů pro cukrovar.
 
+Zápisy: holice_snatek_jan_novak_marie_urbanova_1857, holice_snatek_vaclav_novak_barbora_mala_1884
+
 ## Poslední kovář
 [Jan Novák](/osoba/jan-novak-1890/) se vrátil z 1. světové války (jeho mladší bratr Václav padl na italské frontě)
 a v červnu 1919 si vzal [Josefu Pokornou](/osoba/josefa-pokorna-1895/), dceru sedláka z Dolní Rovně. Kul až do smrti v roce 1944.
 Syn [František](/osoba/frantisek-novak-1921/) se v kovárně ještě vyučil, ale po válce nastoupil jako zámečník do továrny.
 Výheň v čp. 112 vyhasla. Dům ale v rodině zůstal a kovadlina stojí na dvoře dodnes.
+
+Zápisy: ukazka_krest_jan_novak_1890, ukazka_snatek_jan_novak_josefa_pokorna_1919
+Zdroj: vyprávění rodiny o kovárně (ukázka)

@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { issues, hypotheses, config, requests, lineByK, href } from '../lib/data.js';
+import { issues, hypotheses, config, requests, lineByK, href, toFind } from '../lib/data.js';
 import { Content as Dotazy } from '../generated/dotazy.md';
 ---
 <Base title="Co hledáme">
   <h1>Co ještě hledáme</h1>
   <p class="lead">Otevřené otázky a hypotézy. Pokud o něčem z toho víte z rodinné paměti nebo dokumentů, ozvěte se{config.kontakt?.email ? <> na <a href={`mailto:${config.kontakt.email}`}>{config.kontakt.email}</a></> : ' autorovi rodokmenu'}.</p>
+  {toFind.polozky.length > 0 && <p><a href="/co-najit/">Které zápisy ještě chybí a kde je hledat →</a></p>}
   <h2>Otevřené otázky</h2>
   <div class="grid2">
     {issues.filter((i) => !i.text.startsWith('Vyřešeno')).map((i) => {

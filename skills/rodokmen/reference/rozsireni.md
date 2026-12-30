@@ -47,6 +47,19 @@ svatební smlouvy, dědická řízení, kontrakty – jedna smlouva vypíše sou
 prameny** (poznámky „miles/voják“, Grundbuchsblätter, VÚA); (d) síť kmotrů. Každý z nich je jen vodítko – osoba se
 zapisuje až z matriky nebo vrchnostenské knihy přečtené na snímku. Do deníku zapiš, které zdroje jsi zkusil.
 
+## Doplnění celých rodin
+Co se v rodině opakuje, je vidět, až když jsou u páru **všechny děti, jejich úmrtí a osud matky**. Kde začít, řekne
+`python3 -I tools/zajimavosti.py rodiny` (nahoře rodiny, kde se rýsuje vzorec), jednu rodinu ukáže `… rodiny <číslo>`.
+1. Ber 3–5 rodin na kolo, ne všechny. Napřed `pokryti.py` a deník, co už se četlo.
+2. **Křty** od svatby (i rok před ní) do matčiných 48 let nebo úmrtí jednoho z rodičů: nejdřív rejstřík na příjmení, pak kniha. Všímej si domu,
+   porodní báby, „nemanželské“, dodatečného uznání otcem a poznámek na okraji.
+3. **Zemřelí** téže obce ve stejných letech a pět let dál: děti, mrtvě narození (*totgeboren*, *mortuus natus*, často beze jména, jen „dítě“ a otec),
+   matka do šesti týdnů po porodu. Opiš věk a příčinu.
+4. Zůstane-li mezera, prověř sousední fary, vojnu a stěhování. Mezera sama nic nedokazuje a potrat v matrice není: napiš „mezera nevysvětlena“.
+5. Děti patří do `SIDE` s klíčem zápisu (`r`); mrtvě narozené jako „Bratr/Sestra/Sourozenec …, mrtvě narozen …“, zemřelé s `†`, dnem a příčinou.
+   Prohledané roky zapiš do deníku i s výsledkem „nic“, jinak se budou hledat znovu.
+6. Po kole znovu `zajimavosti.py vzorce`. Co se potvrdilo nebo padlo, oprav na webu a řekni uživateli.
+
 ## Poučení z praxe
 - **20. století:** u lidí narozených po 1900 je nejrychlejší sňatek rodičů a poznámky na okrajích křtů (sňatek,
   biřmování, vystoupení z církve). Okrajové poznámky čti v plném rozlišení; název obce se v náhledu snadno přečte špatně.
@@ -60,7 +73,7 @@ zapisuje až z matriky nebo vrchnostenské knihy přečtené na snímku. Do den�
 - **Při hlášení vždy řekni nejstarší dochovaný zápis** (nejmenší rok v `zaznamy.json` → `datum`); zmínky bez zápisu zvlášť.
 - **Rejstřík bývá jen vodítko** – může uvádět jiný rok nebo osobu než skutečný zápis; vždy čti knihu.
 - **FamilySearch:** index „Česká republika, Církevní knihy“ nemá obec, fulltext tam české knihy nemá – jen nápověda.
-- **Zajímavosti** v `data/zajimavosti.md` řaď podle roku děje, nejnovější nahoře.
+- **Zajímavosti** v tématu řaď od nejsilnější.
 
 ## Kontrola faktů (slepé druhé čtení) a stránka rozhodnutí
 Po velkém kole nebo před zveřejněním webu: `kontroly.md`.

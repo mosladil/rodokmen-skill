@@ -35,7 +35,7 @@ export const SKUPINY = [
     ['bauer', 'ackerbauer', 'landwirt', 'gutsbesitzer', 'gutsherr', 'grundbesitzer', 'hofbesitzer', 'wirtschaftsbesitzer', 'ökonom', 'oekonom', 'landmann'],
     ['agricola', 'agricultor', 'rusticus', 'colonus', 'possessor', 'oeconomus', 'fundi possessor']) },
   { nazev: 'Chalupníci, domkáři, zahradníci (drobní držitelé)', slova: w(
-    ['chalupník', 'chalupnic', 'domkář', 'čtvrtláník', 'půlláník', 'zahradník', 'zahrádkář', 'zahradnick'],
+    ['chalupník', 'chalupnic', 'domkář', 'čtvrtláník', 'půlláník', 'zahradník', 'štěpař', 'zahrádkář', 'zahradnick'],
     ['häusler', 'kleinhäusler', 'chalupner', 'gärtner', 'kleinbauer', 'halbbauer', 'viertelbauer', 'viertellehner', 'halblehner', 'gaertner'],
     ['hortulanus', 'casarius', 'gazarius', 'gazuarius']) },
   { nazev: 'Podruzi, nádeníci, čeleď a služebnictvo', slova: w(
@@ -83,7 +83,7 @@ export const SKUPINY = [
     ['*wirt$', 'wirtin$', 'gastwirt', 'schankwirt', 'schenker', 'kretschmer', 'brauer', 'bierbrauer', 'bräuer', 'branntweinbrenner', 'kaufmann', 'kaufleute', '*händler', 'krämer', 'hausierer', 'handelsmann'],
     ['caupo', 'cauponarius', 'tabernarius', 'propinator', 'braxator', 'cerevisiarius', 'mercator', 'institor', 'negotiator', 'caupona']) },
   { nazev: 'Ostatní řemesla (hrnčíři, sklenáři, hodináři, holiči, kominíci …)', slova: w(
-    ['hrnčíř', 'sklář', 'sklenář', 'hodinář', 'knihař', 'tiskař', 'malíř', 'holič', 'provazník', 'svíčkař', 'mydlář', 'kominík', 'kuchař', 'řemeslník', 'varhanář', 'zlatník', 'hudebník', 'muzikant', 'fotograf', 'elektrikář', 'elektromontér', 'elektromechanik', 'strojník'],
+    ['hrnčíř', 'sklář', 'sklenář', 'hodinář', 'knihař', 'tiskař', 'malíř', 'holič', 'provazník', 'svíčkař', 'mydlář', 'kominík', 'kuchař', 'řemeslník', 'varhanář', 'zlatník', 'hudebník', 'muzikant', 'fotograf', 'elektrikář', 'elektromontér', 'elektromechanik', 'strojník', 'elektrotechnik', 'technik'],
     ['töpfer', 'hafner', 'glaser', 'glasmacher', 'uhrmacher', 'buchbinder', 'buchdrucker', 'seifensieder', 'seiler', 'rauchfangkehrer', 'kaminfeger', 'barbier', 'friseur', 'maler', 'goldschmied', 'musikant', 'musiker', 'handwerker', 'photograph', 'elektriker', 'elektromonteur'],
     ['figulus', 'vitrarius', 'horologiarius', 'bibliopegus', 'typographus', 'pictor', 'funarius', 'tonsor', 'cocus', 'artifex', 'musicus']) },
   { nazev: 'Vojáci a četníci', slova: w(
@@ -115,7 +115,7 @@ export const SKUPINY = [
     ['lehrer', 'schullehrer', 'oberlehrer', 'schulmeister', 'unterlehrer', 'pfarrer', 'kaplan', 'dechant', 'priester', 'kooperator', 'kirchendiener', 'kirchenvater', 'mesner', 'messner', 'küster', 'glöckner', 'totengräber', 'organist', 'kantor', 'student'],
     ['ludimagister', 'rector scholae', 'magister scholae', 'parochus', 'capellanus', 'sacerdos', 'presbyter', 'decanus', 'episcopus', 'cantor', 'organista', 'aedituus', 'custos', 'campanarius', 'sepulturarius', 'fossor$', 'studiosus']) },
   { nazev: 'Lékaři, lékárníci a porodní báby', slova: w(
-    ['porodní', 'porodnic', 'bába porodní', 'babice', 'lékař', 'felčar', 'ranhojič', 'ranhoj', 'chirurg', 'lékárník', 'ošetřovatel', 'zdravotní', 'zvěrolékař'],
+    ['porodní bába', 'porodní', 'porodnic', 'bába porodní', 'babice', 'lékař', 'felčar', 'ranhojič', 'ranhoj', 'chirurg', 'lékárník', 'ošetřovatel', 'zdravotní', 'zvěrolékař'],
     ['hebamme', 'wehmutter', 'arzt', 'wundarzt', 'chirurg', 'apotheker', 'bader', 'krankenpfleger', 'krankenschwester', 'tierarzt', 'heilgehilfe'],
     ['obstetrix', 'medicus', 'chirurgus', 'pharmacopola', 'apothecarius', 'balneator', 'medicinae']) },
   { nazev: 'Měšťané, šlechta a soukromníci', slova: w(
@@ -189,6 +189,9 @@ const PRIBUZNY = /(?<![\p{L}])(?:manžel\p{L}*|cho(?:ť|ti|tě|tí)|vdov\p{L}*|s
 // Kdo křtil, oddával nebo zaopatřoval, je kněz, ne naše osoba („křtil farář …“, „oddal zástupce faráře …“).
 const OBRAD = /(?<![\p{L}])(?:(?:po)?křt(?:il|ěn)\p{L}*|odd(?:al|áv|án)\p{L}*|zaopat[rř]\p{L}*)(?![\p{L}])[^;()–]*/giu;
 const NE_POVOLANI = /(?<![\p{L}])(?:(?:měšťansk|obecn)\p{L}*\s+škol|vojensk\p{L}*\s+(?:cvičen|výcvik|služb|knížk))\p{L}*/giu;   // „měšťanská škola“ není měšťan, „vojenské cvičení“ není voják
+// Kdo osobu křtil, oddával, pohřbil, porodní bába, úřad, který vydal list … – povolání patří jinému člověku.
+const BABA = /(?:[Pp]orodní\s+)?[Bb]ába:?\s+\p{Lu}[^;]*/gu;   // bába jménem; „porodní bába v Lhotě“ může být sama osoba
+const JINY_CLOVEK = /(?<![\p{L}])(?:po)?(?:křtil\p{L}*|oddáva\p{L}*|odda\p{L}*|pohřb\p{L}*|pochova\p{L}*|zaopatři\p{L}*|\p{L}*sk\p{L}*\s+úřad\p{L}*|úřad\p{L}*|listem\s+\p{L}+|podepsa\p{L}*|podle|vysvědčen\p{L}*|družb\p{L}*|družičk\p{L}*|děkansk\p{L}*|svolen\p{L}*)(?![\p{L}])[^;]*/giu;
 /** Fakt o jiné osobě: obsahuje údaj o narození někoho dalšího, např. „Žofie (* 1712) …; Augustin (* 1714) se stal farářem“. */
 const CIZI_NAROZENI = /\(\s*\*\s*\d/u;
 
@@ -196,7 +199,7 @@ const CIZI_NAROZENI = /\(\s*\*\s*\d/u;
 export function vlastniText(f) {
   const t = String(f || '').trim();
   if (!t || /^[*×⚭]/u.test(t) || notOwn.test(t) || CIZI_NAROZENI.test(t)) return '';
-  return t.replace(CITACE, ' ').replace(SNATEK, ' ').replace(NE_POVOLANI, ' ').replace(PRIBUZNY, ' ').replace(OBRAD, ' ');
+  return t.replace(CITACE, ' ').replace(SNATEK, ' ').replace(NE_POVOLANI, ' ').replace(BABA, ' ').replace(JINY_CLOVEK, ' ').replace(PRIBUZNY, ' ').replace(OBRAD, ' ');
 }
 
 // Fakt, který začíná rokem, vypráví o události („1930 při sňatku …; oddal zástupce faráře …“, „1860 křtil farář …“). Povolání

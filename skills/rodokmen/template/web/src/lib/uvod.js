@@ -30,17 +30,6 @@ export function nejstarsiPredci(lide) {
   return { znamy: serazeni[0] ?? null, dolozeny: serazeni.find((p) => p.st === 'doc') ?? null };
 }
 
-/** Oddíly „## Nadpis“ z markdownu: [{ nadpis, text (první odstavec bez značek), pribeh (odkazuje na příběh) }]. */
-export function oddily(md) {
-  return md.replace(/<!--[\s\S]*?-->/g, '').split(/^## /m).slice(1).map((cast) => {
-    const [nadpis, ...zbytek] = cast.split('\n');
-    const telo = zbytek.join('\n').trim();
-    const odstavec = telo.split(/\n\s*\n/).find((o) => !/^\s*(!\[|<|[|>#-])/.test(o)) ?? '';
-    return { nadpis: cisty(nadpis), text: cisty(odstavec), pribeh: /\]\(\/pribehy\//.test(telo) };
-  }).filter((o) => o.nadpis && o.text);
-}
-const cisty = (t) => t.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]+/g, '').replace(/\s+/g, ' ').trim();
-
 const km = (a, b) => 111 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180));
 const median = (cisla) => cisla.sort((a, b) => a - b)[Math.floor(cisla.length / 2)];
 /** Rozdělí místa na ta kolem domova (do 500 km od středu) a daleká, aby kvůli jedné cestě za moře nebyla mapa na úvodu přes půl světa. */
