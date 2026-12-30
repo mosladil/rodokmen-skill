@@ -73,6 +73,8 @@ Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `re
      jiném snímku – opraví je `… odkazy --opravit`.
    - Hlídač sítě kontrolu zamítne (starší projekt) → spusť ji přes brzdu: `python3 -I tools/slusne.py SKILL_DIR/tools/verze.py <složka projektu>`.
    **Žádosti:** v `data/zadosti.md` najdi odeslané žádosti bez odpovědi déle než 30 dní a připomeň je.
+   **Stopy k návratu:** `python3 -I tools/v_datech.py navrat` vypíše, čemu nastal čas (zařaď do práce) a co čeká na uživatele
+   (řekni mu nejvýš tři nejcennější).
 2. Projekt ještě není → **Fáze 0**.
 
 ## Fáze 0 – Příprava (jednou)
@@ -154,7 +156,9 @@ Základní smyčka pro každou osobu:
 6. **Zapiš hledání do deníku** `data/research_log.md` – i neúspěšné, s rozsahem (které roky / snímky jsi prošel)
    a u neúspěšného, jestli s dokladem, nebo jen orientačně (Pomocníci níže).
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
-   výsledku se snímkem – je to stopa, ne doklad. Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
+   výsledku se snímkem – je to stopa, ne doklad.
+   **Co teď nejde přečíst nebo ověřit** (portál, limit, nečitelné, jen v knihovně), zapiš hned, než přejdeš k jiné práci,
+   i do `data/k_navratu.md` (`data.md` → Markdown poznámky). Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
    Řádek přidávej `python3 -I tools/denik.py pridej --zdroj … --rozsah … --hledano … --vysledek …` (vezme další číslo,
    ohlídá sloupce, svislé čáry a prázdné řádky), **nikdy `printf >>` nebo `echo >>`** – rozbije tabulku a web ji pak neukáže.
 7. Spusť `python3 -I tools/kontrola.py` a oprav chyby. Nález v časové návaznosti (věk rodičů, dítě po smrti rodiče)
@@ -185,6 +189,8 @@ Pravidla, která chrání kvalitu:
 - U úředníků, vojáků, lékařů, učitelů, farářů zkus noviny a ročenky (`portaly.md` → Noviny); pro 17. století soupis
   poddaných 1651, berní rulu a gruntovní knihy (`portaly.md` → Starší prameny) – matriky před ~1650 skoro nejsou.
 - **Když matrika nestačí** (původ přistěhovalce či vojáka, chybějící rodiče, mlynář, svobodník): `portaly.md` → Starší prameny.
+- **Než řekneš, co zbývá nebo co čeká na uživatele, udělej sám všechno, co jde online bez jeho rozhodnutí:** nalezené knihy,
+  sčítání, mapy, noviny, inventáře archivů. V seznamu zůstane jen to, co opravdu potřebuje jeho nebo návštěvu archivu.
 - **Sporná čtení nejdřív projdi sám, silnějším modelem** (`matriky.md` → Sporná čtení). Většinu tak rozhodneš bez uživatele.
 - **Spornou věc**, kterou ani tak nerozhodneš (dvě čtení, dva kandidáti), ukaž uživateli s výřezem a nech ho
   rozhodnout; do té doby `prob`. Desítky sporných čtení po velkém kole nedávej do chatu po jednom: sesbírej je do
@@ -259,6 +265,8 @@ tolik neubývají.
 ### Žádosti archivům, matričním úřadům a obcím
 Co jde jen přes úřad nebo badatelnu (mladší zápisy, pozemkové knihy, evidence hrobů), vyřeš žádostí podle
 `reference/zadosti.md` → Postup. Napiš koncept a zapiš ho do `data/zadosti.md`, **sám nic neposílej**.
+Chystá-li se uživatel do archivu osobně, nebo píše „jsem v archivu“ či posílá fotky z badatelny, postupuj podle
+`reference/badatelna.md`.
 
 ### Nezávislá kontrola (nabídni po uzavřené větvi a u milníku)
 Jiný pomocník na silnějším modelu přečte zápisy naslepo, porovná je s daty a projde vazby rodič–dítě. Stojí to
@@ -324,7 +332,7 @@ připomeň uživateli, že je může poslat správci skillu:
 
 ## Soubory projektu
 `data/`: `STAV.md` (vstupní bod), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
-`svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`, `zadosti.md` (žádosti archivům a úřadům; na web jen při `"zadosti_na_webu": true`), `kronika.md` (volitelná kronika rodu),
+`svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`, `k_navratu.md` (co teď nejde prověřit), `zadosti.md` (žádosti archivům a úřadům; na web jen při `"zadosti_na_webu": true`), `kronika.md` (volitelná kronika rodu),
 `vypraveni.md` (vyprávění u osob), `novinky.md` (Co je nového), `zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
 a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
 `poznamky_pro_skill.md`, `tools/` (kopie ze skillu – aktualizuje se celý projekt přes `novy_projekt.py`), `web/`.

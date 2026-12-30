@@ -6,12 +6,13 @@ Použití (z kořene projektu):
   v_datech.py zapis <klíč nebo část>   zápis s přepisem a čí je
   v_datech.py misto Holice             předci a zápisy z obce (název z data/mista.json), řádky deníku
   v_datech.py denik 443-445,460        řádky deníku celé
+  v_datech.py navrat                   stopy z data/k_navratu.md: čemu nastal čas, co čeká na uživatele, kde chybí údaj
   v_datech.py Holice mlynář [-n 30]    kde se vyskytují všechna slova: bez háčků, ve všech pádech; „přesná fráze“ v uvozovkách
 
 Které snímky knihy jsou přečtené, řekne tools/precteno.py. Shoda jména v deníku a textech je vodítko, ne ztotožnění.
 Nápad: rejstrik.py (Jiří Hájek, PR #203 originálu; fork mplisek), tady bez databáze.
 """
-import glob, json, os, re, runpy, sys, unicodedata
+import datetime, glob, json, os, re, runpy, sys, unicodedata
 
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
@@ -213,6 +214,46 @@ def denik(d, dotaz):
     return bool(radky)
 
 
+def navrat():
+    """Stopy, které nešlo prověřit (reference/data.md → k_navratu.md). Datum = nejpozdější den ve sloupci Znovu."""
+    p, hlava, radky = os.path.join(DATA, "k_navratu.md"), None, []
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            for r in f:
+                b = [x.strip() for x in re.split(r"(?<!\\)\|", r.strip())[1:-1]]
+                if not b or set("".join(b)) <= set("-: "):
+                    continue
+                if hlava is None:
+                    hlava = b
+                else:
+                    radky.append(dict(zip(hlava, b)))
+    if hlava and not {"Znovu", "Kdo"} <= set(hlava):
+        print("data/k_navratu.md nemá sloupce Znovu a Kdo – uprav hlavičku podle reference/data.md.")
+        return 1
+    cas, clovek, ceka, neuplne = [], [], 0, []
+    for r in radky:
+        popis = " | ".join(kratce(x, 110) for x in list(r.values())[:4])
+        dny = []
+        for den, mes, rok in re.findall(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", r["Znovu"]):
+            try:
+                dny.append(datetime.date(int(rok), int(mes), int(den)))
+            except ValueError:
+                pass
+        if "?" in "".join(v for k, v in r.items() if k != "Deník"):
+            neuplne.append(popis)
+        if "uživatel" in r["Kdo"].lower():
+            clovek.append(f"{popis} → {r['Znovu']}")
+        elif dny and max(dny) <= datetime.date.today() and not re.match(r"(až|po)\b", r["Znovu"]):
+            cas.append(popis)
+        else:
+            ceka += 1
+    vypis("Nastal čas zkusit znovu", cas, 40)
+    vypis("Čeká na uživatele", clovek, 40)
+    vypis("Chybí údaj (?)", neuplne, 40)
+    print(f"Celkem {len(radky)} stop, dál čeká {ceka}.")
+    return 0
+
+
 def hledej(d, dotaz, n):
     fraze = re.findall(r"[„\"“](.+?)[“\"”]", dotaz)
     zbytek = re.sub(r"[„\"“].+?[“\"”]", " ", dotaz)
@@ -243,6 +284,8 @@ def main(a):
     if not a or {"-h", "--help"} & set(a):
         print(__doc__)
         return 0
+    if a == ["navrat"]:
+        return navrat()
     n = NAJVYS
     if "-n" in a:
         i = a.index("-n")

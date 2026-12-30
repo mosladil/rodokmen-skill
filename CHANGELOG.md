@@ -6,6 +6,21 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.21 – 30. 12. 2026
+
+**Nové**
+- **Stopy k návratu.** Co teď nejde přečíst nebo ověřit, Claude hned zapíše do `data/k_navratu.md` s důvodem a kdy to zkusit znovu.
+  Na začátku práce se podívá, čemu nastal čas, a řekne vám, co můžete odblokovat jen vy.
+- **Nová obec na mapě:** Claude hned vypíše její okres a kraj, aby se poznala záměna se stejnojmennou obcí (podle miloslavPansky).
+- **Návštěva archivu.** Claude připraví, co si v archivu objednat a kde začít. V badatelně posíláte fotky z mobilu do konverzace
+  a on hned radí, co fotit dál (nápad ochaloup, `badatelna.py`).
+- Kontrola dat vypíše doložené předky, ke kterým vede cesta jen přes nejistý článek (nápad PR #319 originálu).
+
+**Návody**
+- Než Claude řekne, co zbývá na vás, projde sám vše, co jde online (podle borisbosiak).
+- Opravená lhůta: knihy zemřelých jsou online až po 75 letech. Po 30 letech vydá úřad jen jednotlivý zápis.
+- Podcast a animace: odkud co víme, zazní jen jednou (podle ochaloup).
+
 ## 0.13.1+mos.20 – 30. 12. 2026
 
 **Nové**

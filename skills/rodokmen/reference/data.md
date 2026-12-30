@@ -200,6 +200,11 @@ Viz `web.md`.
   položka menu se skryje. Jak psát: `pribehy.md`.
 - Poznámky pro Clauda v markdownu piš jako `<!-- … -->` – na web nejdou.
 - `archivni_dotazy.md`, `udaje_od_rodiny.md` – volný text.
+- `k_navratu.md` – stopy, které teď nejde prověřit; jinde seznam nevede, na web nejde. Tabulka
+  `| Kniha nebo adresa | Snímky, rozsah | Koho a co hledáme | Proč to teď nejde | Znovu | Kdo | Deník |`. **Znovu** = datum
+  („31. 12. 2026“), odkdy to zkusit, nebo podmínka („až archiv obnoví certifikát“); po dalším neúspěchu ho posuň. **Kdo** =
+  Claude, nebo uživatel (přihlášení, ověření člověka, platba, knihovna). Neznámý údaj „?“ doplň při první příležitosti.
+  Vyřízený řádek smaž, výsledek patří do deníku. Co jde hledat hned, je ve `STAV.md`; žádost samotná v `zadosti.md`.
 
 ## Odkazy na osoby (slug)
 Slug = jméno bez diakritiky + rok, např. `jan-novak-1890`; při kolizi přidá číslo osoby. Přesné slugy po `npm run data`

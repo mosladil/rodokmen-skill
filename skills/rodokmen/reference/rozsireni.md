@@ -9,11 +9,11 @@ Každý údaj od uživatele (jméno, rok, místo, příjmení matky, „pocháze
 Nečekej, až tě uživatel navede. Hned po prvním rozhovoru (a po každé nové informaci):
 1. **Fronta výchozích osob.** Do `data/STAV.md` → „Fronta“ zapiš KAŽDOU osobu, o které uživatel něco řekl (i manželku, tchána,
    babičku z druhé strany), s tím, co víš: rok, místo, rodiče, sourozenci. Žádná větev se nevynechá jen proto, že je „vedlejší“.
-2. **Pro každou osobu urči nejbližší přístupný zápis** (lhůty: narození 100 let, sňatek 75, úmrtí 30) a hned ho hledej:
+2. **Pro každou osobu urči nejbližší přístupný zápis** (online: narození po 100 letech, sňatek i úmrtí po 75; `matriky.md` → Lhůty) a hned ho hledej:
    - narozen před ~1925 → **zápis o narození** v místě, které uživatel řekl;
    - narozen později → **sňatek rodičů** (online po 75 letech) v místě a letech kolem narození, případně narození
      starších sourozenců; tím získáš jména rodičů i jejich původ;
-   - rok úmrtí > 30 let zpět → úmrtní zápis (uvádí narození a rodiče).
+   - úmrtí → úmrtní zápis (uvádí narození a rodiče): do 75 let zpět kniha online není, po 30 letech ale zápis vydá úřad.
    Příklad: „Jan Novák * 1946, maminka Ludmila z Lhoty“ → hned sňatky Novák × Ludmila ve Lhotě a okolí 1935–1946
    (katolické, evangelické i civilní), ne až na pokyn.
 3. **Místo převeď na všechny možné obce a archivy.** Stejný název (Sázava, Libčice, Lhota…) bývá v několika krajích – vypiš

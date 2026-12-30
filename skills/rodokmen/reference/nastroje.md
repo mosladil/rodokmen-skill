@@ -25,6 +25,7 @@ neobvyklý údaj odškrtni polem `overeno` (`reference/data.md`).
 ## Přehled
 | Nástroj | K čemu |
 |---|---|
+| `badatelna.py` | osobní návštěva archivu: co tam čeká, uložení fotek z chatu (`badatelna.md`) |
 | `narp.py` | který archiv má fondy k obci nebo panství (`zadosti.md`) |
 | `kniha.py`, `sazba.py`, `kniha_podklady.py`, `stara_mapa.py` | tištěná rodinná kniha (PDF A4), stará mapa i na stránce obce; česká typografie pro tisk; staré mapy obcí, reliéf a řeky pro knihu (`kniha.md`) |
 | `oprav_odkazy.py` | opraví v `data/pribeh.md` odkazy na osoby, jejichž adresa se změnila (po `npm run data`) |

@@ -7,6 +7,8 @@ Platí pro scénář podcastu, animace i videa o rodu. Dej ji do zadání autoro
 - **Obrazné spojení jen ustálené.** Sloveso musí k podmětu patřit: „podél řeky vede hranice“, ne „teče hranice“.
 - Věta je jasná na jeden poslech: kdo, kde a co. Žádné přívěsky, u kterých není zřejmé, k čemu patří.
 - Holé věty s dvojtečkou („Cena: sto zlatých.“) nejvýš jednou za text.
+- **Odkud to víme, řekni jednou.** „Podle rodiny“, „vyprávělo se“ nebo „pravděpodobně“ nesmí zaznít ve dvou odstavcích za sebou.
+  Nejistou věc, na které příběh nestojí, vynech; na které stojí, označ jednou a jasně.
 - Slovo, které hlas snadno vysloví hovorově (nehýbe → „nehejbe“, krejcar → „krajcar“), raději nahraď.
 
 ## Kontrola před namluvením

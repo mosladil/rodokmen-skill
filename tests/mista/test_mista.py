@@ -53,6 +53,14 @@ def spust_mista(cache, argv, odpovedi):
     return vystup.getvalue(), json.load(open(out, encoding="utf-8")), dotazy
 
 
+# uzemi(): okres a kraj z adresy, výpis nového místa
+ok("uzemi: okres a kraj", mista.uzemi(VES["display_name"]) == "okres Liberec, Liberecký kraj", mista.uzemi(VES["display_name"]))
+ok("uzemi: bez okresu zbytek adresy", mista.uzemi("Wien, Österreich") == "Österreich")
+_v, _c, _ = spust_mista({}, ["pridej", "Andělka"], {"Andělka, Česko": [VES]})
+ok("nové místo se vypíše s okresem", "NOVÉ MÍSTO: Andělka → okres Liberec" in _v, _v)
+_v, _, _ = spust_mista(_c, [], {})
+ok("známé místo se jako nové nevypisuje", "NOVÉ MÍSTO" not in _v, _v)
+
 # vyber(): první sídlo, jinak první výsledek s příznakem
 ok("vyber: bar přeskočí, vezme ves", mista.vyber([BAR, VES]) == (VES, True), mista.vyber([BAR, VES]))
 ok("vyber: boundary je obec", mista.vyber([OBEC]) == (OBEC, True))

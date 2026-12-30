@@ -55,10 +55,26 @@ Najde jméno v libovolném pádu a upozorní, když ho měl i někdo jiný. Neč
 - **Řekněte Claudovi:** „Co víme o Janu Novákovi?“ nebo „Hledali jsme už něco v Holicích?“
 - **Potřebuje:** nic, čte přímo data projektu.
 
+## Stopy k návratu
+Archiv zrovna nejede, portál má denní limit, kniha je jen v knihovně. Claude takovou stopu zapíše i s důvodem a s tím, kdy ji
+zkusit znovu, a sám se k ní vrátí. Co můžete udělat jen vy, vám připomene.
+
+- **Na webu:** není, je to pomůcka při hledání.
+- **Řekněte Claudovi:** „Co teď nejde prověřit?“ nebo „Co čeká na mě?“
+- **Potřebuje:** nic, seznam `data/k_navratu.md` vede Claude.
+
 ## Knihy bez rejstříku
 Claude hledá správný rok půlením, ne snímek po snímku. Ve dvou stech snímcích mu stačí nejvýš asi 8 stažení, potom přečte okolí.
 
 - **Potřebuje:** nic, Claude tak postupuje sám.
+
+## Návštěva archivu
+Před cestou Claude ze žádostí a otevřených otázek sestaví, co si objednat, kde v knize začít a kdy mají otevřeno. V badatelně
+fotíte stránky mobilem přímo do konverzace. Claude je přečte, porovná s rodokmenem a řekne, co vyfotit dál nebo znovu.
+
+- **Řekněte Claudovi:** „Připrav mi návštěvu archivu v Zámrsku.“ a na místě „Jsem v archivu.“
+- **Potřebuje:** počítač s konverzací online, mobil připojený ke stejné konverzaci a svolení archivu fotit a předat fotky ke
+  čtení AI. Nástroj `badatelna.py`.
 
 ## Žádosti archivům a úřadům
 Přehled, co se komu poslalo, na co se čeká a co na čem závisí. Claude text připraví, odesíláte ho vy.

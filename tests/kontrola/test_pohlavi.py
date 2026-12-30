@@ -32,6 +32,11 @@ for j, ocek, dost in chyby:
     check(f"vypada_na_zenu({j!r})", False, f"čekáno {ocek}, je {dost}")
 check(f"vypada_na_zenu: {len(PRIPADY) - len(chyby)} z {len(PRIPADY)} jmen", not chyby)
 
+strom = {1: "doc", 2: "doc", 4: "prob", 8: "doc", 16: "doc", 3: "fam", 6: "doc", 5: "prob", 10: "doc", 12: "doc"}
+osoby = {c: {"n": str(c), "st": s} for c, s in strom.items()}
+check("doložení nad nejistým článkem", k.za_nejistym(osoby, {}) == {4: [8, 16], 5: [10]}, k.za_nejistym(osoby, {}))
+check("totéž, ale druhá cesta (SAME) je pevná", k.za_nejistym(osoby, {13: 8}) == {4: [16], 5: [10]}, k.za_nejistym(osoby, {13: 8}))
+
 for nazev, zdroj, cekam in (
         ("dvakrát stejné číslo osoby", "P = {\n    1: dict(n='A'),\n    2: dict(n='B'),\n    2: dict(n='C'),\n}\n", [2]),
         ("zavírací závorka s odsazením nevadí", "P = {\n    1: dict(n='A', f=['x'],\n    ),\n    2: dict(n='B'),\n}\nLINES = {\n    8: 1,\n}\n", []),

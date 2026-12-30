@@ -1,5 +1,8 @@
 # Co je nového ve skillu rodokmen-podcast
 
+## 0.3.30 – 30. 12. 2026
+- `reference/cestina.md`: odkud co víme, zazní jen jednou.
+
 ## 0.3.29 – 28. 12. 2026
 - Nový návod `reference/cestina.md`: přirozená a spisovná čeština, kontrola textu před namluvením a výslovnosti v nahrávce.
 

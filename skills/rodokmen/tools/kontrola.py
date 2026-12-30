@@ -135,6 +135,25 @@ def je_predek(p, d):
     return d == p
 
 
+def za_nejistym(P, SAME):
+    """Doložené osoby, ke kterým od osoby 1 nevede žádná cesta jen přes doc a fam: {nejbližší nejistý článek: [čísla]}."""
+    mista, out = {}, {}
+    for k in sorted(k for k in {*P, *SAME} if isinstance(k, int)):
+        mista.setdefault(SAME.get(k, k), []).append(k)
+    for k, cisla in mista.items():
+        if k == 1 or P.get(k, {}).get("st") not in ("doc", "fam"):
+            continue
+        clanky = []
+        for c in cisla:
+            c //= 2
+            while c > 1 and P.get(SAME.get(c, c), {}).get("st") in ("doc", "fam"):
+                c //= 2
+            clanky.append(SAME.get(c, c))
+        if min(clanky) > 1:
+            out.setdefault(clanky[0], []).append(k)
+    return out
+
+
 def research_log_stats(path):
     """Počet řádků deníku s číslem nebo textovým ID (1, BA-1, STR-10) a ID, která se opakují (bez ohledu na velikost písmen)."""
     id_re = re.compile(r"^\|\s*(\d+|[A-Za-z][A-Za-z0-9]*-\d+)\s*\|")
@@ -404,6 +423,10 @@ def main():
         if bez:
             info.append(f"{len(bez)} osob bez vazby na původní strom (ged) – nově zjištěné, při sloučení s MyHeritage "
                         f"budou nové osoby: {', '.join(map(str, bez[:20]))}{' …' if len(bez) > 20 else ''}")
+    nejiste = za_nejistym(P, SAME)
+    if nejiste:
+        info.append(f"{sum(map(len, nejiste.values()))} doložených předků visí nad nejistým článkem, neuváděj je jako jisté (matriky.md → vazba na rodiče): "
+                    + "; ".join(f"přes {c} {P.get(c, {}).get('n', '?')}: {', '.join(map(str, sorted(ks)))}" for c, ks in sorted(nejiste.items())))
     bez_carky, mimo_mista = [], []
     for k, p in P.items():   # sňatek „× Jméno“ má jmenovat partnera na sousedním čísle (k ^ 1, SAME vzít v úvahu)
         satky = [kmeny(bez_obce(f)) for f in p.get("f", []) if isinstance(f, str) and f.startswith("×")]

@@ -44,5 +44,13 @@ ISSUES = [('Kdy zemřela Anna Nováková', 'Neznáme.')]
     assert "Předci (1)" in h and "Zápisy (1)" in h and "Deník" not in h, h
     assert "Deník (1)" in v("„ani v rejstříku“")
     v("Vídeň", kod=1), v("osoba", "77", kod=1), v("-n", kod=2)
+    assert "Celkem 0 stop" in v("navrat")
+    hl = "| Kniha nebo adresa | Snímky, rozsah | Koho a co hledáme | Proč to teď nejde | Znovu | Kdo | Deník |\n|---|---|---|---|---|---|---|\n"
+    pis("k_navratu.md", "# Stopy\n\n" + hl + "| Lhota 01 | sn. 5 | křest | limit | od 1. 1. 2020 | Claude | 1 |\n| Lhota 02 | ? | svatba | limit | 1. 1. 2999 | Claude | ? |\n"
+        "| Lhota 03 | sn. 7 | křest | certifikát | až ho obnoví (prošel 1. 1. 2020) | Claude | – |\n| Lhota 04 | s. 3 | článek | jen v knihovně | kdykoli | uživatel | – |\n")
+    nav = v("navrat")
+    cas, zbytek = nav.split("Čeká na uživatele (1)")
+    assert "zkusit znovu (1)" in cas and "Lhota 01" in cas and "Lhota 04" in zbytek and "Chybí údaj (?) (1)" in zbytek and "Celkem 4 stop, dál čeká 2" in zbytek, nav
+    pis("k_navratu.md", hl.replace("Znovu", "Kdy")), v("navrat", kod=1)
     assert "Použití" in v()
 print("Hledání v datech: OK")

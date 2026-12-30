@@ -116,6 +116,13 @@ def nejblizsi(name, cache):
     return min(d) if d else None
 
 
+def uzemi(adresa):
+    """Okres a kraj z adresy OpenStreetMap („…, okres Tábor, Jihočeský kraj, Česko“), jinak zbytek adresy bez názvu obce."""
+    casti = [c.strip() for c in (adresa or "").split(",")]
+    v = [c for c in casti if c.startswith("okres ") or c.endswith(" kraj") or c.startswith("Kraj ")]
+    return ", ".join(v or casti[1:]) or "území neznámé"
+
+
 PREPIS = [("sch", "s"), ("cz", "c"), ("ss", "s"), ("w", "v"), ("y", "i"), ("th", "t"), ("ie", "e")]   # starý pravopis
 
 
@@ -239,6 +246,10 @@ def main():
     uloz()
     for n, e in cache.items():
         print(f"{n:28} {str(e.get('lat', '?')):>8} {str(e.get('lon', '?')):>8}  hledá „{e.get('re')}“  {e.get('osm', '')[:60]}")
+    for name in nove:   # pod seznamem, ať to nezapadne: blízkého jmenovce (Lhota) hlídání vzdálenosti nepozná
+        n = nejblizsi(name, cache)
+        print(f"NOVÉ MÍSTO: {name} → {uzemi(cache[name].get('osm'))}"
+              + (f" ({n[0]:.0f} km od místa {n[1]})" if n else "") + " – sedí okres?")
     for p in pozor:
         print(p)
 
