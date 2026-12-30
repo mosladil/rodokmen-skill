@@ -3,6 +3,7 @@
 // -X utf8: s -I se proměnná PYTHONUTF8 ignoruje, na Windows by jinak výstup a soubory byly v cp1250.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { zamkni } from "./zamek.mjs";
 
 // Astro 7 potřebuje Node ≥ 22.23.4 – říct to hned a srozumitelně, ne až chybou při `astro build`.
 const [maj, min, oprava] = process.versions.node.split(".").map(Number);
@@ -11,6 +12,8 @@ if (maj < 22 || (maj === 22 && (min < 23 || (min === 23 && oprava < 4)))) {
     "Node LTS (nvm: nvm install 22, macOS: brew install node, Windows: winget install OpenJS.NodeJS.LTS, pak restart Claude Code) a spusť znovu.");
   process.exit(1);
 }
+
+zamkni("npm run data");
 
 // RODOKMEN_TOOLS = složka nástrojů, když web neleží ve složce projektu (sestavení mimo projekt, viz export_web.py).
 const script = process.env.RODOKMEN_TOOLS

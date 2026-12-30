@@ -59,27 +59,31 @@ def years(y, zena=False):
         return zil + (ys[0] if len(ys) == 1 or ys[0] == ys[-1] else f"{ys[0]}–{ys[-1]}")
     if re.match(r"\*\s*\?", y):   # „* ? – po 1750“: rok patří úmrtí nebo životu, narození neznáme
         y = y[1:].strip()
-    if y.startswith("*"):
+    # „* 1754 (?), † 1835“, „* 1754 † 1835“, „* asi 1650–1655, † 1700“: úmrtí začíná křížkem, ať je před ním cokoli
+    zivot = None if y.startswith("†") else re.match(r"(.*\d{4}.*?)[\s,;–-]*†(.*\d{4}.*)$", y)
+    if zivot:
+        y = zivot[1].lstrip("* ")
+    elif y.startswith("*"):
         # „* 1826“, „* asi 1700“, „* asi 1652–1657“ (rozmezí narození) → jen narození, odhad se značkou ≈;
-        # „* asi 1633 – † 1716“ (za pomlčkou úmrtí) → celý život jako „≈1633–1716“
+        # „† ?“ bez roku úmrtí taky
         body = y[1:].strip()
-        h, d, t = body.partition("–")
-        if not (d and "†" in t and re.search(r"\d{4}", t)):   # „† ?“ bez roku úmrtí = jen narození
-            return "* " + ("≈" if re.match(ODHAD, body) else "") + ys[0] + ("?" if "(?)" in body else "")
-        y = (h + "–" + t.replace("†", "")).strip()
+        return "* " + ("≈" if re.match(ODHAD, body) else "") + ys[0] + ("?" if "(?)" in body else "")
     approx = "≈" if re.match(ODHAD, y) else ("před " if re.match(r"před\b", y) else "")
-    head, dash, tail = y.partition("–")
+    head, dash, tail = (y, "–", zivot[2]) if zivot else y.partition("–")
+    # „† 1822–1825“ → „† 1822/1825“, ne jistý rok 1825
+    rozmezi = re.search(r"(\d{4})\s*(?:–|-|/|nebo|až)\s*(\d{4})\D*$", y if y.startswith("†") else tail)
+    umrti = "/".join(rozmezi.groups()) if rozmezi else ys[-1]
     if y.startswith(("?", "†")) or (dash and not re.search(r"\d", head)) or re.match(r"po\b", y):
         # neznámé narození: ukázat jen úmrtí („? – před 1743“ → „† před 1743“, „– po 1921“ → „žil 1921“)
         if re.search(r"\bpo\b", tail or y):
             return zil + ys[-1]
-        return "† " + ("před " if "před" in y else "") + ys[-1]
+        return "† " + ("před " if "před" in y else "") + umrti
     jiste = "?" if "(?)" in head else ""   # „1750 (?) – 1820“ → „1750?–1820“
     if len(ys) == 1:
         return approx + ys[0] + jiste + ("–?" if dash else "")
     # „1889 – před 1936“ → „1889–před 1936“ (ne „1889–?“, horní odhad úmrtí se neztratí), „1849 (?)“ → „1849?“
     second = ("před " if "před" in tail else ("po " if re.search(r"\bpo\b", tail) else "") +
-              ("≈" if re.search(r"(asi|≈)", tail) else "")) + ys[-1] + ("?" if "(?)" in tail else "")
+              ("≈" if re.search(r"(asi|≈)", tail) else "")) + umrti + ("?" if "(?)" in tail else "")
     return f"{approx}{ys[0]}{jiste}–{second}"
 
 

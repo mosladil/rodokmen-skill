@@ -10,7 +10,7 @@ a překladem), stránka osoby (s mapkou a výletem po stopách, když známe asp
 |---|---|
 | `npm install` | jednou na začátku (stáhne knihovny, ~1 minuta) |
 | `npm run data` | převede data do webu (vždy po změně dat; `scripts/data.mjs` si sám najde funkční Python 3) |
-| `npm run build` | sestaví web do `dist/` |
+| `npm run build` | sestaví web do `dist/`; druhé sestavení nebo nasazení téhož projektu naráz se nespustí, počkej na první |
 | `npm run nahled` | data + build + náhled na http://localhost:4321 (Ctrl+C ukončí) |
 | `npm run dev` | vývojový režim při úpravách vzhledu |
 | `npm run nasadit-cloudflare` | data + build + nahrání na Cloudflare (výchozí) + kontrola |

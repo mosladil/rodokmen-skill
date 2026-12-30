@@ -21,6 +21,8 @@ P[3]['note'] = ''                      # neoznačená, bez úmrtí, narozená 19
 P[3]['f'].append('TAJNE4')
 P[6]['f'].append('ZEMRELY zůstane')
 SIDE.append({'k': 2, 'n': 'Olga Nováková (* 4. 5. 1960)', 't': 'Sestra, TAJNE5. Žijící – údaje jen základní.', 'r': ['x_jen_zijici']})
+P[8]['y'], P[8]['note'] = '1890–1955', 'Podle vyprávění žijící pravnučky STARYPREDEK.'
+SIDE.append({'k': 4, 'n': 'Emil Novák (1921–1990)', 't': 'Bratr, podle žijící dcery STARYBRATR.'})
 SIDE.append({'k': 4, 'n': 'Karel Novák (1919–1985)', 't': 'Bratr, ZEMRELYBRATR.'})
 """)
     with open(data("vypraveni.md"), "a", encoding="utf-8") as f:
@@ -44,6 +46,7 @@ SIDE.append({'k': 4, 'n': 'Karel Novák (1919–1985)', 't': 'Bratr, ZEMRELYBRAT
         out, web = export(*volby, **cfg)
         assert not re.findall(r"TAJNE\d", web), re.findall(r"TAJNE\d", web)
         assert "ZEMRELY zůstane" in web and "ZEMRELYBRATR" in web
+        assert "STARYPREDEK" in web and "STARYBRATR" in web   # „žijící“ je tu o někom jiném
         lide = {p["k"]: p for p in json.loads(web)["people"].values()}
         assert lide[2]["name"] == "Josef Novák" and lide[2]["facts"] == ["* 1952"] and lide[2]["father"], lide[2]
         assert lide[2]["side"][-1] == {"name": "Olga Nováková (* 1960)", "text": "Žijící – údaje jen základní.", "records": []}

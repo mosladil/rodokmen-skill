@@ -105,7 +105,7 @@ try:
                        capture_output=True, text=True)
     check("ukázkový projekt založen", r.returncode == 0, r.stderr)
     pkg = json.load(open(os.path.join(projekt, "web", "package.json"), encoding="utf-8"))
-    check("package.json: npm run pripravit-apache", "scripts/apache.mjs" in pkg["scripts"].get("pripravit-apache", ""),
+    check("package.json: npm run pripravit-apache", "nahraj:apache" in pkg["scripts"].get("pripravit-apache", "") and "scripts/apache.mjs" in pkg["scripts"]["nahraj:apache"],
           pkg["scripts"])
     check("web/public bez .htaccess (otisk nesmí na Cloudflare/Netlify)",
           not os.path.exists(os.path.join(projekt, "web", "public", ".htaccess")))

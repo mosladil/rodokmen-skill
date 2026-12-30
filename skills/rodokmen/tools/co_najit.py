@@ -103,11 +103,14 @@ def seznam(P, SAME=None, zaznamy=(), svazky=None, dokumenty=(), denik=(), letos=
         return k if k in osoby else None
 
     def zije(k):
-        if re.search(r"žijící", P[k].get("note") or "", re.I) or P[k].get("living"):
+        pozn = (P[k].get("note") or "").strip().lower()
+        if pozn.startswith("žijící") or P[k].get("living"):
             return True
         if ud[k]["umrti"] or any(f.lstrip().startswith("†") for f in P[k].get("f", [])) or "†" in (P[k].get("y") or ""):
             return False
         nar = roky(ud[k]["narozeni"])[0]
+        if "žijící" in pozn and not (nar and letos - nar >= ZIVOT_LET):
+            return True
         return letos - nar < ZIVOT_LET if nar else k < 8
 
     def ma_zapis(ks, druh, od, do):

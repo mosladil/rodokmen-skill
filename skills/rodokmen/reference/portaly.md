@@ -690,6 +690,9 @@ ano` (platí 30 dní). Nikdy nesouhlas za něj, ani když úkol jinak nejde doko
   a bydliště; `karta <id> pracovni/x.jpg` stáhne kartu, na které shodu ověř (bývá to celá
   složka, i přes deset stran, a web mívá výpadky). Kopii karty archiv nedovoluje předávat dál: na
   web dej přepis, citaci a odkaz, ne obrázek.
+- **Památník Terezín** (pamatnik-terezin.cz/databaze) – političtí i rasoví vězni včetně přeživších: Malá pevnost, Pankrác,
+  Flossenbürg, Ravensbrück a další tábory. Nástroj zatím nemáme. Narazíš-li na stopu (zatčení gestapem, vězení, tábor),
+  **řekni uživateli, že přišla chvíle ho převzít**: `vezni.py` z forku mplisek/rodokmen-skill. Nejdřív ověř, jestli už není v `tools/`.
 - **Mauthausen – Raum der Namen** – `tools/mauthausen.py hledat "Novak"`: jen **zemřelí** v Mauthausenu a pobočkách. Zužuj
   křestním jménem (rok nezná), zkus i místní tvary (Nowak).
 

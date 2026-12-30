@@ -5,7 +5,7 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.19 (vydána 30. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.20 (vydána 30. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -61,6 +61,7 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Staré listiny](docs/funkce/prameny.md#staré-listiny) | nejstarší listiny o obcích, hlavně klášterních |
 | [Co ještě najít](docs/funkce/prameny.md#co-ještě-najít) | chybějící zápisy od nejsnazších, s rokem, obcí a knihou |
 | [Co je v knize přečtené](docs/funkce/prameny.md#co-je-v-knize-přečtené) | nečte se dvakrát totéž a je vidět, co zbývá |
+| [Co už víme](docs/funkce/prameny.md#co-už-víme) | vše o osobě, obci nebo zápisu během chvilky |
 | [Knihy bez rejstříku](docs/funkce/prameny.md#knihy-bez-rejstříku) | správný rok se najde na pár stažení |
 | [Žádosti archivům a úřadům](docs/funkce/prameny.md#žádosti-archivům-a-úřadům) | přehled, na co se čeká |
 

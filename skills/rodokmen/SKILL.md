@@ -161,8 +161,8 @@ Základní smyčka pro každou osobu:
    je důvod znovu ověřit ztotožnění, ne přepsat rok (`nastroje.md` → Kontroly).
 
 Pravidla, která chrání kvalitu:
-- **Než něco ohlásíš jako nové, prohledej** `data/osoby.py`, `data/zaznamy.json` a `data/research_log.md`
-  (jméno, místo, rok). Snadno „objevíš“ něco, co už v datech je.
+- **Než něco ohlásíš jako nové, prohledej** data: `python3 -I tools/v_datech.py osoba|misto|zapis …` nebo jen slova
+  (jméno, místo, rok). Je to i nejkratší cesta k tomu, co o osobě víme, velké soubory kvůli tomu nečti celé. Snadno „objevíš“ něco, co už v datech je.
 - **Zápis do dat:** `zaznamy`, `svazky`, `prepisy`, `dokumenty` přes `python3 -I tools/zapis.py <soubor> <klíč> pracovni/x.json`
   (objekt napiš do `pracovni/x.json`, nástroj změní jen tu položku; `--sloucit` změní jen uvedená pole); odkaz na zápis u osoby v `osoby.py` přes
   `tools/zapis.py odkaz` (ohlídá uvozovky a čárky), ostatní úpravy `osoby.py` a markdown nástrojem pro úpravu souborů.

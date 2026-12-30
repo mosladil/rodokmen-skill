@@ -179,27 +179,31 @@ def years(y, zena=False):
         return zil + (ys[0] if len(ys) == 1 or ys[0] == ys[-1] else f"{ys[0]}–{ys[-1]}")
     if re.match(r"\*\s*\?", y):   # „* ? – po 1750“: rok patří úmrtí nebo životu, narození neznáme
         y = y[1:].strip()
-    if y.startswith("*"):
+    # „* 1754 (?), † 1835“, „* 1754 † 1835“, „* asi 1650–1655, † 1700“: úmrtí začíná křížkem, ať je před ním cokoli
+    zivot = None if y.startswith("†") else re.match(r"(.*\d{4}.*?)[\s,;–-]*†(.*\d{4}.*)$", y)
+    if zivot:
+        y = zivot[1].lstrip("* ")
+    elif y.startswith("*"):
         # „* 1826“, „* asi 1700“, „* asi 1652–1657“ (rozmezí narození) → jen narození, odhad se značkou ≈;
-        # „* asi 1633 – † 1716“ (za pomlčkou úmrtí) → celý život jako „≈1633–1716“
+        # „† ?“ bez roku úmrtí taky
         body = y[1:].strip()
-        h, d, t = body.partition("–")
-        if not (d and "†" in t and re.search(r"\d{4}", t)):   # „† ?“ bez roku úmrtí = jen narození
-            return "* " + ("≈" if re.match(ODHAD, body) else "") + ys[0] + ("?" if "(?)" in body else "")
-        y = (h + "–" + t.replace("†", "")).strip()
+        return "* " + ("≈" if re.match(ODHAD, body) else "") + ys[0] + ("?" if "(?)" in body else "")
     approx = "≈" if re.match(ODHAD, y) else ("před " if re.match(r"před\b", y) else "")
-    head, dash, tail = y.partition("–")
+    head, dash, tail = (y, "–", zivot[2]) if zivot else y.partition("–")
+    # „† 1822–1825“ → „† 1822/1825“, ne jistý rok 1825
+    rozmezi = re.search(r"(\d{4})\s*(?:–|-|/|nebo|až)\s*(\d{4})\D*$", y if y.startswith("†") else tail)
+    umrti = "/".join(rozmezi.groups()) if rozmezi else ys[-1]
     if y.startswith(("?", "†")) or (dash and not re.search(r"\d", head)) or re.match(r"po\b", y):
         # neznámé narození: ukázat jen úmrtí („? – před 1743“ → „† před 1743“, „– po 1921“ → „žil 1921“)
         if re.search(r"\bpo\b", tail or y):
             return zil + ys[-1]
-        return "† " + ("před " if "před" in y else "≈" if re.search(r"†\s*(asi|≈|~|kolem)", y) else "") + ys[-1]
+        return "† " + ("před " if "před" in y else "≈" if re.search(r"†\s*(asi|≈|~|kolem)", y) else "") + umrti
     jiste = "?" if "(?)" in head else ""   # „1750 (?) – 1820“ → „1750?–1820“
     if len(ys) == 1:
         return approx + ys[0] + jiste
     # „1889 – před 1936“ → „1889–před 1936“ (ne „1889–?“, horní odhad úmrtí se neztratí), „1849 (?)“ → „1849?“
     second = ("před " if "před" in tail else ("po " if re.search(r"\bpo\b", tail) else "") +
-              ("≈" if re.search(r"(asi|≈)", tail) else "")) + ys[-1] + ("?" if "(?)" in tail else "")
+              ("≈" if re.search(r"(asi|≈)", tail) else "")) + umrti + ("?" if "(?)" in tail else "")
     return f"{approx}{ys[0]}{jiste}–{second}"
 
 
@@ -360,10 +364,6 @@ def rok_narozeni(y, facts):
     return None
 
 
-def oznacen_zijici(p):
-    return bool(p.get("living")) or "žijící" in (p.get("note") or "").lower()
-
-
 ZEMREL = re.compile(r"\s*(?:†|(?:zemřela?|padl|pohřbena?)\b(?!\s+(?:mu|jí|jeho|její|otec|matka|manžel|syn|dcera|bratr|sestra|děd|bab)))", re.I)
 
 
@@ -382,8 +382,20 @@ def muze_zit(p, letos):
     return letos - rok < ZIVOT_LET if rok else p["gen"] <= 2
 
 
+def oznacen_zijici(p, letos):
+    """Poznámka „Žijící…“. Slovo „žijící“ dál v textu může být o někom jiném, neplatí u toho, kdo podle dat určitě nežije."""
+    pozn = (p.get("note") or "").strip().lower()
+    if p.get("living") or pozn.startswith("žijící"):
+        return True
+    rok = rok_narozeni(p["y"], p["facts"])
+    mrtvy = ma_umrti(p["y"] or "") or any(ZEMREL.match(f) for f in p["facts"]) or rok and letos - rok >= ZIVOT_LET
+    return "žijící" in pozn and not mrtvy
+
+
 def zije_pribuzny(s, letos):
     """Příbuzný ze SIDE: „Jan (* 1975)“ a text o něm."""
+    if ma_umrti(s.get("n") or "") and not re.search(r"(?:^|[.;]\s*)Žijící", s.get("t") or ""):
+        return False   # „žijící“ v textu je o někom jiném
     text = f"{s.get('n', '')} {s.get('t', '')}"
     if "žijící" in text.lower():
         return True
@@ -635,9 +647,9 @@ def main():
         for k in slugs:
             if k not in SAME:
                 o = dict(P[k], y=P[k].get("y"), facts=P[k].get("f", []), gen=gen(k))
-                if oznacen_zijici(o) or muze_zit(o, letos):
+                if oznacen_zijici(o, letos) or muze_zit(o, letos):
                     zije.add(k)
-                    if not oznacen_zijici(o):
+                    if not oznacen_zijici(o, letos):
                         print(f"Osoba {k} ({P[k]['n']}) nemá úmrtí a mohla by žít: na webu má jen jméno a rok. "
                               "Zemřela-li, doplň „†“ (i „† datum neznámé“), jinak poznámku „Žijící“.")
         skryte_zap, skryte_dok = skryte_klice(P, SIDE, SAME, zije, recs, docs_cfg, letos)

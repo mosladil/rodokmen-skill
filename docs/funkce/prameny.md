@@ -47,6 +47,14 @@ Claude si z deníku hledání vytáhne, které snímky knihy už někdo prošel,
 - **Řekněte Claudovi:** „Co ještě není přečtené v knize Holice 02?“
 - **Potřebuje:** v deníku u hledání knihu a rozsah snímků. Funguje i se starými řádky, u řádků s víc knihami najednou jen někdy.
 
+## Co už víme
+Claude si k osobě, obci nebo zápisu vytáhne z dat všechno podstatné: údaje, zápisy, příbuzné, dřívější hledání i zmínky v textech.
+Najde jméno v libovolném pádu a upozorní, když ho měl i někdo jiný. Nečte kvůli tomu celé soubory, takže šetří limity.
+
+- **Na webu:** není, na webu hledá lupa v liště.
+- **Řekněte Claudovi:** „Co víme o Janu Novákovi?“ nebo „Hledali jsme už něco v Holicích?“
+- **Potřebuje:** nic, čte přímo data projektu.
+
 ## Knihy bez rejstříku
 Claude hledá správný rok půlením, ne snímek po snímku. Ve dvou stech snímcích mu stačí nejvýš asi 8 stažení, potom přečte okolí.
 

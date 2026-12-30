@@ -186,7 +186,8 @@ try:
 
     # --- skripty a git ---
     pkg = json.load(open(os.path.join(web, "package.json"), encoding="utf-8"))
-    s = pkg["scripts"].get("nasadit-cloudflare", "")
+    s = pkg["scripts"].get("nasadit-cloudflare", "")   # kroky pustí zamek.mjs
+    s = " ".join([s, *(pkg["scripts"].get(k, "") for k in s.split())])
     check("package.json: nasadit-cloudflare (data --nasazeni, build, nasazení, kontrola)",
           "--nasazeni" in s and "build" in s and "cloudflare" in s, s)
     gi = open(os.path.join(projekt, ".gitignore"), encoding="utf-8").read()

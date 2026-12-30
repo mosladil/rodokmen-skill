@@ -100,7 +100,7 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Dítě vojáka „chybí“** – mohlo být zapsané ve vojenské matrice pluku, ne ve farní.
 - **Dvojí započtení:** druhopis a originál nejsou dva nezávislé prameny – jeden je opis druhého.
 - **Stejná stopa hledaná podruhé:** v dlouhém výzkumu se snadno znovu projde rejstřík, který už prošlý je. Před každou
-  novou stopou prohledej deník (`grep` na jméno osoby i klíč svazku).
+  novou stopou se podívej, co už víme (`v_datech.py osoba …`) a co je v knize přečtené (`precteno.py`).
 - **Kurent, velké W × B:** v některých rukou se skoro neliší (příjmení na W čtené jako na B). Příjmení, které „neexistuje“,
   zkus se záměnou a ověř ve starším nebo úhledněji psaném zápisu téže rodiny.
 - **Tabulkové knihy:** rejstřík vede dítě pod prvním jménem (Joannes Josephus pod J), v dospělosti užívá druhé.

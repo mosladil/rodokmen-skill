@@ -33,6 +33,7 @@ rozšíření z dalších forků. Verze forku: `<verze sarsonje>+mos.<N>` (soubo
 | [issue #357](https://github.com/sarsonj/rodokmen-skill/issues/357) originálu (Adam Hauner) | obce, kde osoba nežila, mimo mapu (`VRCHNOST`, `CITACE`, `KREST_JINDE` v `export_web.py`). Upraveno: každý údaj se posuzuje zvlášť |
 | [PR #354](https://github.com/sarsonj/rodokmen-skill/pull/354) originálu (KSonny4) | hledání půlením v knihách bez rejstříku (`matriky.md`, zadání pomocníků). Zkráceno |
 | mosladil (vlastní) | odkazy do Google Maps a Mapy.com a plánování cesty u obcí, domů a v okénkách map, **výlet po stopách** předka (trasa přes místa života) na stránce osoby (`web/src/lib/externi-mapa.js`, `MapaVen.astro`) |
+| [mplisek](https://github.com/mplisek/rodokmen-skill) 0.13.1-fork.5 (6d46709, MIT) | úmrtí bez pomlčky a rozmezí úmrtí v rocích života, slovo „žijící“ o někom jiném, zámek sestavení (`zamek.mjs`, přepsaný na celý řetěz i s nahráním). `v_datech.py` je podle nápadu `rejstrik.py` (PR #203 originálu, Jiří Hájek), vlastní a bez databáze. Odloženo: `vezni.py` (Památník Terezín), až bude v rodině stopa |
 
 ## Jak jsou spojené překryvy
 

@@ -6,6 +6,21 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.20 – 30. 12. 2026
+
+**Nové**
+- **Co už víme.** Claude během chvilky vytáhne z dat vše o osobě, obci nebo zápisu včetně dřívějších hledání a nečte kvůli tomu
+  celé soubory (`v_datech.py`).
+- **Dvě sestavení webu najednou** se už nepustí, dřív si mohla přepsat soubory. Platí i pro nasazení.
+
+**Opravy**
+- **Roky života:** úmrtí bez pomlčky („* 1710 † 1741“) se na webu a ve vějíři neztratí. Nejisté úmrtí („† 1810–1816“) už nevypadá
+  jako jistý rok 1816.
+- Slovo „žijící“ v poznámce o někom jiném neskryje dávno zemřelého předka.
+
+**Návody**
+- Stopa po vězni gestapa nebo tábora: Claude upozorní, že je čas převzít hledání v databázi Památníku Terezín.
+
 ## 0.13.1+mos.19 – 30. 12. 2026
 
 **Opravy**
