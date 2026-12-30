@@ -10,9 +10,10 @@ v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
 
-![Stránka osoby s příběhem a panelem doby](docs/fork/osoba.jpg)
+![Úvodní stránka rodinného webu s předky po otci, příběhy a vějířem](docs/fork/uvod.jpg)
 
-*Stránka předka na ukázkovém webu, rodina Novákových je vymyšlená. Sami si ho spustíte větou „Ukaž mi ukázkový web.“*
+*Úvod ukázkového webu, rodina Novákových je vymyšlená. Sami si ho spustíte větou „Ukaž mi ukázkový web.“ Jak vypadá
+[stránka předka](docs/funkce/pribehy.md#příběh-a-doba-vedle-sebe), uvidíte v přehledu funkcí.*
 
 ## Co je navíc
 Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní musí být v datech.
