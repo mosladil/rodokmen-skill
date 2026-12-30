@@ -64,6 +64,12 @@ PRIPADY = [   # (název, údaje, muž?, obce na mapě)
     ("obec stejného jména jako kniha zůstává", ["sedlák v Červené čp. 5 (kniha 12)"], True, ["Červená"]),
     ("obec před slovem kniha zůstává", ["* 1790 Hořice kniha 5"], True, ["Hořice"]),
     ("panství a kraj", ["z Bašnic, poddaný panství Hořice, kraj Benešov"], True, ["Bašnice"]),
+    ("farnost a „mimo“", ["* 1790 Bašnice, farnost Hořice", "sňatek zřejmě mimo Benešov"], True, ["Bašnice"]),
+    ("domovská obec a vrchnost", ["podruh ve Střelné, domovská příslušnost do Hořic", "sedlák v Chlumu, vrchnost pánů z Bašnic"], True,
+     ["Chlum", "Střelná"]),
+    ("název matriky", ["* 1790 Bašnice (Hořice 12 sn. 34)", "zapsáno v matrice Benešov"], True, ["Bašnice"]),
+    ("křest jinde než narození", ["* 3. 2. 1775 Bašnice, pokřtěn v Hořicích"], True, ["Bašnice"]),
+    ("pohřeb nesmaže obec z dalšího údaje", ["† 1801, pohřben 5. 2. 1801", "Střelná čp. 6"], True, ["Střelná"]),
     ("obec kaplana", ["* 1790 Bašnice, křtil kaplan Václav Novák z Hořic"], True, ["Bašnice"]),
 ]
 for nazev, fakty, muz, cekam in PRIPADY:

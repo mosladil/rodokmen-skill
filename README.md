@@ -5,7 +5,7 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.18 (vydána 30. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.19 (vydána 30. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)

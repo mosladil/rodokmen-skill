@@ -6,11 +6,11 @@ Z kořene repozitáře:
   python3 -I tests/aktualizace/test_aktualizace.py skills/rodokmen
 Na Windows `python -I -X utf8`. Skončí kódem 1, když některý případ selže.
 """
-import glob, os, shutil, subprocess, sys, tempfile, time, traceback
+import glob, importlib.util, os, shutil, subprocess, sys, tempfile, time, traceback
 
 SKILL = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "skills/rodokmen")
 RADKY = [f"radek {i}" for i in range(1, 21)]
-POCET = 21   # počet případů v pripady()
+POCET = 23   # počet případů v pripady()
 PRESKOCENO = "přeskočeno: "   # případ, který tu nejde vyzkoušet (počítá se zvlášť)
 
 
@@ -363,6 +363,32 @@ def pripady(koren):
         assert cti(cizi) == "cizi\n", out
         assert not os.path.islink(proj(".skill_verze")) and cti(proj(".skill_verze")) == "9.9.9\n", out
         yield ".claude a .skill_verze jako odkaz mimo projekt se nezapíšou"
+
+    # 16. soubor z jiné starší šablony, než je uložená: není to vlastní úprava → přepsat a zazálohovat, ne slučovat
+    spec = importlib.util.spec_from_file_location("np", os.path.join(s, "tools", "novy_projekt.py"))
+    np = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(np)
+    f = "web/src/starsi.astro"
+    v1, v2, v3 = (text(zmen(RADKY, 3, f"radek 4 verze {i}")) for i in (1, 2, 3))
+    zapis(sab("src", "starsi.astro"), v1)
+    spust(s, p)
+    zapis(proj("web", "src", "starsi.astro"), v2)          # zkopírovaný z verze 2 bez aktualizace
+    zapis(os.path.join(s, "otisky_sablon.txt"), "# verze\n" + np.otisk(f, v1.encode()) + "\n" + np.otisk(f, v2.encode()) + "\n")
+    zapis(sab("src", "starsi.astro"), v3)
+    out = spust(s, p)
+    assert cti(proj("web", "src", "starsi.astro")) == v3, out
+    assert any(r.startswith(f) and "starší šablony" in r for r in sekce(out, "Přepsáno")), out
+    assert [cti(z) for z in zalohy(p, "*", "web", "src", "starsi.astro")] == [v2], out
+    yield "soubor ze starší šablony se nehlásí jako vlastní úprava"
+
+    # 17. skutečná vlastní úprava na stejném místě se dál hlásí, i když otisky jsou
+    vlastni = text(zmen(RADKY, 3, "radek 4 vlastni"))
+    zapis(proj("web", "src", "starsi.astro"), vlastni)
+    zapis(sab("src", "starsi.astro"), text(zmen(RADKY, 3, "radek 4 verze 4")))
+    out = spust(s, p)
+    assert cti(proj("web", "src", "starsi.astro")) == vlastni, out
+    assert f in sekce(out, "Ke kontrole"), out
+    yield "vlastní úprava se s otisky dál hlásí"
 
 
 def main():

@@ -78,7 +78,8 @@ def pocet_let(y):
     """(rok narození, žije/mohl žít) z textu v závorce nebo z pole y: „1892–1970“, „* 1990“, „asi 1720“, „† 1830“."""
     y = (y or "").strip()
     rok = None if y.startswith("†") else (ROK.search(y).group() if ROK.search(y) else None)
-    umrti = "–" in y or "†" in y or "-" in y
+    rozmezi = re.match(r"\*\D*(\d{4})\s*[–-]\s*(\d{4})", y)   # „* 1950–1955“ je nejistý rok narození, ne úmrtí
+    umrti = "†" in y or ("–" in y or "-" in y) and not (rozmezi and int(rozmezi[2]) - int(rozmezi[1]) <= 15)
     zije = rok is not None and not umrti and int(rok) > date.today().year - 110
     return (int(rok) if rok else None), zije
 

@@ -231,7 +231,7 @@ a po úpravě zkontroluj web na mobilu i počítači.
 Znovu spusť `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu>`. Data (`data/`, výřezy) zůstanou. Projekt má
 v `.skill_sablona/` kopii šablony `web/` a `tools/`, ze které vznikl (commitovat s projektem), a skript podle ní rozhodne
 o každém souboru a vypíše seznam:
-- **Přepsáno**: soubor projekt neupravoval, nahradila ho nová verze.
+- **Přepsáno**: soubor projekt neupravoval (nebo je beze změny z některé starší šablony, pak je v záloze), nahradila ho nová verze.
 - **Ponecháno**: vlastní úprava, šablona se nezměnila.
 - **Sloučeno**: změnila se úprava i šablona, každá jinde; `git merge-file` je spojil. Ověř, že soubor dává smysl.
 - **Ke kontrole**: úprava i šablona změnily stejná místa, chybí `git`, soubor přidal projekt i nová šablona, nebo ho

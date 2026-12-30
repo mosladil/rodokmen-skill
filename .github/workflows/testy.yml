@@ -38,6 +38,7 @@ jobs:
           S=skills/rodokmen; T=$S/tools; rc=0
           zkus() { echo "::group::$*"; if "$@"; then echo "::endgroup::"; else echo "::endgroup::"; echo "::error::Selhalo: $*"; rc=1; fi; }
           zkus python3 -I tests/aktualizace/test_aktualizace.py $S
+          zkus python3 -I tests/aktualizace/otisky.py
           zkus python3 -I tests/anno/test_ztraty.py $T
           zkus python3 -I $T/slusne.py tests/brzda/test_brzda.py $T/slusne.py
           zkus python3 -I $T/slusne.py tests/brzda/test_hlidac.py $S

@@ -6,6 +6,20 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.19 – 30. 12. 2026
+
+**Opravy**
+- **Soukromí:** nejistý rok narození („* 1950–1955“) ani úmrtí příbuzného („zemřel jí manžel“) se už neberou jako úmrtí osoby.
+  Kdo tak může žít, má na webu jen jméno a rok.
+- **Mapa** nepočítá jako bydliště farnost, domovskou obec, vrchnost, název matriky ani místo křtu, když je známá obec narození
+  (podle issue #357 originálu, Adam Hauner). Údaj o pohřbu už z mapy nesmaže obec z dalšího údaje.
+- **Mapka osoby** pozná sňatek uprostřed údaje, druhý sňatek i „narozen“ a „zemřela“ slovy. Křest vnuka, příjmení podle obce
+  a služba nevěsty už značku nemají.
+- **Bezpečnější nástroje pro sestavení webu.** Astro 7.5.2 a opravené závislosti, `npm audit` nehlásí žádnou zranitelnost.
+  Web teď potřebuje Node 22.23.4 nebo novější, starší verzi `npm run data` ohlásí i s návodem (s nvm stačí `nvm install 22`).
+- **Aktualizace projektu** pozná soubor, který je beze změny z některé starší šablony, a nehlásí ho jako vaši úpravu. Přepíše ho
+  a původní nechá v záloze.
+
 ## 0.13.1+mos.18 – 30. 12. 2026
 
 **Nové**

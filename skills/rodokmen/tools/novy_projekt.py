@@ -24,6 +24,8 @@ pracovni/zaloha_<datum>/nova_sablona/ (u konfliktu sloučení s gitem i návrh s
 .skill_sablona/cekajici.json; hlásí ho, dokud ho nevyřešíte (--vyreseno uloží jako základ právě tento návrh).
 Soubor, který šablona už nemá, nemaže: hlásí ho, dokud ho nesmažete ručně a nespustíte --vyreseno. Odkazy (symlink,
 junction) mimo projekt a na místě záloh, složku místo souboru a cesty lišící se jen velikostí písmen ohlásí a přeskočí.
+Soubor, který se shoduje s některou starší šablonou (otisky_sablon.txt), není vlastní úprava, i když uložená šablona je jiná:
+přepíše se novou verzí a původní jde do zálohy.
 Projekt bez .skill_sablona/ (ze starší verze) přepíše a původní verze změněných souborů uloží do
 pracovni/zaloha_<datum>/puvodni/.
 """
@@ -86,6 +88,20 @@ def zapis(p, data, mode_z=None):
 def lf(data):
     """Konce řádků LF – CRLF z gitu na Windows se nepočítá jako úprava (binární soubory beze změny)."""
     return data if b"\0" in data else data.replace(b"\r\n", b"\n")
+
+
+def otisk(jmeno, data):
+    """Otisk souboru šablony (cesta v projektu a obsah s LF), jak je v otisky_sablon.txt."""
+    return hashlib.sha256(jmeno.encode("utf-8") + b"\0" + lf(data)).hexdigest()[:16]
+
+
+def starsi_sablony():
+    """Otisky souborů všech dřívějších šablon (doplňuje je při vydání tests/aktualizace/otisky.py)."""
+    try:
+        with open(os.path.join(SKILL, "otisky_sablon.txt"), encoding="utf-8") as f:
+            return {r.strip() for r in f if not r.startswith("#")}
+    except OSError:
+        return set()
 
 
 def sloucit(nase, zaklad, nova):
@@ -186,6 +202,7 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
     puvodni = os.path.join(dst, SABLONA, cast)
     if mimo(dst, os.path.join(puvodni, "x"), os.path.join(dst, cast, "x")):   # celá složka je odkaz ven
         return
+    znama = starsi_sablony()
     skupiny = {}
     for rel in sorted(set(jmena) | set(soubory(puvodni) if os.path.isdir(puvodni) else ())):
         skupiny.setdefault(rel.lower() if NEROZLISUJE else rel, []).append(rel)
@@ -241,6 +258,12 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
         elif zaklad == lf(nova):   # šablona beze změny
             vysl["ponechano"].append(jmeno)
             continue
+        elif otisk(jmeno, nase) in znama:   # soubor ze starší šablony zkopírovaný mimo aktualizaci, ne vlastní úprava
+            if not zalohuj(dst, puvz, z=out):   # bez zálohy nepřepisovat
+                vysl["konflikt"].append(jmeno + " (zálohu nešlo zapsat, soubor zůstal)")
+                continue
+            zapis(out, nova, new)
+            vysl["prepsano"].append(jmeno + " (byl ze starší šablony, v záloze puvodni/)")
         elif zaklad is None and stary:   # projekt ze starší verze bez uložené šablony: přepsat, starou verzi zazálohovat
             if not zalohuj(dst, puvz, z=out):   # bez zálohy nepřepisovat
                 vysl["konflikt"].append(jmeno + " (zálohu nešlo zapsat, soubor zůstal)")
