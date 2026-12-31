@@ -47,3 +47,11 @@ export function detiPary({ otec = null, matka = null, linie = [] }, kdo = 'oba')
   for (const b of bok) if (!(hromadne(b) && zF.length)) pridej(b);
   return out.filter((d) => kdo === 'oba' || d.druh === 'vlastni' || d.druh === kdo).sort((a, b) => (a.rok ?? 9999) - (b.rok ?? 9999));
 }
+
+/** Další manželství osoby z dalších příbuzných („Druhá manželka Jana Nováka, …“): [{ kolikaty: 'Druhá manželka', name }]. */
+export function dalsiManzelstvi(p) {
+  return (p.side || []).flatMap((s) => {
+    const m = String(s.text || '').match(/^((?:první|druh[áý]|třetí|čtvrt[áý]) manžel(?:ka)?)\s+(\p{L}+)/iu);
+    return m && kmen(p.name) && m[2].toLocaleLowerCase('cs').startsWith(kmen(p.name)) ? [{ kolikaty: m[1], name: s.name }] : [];
+  });
+}

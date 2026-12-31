@@ -5,7 +5,7 @@ import { datumZapisu, parseFact } from '../../skills/rodokmen/template/web/src/l
 import { sestavSkupiny, slovaPovolani } from '../../skills/rodokmen/template/web/src/lib/povolani.js';
 import { vejirOd } from '../../skills/rodokmen/template/web/src/lib/fan-od.js';
 import { skupinaFaktu, skupinyFaktu, cislaFaktu, textFaktu } from '../../skills/rodokmen/template/web/src/lib/skupiny-faktu.js';
-import { detiPary, sourozenec } from '../../skills/rodokmen/template/web/src/lib/sourozenci.js';
+import { detiPary, sourozenec, dalsiManzelstvi } from '../../skills/rodokmen/template/web/src/lib/sourozenci.js';
 import { faktaVet, pribuzniOsoby, sOdkazy } from '../../skills/rodokmen/template/web/src/lib/odkazy-pribehu.js';
 
 let chyby = 0;
@@ -97,6 +97,11 @@ ma('dítě z faktu „děti“ je křest dítěte, cizí křest téhož roku ne'
 ma('„* a křest“ je den narození, „* (křest)“ den křtu', parseFact('* a křest 16. 1. 1784 Lhota')?.krest === false && parseFact('* (křest) 2. 2. 1712 Lhota')?.krest === true);
 const osa4 = sestavOsu({ name: 'Petr Malý', years: '', facts: ['† 1694 Lhota'] }, [{ key: 's', kind: 'O', date: '1682', title: 'Sňatek Tomáše Malého 1682 (otec Petr Malý)' }], {});
 ma('svatba někoho jiného je označená i bez faktu o vlastní svatbě', osa4[0].stitek === 'svatba v příbuzenstvu', osa4);
+const osaK = sestavOsu({ name: 'Jan Novák', years: '1700–1760', facts: ['* 1700 Lhota', '† 1760, pohřben 5. 3. 1760'] }, [
+  { key: 'kmotr', kind: 'N', date: '1. 2. 1730', title: 'Křest Marie Malé, Jan Novák kmotrem' }, { key: 'svedek', kind: 'O', date: '1. 2. 1731', title: 'Jan Novák svědkem' },
+  { key: 'dite', kind: 'Z', date: '1. 1. 1760', title: 'Úmrtí Jana Nováka' }, { key: 'otec', kind: 'Z', date: '5. 3. 1760', title: 'Úmrtí Jana Nováka' }]);
+ma('kmotr a svědek není vlastní křest ani svatba', ['kmotr', 'svedek'].every((k) => { const x = osaK.find((r) => r.zapis === k); return x.stitek === 'kmotr nebo svědek' && x.znak === '•' && !x.vek; }), osaK);
+ma('jmenovce z téhož roku rozliší den pohřbu', osaK.find((r) => r.zapis === 'otec')?.stitek === 'úmrtí' && osaK.find((r) => r.zapis === 'dite')?.stitek === 'úmrtí v příbuzenstvu', osaK);
 ma('pořadí v roce: ISO i české datum', JSON.stringify([datumZapisu('1856-09-21'), datumZapisu('10. 11. 1913'), datumZapisu('1651')]) === '[{"y":1856,"m":9,"d":21},{"y":1913,"m":11,"d":10},{"y":1651}]');
 
 // 3. vějíř od osoby: jen její předci
@@ -117,6 +122,7 @@ console.log(chyby ? `${chyby} chyb` : 'Všechno prošlo.');
   const otec = { facts: ['× 1819 Lhota, Anna Malá'] }, matka = { facts: ['* 1800'] };
   ma('sourozenci osoby jen z těch, kdo jimi jsou', slova(detiPary({ otec, matka, linie: [jan] })) === 'Marie Nováková 1820, Jan Novák 1822, Josef Novák 1826?, Karel Novák 1835', slova(detiPary({ otec, matka, linie: [jan] })));
   ma('dítě z otcova druhého manželství není u matky', !slova(detiPary({ otec, matka, linie: [jan] }, 'matka')).includes('Karel') && slova(detiPary({ otec, matka, linie: [jan] }, 'otec')).includes('Karel'));
+  ma('druhá manželka jen u toho, čí byla', dalsiManzelstvi({ name: 'Jan Novák', side: [{ name: 'Eva Malá', text: 'Druhá manželka Jana Nováka.' }, { name: 'Ida Bílá', text: 'Druhá manželka Karla, bratra Jana.' }] }).map((m) => m.name).join() === 'Eva Malá');
   ma('sourozenec někoho jiného není sourozenec', sourozenec(jan.side[3], jan) === null && sourozenec(jan.side[4], jan) === null);
   const seznam = { facts: ['× 1819 Lhota, Anna Malá', 'děti: Marie 1820, Jan 1822, Tomáš 1824'] };
   ma('fakt „děti“ doplní, kdo mezi příbuznými není, a nikoho nezdvojí', slova(detiPary({ otec: seznam, matka, linie: [jan] }, 'matka')) === 'Marie Nováková 1820, Jan Novák 1822, Tomáš 1824, Josef Novák 1826?', slova(detiPary({ otec: seznam, matka, linie: [jan] }, 'matka')));

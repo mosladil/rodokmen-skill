@@ -6,6 +6,13 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.24 – 31. 12. 2026
+
+**Opravy**
+- **Život předka:** zápis, kde byl předek jen kmotrem nebo svědkem, se neukazuje jako křest nebo svatba, ale jako „kmotr nebo svědek“.
+- **Další manželství:** karta Manželka nebo Manžel zmíní i první, druhou a další manželku nebo manžela, kteří jsou mezi dalšími příbuznými.
+- Zemřeli-li otec a dítě stejného jména v témže roce, rozliší je datum pohřbu ve faktu („† 1760, pohřben 5. 3. 1760“).
+
 ## 0.13.1+mos.23 – 31. 12. 2026
 
 **Nové**

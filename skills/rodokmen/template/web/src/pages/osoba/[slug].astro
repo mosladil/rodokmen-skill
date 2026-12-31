@@ -12,7 +12,7 @@ import { odkazCesty } from '../../lib/cesty.js';
 import { skupinyFaktu } from '../../lib/skupiny-faktu.js';
 import Doklady from '../../components/Doklady.astro';
 import SeznamDeti from '../../components/SeznamDeti.astro';
-import { detiPary } from '../../lib/sourozenci.js';
+import { detiPary, dalsiManzelstvi } from '../../lib/sourozenci.js';
 import OsobaPanel from '../../components/OsobaPanel.astro';
 import Ikona from '../../components/Ikona.astro';
 import ListaSekci from '../../components/ListaSekci.astro';
@@ -100,6 +100,7 @@ const casti = [
       <div class="card">
         <h3>{p.sex === 'M' ? 'Manželka' : 'Manžel'}</h3>
         <p>{p.spouse ? <PersonLink slug={p.spouse} /> : <span class="muted">{p.sex === 'F' && people[p.child]?.fatherUnknown ? 'otec dítěte neuveden' : 'zatím neznáme'}</span>}</p>
+        {dalsiManzelstvi(p).map((m) => <p class="small"><span class="muted">{m.kolikaty}:</span> {m.name}</p>)}
       </div>
       <div class="card">
         <h3>{deti.length > 1 ? 'Děti' : people[p.child]?.sex === 'F' ? 'Dcera' : 'Syn'}</h3>

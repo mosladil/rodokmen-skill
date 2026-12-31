@@ -18,6 +18,9 @@ const fakta = (texty) => (texty || []).map((f) => ({ r: parseFact(f), f })).filt
 function vzdalenost(zapis, e, jmeno) {
   const d = zapis.datum;
   if (e.r.approx || e.r.before) return null;
+  // „† 1731, pohřben 5. 3. 1731“: u jmenovců zemřelých v témže roce (otec a dítě) rozhodne den pohřbu nebo křtu
+  const obrad = !uplne(e.r) && e.f.match(/(?:pohřben|pokřtěn)\p{L}*\s+(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/iu);
+  if (obrad && uplne(d) && d.d === +obrad[1] && d.m === +obrad[2] && d.y === +obrad[3]) return 0;
   if (uplne(d) && uplne(e.r)) { const n = Math.abs(den(d) - den(e.r)); return n <= 31 ? n : null; }
   const nazev = String(zapis.title || '').split('(')[0].toLocaleLowerCase('cs');
   return d.y === e.r.y && nazev.includes(jmeno.slice(0, 3).toLocaleLowerCase('cs')) ? 100 : null;
@@ -80,17 +83,19 @@ export function sestavOsu(p, recs, { deti = [], partner = null, svatby = [] } = 
   const rows = [];
   const pouzite = new Set();
   for (const r of zapisy) {
-    const [znak, druh] = DRUHY[r.kind] ?? JINE;
     const e = vlastni.get(r.key);
+    const nazev = String(r.title || '').split('(')[0];
+    // „Jan Novák kmotrem“ není jeho křest ani svatba, jen u nich stál
+    const kmotr = !e && !cizi.has(r.key) && /(?<!\p{L})(?:kmot|svěd(?:e?k|č))/iu.test(nazev);
+    const [znak, druh] = kmotr ? ['•', 'kmotr nebo svědek'] : DRUHY[r.kind] ?? JINE;
     if (e) pouzite.add(e.f);
     const moje = !!e || r.kind === 'S';
     if (!e && mimoZivot(r.datum)) continue;
     let stitek = druh;
     // bez faktu k porovnání rozhodne název: jmenuje-li někoho jiného, je to událost příbuzného; jinak se neví a zůstane jen druh
-    const nazev = String(r.title || '').split('(')[0];
     const jineJmeno = /\s\p{Lu}/u.test(nazev) && !nazev.toLocaleLowerCase('cs').includes(jmeno(p).slice(0, 3).toLocaleLowerCase('cs'));
-    const pribuzny = !moje && r.kind in PO_LIDECH && (cizi.has(r.key) || znam.has(r.kind) || jineJmeno);
-    if (pribuzny) stitek = cizi.has(r.key) ? `${PO_LIDECH[r.kind]} ${cizi.get(r.key)}` : `${PO_LIDECH[r.kind]} v příbuzenstvu`;
+    const pribuzny = kmotr ? jineJmeno : !moje && r.kind in PO_LIDECH && (cizi.has(r.key) || znam.has(r.kind) || jineJmeno);
+    if (pribuzny && !kmotr) stitek = cizi.has(r.key) ? `${PO_LIDECH[r.kind]} ${cizi.get(r.key)}` : `${PO_LIDECH[r.kind]} v příbuzenstvu`;
     const kdy = e && uplne(e.r) ? e.r : r.datum;
     rows.push({ klic: klicData(kdy), rok: kdy.y, znak, stitek, text: r.title, zapis: r.key, datum: uplne(r.datum) ? `${r.datum.d}. ${r.datum.m}. ${r.datum.y}` : r.date, pribuzny, vek: moje && r.kind !== 'N' ? vek(nar, kdy) : null });
   }
