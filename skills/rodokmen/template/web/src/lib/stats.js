@@ -8,6 +8,7 @@ import { sestavSkupiny, trid } from './povolani.js';
 import { zakladJmena } from './jmena.js';
 import { presneRoky } from './roky-zivota.js';
 import { vetve } from './strana.js';
+import { vira } from './vira.js';
 import { odSvatku, nahodou } from './svatky.js';
 import { klic, vybery, vetevSedi, stoletiSedi } from './vyber-statistik.js';
 
@@ -187,6 +188,16 @@ export function lifespans(v) {
     rows[p.sex === 'F' ? 'F' : 'M'].push({ age, p });
   }
   return rows;
+}
+
+// ---------- vyznání ----------
+/** Kdo nebyl jen katolík: evangelíci a zapsaní nekatolíci, církev československá, bez vyznání nebo vystoupili (vira.js). Jeden člověk může být ve více skupinách. */
+export function faiths(v) {
+  const znam = lide(v).map((p) => ({ p, kroky: vira(p.facts) })).filter((x) => x.kroky.length).sort((a, b) => (rokOsoby(a.p) ?? 0) - (rokOsoby(b.p) ?? 0));
+  const s = (...co) => znam.filter((x) => x.kroky.some((k) => co.includes(k.co)));
+  const jen = s('katolické').filter((x) => x.kroky.length === 1);
+  return { n: znam.length, katolici: jen.length, jinak: znam.filter((x) => !jen.includes(x)),
+    skupiny: [['Nekatolíci a evangelíci', s('nekatolické', 'evangelické')], ['Pravoslavní', s('pravoslavné')], ['Židé', s('židovské')], ['Církev československá', s('československé')], ['Bez vyznání nebo z církve vystoupili', s('bez vyznání', 'z církve')]].filter(([, a]) => a.length) };
 }
 
 // ---------- jména ----------

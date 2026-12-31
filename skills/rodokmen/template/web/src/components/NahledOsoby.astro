@@ -18,13 +18,15 @@
         v.className = 'no-hlava';
         const obr = d.querySelector('.pribeh-bok .op-obr');
         if (obr) { obr.querySelector('figcaption')?.remove(); const a = obr.querySelector('a'); a?.replaceWith(...a.childNodes); v.append(obr); }
-        for (const [co, trida] of [['.oh-roky', 'no-roky'], ['h1', 'no-jmeno'], ['.oh-kdo', 'no-kdo']]) {
+        for (const [co, trida] of [['.oh-roky', 'no-roky'], ['h1', 'no-jmeno'], ['.oh-kdo', 'no-kdo'], ['.oh-jistota .chip', 'no-jistota']]) {
           const x = kdo.querySelector(co)?.textContent?.trim();
           if (x) { const p = document.createElement('p'); p.className = trida; p.textContent = x; t.append(p); }
         }
         v.append(t);
         const out = document.createElement('div');
         out.append(v);
+        const kostka = [...d.querySelectorAll('.pribeh-bok .op-kostka')];
+        if (kostka.length) { const dl = document.createElement('dl'); dl.className = 'op-vira'; dl.append(...kostka); out.append(dl); }
         const cestaKNam = d.querySelector('.pribeh-bok .cesta-k-nam');
         if (cestaKNam) out.append(cestaKNam);
         return out;
@@ -71,6 +73,8 @@
   .no-roky { font: 1.05rem var(--serif); color: var(--accent); }
   .no-jmeno { font: 1.35rem/1.25 var(--serif); color: var(--ink); }
   .nahled-osoby .no-kdo { margin-top: .25rem; color: var(--muted); }
+  .nahled-osoby .no-jistota { font-size: .85rem; color: #7a5a10; }
+  .nahled-osoby .op-vira { gap: .15rem; margin-top: .8rem; padding-top: .7rem; }
   .nahled-osoby .cesta-k-nam { margin: .8rem 0 0; padding-top: .7rem; border-top: 1px solid var(--line); font-size: .85rem; }
   @media (prefers-reduced-motion: no-preference) { .nahled-osoby { animation: no-vjezd .15s ease-out; } @keyframes no-vjezd { from { opacity: 0; transform: translateY(4px); } } }
   @media print { .nahled-osoby { display: none; } }

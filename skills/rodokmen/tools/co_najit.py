@@ -31,7 +31,8 @@ V = "A-ZÁČĎÉĚÍĽĹŇÓŘŠŤÚŮÝŽÄÖÜ"
 
 def misto(f, jmena=(), obce=()):
     """Obec hned za datem faktu: „* 19. 1. 1861 Lhota č. 34, syn …“ → „Lhota“; „× 1807 fara Holice, Eva …“ → „Holice“."""
-    m = re.match(rf"\s*[*×†][^,;{V}]*([{V}][^,;()/]*)", f)
+    f = re.sub(r"\((?:\?|křest|pokřtěna?)\)", "", f)
+    m = re.match(rf"\s*[*×†][^,;({V}]*([{V}][^,;()/]*)", f)   # v závorce obec není: „† před 1782 (u svatby dcery Anny …)“
     if not m:
         return ""
     obec = re.sub(r"\s+(?:č\.|čp\.|čís|dům|\d|–|-\s|v domě|ve? ).*$", "", m[1]).strip(" .–-")

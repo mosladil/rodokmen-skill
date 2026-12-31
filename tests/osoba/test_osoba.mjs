@@ -132,6 +132,11 @@ ma('jmenovce z téhož roku rozliší den pohřbu', osaK.find((r) => r.zapis ===
 const osaN = sestavOsu({ name: 'Jan Novák', years: '≈1700–1760', facts: ['† před 1765', '† 5. 3. 1760 Lhota'] }, [
   { key: 'syn', kind: 'N', date: '1. 2. 1731', title: 'Křest Jana Nováka' }, { key: 'on', kind: 'N', date: '1. 2. 1702', title: 'Křest Jana Nováka' }]);
 ma('vlastní křest je jen ten u roku narození', osaN.map((x) => x.stitek).join() === 'křest,křest v příbuzenstvu,úmrtí', osaN);
+const krestBezRoku = (facts) => sestavOsu({ name: 'Anna Nová', years: '', facts }, [{ key: 'k', kind: 'N', date: '1. 2. 1731', title: 'Křest Anny Malé' }, { key: 'x', kind: 'N', date: '1. 2. 1735', title: 'Křest Jana Malého' }])[0]?.stitek;
+ma('neznámé narození: cizí křest není její, jen když to říká fakt', krestBezRoku(['z Lhoty']) === 'křest v příbuzenstvu' && krestBezRoku(['pravděpodobně pokřtěna 1. 2. 1731 Lhota']) === 'křest');
+const osaU = sestavOsu({ name: 'Jan Nový', years: '1700–1760', sex: 'M', facts: ['děti: Anna 1730–1732, Petr 1732'] }, [
+  { key: 'u', kind: 'Z', date: '1. 2. 1732', title: 'Úmrtí Anny Nové' }, { key: 'n', kind: 'N', date: '5. 9. 1732', title: 'Křest Petra Nového' }]).filter((e) => e.rok === 1732);
+ma('úmrtí dítěte se řadí podle dne v zápisu', osaU.map((e) => e.zapis).join() === 'u,n', osaU);
 ma('pořadí v roce: ISO i české datum', JSON.stringify([datumZapisu('1856-09-21'), datumZapisu('10. 11. 1913'), datumZapisu('1651')]) === '[{"y":1856,"m":9,"d":21},{"y":1913,"m":11,"d":10},{"y":1651}]');
 
 // 3. vějíř od osoby: jen její předci

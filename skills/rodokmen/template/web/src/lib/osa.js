@@ -117,14 +117,14 @@ export function sestavOsu(p, recs, { deti = [], partner = null, svatby = [], vse
     if (deti.some((o) => String(r.title).toLocaleLowerCase('cs').includes(zacatek(jmeno(o))) && (o.facts || []).some((f) => /^(?:\d\.\s*)?[×⚭]/u.test(f) && new RegExp(`^[^,;]{0,20}${r.datum.y}`).test(f)))) { cizi.set(r.key, 'dítěte'); continue; }
     if (vsechnyDeti.some((d) => d.zdroj && new RegExp(`(?:×|⚭|svatb|oženil|vdala|sňat)[^.;]{0,12}(?:\\d{1,2}\\.\\s?(?:\\(\\?\\)\\s*)?){0,2}${r.datum.y}`, 'iu').test(d.zdroj.text) && String(r.title).toLocaleLowerCase('cs').includes(d.jmeno.slice(0, 3).toLocaleLowerCase('cs')))) cizi.set(r.key, 'dítěte');
   }
-  // vlastní křest je nejvýš jeden: ten u roku narození (z faktu, jinak z let života), bez něj nejstarší; ostatní patří příbuzným a kmotřencům
+  // vlastní křest je nejvýš jeden: ten u roku narození (z faktu, jinak z let života), bez něj ten, o kterém mluví fakt; ostatní patří příbuzným a kmotřencům
   const letaNar = rokNarozeni(p.years);
   const rokNar = nar && !nar.before ? nar : letaNar.rok ? { y: letaNar.rok, approx: letaNar.asi } : null;
   const prvniSvatba = Math.min(...fakty.filter((e) => e.r.t === 'm' && !e.r.before).map((e) => e.r.y));
   const rodicVNazvu = (r) => String(r.title || '').match(/,\s*(?:syna|dcery|syn|dcera)\s+(\p{Lu}\p{L}+)/u)?.[1] ?? null;   // „Křest Evy, dcery Jana Nového“ → Jana
   const krty = zapisy.filter((r) => r.kind === 'N' && !cizi.has(r.key) && r.datum.y < prvniSvatba && (rokNar || !rodicVNazvu(r)?.toLocaleLowerCase('cs').startsWith(zacatek(jmeno(p)))) && (!rokNar || Math.abs(r.datum.y - rokNar.y) <= (rokNar.approx ? 10 : 1)))
     .sort((a, b) => klicData(a.datum) - klicData(b.datum));
-  const krest = krty.find((r) => vlastni.has(r.key)) ?? krty[0];
+  const krest = krty.find((r) => vlastni.has(r.key)) ?? (rokNar ? krty[0] : krty.find((r) => (p.facts ?? []).some((f) => new RegExp(`^(?:(?:nejspíš|pravděpodobně)\\s+)?(?:pokřtěna?|křest)\\s+(?:(?:nejspíš|pravděpodobně)\\s+)?\\d[^,;]*${r.datum.y}`, 'iu').test(f))));
   const znam = new Set(fakty.map((e) => DRUH_FAKTU[e.r.t]));
   const mimoZivot = (d) => {
     if (nar && !nar.approx && !nar.before && d.y < nar.y) return true;
@@ -164,7 +164,8 @@ export function sestavOsu(p, recs, { deti = [], partner = null, svatby = [], vse
     const viceDeti = / a |, /.test(d.jmeno);
     navic(kdy, 'narození dítěte', '*', viceDeti ? `Narodily se děti: ${d.jmeno}` : /^(?:dítě|syn|dcera|mrtv|nepokřt)/iu.test(kr) ? 'Narodilo se dítě' : `${syn ? 'Narodil se syn' : 'Narodila se dcera'} ${kr}`, { zapis: nz, text: asi ? `asi ${d.rok}` : d.nejiste ? 'nejspíš' : '', asi: asi || !!d.nejiste });
     const u = viceDeti ? null : String(d.roky ?? '').match(/^[^–]*\d{4}\??\s*–\s*(\d{4})$/);
-    if (u && !mimoZivot({ y: +u[1] })) navic({ y: +u[1] }, 'úmrtí dítěte', '†', /^(?:dítě|syn|dcera|mrtv|nepokřt)/iu.test(kr) ? 'Zemřelo dítě' : `${syn ? 'Zemřel syn' : 'Zemřela dcera'} ${kr}`, { zapis: zapisK('Z', kr, +u[1]) ?? null, zemrel: datumZapisu(d.den) ?? (nz ? nz.datum : { y: d.rok, approx: asi }) });
+    const uz = u && zapisK('Z', kr, +u[1]);
+    if (u && !mimoZivot({ y: +u[1] })) navic(uz && uplne(uz.datum) ? uz.datum : { y: +u[1] }, 'úmrtí dítěte', '†', /^(?:dítě|syn|dcera|mrtv|nepokřt)/iu.test(kr) ? 'Zemřelo dítě' : `${syn ? 'Zemřel syn' : 'Zemřela dcera'} ${kr}`, { zapis: uz ?? null, zemrel: datumZapisu(d.den) ?? (nz ? nz.datum : { y: d.rok, approx: asi }) });
   }
   const up = umrti(partner);
   if (up && !up.approx && !mimoZivot(up) && !(smrt && up.y === smrt.y && !(uplne(up) && uplne(smrt)))) {
@@ -204,7 +205,7 @@ export function sestavOsu(p, recs, { deti = [], partner = null, svatby = [], vse
     const pribuzny = kmotr ? jineJmeno : !moje && r.kind in PO_LIDECH && (cizi.has(r.key) || znam.has(r.kind) || jineJmeno || (r.kind === 'N' && r !== krest));
     if (pribuzny && !kmotr) stitek = cizi.has(r.key) ? `${PO_LIDECH[r.kind]} ${cizi.get(r.key)}` : `${PO_LIDECH[r.kind]} v příbuzenstvu`;
     const kdy = e && uplne(e.r) ? e.r : r.datum;
-    rows.push({ klic: klicData(kdy), rok: kdy.y, znak, stitek, text: r.title, zapis: r.key, datum: uplne(r.datum) && !/\(\?\)/.test(r.date) ? `${r.datum.d}. ${r.datum.m}. ${r.datum.y}` : r.date, pribuzny, vek: moje && r.kind !== 'N' ? vek(narV, kdy) : null });
+    rows.push({ klic: klicData(kdy), rok: kdy.y, znak, stitek, text: r.title, zapis: r.key, datum: uplne(r.datum) && !/\(\?\)/.test(r.date) ? `${r.datum.d}. ${r.datum.m}. ${r.datum.y}` : r.date, pribuzny, vek: (moje || (r.kind === 'Z' && stitek === 'úmrtí' && !pribuzny)) && r.kind !== 'N' ? vek(narV, kdy) : null });
   }
   const maUmrti = fakty.some((e) => e.r.t === 'd' && !e.r.before);   // vedle doloženého úmrtí je „† před 1760“ navíc
   for (const e of fakty) {

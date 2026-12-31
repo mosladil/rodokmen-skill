@@ -11,6 +11,9 @@ export const sediSlovo = (hledane, slovo) => slovo === hledane || (hledane.lengt
   && kratky(slovo) === kratky(hledane));
 const kratky = (s) => s.replace(/(?:ovi|ove|ova|ovou|ou|em|um|ach|[aeiouy])$/, '');
 
+/** Pagefind neznámé slovo zkracuje, dokud něco nenajde („Turkyně“ → „tu“). Nález platí, jen když některé označené slovo začíná jako hledané. */
+export const platiNalez = (oznacena, dotaz) => slova(dotaz).some((h) => slova(oznacena).some((w) => w.startsWith(h.slice(0, h.length > 5 ? h.length - 3 : Math.max(2, h.length - 1)))));
+
 const shoda = (hledane, seznam) => {
   let b = 0;
   for (const w of seznam) {

@@ -27,13 +27,37 @@ export function krestniJmena(jmeno) {
   return zna(toks.slice(0, -1));
 }
 
-/** Jen starší nebo jinak psané české podoby téhož jména. Jména v jiném jazyce (Johann × Jan) a domácké podoby,
- *  které mohou patřit víc jménům (Mařena, Marina), se záměrně nesjednocují. */
+/** Starší, jinak psané a německé nebo latinské podoby téhož jména. Domácké podoby, které mohou patřit víc jménům
+ *  (Mařena, Marina), se záměrně nesjednocují. */
 const PODOBY = {
-  'Jiří': ['Jiřík', 'Jíra'], 'Matouš': ['Mathauš', 'Matouž'], 'Josef': ['Jozef'], 'Tomáš': ['Thomáš'],
-  'Ludmila': ['Lidmila', 'Lydmila'], 'Magdalena': ['Magdaléna', 'Majdalena', 'Majdaléna', 'Mandelena'], 'Marianna': ['Mariana', 'Mariána'],
-  'Kateřina': ['Kateřyna'], 'Terezie': ['Terezia', 'Teresie'], 'Johana': ['Johanna'], 'Juliana': ['Juliána', 'Julianna'], 'Rozálie': ['Rosalie', 'Rozalie'],
+  'Jiří': ['Jiřík', 'Jíra', 'Georg', 'Georgius'], 'Matouš': ['Mathauš', 'Matouž'], 'Josef': ['Jozef', 'Joseph'], 'Tomáš': ['Thomáš', 'Thomas'],
+  'Jan': ['Johann', 'Johannes', 'Joannes'], 'Vilém': ['Wilhelm'], 'Šebestián': ['Sebastian', 'Sebastián'], 'Jindřich': ['Hendrich', 'Heinrich'], 'Fridrich': ['Friedrich'], 'Fridricha': ['Friedricha'],
+  'František': ['Franz'], 'Václav': ['Wenzel'], 'Pavel': ['Paul'], 'Petr': ['Peter'], 'Jakub': ['Jakob', 'Jacob'], 'Ondřej': ['Andreas'], 'Vavřinec': ['Lorenz'],
+  'Ludmila': ['Lidmila', 'Lydmila', 'Ludmilla'], 'Magdalena': ['Magdaléna', 'Majdalena', 'Majdaléna', 'Mandelena', 'Mandalena'], 'Marianna': ['Mariana', 'Mariána'],
+  'Kateřina': ['Kateřyna', 'Katharina'], 'Terezie': ['Terezia', 'Teresie', 'Theresia'], 'Johana': ['Johanna'], 'Juliana': ['Juliána', 'Julianna'], 'Rozálie': ['Rosalie', 'Rozalie'],
+  'Rozina': ['Rosina'], 'Markéta': ['Margaretha', 'Margarethe'], 'Alžběta': ['Elisabeth'], 'Barbora': ['Barbara'], 'Marie': ['Maria'],
 };
 const ZAKLAD = new Map(Object.entries(PODOBY).flatMap(([z, p]) => p.map((x) => [x, z])));
 /** Podoba, pod kterou se jméno počítá: „Lidmila“ → „Ludmila“. */
 export const zakladJmena = (j) => ZAKLAD.get(j) ?? j;
+
+/** Jak se jméno dědilo: nejdelší řada z otce na syna (z matky na dceru) od nejstaršího a kolik lidí ho má po rodiči.
+ *  lide = nositelé, ma(p) = nosí to jméno?, rodic(p) = otec syna, matka dcery */
+export function dedeni(lide, ma, rodic) {
+  const poRodici = (p) => { const r = rodic(p); return r && r !== p && ma(r) ? r : null; };
+  let rada = [];
+  for (const p of lide) {
+    const r = [p];
+    for (let x = poRodici(p); x && !r.includes(x); x = poRodici(x)) r.unshift(x);
+    if (r.length > rada.length) rada = r;
+  }
+  return { rada: rada.length > 1 ? rada : [], poRodici: lide.filter(poRodici).length };
+}
+
+/** Kdy se jméno nosilo: kolik lidí v každém půlstoletí mezi od a do (roky; lidé bez roku se vynechají). */
+export function poPulstoletich(roky, od, do_) {
+  const kde = (r) => Math.floor((r - 1) / 50) - Math.floor((od - 1) / 50), zac = Math.floor((od - 1) / 50) * 50 + 1;   // rok 1800 patří do 18. století
+  const out = Array.from({ length: kde(do_) + 1 }, (_, i) => ({ od: zac + i * 50, stoleti: Math.floor((zac + i * 50) / 100) + 1, pocet: 0 }));
+  for (const r of roky) if (r != null && out[kde(r)]) out[kde(r)].pocet++;
+  return out;
+}

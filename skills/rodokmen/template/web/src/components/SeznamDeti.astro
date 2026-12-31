@@ -1,6 +1,11 @@
 ---
 // Děti nebo sourozenci na kartě rodiny; kdo má svou stránku (přímá linie), je odkaz.
 import PersonLink from './PersonLink.astro';
-const { lide, nevlastni = false } = Astro.props;
+import { href, people } from '../lib/data.js';
+const { lide, nevlastni = false, prijmeni = '' } = Astro.props;
+// dlouhý seznam jde do sloupců a společné příjmení se neopakuje
+const dlouhy = lide.length > 6, zacatek = prijmeni.split(' ').at(-1).slice(0, 4);
+const kratce = (j) => { const s = String(j).split(' '); return dlouhy && zacatek.length > 2 && s.length > 1 && s.at(-1).startsWith(zacatek) ? s.slice(0, -1).join(' ') : j; };
 ---
-{lide.map((d) => <p>{d.slug ? <PersonLink slug={d.slug} /> : <span>{d.jmeno}{d.roky && <> <span class="muted small">{d.roky}</span></>}{d.nejiste && <span class="muted small"> · nejspíš</span>}{nevlastni && d.druh !== 'vlastni' && <span class="muted small"> · nevlastní</span>}</span>}</p>)}
+<div class:list={{ sloupce: dlouhy }}>{lide.map((d) => <p>{d.slug ? (dlouhy ? <a class="person-link" href={href.person(d.slug)}><span class="nm">{kratce(people[d.slug].name)}</span><span class="yrs">{people[d.slug].years}</span></a> : <PersonLink slug={d.slug} />) : <span>{kratce(d.jmeno)}{d.roky && <> <span class="muted small">{d.roky}</span></>}{d.nejiste && <span class="muted small"> · nejspíš</span>}{nevlastni && d.druh !== 'vlastni' && <span class="muted small"> · nevlastní</span>}</span>}</p>)}</div>
+<style>.sloupce { columns: 9rem; column-gap: 1.2rem; } .sloupce > p { break-inside: avoid; margin: 0; padding-top: .25rem; }</style>

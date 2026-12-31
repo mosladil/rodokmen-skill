@@ -6,7 +6,9 @@ Obrázky jsou z ukázkového webu s vymyšlenou rodinou Novákových.
 ## Stránka předka
 Nahoře roky, jméno a kdo to pro vás je. Pod tím vyprávění, rodina, život na ose, doba, ve které člověk žil, a jeho předci. Rodina ukáže
 i sourozence a další děti, o kterých víme ze zápisů. Život ukáže všechno, co o člověku víme: narození a úmrtí dětí, svatby, rozvody, práci
-i ovdovění. Pod vyprávěním jsou zajímavosti, ve kterých se o něm píše. Vpravo zůstává fotografie nebo kresba v dobovém oblečení a cesta až k vám.
+i ovdovění, a mezi tím velké události té doby. „Co ještě nevíme“ řekne, který zápis chybí a kde ho hledat. U nejistého předka je hned
+u jména důvod. Pod vyprávěním jsou zajímavosti, ve kterých se o něm píše. Vpravo zůstává fotografie nebo kresba v dobovém oblečení, cesta až
+k vám a život v kostce: čím byl, kde žil, kolika let se dožil, kolik měl dětí, vyznání i s tím, jak se měnilo, a veřejný život: rychtář, starosta, legionář nebo strana.
 
 ![Stránka osoby s příběhem, rodinou a panelem vpravo](../fork/osoba.jpg)
 
@@ -15,7 +17,7 @@ i ovdovění. Pod vyprávěním jsou zajímavosti, ve kterých se o něm píše.
 - **Potřebuje:** vyprávění v `data/vypraveni.md`. Fakta a doba se doplní samy, bez vyprávění stránka ukáže jen je.
 
 ## Kdo to je
-V příběhu padne jméno a nevíte, kdo to byl. Najeďte na něj myší a ukáže se panel s obrázkem, roky života, příbuzenstvím a cestou k vám.
+V příběhu padne jméno a nevíte, kdo to byl. Najeďte na něj myší a ukáže se panel s obrázkem, roky života, příbuzenstvím, životem v kostce a cestou k vám.
 
 ![Panel u jména v příběhu](../fork/nahled.jpg)
 
@@ -63,8 +65,18 @@ nemá, je zašedlé. Vybraná větev platí i na dalších stránkách, kam pře
 - **Na webu:** nahoře na stránkách Příběhy, Zajímavosti a Statistiky, na mobilu jako rozbalovací seznam.
 - **Potřebuje:** nic, větev se pozná z rodokmenu.
 
+## Jména v rodině
+Která křestní jména se v rodině dědila, kolikrát se objevila a ve kterých stoletích. Uvidíte i řady, kdy jméno šlo z otce na syna nebo z matky
+na dceru několik generací po sobě. Johann se počítá k Janovi a Lidmila k Ludmile, na kartě zůstane, jak byli zapsaní.
+
+![Karty jmen se sloupci po stoletích](../fork/jmena.jpg)
+
+- **Na webu:** Jména. Klepnutím na kartu zjistíte, kdo jméno nosil. Stejné barvy století mají i Statistiky.
+- **Potřebuje:** nic, počítá se z rodokmenu.
+
 ## Statistiky podle rodu a století
-Kdy se brali, kolik měli dětí, jak daleko si chodili pro nevěstu, čím se živili, kdy se umíralo, jaká nosili jména a kolik dětí dostalo jméno po světci, který měl zrovna svátek. Čísla i věty k nim se přepočtou
+Kdy se brali, kolik měli dětí, jak daleko si chodili pro nevěstu, čím se živili, kdy se umíralo, jaká nosili jména a kolik dětí dostalo jméno
+po světci, který měl zrovna svátek. Uvidíte i předky, kteří nebyli katolíci nebo z církve vystoupili. Čísla i věty k nim se přepočtou
 pro celou rodinu, pro jednu větev nebo pro jedno století.
 
 ![Statistiky vybrané pro tatínkovu stranu](../fork/statistiky.jpg)

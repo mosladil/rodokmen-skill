@@ -7,6 +7,7 @@ import MobileTree from '../../components/MobileTree.astro';
 import DobaOsoby from '../../components/DobaOsoby.astro';
 import PersonMap from '../../components/PersonMap.astro';
 import { zmínky, dumOsoby, povolaniSeZdrojem, osaZivota, detiOsoby, vVejiri, vypraveni, doba } from '../../lib/osoba.js';
+import { isLiving } from '../../lib/zivoty.js';
 import { maZivot } from '../../lib/zivot-osoby.js';
 import { odkazCesty } from '../../lib/cesty.js';
 import { skupinyFaktu } from '../../lib/skupiny-faktu.js';
@@ -18,10 +19,13 @@ import Ikona from '../../components/Ikona.astro';
 import { ikonaUdalosti } from '../../lib/ikony.js';
 import ListaSekci from '../../components/ListaSekci.astro';
 import { zkratVztah } from '../../lib/vztah.js';
+import { krest } from '../../lib/vira.js';
+import { coNevime } from '../../lib/nevime.js';
+import { osaSDobou } from '../../lib/deti-na-ose.js';
 import { sklon } from '../../lib/pocty.js';
 import { jmenovci } from '../../lib/nositele.js';
 import { vztah, gen, strana } from '../../lib/strana.js';
-import { people, families, lineByK, records, dateKey, href, statusClass } from '../../lib/data.js';
+import { people, families, lineByK, records, dateKey, href, statusClass, toFind } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return Object.keys(people).map((slug) => ({ params: { slug } }));
@@ -39,7 +43,7 @@ const pribeh = vypraveni(p);
 const maPribeh = !!pribeh.html || zm.own.length > 0;
 const skupiny = skupinyFaktu(p.facts);
 const cesta = odkazCesty(p.slug);
-const maDobu = !!doba(p);
+const dobaOsoby = doba(p), maDobu = !!dobaOsoby;
 const pribuzni = osa.filter((e) => e.pribuzny).length;
 const skrytPribuzne = pribuzni > 4;   // dlouhý život plný křtů sourozenců a vnuků: nejdřív jen vlastní události
 const maFakta = skupiny.length > 0 || prof.length > 0 || !!p.note;
@@ -54,10 +58,14 @@ const sourozenci = detiPary({ otec: people[p.father], matka: people[p.mother], l
 const velke = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const bezRoku = (x) => String(x ?? '').replace(/\s*\((?:\d{4}(?:[–-]\d{4})?)\)\s*$/, '');   // rok už stojí vlevo na ose
 // na ose napřed co se stalo, zápis až pod tím; u příbuzných a ostatních zápisů říká víc jejich název
-const naOse = osa.map((e) => ({ ...e, hlavni: e.hlavicka ?? (!e.pribuzny && '*×†'.includes(e.znak) ? velke(e.stitek) : null), nazev: e.text === String(e.rok) ? '' : bezRoku(e.text) }));
+// v zápisu o křtu bývá jako datum den narození; křest je pak v panelu
+const denNarozeni = (e) => e.stitek === 'křest' && e.datum && p.facts.some((f) => f.startsWith(`* ${e.datum}`)) && krest(p.facts, e)?.datum !== e.datum;
+const naOse = osaSDobou(osa.map((e) => ({ ...e, hlavni: e.hlavicka ?? (denNarozeni(e) ? 'Narození' : !e.pribuzny && '*×†'.includes(e.znak) ? velke(e.stitek) : null), nazev: e.text === String(e.rok) ? '' : bezRoku(e.text) })), dobaOsoby?.udalosti);
+const nevime = isLiving(p) ? { hledat: [], bezeStopy: [] } : coNevime(p, { osa, polozky: toFind.polozky.filter((x) => x.slug === p.slug || (x.partner === p.slug && x.druh === 'sňatek')) });
+const maNevime = nevime.hledat.length + nevime.bezeStopy.length > 0;
 const casti = [
-  maPribeh && ['pribeh', 'Příběh', 'kniha'], ['rodina', 'Rodina', 'lide'], osa.length > 0 && ['zivot', 'Život', 'hodiny'], maDobu && ['doba', 'Doba', 'svet'], (p.father || p.mother) && ['predci', 'Předci', 'strom'],
-  maMista && ['mista', 'Místa', 'mapa'], doklady.length > 0 && ['dokumenty', 'Dokumenty', 'archiv'], (maFakta || recs.length > 0) && ['podklady', 'Podklady', 'listina'],
+  maPribeh && ['pribeh', 'Příběh', 'kniha'], ['rodina', 'Rodina', 'lide'], osa.length > 0 && ['zivot', 'Život', 'hodiny'], doklady.length > 0 && ['dokumenty', 'Dokumenty', 'archiv'], maDobu && ['doba', 'Doba', 'svet'],
+  maMista && ['mista', 'Místa', 'mapa'], (p.father || p.mother) && ['predci', 'Předci', 'strom'], maNevime && ['nevime', 'Co nevíme', 'otaznik'], (maFakta || recs.length > 0) && ['podklady', 'Podklady', 'listina'],
 ].filter(Boolean);
 ---
 <Base title={p.name} description={`${p.name} ${p.years} – ${p.rel}`}>
@@ -66,6 +74,7 @@ const casti = [
     {p.years && <p class="oh-roky">{p.years}</p>}
     <h1>{p.name}</h1>
     <p class="lead"><span class="oh-kdo">{velke(kdo)}</span>{' '}{[subLine, line].filter(Boolean).map((l) => <span class="oh-rod"><span class="dot" style={`background:${l.color}`}></span><a href={href.line(l.slug)}>rod {l.name}</a></span>)}</p>
+    {['prob', 'mh'].includes(p.st) && <details class="oh-jistota" data-pagefind-ignore><summary><span class={`chip ${statusClass(p.st)}`}>{p.st === 'mh' ? p.status : `pravděpodobn${p.sex === 'F' ? 'á předkyně' : 'ý předek'}`}</span></summary><p>{p.note || 'Příbuznost zatím nemáme doloženou přímo zápisem.'}</p></details>}
     {(maZivot(p.slug) || cesta) && <p class="projit">{maZivot(p.slug) && <a class="btn" href={`/zivot/${p.slug}/`}>Projít životem →</a>}{cesta && <a class="cesta-sem" href={cesta}>Cesta časem až sem →</a>}</p>}
   </header>
 
@@ -78,7 +87,7 @@ const casti = [
   <div class="pribeh-telo">
   <aside class:list={['pribeh-bok', { 'bez-cesty': p.k === 1 && !p.portrait }]} data-pagefind-ignore>
     <div class="pribeh-kde"><p class="pn-kde"><span>{[p.years, gen(p.k) <= 4 && velke(kdo)].filter(Boolean).join(' · ')}</span>{p.name}</p></div>
-    <OsobaPanel p={p} />
+    <OsobaPanel p={p} osa={osa} />
   </aside>
   <div>
   {maPribeh && (
@@ -98,22 +107,22 @@ const casti = [
       <p>{p.mother ? <PersonLink slug={p.mother} /> : <span class="muted">matka zatím neznámá</span>}</p>
       {p.family && <p class="small"><a href={href.family(p.family)}>Jejich rodina →</a></p>}
     </div>
-    {sourozenci.length > 0 && <div class="card"><h3>Sourozenci</h3><SeznamDeti lide={sourozenci} nevlastni /></div>}
+    {sourozenci.length > 0 && <div class:list={['card', 'k-sourozenci', { siroka: sourozenci.length > 6 }]}><h3>Sourozenci</h3><SeznamDeti lide={sourozenci} nevlastni prijmeni={p.name} /></div>}
     {p.child && <>
       <div class="card">
         <h3>{p.sex === 'M' ? 'Manželka' : 'Manžel'}</h3>
         <p>{p.spouse ? <PersonLink slug={p.spouse} /> : <span class="muted">{p.sex === 'F' && people[p.child]?.fatherUnknown ? 'otec dítěte neuveden' : 'zatím neznáme'}</span>}</p>
         {dalsiManzelstvi(p).map((m) => <p class="small"><span class="muted">{m.kolikaty}:</span> {m.name}</p>)}
       </div>
-      <div class="card">
+      <div class:list={['card', { siroka: deti.length > 6 }]}>
         <h3>{deti.length > 1 ? 'Děti' : people[p.child]?.sex === 'F' ? 'Dcera' : 'Syn'}</h3>
-        <SeznamDeti lide={deti} />
+        <SeznamDeti lide={deti} prijmeni={p.sex === 'F' ? people[p.spouse]?.name : p.name} />
         {p.ownFamily && <p class="small"><a href={href.family(p.ownFamily)}>Celá rodina →</a></p>}
       </div>
     </>}
   </div>
 
-  {jmena.length > 0 && <p class="small muted">{jmena.map((x, i) => <>{i > 0 && ', '}Jméno {x.jmeno} <a href={x.href}>{sklon(x.pocet, 'nosil', 'nosili', 'nosilo')} {x.pocet} {sklon(x.pocet, 'předek', 'předkové', 'předků')}</a></>)}</p>}
+  {jmena.length > 0 && <p class="small muted">{jmena.map((x, i) => <>{i > 0 && ', '}Jméno {x.jmeno} <a href={x.href}>{sklon(x.pocet, 'nosil', 'nosili', 'nosilo')} {x.pocet} {sklon(x.pocet, 'člověk', 'lidé', 'lidí')}</a></>)}</p>}
 
   {p.side.length > 0 && (
     <details class="vic"><summary>Další příbuzní ({p.side.length})</summary>
@@ -131,10 +140,12 @@ const casti = [
     <section class:list={['zivot', { 'jen-vlastni': skrytPribuzne }]}>
       <h2 id="zivot" class="s-ikonou"><Ikona jmeno="hodiny" />Život</h2>
       <ol class="osa">{naOse.map((e) => {
+        if (e.doba) return <li class="osa-doba" data-pagefind-ignore><span class="osa-rok">{e.rok}</span><span class="osa-znak" title="V zemi"><Ikona jmeno="svet" /></span><span class="osa-text">{e.text}</span></li>;
+        if (e.souhrn) return <li class="osa-souhrn"><span class="osa-rok">{e.rok}</span><span class="osa-znak" title="děti"><Ikona jmeno="kolebka" /></span><span class="osa-text"><b>Do roku {e.souhrn.do} {sklon(e.souhrn.pocet, 'se narodilo', 'se narodily', 'se narodilo')} {e.souhrn.pocet} dětí</b><label class="osa-meta"><input type="checkbox" class="s-detmi" /><span>ukázat je na ose</span></label></span></li>;
         const v = e.vekZemreleho === undefined ? e.vek : e.vekZemreleho;   // u „Zemřel syn Pavel“ se čte jako věk syna
         const vek = v && `${v.asi ? 'asi ' : ''}${v.let} ${sklon(v.let, 'rok', 'roky', 'let')}`;
         const odkaz = e.zapis ? <a href={href.record(e.zapis)}>{e.nazev}</a> : e.nazev;
-        return <li class={e.pribuzny ? 'osa-rod' : ['narození', 'křest', 'úmrtí'].includes(e.stitek) ? 'osa-mez' : undefined}><span class="osa-rok">{e.pred && <small>{e.pred} </small>}{e.rok}</span><span class="osa-znak" title={e.stitek}><Ikona jmeno={ikonaUdalosti(e.znak, e.stitek)} /></span>
+        return <li class:list={[e.pribuzny ? 'osa-rod' : ['narození', 'křest', 'úmrtí'].includes(e.stitek) && 'osa-mez', e.sbalene && 'osa-dite']}><span class="osa-rok">{e.pred && <small>{e.pred} </small>}{e.rok}</span><span class="osa-znak" title={e.stitek}><Ikona jmeno={ikonaUdalosti(e.znak, e.hlavni === 'Narození' ? 'narození' : e.stitek, `${e.hlavni ?? ''} ${e.text}`)} /></span>
           <span class="osa-text">{e.hlavni ? <b>{e.hlavni}</b> : odkaz}{vek && <span class="muted"> · {vek}</span>}
             <span class="osa-meta">{[e.hlavni ? e.nazev && odkaz : velke(e.stitek), !e.nazev?.includes(e.datum) && e.datum].filter(Boolean).map((x, i) => <>{i > 0 && ' · '}{x}</>)}</span></span></li>;
       })}</ol>
@@ -142,7 +153,17 @@ const casti = [
     </section>
   )}
 
-  {maDobu && <DobaOsoby p={p} />}
+  {doklady.length > 0 && (
+    <>
+      <h2 id="dokumenty" class="s-ikonou"><Ikona jmeno="archiv" />Rodinné dokumenty</h2>
+      <div class="docs">{doklady.map((d) => <figure><a href={`/img/${d.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a><figcaption>{d.caption}</figcaption></figure>)}</div>
+    </>
+  )}
+
+  {maDobu && <DobaOsoby p={p} bezUdalosti={osa.length > 0} />}
+
+  {maMista && <section class="mista-zivota"><h2 id="mista" class="s-ikonou"><Ikona jmeno="mapa" />Místa</h2><PersonMap pins={p.pins} color={line?.color} /></section>}
+  {dum && <p class="small">Dům, kde žilo víc našich předků: <a href={dum.href}>{dum.label}</a></p>}
 
   {(p.father || p.mother) && <>
   <h2 id="predci" class="s-ikonou"><Ikona jmeno="strom" />Předci</h2>
@@ -151,15 +172,11 @@ const casti = [
   {p.k > 1 && vVejiri(p.slug) && <p class="small"><a href={`/vejir/?od=${p.slug}`}>Všichni předci ve vějíři →</a></p>}
   </>}
 
-  {maMista && <section class="mista-zivota"><h2 id="mista" class="s-ikonou"><Ikona jmeno="mapa" />Místa</h2><PersonMap pins={p.pins} color={line?.color} /></section>}
-  {dum && <p class="small">Dům, kde žilo víc našich předků: <a href={dum.href}>{dum.label}</a></p>}
-
-  {doklady.length > 0 && (
-    <>
-      <h2 id="dokumenty" class="s-ikonou"><Ikona jmeno="archiv" />Rodinné dokumenty</h2>
-      <div class="docs">{doklady.map((d) => <figure><a href={`/img/${d.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a><figcaption>{d.caption}</figcaption></figure>)}</div>
-    </>
-  )}
+  {maNevime && <section>
+    <h2 id="nevime" class="s-ikonou"><Ikona jmeno="otaznik" />Co ještě nevíme</h2>
+    <dl class="nevime">{nevime.hledat.map((x) => <div><dt>{x.co}</dt><dd>{x.kde}{x.kniha && <small>{x.kniha.url ? <a href={x.kniha.url} target="_blank" rel="noopener">{x.kniha.nazev}</a> : x.kniha.nazev}</small>}</dd></div>)}
+      {nevime.bezeStopy.length > 0 && <div><dt>Zatím bez stopy</dt><dd>{nevime.bezeStopy.join(', ')}</dd></div>}</dl>
+  </section>}
 
   <h2 id="podklady" class="s-ikonou"><Ikona jmeno="listina" />Podklady <span class={`chip ${statusClass(p.st)}`}>{p.status}</span></h2>
   {maFakta && <details class="podklad" open={!maPribeh}>
@@ -194,6 +211,7 @@ const casti = [
   @media (min-width: 1100px) { .oh-roky { grid-column: 1; } .projit { grid-column: 2; grid-row: 1 / span 2; align-self: end; flex-direction: column; align-items: stretch; text-align: center; } }
   .rodina-karty { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
   @media (min-width: 640px) { .rodina-karty.ctyri { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 640px) { .rodina-karty:has(.siroka) { grid-template-columns: 1fr 1fr; } .rodina-karty .siroka { grid-column: 1 / -1; } .rodina-karty:has(.k-sourozenci.siroka) .k-sourozenci { order: 1; } .rodina-karty:has(.k-sourozenci.siroka) .k-sourozenci ~ .card:last-child { order: 2; } }
   .rodina-karty :global(p) { margin: .25rem 0 0; }
   .rodina-karty p.small { margin-top: .6rem; }
   h2 .chip { margin-left: auto; font-family: var(--sans); }
@@ -203,6 +221,21 @@ const casti = [
   .s-pribuznymi { display: inline-flex; align-items: center; gap: .5rem; }
   .s-pribuznymi input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
   .jen-vlastni:not(:has(input:checked)) :global(.osa-rod) { display: none; }
+  .zivot:has(.osa-souhrn):not(:has(.s-detmi:checked)) :global(.osa-dite) { display: none; }
+  .osa-souhrn label { display: flex; width: fit-content; align-items: center; gap: .4rem; padding: .3rem 0; color: var(--accent); cursor: pointer; }
+  .osa-souhrn input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+  .oh-jistota { grid-column: 1 / -1; }
+  .oh-jistota summary { width: fit-content; list-style: none; cursor: pointer; }
+  .oh-jistota summary::-webkit-details-marker { display: none; }
+  .oh-jistota .chip::after { content: 'proč?'; text-decoration: underline; }
+  .oh-jistota[open] .chip::after { content: 'zavřít'; }
+  .oh-jistota p { max-width: 52rem; margin: .5rem 0 0; }
+  .nevime { margin: 0; }
+  .nevime div { display: grid; grid-template-columns: 9rem 1fr; gap: .1rem 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  .nevime dt { font-weight: 600; }
+  .nevime dd { margin: 0; }
+  .nevime small { display: block; font-size: .88rem; }
+  @media (max-width: 640px) { .nevime div { grid-template-columns: 1fr; } }
   .fakta-skupiny section { margin: 1rem 0; max-width: 56rem; }
   .fakta-skupiny h3, .note h3 { margin: 0 0 0.3rem; font-size: 1rem; }
   .vypraveni :global(.na-fakt) { line-height: 0; font-size: .68em; }

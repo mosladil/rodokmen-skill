@@ -11,11 +11,12 @@ import { klic, adresa } from '../../lib/vyber-statistik.js';
 import { temataCasti } from '../../lib/souvisi.js';
 import { zajimavostiTemata } from '../../lib/osoba.js';
 import { vetveZajimavosti } from '../../lib/strana.js';
+import { viraRadky } from '../../lib/vira.js';
 import { souvislost } from '../../lib/souvislosti.js';
 import PersonLink from '../../components/PersonLink.astro';
 import { stats, href } from '../../lib/data.js';
 import * as S from '../../lib/stats.js';
-import { sklon, rozsah, ROZDILY, kdySeBrali, kdyUmirali, nadpisPovolani } from '../../lib/pocty.js';
+import { sklon, barvaStoleti, rozsah, ROZDILY, kdySeBrali, kdyUmirali, nadpisPovolani } from '../../lib/pocty.js';
 
 // Stránka existuje jen při dostatku údajů (S.maStatistiky); jinak se nevygeneruje a není v menu.
 export function getStaticPaths() {
@@ -28,7 +29,6 @@ const stoleti = S.stoletiVyberu();
 const doba = (cast) => souvislost(cast, stol);
 
 const SER_MF = [{ name: 'muži', color: '#6f4320' }, { name: 'ženy', color: '#d9a03f' }];
-const RAMPA = ['#c9a878', '#a87a45', '#7d5024', '#4a2c10'];   // starší století světlejší
 const MES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 const MES_KR = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
 const DNY = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
@@ -60,8 +60,7 @@ const prof = S.professionsByCentury(vyber);
 const NEJVIC = 8;
 const profHl = prof.rows.slice(0, NEJVIC), profDal = prof.rows.slice(NEJVIC);
 const profBez = profHl.some((r) => r.vals.at(-1));
-const barvaStoleti = (i, n) => (n <= RAMPA.length ? RAMPA[n === 1 ? 2 : Math.round((i * (RAMPA.length - 1)) / (n - 1))] : `color-mix(in oklab, ${RAMPA[0]}, ${RAMPA.at(-1)} ${Math.round((i / (n - 1)) * 100)}%)`);
-const profSer = [...prof.stol.map((c, i) => ({ name: CENT(c), color: barvaStoleti(i, prof.stol.length) })), ...(profBez ? [{ name: 'století neznáme', color: '#ddd8cf' }] : [])];
+const profSer = [...prof.stol.map((c) => ({ name: CENT(c), color: barvaStoleti(c) })), ...(profBez ? [{ name: 'století neznáme', color: '#ddd8cf' }] : [])];
 const bezZavorky = (t) => t.replace(/\s*\([^)]*\)/, '');
 
 const dist = S.marriageDistances(vyber);
@@ -86,6 +85,7 @@ const lifeExt = extremes(life);
 const nap = S.nameAfterParent(vyber);
 const um = S.deathMonths(vyber), kdyUm = kdyUmirali(um.mon);
 const svaty = S.namesBySaint(vyber), blizko = svaty.who[0].length;
+const vyz = S.faiths(vyber);
 const houses = S.maDomy ? S.houses(vyber).filter((h) => h.n >= 3 && h.span > 0).sort((a, b) => b.span - a.span || b.n - a.n) : [];
 const villages = S.villages(vyber);
 const kidsItems = [];
@@ -98,7 +98,7 @@ const show = {
   rodice: parentAge.M.length >= MIN && parentAge.F.length >= MIN, deti: kids.length >= MIN,
   profese: prof.known >= MIN, domy: houses.length >= 1, obce: villages.length >= 2,
   zivot: lifeAll.length >= MIN, jmena: nap.sons >= MIN && nap.daus >= MIN,
-  umrti: um.n >= 20, svatek: svaty.n >= 30 && blizko - svaty.ocekavano >= 2.5 * Math.sqrt(svaty.ocekavano),   // jinak by to mohla být náhoda
+  vyznani: vyz.jinak.length >= 3, umrti: um.n >= 20, svatek: svaty.n >= 30 && blizko - svaty.ocekavano >= 2.5 * Math.sqrt(svaty.ocekavano),   // jinak by to mohla být náhoda
 };
 const predku = vybrano ? S.pocetLidi(vyber) : stats.ancestors;
 const cisla = [
@@ -111,7 +111,7 @@ const cisla = [
 const celky = [
   ['svatby', 'Svatba a rodina', 'prsteny', show.vzdalenost || show.kdy || show.svatba || show.rozdil || show.rodice || show.deti],
   ['prace', 'Práce a domov', 'dum', show.profese || show.domy || show.obce],
-  ['zivoty', 'Život a jména', 'hodiny', show.zivot || show.umrti || show.jmena || show.svatek],
+  ['zivoty', 'Život a jména', 'hodiny', show.zivot || show.umrti || show.jmena || show.svatek || show.vyznani],
 ].filter((c) => c[3]);
 // konkrétní osudy k číslům, jen z vybrané větve
 const souvisi = (cast) => temataCasti(cast, zajimavostiTemata, (z) => !vetev || vetveZajimavosti(z).some((q) => vetev.includes(q))).map((t) => ({ ...t, href: vetev ? t.href.replace('/#', `/?vetev=${vetev.join('-')}#`) : t.href }));
@@ -125,7 +125,7 @@ const je = (id) => celky.some(([x]) => x === id);
     {stoleti.length > 1 && <div class="fv-strana">
       {[null, ...stoleti].map((c) => {
         const v = { q: vetev, c }, jde = !c || S.maVyber(v), Prvek = jde ? 'a' : 'span';
-        return <Prvek class="fv" href={jde ? adresa(v) : undefined} aria-current={c === stol ? 'true' : undefined}>{c ? CENT(c) : 'Všechna století'}{c && <> <small>{S.pocetLidi(v)}</small></>}</Prvek>;
+        return <Prvek class="fv" href={jde ? adresa(v) : undefined} aria-current={c === stol ? 'true' : undefined}>{c && <i class="znak-stoleti" style={`background:${barvaStoleti(c)}`}></i>}{c ? CENT(c) : 'Všechna století'}{c && <> <small>{S.pocetLidi(v)}</small></>}</Prvek>;
       })}
     </div>}
     {stoleti.length > 1 && <select slot="vyber" class:list={['vyber', { vybrano: stol }]} aria-label="Století">
@@ -147,7 +147,7 @@ const je = (id) => celky.some(([x]) => x === id);
   <h3><Ikona jmeno="cesta" /><span>{distMed > 0 ? `Polovina párů pocházela z obcí nejvýš ${distMed < 1 ? 1 : cele(distMed)} km od sebe` : 'Nejčastěji si brali někoho ze stejné obce'}</span></h3>
   <p>Ze stejné obce {sklon(dist.filter((d) => d.same).length, 'byl', 'byly', 'bylo')} {dist.filter((d) => d.same).length} z {dist.length} párů.{distCent.length >= 2 && ' Vzdálenost, do které se vešla polovina párů:'} {doba('vzdalenost')}</p>
   {distCent.length >= 2 && <div class="dalka">
-    {distCent.map((x) => <div class="dalka-r"><span>{CENT(x.c)}<small>{x.n} {sklon(x.n, 'pár', 'páry', 'párů')}</small></span><span class="dalka-b"><i style={`width:${(x.med / distMax) * 100}%`}></i><b>{x.med > 0 ? `do ${kmCele(x.med)} km` : 'stejná obec'}</b></span></div>)}
+    {distCent.map((x) => <div class="dalka-r"><span>{CENT(x.c)}<small>{x.n} {sklon(x.n, 'pár', 'páry', 'párů')}</small></span><span class="dalka-b"><i style={`width:${(x.med / distMax) * 100}%;background:${barvaStoleti(x.c)}`}></i><b>{x.med > 0 ? `do ${kmCele(x.med)} km` : 'stejná obec'}</b></span></div>)}
   </div>}
   <p>Nejdál to k sobě měli {[...dist].sort((a, b) => b.km - a.km).slice(0, 1).map((d) => <><PersonLink slug={d.father.slug} /> a <PersonLink slug={d.mother.slug} /> ({d.a.name} – {d.b.name}, {cele(d.km).toLocaleString('cs')} km)</>)}.</p>
   <details class="vic"><summary>Všechny páry podle vzdálenosti</summary>
@@ -252,6 +252,13 @@ const je = (id) => celky.some(([x]) => x === id);
   <details class="vic"><summary>Jak se to počítá</summary><p>{svaty.n} předků se známým dnem narození nebo křtu, před svátkem i po něm. Svátky jsou podle starého církevního kalendáře; Marie se nepočítají, mariánských svátků bylo přes rok moc.</p></details>
   </section>}
 
+  {show.vyznani && <section id="vyznani" class="siroka">
+  <h3><Ikona jmeno="kostel" /><span>U {vyz.jinak.length} předků známe i jiné vyznání než katolické</span></h3>
+  <p>Mezi lety 1627 a 1781 bylo v českých zemích jiné křesťanské vyznání zakázané, evangelíci se skrývali nebo odcházeli. Po roce 1918 mnoho lidí z církve vystoupilo nebo přešlo k nové církvi československé.</p>
+  <div class="viry">{vyz.skupiny.map(([nazev, kdo]) => <div><h4>{nazev} <span class="muted">{kdo.length}</span></h4><ul>{kdo.map((x) => <li><PersonLink slug={x.p.slug} /> <span class="muted">{viraRadky(x.kroky, x.p.sex).join(', ').replace(/^./, (c) => c.toLowerCase())}</span></li>)}</ul></div>)}</div>
+  <details class="vic"><summary>Jak se to počítá</summary><p>Vyznání známe ze zápisů u {vyz.n} předků, {vyz.katolici} z nich {sklon(vyz.katolici, 'byl zapsaný', 'byli zapsaní', 'bylo zapsaných')} jen jako katolíci. Kdo má víc vyznání, je ve více skupinách.</p></details>
+  </section>}
+
   </div><Osudy temata={souvisi('zivoty')} /></>}
 
   <p class="muted konec">{stol && 'Do století patří lidé podle narození (i přibližného), svatby podle roku svatby a rodiny podle narození dětí. Kdo nemá známý rok, v žádném není. '}{vybrano && 'Části, pro které je ve výběru málo údajů, tu chybí. '}{S.showLiving ? 'Počítají se i žijící.' : 'Žijící se nepočítají.'} <a href="/co-najit/#zname">Kolik předků v které generaci známe →</a></p>
@@ -272,6 +279,11 @@ const je = (id) => celky.some(([x]) => x === id);
   section h3 { display: flex; gap: .6rem; align-items: flex-start; font: 1.35rem/1.3 var(--serif); margin: 0 0 .5rem; text-wrap: balance; }
   section h3 :global(.ikona) { margin-top: .05rem; }
   section p { margin: .4rem 0; }
+  .viry { columns: 19rem; column-gap: 2rem; margin-top: .8rem; }
+  .viry > div { break-inside: avoid; padding-bottom: .6rem; }
+  .viry h4 { margin: 0 0 .3rem; font: 600 .95rem var(--sans); }
+  .viry ul { list-style: none; margin: 0; padding: 0; }
+  .viry li { padding: .35rem 0; border-top: 1px solid var(--line); font-size: .95rem; }
   section :global(.person-link:hover .nm) { text-decoration: underline; }
   .vic > summary { width: fit-content; padding: .3rem 0; color: var(--accent); font-size: .92rem; cursor: pointer; }
   .vic > p { font-size: .92rem; color: var(--muted); margin: 0 0 .5rem; }
@@ -283,7 +295,7 @@ const je = (id) => celky.some(([x]) => x === id);
   .dalka-r { display: grid; grid-template-columns: 7rem 1fr; gap: .7rem; align-items: center; padding: .3rem 0; }
   .dalka-r small { display: block; color: var(--muted); font-size: .82rem; }
   .dalka-b { display: flex; align-items: center; padding-right: 6.5rem; }
-  .dalka-b i { flex: none; height: 1.05rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--accent); }
+  .dalka-b i { flex: none; height: 1.05rem; min-width: 2px; border-radius: 0 4px 4px 0; }
   .dalka-b b { margin: 0 -6.5rem 0 .5rem; font-size: .95rem; white-space: nowrap; }
   .konec { max-width: 46rem; }
   @media (max-width: 640px) { .dvojice { grid-template-columns: 1fr; } .cisla { grid-template-columns: 1fr 1fr; } }

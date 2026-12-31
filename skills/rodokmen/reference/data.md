@@ -31,7 +31,10 @@ P = {
   `"† 1940"` když známe jen úmrtí; jen odhad narození `"* asi 1700"`; neznámé narození `"* ? – po 1750"`; nic nevíme → `""`). Odhad („asi“, „~“, „(?)“) se na webu ukáže
   jako ≈ a stránka Statistiky ho nepočítá jako doložený rok.
 - `f` fakta: začínají `*` (narození), `×` (sňatek), `†` (úmrtí) nebo jsou volný text (řemeslo, bydliště).
-  Povolání osoby piš `povolání: kovář (1801)`, údaje o jiných lidech u zápisu (křtil, bába, svědci, kmotři, úřad) `okolnosti zápisu: …`,
+  Povolání osoby piš `povolání: kovář (1801)`, vyznání i se změnami `vyznání: katolické (křest 1890), od 1922 bez vyznání, 1927 československé`,
+  tajné `vyznání: nejspíš tajně evangelické (výslech 1735)` jen podle pramene o té osobě, ne podle příbuzných. Katolická matrika sama vyznání
+  před rokem 1781 nedokládá. Úřad, legie, stranu a zásah režimu piš `veřejný život: starosta Lhoty (1924)`, jen z dokladu o té osobě a jen u zemřelých;
+  u svazku StB vždy v jaké roli. Rychtáře a starostu pozná web i z povolání. Údaje o jiných lidech u zápisu (křtil, bába, svědci, kmotři, úřad) `okolnosti zápisu: …`,
   jinak web připíše povolání faráře dělníkovi. Původní tvar jména: `v zápisech psán „Paulus“ (1721)`.
   Názvy obcí ve faktech používá mapa (`mista.json` → `re`).
   Tvar: **`značka datum místo [čp. N], doplněk (poznámka)`** – doplněk vždy **za čárkou**: u sňatku partner

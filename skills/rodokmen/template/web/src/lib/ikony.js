@@ -12,6 +12,7 @@ export const IKONY = {
   rodic: '<circle cx="8.500" cy="5.500" r="2.700"/><path d="M3.500 20.500V14a5 5 0 0 1 8.700-3.300"/><circle cx="16.500" cy="12" r="2.200"/><path d="M12.500 20.500V19a4 4 0 0 1 8 0v1.500"/>',
   klas: '<path d="M12 21.500V9M12 9c-2-1.200-2.500-3.500 0-6.500 2.500 3 2 5.300 0 6.500zM12 13.500c-3.200.3-4.800-1.200-5-4.200 3 .1 4.800 1.400 5 4.200zM12 13.500c3.200.3 4.800-1.200 5-4.200-3 .1-4.800 1.400-5 4.200zM12 18.500c-3.200.3-4.800-1.200-5-4.200 3 .1 4.800 1.400 5 4.200zM12 18.500c3.200.3 4.800-1.200 5-4.200-3 .1-4.800 1.400-5 4.200z"/>',
   dum: '<path d="M3 11.500 12 4l9 7.500M5.500 9.700V20h13V9.700M10 20v-5.500h4V20M16 7V4.200"/>',
+  kostel: '<path d="M12 2v4M10.300 3.700h3.400M7 20.500V11l5-5 5 5v9.500M3 20.500h18M10.300 20.500v-4.200a1.700 1.700 0 0 1 3.400 0v4.200"/>',
   obec: '<path d="M7 2v4M5.500 3.500h3M3.500 20.500V11L7 6l3.500 5v9.500M10.500 20.500v-6L15.500 10l5.500 4.500v6zM2 20.500h20.500M14 20.500v-3h3v3M7 12.500v2"/>',
   hodiny: '<path d="M6 3h12M6 21h12M7.500 3v3.500c0 2.500 4.500 4 4.500 5.500s-4.500 3-4.500 5.500V21M16.500 3v3.500c0 2.500-4.500 4-4.500 5.500s4.500 3 4.500 5.500V21M10 18.500h4"/>',
   pero: '<path d="M20.500 3C13 3.500 8 8 6.500 15.500L4 20.500M6.500 15.500c5.500.5 10-2 11.500-6l-3-.5 4-1.500c.8-1.500 1.300-3 1.500-4.500M11 20.500h9"/>',
@@ -42,7 +43,8 @@ export const IKONY = {
 
 const PODLE_ZNAKU = { '*': 'kolebka', '×': 'krouzky', '⚭': 'krouzky', '⚮': 'rozvod', '†': 'krizek', '⌂': 'dum' };
 /** Jméno ikony k události na časové ose podle znaku a štítku („křest“, „práce a bydlení“). */
-export function ikonaUdalosti(znak, stitek = '') {
+export function ikonaUdalosti(znak, stitek = '', text = '') {
+  if (/^práce/.test(stitek) && /(?:vystoup|přestup|vstoup|vrátil).{0,30}církv|vyznání/i.test(text)) return 'kostel';
   if (znak === '*' && /^křest/.test(stitek)) return 'kapka';
   return PODLE_ZNAKU[znak] ?? (/^práce/.test(stitek) ? 'kladivo' : /^kmotr/.test(stitek) ? 'lide' : 'listina');
 }

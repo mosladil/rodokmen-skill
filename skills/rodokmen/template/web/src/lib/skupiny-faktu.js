@@ -30,7 +30,7 @@ export function skupinaFaktu(fakt) {
   if (/^(?:(?:okolnosti zápisu|\d{4}):?\s*)?(?:v (?:zápis|křt|rejstřík|deník|matri)[\p{L}]*[^„]{0,45}\s+)?(?:psán|zapsán|uveden)[aoiy]?\s[^,;]{0,25}„/iu.test(f) || /^(?:příjmení |celým jménem |v zápisech „)/iu.test(f)) return 'jmeno';
   // úvod faktu (po první dvojtečku nebo prvních pár slov) řekne, o čem je; „1849 křest: …“, „okolnosti zápisu: 1870 svatba …“
   const t = f.replace(/^okolnosti zápisu:\s*/iu, '').replace(/^(?:u|při)\s+(křt|úmrt|svatb)/iu, '$1').replace(/^(?:\d{1,2}\.(?:[–-]\d{1,2}\.)?\s*)?(?:\d{1,2}\.\s*)?\d{4}\s*/u, '');
-  if (/^(povolání|vyznání)/iu.test(t)) return 'prace';
+  if (/^(povolání|vyznání|veřejný život)/iu.test(t)) return 'prace';
   if (/^(křt(y|ů|u|ech) (dětí|dcer|syn|vnu)|děti|dítě|rodiče|syn|dcer|vnuk|vnuč|otec|matka|bratr|bratř|sest[rř]|sourozen|manžel|legitim)/iu.test(t)) return 'rodina';
   if (/^(?:kmotr[ay]?|kmotři)\s*(?:\d{4}\s*)?(?::|„|(?<=\s)\p{Lu})/u.test(t)) return 'narozeni';   // kmotři osoby („kmotři 1824: …“, „kmotr Jan Urban“)
   if (KMOTR.test(t)) return 'ostatni';

@@ -1,5 +1,5 @@
 // Obsluha Hledani.astro. Názvy hledá hned v /hledat.json (lib/hledani.js), text stránek potom přes Pagefind.
-import { hledej } from '../lib/hledani.js';
+import { hledej, platiNalez } from '../lib/hledani.js';
 import { kotvaNalezu } from '../lib/nalez.js';
 
 const SKUPINY = [['lide', 'Lidé', 8], ['rody', 'Rody', 4], ['mista', 'Místa a domy', 5], ['pribehy', 'Příběhy', 4]] as const;
@@ -37,9 +37,11 @@ for (const box of document.querySelectorAll<HTMLElement>('.hledani:has(.hl-vysle
     if (pf) for (const [druh, nadpis] of TEXTY) {
       const klic = `text-${druh}`, max = kolik[klic] ?? 4;
       const v = await pf.search(q, { filters: { druh } });
-      const data = await Promise.all(v.results.slice(0, max).map((x: any) => x.data()));
+      const nalezene = await Promise.all(v.results.slice(0, max).map((x: any) => x.data()));
       if (ja !== cislo) return;
-      html += oddil(klic, nadpis, data.map((d) => radek(d.url + naMisto(d.excerpt, q), d.meta.title ?? '', d.excerpt)), v.results.length, max);   // excerpt je z našeho webu, už ošetřený
+      const data = nalezene.filter((d) => platiNalez((d.excerpt.match(/<mark>.*?<\/mark>/g) ?? []).join(' ').replace(/<[^>]+>/g, ' '), q));
+      if (!data.length) continue;
+      html += oddil(klic, nadpis, data.map((d) => radek(d.url + naMisto(d.excerpt, q), d.meta.title ?? '', d.excerpt)), data.length < nalezene.length ? data.length : v.results.length, max);   // excerpt je z našeho webu, už ošetřený
     }
     ven.innerHTML = html || '<p class="hl-stav">Nic jsme nenašli. Zkuste jen příjmení nebo obec.</p>';
   }

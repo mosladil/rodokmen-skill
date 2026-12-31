@@ -6,6 +6,29 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.26 – 31. 12. 2026
+
+**Nové**
+- **Křest a vyznání** na stránce předka, i s tím, jak se vyznání měnilo. Tajné vyznání stojí vedle katolického křtu, ne místo něj.
+- **Veřejný život** na stránce předka: rychtář, konšel, starosta, legionář nebo strana, jen u zemřelých.
+- **Statistiky** ukážou předky, u kterých známe i jiné vyznání než katolické.
+- **Život v kostce** vpravo na stránce předka i v panelu u jmen: čím byl, kde žil, kolika let se dožil a kolik měl dětí.
+- **Co ještě nevíme** na stránce předka: který zápis chybí a kde ho hledat.
+- **Jména:** kdy se jméno nosilo, kolik generací po sobě se dědilo a jména, která se objevila jen jednou, v jednom řádku. Německé podoby
+  se počítají k českým (Johann k Janovi).
+- **Barvy století** jsou všude stejné: ve Statistikách, u jmen i u starých zápisů.
+- **Přehlednější stránka předka:** důvod nejistoty hned u jména, početné děti a sourozenci ve sloupcích, narození mnoha dětí v jednom
+  řádku, události doby přímo na ose života.
+
+**Opravy**
+- Hledání slova, které na webu není, už neukazuje nesouvisející výsledky.
+- Život předka píše „Narození“, když je v zápisu o křtu den narození. Vystoupení z církve má ikonu kostela.
+- Křest někoho jiného se na ose předka bez známého narození neukáže jako jeho vlastní.
+- Věk při úmrtí se ukáže, i když zápis má jen měsíc a rok. Panel na stránce předka se vejde i na notebook.
+
+**Návody**
+- Jak zapsat vyznání, jeho změny, tajné vyznání a veřejný život (`reference/data.md`).
+
 ## 0.13.1+mos.25 – 31. 12. 2026
 
 **Nové**

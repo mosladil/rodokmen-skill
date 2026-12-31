@@ -264,7 +264,7 @@ nebo složku na místě zálohy skript odmítne s hláškou POZOR a soubory za n
 Starou šablonu přihlášení `export_web.py` odmítne s výzvou k aktualizaci.
 
 ## Jména a Časová osa
-`/jmena/`: která křestní jména se v rodě dědí – počet osob a rozpad po rodech, rozkliknutím konkrétní lidé (PR #237, arcao).
+`/jmena/`: která křestní jména se v rodě dědí – počet osob, století, řady po otci a po matce, rozpad po rodech, rozkliknutím konkrétní lidé (PR #237, arcao).
 `/casova-osa/`: pruh života každého předka od narození do smrti; chybějící roky se odhadnou (z dětí, sňatku, rodičů) a pruh
 bledne (PR #241, arcao). Žijící osoby obě stránky vynechávají (`web/src/lib/zivoty.js`, stejně jako Kalendář).
 

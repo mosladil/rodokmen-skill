@@ -1,5 +1,6 @@
 ---
 // Jak číst staré zápisy: cvičení na zápisech z tohoto rodokmenu, pravidla starého pravopisu a slovníček s hledáním.
+import { barvaStoleti } from '../lib/pocty.js';
 import Base from '../layouts/Base.astro';
 import Prepis from '../components/Prepis.astro';
 import Vyrez from '../components/Vyrez.astro';
@@ -26,7 +27,7 @@ const PRAVOPIS = [
     <p>Od mladších zápisů ke starším. Podívejte se nejdřív na obrázek a hledejte jméno, rok a obec. Pak si otevřete přepis: podtržená slova po klepnutí řeknou, co znamenají.</p>
     <div class="ukoly">{ukoly.map(({ stoleti, r }) => (
       <article class="card">
-        <h3>{stoleti}. století: {r.kindName}</h3>
+        <h3><i class="znak-stoleti" style={`background:${barvaStoleti(stoleti)}`}></i>{stoleti}. století: {r.kindName}</h3>
         <Vyrez r={r} />
         <details><summary>Ukázat přepis</summary><Prepis text={r.orig} />
           <details><summary>Ukázat, co to znamená</summary><p class="tr-cs">{r.cs}</p><p class="small"><a href={href.record(r.key)}>{r.title} →</a></p></details>

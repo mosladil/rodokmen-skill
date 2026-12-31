@@ -5,7 +5,7 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.25 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.26 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -27,6 +27,7 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Kresby a obrázky v příbězích](docs/funkce/pribehy.md#kresby-a-obrázky-v-příbězích) | každý příběh má vlastní kresbu, všechny v jednom stylu, a dobové obrázky |
 | [Rodinné vzorce a výběr zajímavostí](docs/funkce/pribehy.md#rodinné-vzorce-a-výběr-zajímavostí) | co se v rodině opakuje, od svateb kvůli dítěti po rodiny, které se znaly už od křtu |
 | [Výběr podle rodu](docs/funkce/pribehy.md#výběr-podle-rodu) | jen příběhy, zajímavosti a čísla babiččiny nebo dědečkovy větve |
+| [Jména v rodině](docs/funkce/pribehy.md#jména-v-rodině) | která křestní jména se dědila, kdy se nosila a kolik generací po sobě |
 | [Statistiky podle rodu a století](docs/funkce/pribehy.md#statistiky-podle-rodu-a-století) | čísla pro celou rodinu, jednu větev nebo jedno století |
 | [Čí je to předek](docs/funkce/pribehy.md#čí-je-to-předek) | u každého předka strana rodiny, blízký vztah a cesta až k vám |
 | [Odkud víme zajímavosti](docs/funkce/pribehy.md#odkud-víme-zajímavosti) | pod zajímavostí je výřez přesného místa v zápisu |

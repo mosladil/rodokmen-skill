@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import PersonLink from '../components/PersonLink.astro';
-import { people, lines, lineByK } from '../lib/data.js';
+import { people, lineByK, href } from '../lib/data.js';
+import { rokyZivota } from '../lib/roky-zivota.js';
+import { sklon, barvaStoleti } from '../lib/pocty.js';
 import { firstNames, personLines, living, showLiving } from '../lib/zivoty.js';
-import { zakladJmena } from '../lib/jmena.js';
+import { zakladJmena, dedeni, poPulstoletich } from '../lib/jmena.js';
 import { kotvaJmena } from '../lib/nositele.js';
 import { temataCasti } from '../lib/souvisi.js';
 import { zajimavostiTemata } from '../lib/osoba.js';
@@ -11,7 +13,6 @@ import { maStatistiky } from '../lib/stats.js';
 import Osudy from '../components/Osudy.astro';
 
 const GREY = '#9aa3ad';
-const lineList = Object.values(lines).sort((a, b) => a.k - b.k);
 // pořadí rodů v rozpisu: podle rodu, nakonec „nejbližší rodina“
 const CLOSE = { name: 'Nejbližší rodina', color: GREY, k: 999 };
 const NOLINE = { name: 'Bez rodu', color: GREY, k: 998 };   // rod, který nemá v data/osoby.py (LINES) název
@@ -30,6 +31,12 @@ for (const p of used) {
     m.get(n).push(p);
   }
 }
+// rok na ose: narození, jinak rok, kdy člověk prokazatelně žil nebo zemřel
+const rok = (p) => { const r = rokyZivota(p.years); return r.b ?? r.zil?.[0] ?? r.d ?? null; };
+const roky = used.map(rok).filter((r) => r != null).sort((a, b) => a - b);
+const [osaOd, osaDo] = roky.length ? [roky[0], roky.at(-1)] : [0, 0];
+const stoleti = [...new Set(poPulstoletich([], osaOd, osaDo).map((s) => s.stoleti))];
+const generace = (n) => `${['', '', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět'][n] ?? n} ${sklon(n, 'generaci', 'generace', 'generací')}`;
 const groups = (sex) =>
   [...byName[sex].entries()]
     .map(([name, ps]) => {
@@ -38,65 +45,83 @@ const groups = (sex) =>
       const rozpis = [...per.entries()].map(([k, list]) => ({ line: lineInfo(k), list })).sort((a, b) => b.list.length - a.list.length || a.line.k - b.line.k);
       const podoby = new Map();   // jinak psané podoby téhož jména (Lidmila u Ludmily)
       for (const p of ps) for (const n of new Set(firstNames(p))) if (n !== name && zakladJmena(n) === name) podoby.set(n, (podoby.get(n) || 0) + 1);
-      return { name, count: ps.length, rozpis, podoby: [...podoby.entries()].sort((a, b) => b[1] - a[1]) };
+      const ma = (p) => firstNames(p).map(zakladJmena).includes(name);
+      const ded = dedeni(ps, ma, (p) => people[sex === 'M' ? p.father : p.mother]);
+      const sloupce = ps.some((p) => rok(p) != null) ? poPulstoletich(ps.map(rok), osaOd, osaDo) : null;
+      return { name, count: ps.length, rozpis, ...ded, sloupce, nejvic: Math.max(4, ...(sloupce ?? []).map((s) => s.pocet)), podoby: [...podoby.entries()].sort((a, b) => b[1] - a[1]) };
     })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'cs'));
+const lidi = ['M', 'F'].map((s) => new Set([...byName[s].values()].flat()).size);
 const sections = [['Mužská jména', groups('M')], ['Ženská jména', groups('F')]];
-const usesNoline = sections.some(([, list]) => list.some((g) => g.rozpis.some((r) => r.line === NOLINE)));
 ---
 <Base title="Jména">
   <h1>Jména</h1>
   <p class="lead">Křestní jména, která se v rodině dědila. Klepnutím na jméno uvidíte, kdo ho nosil.</p>
   {maStatistiky && <p><a href="/statistiky/#jmena">Kolik dětí dostalo jméno po rodičích nebo podle svatého →</a></p>}
   <Osudy temata={temataCasti('jmena', zajimavostiTemata)} />
-  <div class="chips">
-    {lineList.map((l) => <span class="chip"><span class="dot" style={`background:${l.color}`}></span>{l.name}</span>)}
-    <span class="chip"><span class="dot" style={`background:${GREY}`}></span>Nejbližší rodina</span>
-    {usesNoline && <span class="chip"><span class="dot" style={`background:${GREY}`}></span>Bez rodu</span>}
-  </div>
-  {sections.map(([title, list], i) => (
+  {sections.map(([title, list], i) => { const casta = list.filter((g) => g.count > 1), jednou = list.filter((g) => g.count === 1); return (
     <section>
-      <h2>{title} <span class="muted small">({list.length})</span></h2>
+      <h2>{title} <span class="muted small">{list.length} {sklon(list.length, 'jméno', 'jména', 'jmen')}, {lidi[i]} {i ? sklon(lidi[i], 'žena', 'ženy', 'žen') : sklon(lidi[i], 'muž', 'muži', 'mužů')}</span></h2>
       <div class="names">
-        {list.map((g) => (
+        {casta.map((g) => (
           <details class="card name-card">
             <summary id={kotvaJmena(g.name, i ? 'F' : 'M')}>
               <span class="nm-row"><strong class="nm-big">{g.name}</strong><span class="nm-count">{g.count}×</span></span>
-              <span class="nm-bar" aria-hidden="true">{g.rozpis.map((r) => <span style={`flex:${r.list.length};background:${r.line.color}`}></span>)}</span>
-              <span class="nm-lines small">{g.rozpis.map((r) => <span><span class="dot" style={`background:${r.line.color}`}></span>{r.line.name} {r.list.length}</span>)}</span>
+              {g.sloupce && <span class="nm-kdy" title={g.sloupce.filter((s) => s.pocet).map((s) => `${s.od}–${s.od + 49}: ${s.pocet}`).join(', ')}>
+                <span class="nm-sloupce" aria-hidden="true">{stoleti.map((c) => { const pul = g.sloupce.filter((s) => s.stoleti === c); return (
+                  <span class="nm-stol" style={`flex:${pul.length};--stol:${barvaStoleti(c)}`}><span class="nm-pul">{pul.map((s) => <span style={`height:${s.pocet ? Math.max(12, Math.round(100 * s.pocet / g.nejvic)) : 0}%`}></span>)}</span><span class="nm-cislo">{c}.</span></span>
+                ); })}</span>
+              </span>}
+              {(g.rada.length > 2 || g.poRodici > 1) && <span class="nm-dedeni">{g.rada.length > 2 ? `${i ? 'Z matky na dceru' : 'Z otce na syna'} ${generace(g.rada.length)} po sobě` : `Po ${i ? 'matce' : 'otci'} ho ${sklon(g.poRodici, 'má', 'mají', 'má')} ${g.poRodici} ${sklon(g.poRodici, 'člověk', 'lidé', 'lidí')}`}</span>}
+              <span class="nm-lines small">{g.rozpis.slice(0, 3).map((r) => <span><span class="dot" style={`background:${r.line.color}`}></span>{r.line.name} {r.list.length}</span>)}{g.rozpis.length > 3 && <span>+ {g.rozpis.length - 3} {sklon(g.rozpis.length - 3, 'další', 'další', 'dalších')}</span>}</span>
               {g.podoby.length > 0 && <span class="small muted">z toho psáno {g.podoby.map(([n, k]) => `${n} ${k}×`).join(', ')}</span>}
             </summary>
             <div class="nm-people">
+              {g.rada.length > 2 && <div><p class="small muted">{i ? 'Z matky na dceru' : 'Z otce na syna'}</p><ol class="nm-rada">{g.rada.map((p) => <li><PersonLink slug={p.slug} /></li>)}</ol></div>}
               {g.rozpis.map((r) => (
-                <>
-                  <p class="small muted">{r.line.name}</p>
+                <div>
+                  <p class="small muted">{r.line.name} ({r.list.length})</p>
                   <ul>{r.list.map((p) => <li><PersonLink slug={p.slug} /></li>)}</ul>
-                </>
+                </div>
               ))}
             </div>
           </details>
         ))}
       </div>
+      {jednou.length > 0 && <p class="nm-jednou"><strong>Jen jednou ({jednou.length}):</strong> {jednou.map((g, n) => <>{n > 0 && ', '}<a id={kotvaJmena(g.name, i ? 'F' : 'M')} href={href.person(g.rozpis[0].list[0].slug)}>{g.name}</a></>)}</p>}
     </section>
-  ))}
-  <details class="jak"><summary>Jak se to počítá</summary><p class="small muted">{counted} osob{showLiving ? '' : ' bez žijících'}. Dvojité jméno se počítá u obou jmen a kdo patří do dvou rodů, je u každého z nich. Starší podoby jsou pohromadě (Lidmila u Ludmily).</p></details>
+  ); })}
+  <details class="jak"><summary>Jak se to počítá</summary><p class="small muted">{counted} osob{showLiving ? '' : ' bez žijících'}. Dvojité jméno se počítá u obou jmen a kdo patří do dvou rodů, je u každého z nich. Starší podoby jsou pohromadě (Lidmila u Ludmily, Johann u Jana). Sloupce ukazují, kolik nositelů se narodilo v každém půlstoletí, čísla pod nimi jsou století; kde narození neznáme, bere se rok, kdy člověk žil nebo zemřel.</p></details>
 </Base>
 
 <style>
   .jak summary { cursor: pointer; color: var(--accent); padding: .5rem 0; }
-  .names { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 0.8rem; margin-bottom: 1.5rem; }
+  .names { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 0.8rem; margin-bottom: 1.5rem; }
   @media (max-width: 1000px) { .names { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .names { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .names { gap: .6rem; } .name-card { padding: .6rem .7rem; } .name-card:not([open]) .nm-lines { display: none; } }
   .name-card { padding: 0.7rem 0.9rem; }
   .name-card summary { cursor: pointer; list-style: none; display: grid; gap: 0.35rem; }
   .name-card summary::-webkit-details-marker { display: none; }
   .nm-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
   .nm-big { font-size: 1.15rem; }
   .nm-count { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
-  .nm-bar { display: flex; gap: 1px; height: 6px; border-radius: 3px; overflow: hidden; }
+  .nm-kdy { display: grid; gap: .1rem; }
+  .nm-sloupce { display: flex; gap: 4px; }
+  .nm-stol { min-width: 0; }
+  .nm-pul { display: flex; align-items: flex-end; gap: 2px; height: 2rem; border-bottom: 1px solid var(--line); }
+  .nm-pul span { flex: 1; background: var(--stol); border-radius: 2px 2px 0 0; }
+  .nm-cislo { display: flex; justify-content: center; white-space: nowrap; font-size: .75rem; color: var(--muted); }
+  .nm-dedeni { color: var(--ink); font-size: .95rem; }
+  .nm-people .nm-rada { margin: .2rem 0 .6rem; padding-left: 1.4rem; }
+  .nm-jednou { margin: 0 0 1.5rem; line-height: 1.9; }
   .nm-lines { display: flex; flex-wrap: wrap; gap: 0.15rem 0.7rem; color: var(--muted); }
   .dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: baseline; }
-  .nm-people { margin-top: 0.5rem; }
+  .name-card[open] .nm-kdy { max-width: 18rem; }
+  .name-card[open] { grid-column: 1 / -1; }
+  .nm-people { margin-top: 0.8rem; columns: 15rem; column-gap: 1.5rem; }
+  .nm-people > div { margin-bottom: .8rem; }
+  .nm-people p { break-after: avoid; }
+  .nm-people li { break-inside: avoid; }
   .nm-people p { margin: 0; }
   .nm-people ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
 </style>

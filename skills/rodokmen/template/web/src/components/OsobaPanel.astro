@@ -3,9 +3,30 @@
 import Strana from './Strana.astro';
 import CestaKNam from './CestaKNam.astro';
 import { strana, gen } from '../lib/strana.js';
-import { doba } from '../lib/osoba.js';
+import { doba, povolani, detiOsoby } from '../lib/osoba.js';
+import { sklon } from '../lib/pocty.js';
+import site from '../data/site.json';
 import { postava } from '../lib/postava.js';
-const { p } = Astro.props;
+import { vira, viraRadky, krest } from '../lib/vira.js';
+import { verejnyZivot } from '../lib/verejny.js';
+import { isLiving } from '../lib/zivoty.js';
+import { href } from '../lib/data.js';
+const { p, osa = [] } = Astro.props;
+const kr = krest(p.facts, osa.find((e) => e.stitek === 'křest' && !e.pribuzny && !e.hlavicka));
+const vyznani = viraRadky(vira(p.facts), p.sex);
+const verejne = isLiving(p) ? [] : verejnyZivot(p.facts, p.sex, p.years);   // strana a úřady jen u zemřelých
+// v kostce: čím byl, kde žil, kolika let se dožil a kolik měl dětí
+const zije = isLiving(p);
+const prace = zije ? [] : [...new Set(povolani(p).map((t) => t.replace(/\s*\(.*$/, '')))].filter((t) => !verejne.some((v) => v.toLowerCase().includes(t.toLowerCase()))).slice(0, 3);
+const obce = [...new Set([...(p.pins ?? []).map((m) => m.name), ...site.places.filter((o) => !o.hypothesis && o.lines.some((l) => l.people.includes(p.slug))).map((o) => o.name)])].slice(0, 4);
+const smrt = osa.find((e) => e.stitek === 'úmrtí' && !e.pribuzny)?.vek;
+const deti = zije ? 0 : detiOsoby(p).length;
+const kostka = [
+  prace.length && ['Čím byl' + (p.sex === 'F' ? 'a' : ''), prace.join(', ')],
+  obce.length && [obce.length > 1 ? 'Místa' : 'Místo', obce.join(', ')],
+  smrt && ['Dožil' + (p.sex === 'F' ? 'a se' : ' se'), `${smrt.asi ? 'asi ' : ''}${smrt.let} ${sklon(smrt.let, 'roku', 'let', 'let')}`],
+  deti > 1 && ['Děti', `${deti}`],
+].filter(Boolean);
 const x = !p.portrait && doba(p);
 const svg = x ? postava({ rok: x.rok, sex: p.sex, seed: p.slug, povolani: x.povolani }) : '';
 ---
@@ -15,3 +36,9 @@ const svg = x ? postava({ rok: x.rok, sex: p.sex, seed: p.slug, povolani: x.povo
   <Strana k={p.k} vice jen={gen(p.k) === 2} />
   {strana(p.k) && <><h2>Cesta k nám</h2><CestaKNam k={p.k} kratka od={2} /></>}
 </div>}
+{(kostka.length > 0 || kr || vyznani.length > 0 || verejne.length > 0) && <dl class="op-vira">
+  {kostka.map(([a, b]) => <div class="op-kostka"><dt>{a}</dt><dd>{b}</dd></div>)}
+  {kr && <div><dt>Pokřtěn{p.sex === 'F' && 'a'}</dt><dd>{(kr.asi || ['prob', 'mh'].includes(p.st)) && 'nejspíš '}{kr.zapis ? <a href={href.record(kr.zapis)}>{kr.datum ?? kr.rok}</a> : kr.datum ?? kr.rok}</dd></div>}
+  {vyznani.length > 0 && <div><dt>Vyznání</dt><dd>{vyznani.map((t) => <span>{t}</span>)}</dd></div>}
+  {verejne.length > 0 && <div><dt>Veřejný život</dt><dd>{verejne.map((t) => <span>{t}</span>)}</dd></div>}
+</dl>}

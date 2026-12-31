@@ -36,6 +36,8 @@ assert(nahled.includes('viewBox="30 30 190 290"') && nahled.includes('red') && n
 const { nazevDvema } = await import(new URL('znak.js', L));
 assert.deepStrictEqual(nazevDvema('Rodokmen Novákových a Vzorných'), ['Rodokmen', 'Novákových a\u00a0Vzorných']);
 assert.deepStrictEqual(nazevDvema('Naše rodina'), ['', 'Naše rodina']);
+const { platiNalez } = await import(new URL('hledani.js', L));
+assert(platiNalez('Mlynáři mlýn', 'mlynář') && platiNalez('Lhotě', 'Lhota') && platiNalez('Jan', 'jan novák') && platiNalez('Evy', 'eva') && !platiNalez('tu', 'Turkyně'));
 // z výsledku na místo výskytu: podle okolí, ne na první stejné slovo
 const { kotvaNalezu, najdiNalez } = await import(new URL('nalez.js', L));
 const { slova } = await import(new URL('hledani.js', L));

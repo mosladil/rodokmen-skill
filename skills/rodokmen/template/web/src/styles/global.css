@@ -470,6 +470,10 @@ html { scroll-padding-top: 100px; }
 .osa-rod .osa-znak { width: 1.5rem; height: 1.5rem; margin-top: .05rem; color: var(--muted); border: 1px solid var(--line); background: var(--paper); }
 .osa .osa-rod .osa-znak svg { width: .9rem; height: .9rem; }
 .osa-rod .osa-rok { font-weight: 400; color: var(--muted); }
+.osa-doba { padding-bottom: .5rem !important; color: var(--muted); font-size: .9rem; }
+.osa-doba .osa-rok { font-weight: 400; }
+.osa-doba .osa-znak { width: 1.5rem; height: 1.5rem; margin-top: -.05rem; color: var(--muted); background: var(--bg); }
+.osa .osa-doba .osa-znak svg { width: 1rem; height: 1rem; }
 .osa-text { padding-left: .4rem; min-width: 0; overflow-wrap: anywhere; }
 .osa-meta { display: block; color: var(--muted); font-size: .88rem; }
 .osa-tecka { display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--c); }   /* barva rodu */
@@ -507,14 +511,14 @@ html { scroll-padding-top: 100px; }
   .lista-drzi .pribeh-kde { visibility: visible; opacity: 1; }
   .pribeh-bok.bez-cesty { padding: 0; border: 0; }
   .pribeh-bok h2 { margin: 1.2rem 0 0.6rem; }
-  .pribeh-bok .cesta-k-nam { display: block; font-size: 0.95rem; }
-  .pribeh-bok .cesta-k-nam li { position: relative; padding: 0 0 0.55rem 1.4rem; }
-  .pribeh-bok .cesta-k-nam li:last-child { padding-bottom: 0; font-weight: 600; }
-  .pribeh-bok .cesta-k-nam li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--s); }
-  .pribeh-bok .cesta-k-nam li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.3rem - 1px); top: 1.4em; bottom: -0.35em; width: 2px; margin: 0; background: var(--s); }
-  .pribeh-bok .cesta-k-nam .vynechano { font-size: 0.85rem; }
-  .pribeh-bok .cesta-k-nam .vynechano::before { display: none; }
-  .pribeh-bok .cesta-k-nam .vynechano:not(:last-child)::after { top: -0.1em; }
+  .pribeh-bok > .cesta-k-nam { display: block; font-size: 0.95rem; }
+  .pribeh-bok > .cesta-k-nam li { position: relative; padding: 0 0 0.55rem 1.4rem; }
+  .pribeh-bok > .cesta-k-nam li:last-child { padding-bottom: 0; font-weight: 600; }
+  .pribeh-bok > .cesta-k-nam li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--s); }
+  .pribeh-bok > .cesta-k-nam li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.3rem - 1px); top: 1.4em; bottom: -0.35em; width: 2px; margin: 0; background: var(--s); }
+  .pribeh-bok > .cesta-k-nam .vynechano { font-size: 0.85rem; }
+  .pribeh-bok > .cesta-k-nam .vynechano::before { display: none; }
+  .pribeh-bok > .cesta-k-nam .vynechano:not(:last-child)::after { top: -0.1em; }
 }
 @media (min-width: 1100px) and (max-height: 759px) { .pribeh-bok:has(.op-obr) { position: static; } .pribeh-bok:has(.op-obr) .pribeh-kde { display: none; } }   /* na nízkém okně by panel s obrázkem přesahoval */
 
@@ -539,3 +543,13 @@ html { scroll-padding-top: 100px; }
 .op-kresba .postava { display: block; height: 12.5rem; width: auto; max-width: 100%; margin: 0 auto; }
 .op-obr figcaption { margin-top: .4rem; font-size: .78rem; line-height: 1.4; text-align: center; color: var(--muted); }
 .op-obr + .op-kdo { margin-top: 1rem; }
+.op-vira { grid-column: 1 / -1; display: grid; gap: .45rem; margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--line); font-size: .9rem; line-height: 1.45; }
+@media (min-width: 1100px) { .op-kresba .postava { height: 9rem; } .op-obr img { max-height: 13rem; } .pribeh-bok .op-kdo h2 { margin: .7rem 0 .2rem; } }
+@media (min-width: 1100px) and (max-height: 999px) { .pribeh-bok:has(.op-vira):has(.op-obr) { display: grid; grid-template-columns: 6rem 1fr; gap: 0 .9rem; align-items: start; padding-block: .9rem; .op-obr svg { height: 7.5rem; } .op-obr img { height: 7.5rem; } .op-obr figcaption { display: none; } .op-kdo { margin: 0; } .op-vira { margin-top: .6rem; padding-top: .6rem; gap: .2rem; line-height: 1.35; } } }   /* ať se panel vejde i na notebook */
+.op-vira div { display: grid; grid-template-columns: 5rem 1fr; }
+.op-vira dt { color: var(--muted); }
+.op-vira dd { margin: 0; }
+.op-vira dd span { display: block; }
+
+/* barevná značka století (barvaStoleti v lib/pocty.js) */
+.znak-stoleti { display: inline-block; width: .7em; height: .7em; margin-right: .45em; border-radius: 2px; }

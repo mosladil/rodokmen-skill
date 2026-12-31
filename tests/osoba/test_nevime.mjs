@@ -1,0 +1,25 @@
+// Co ještě nevíme a osa s dobou (lib/nevime.js, lib/deti-na-ose.js), vymyšlená data. Spuštění: node tests/osoba/test_nevime.mjs
+import assert from 'node:assert';
+const L = '../../skills/rodokmen/template/web/src/lib/';
+const { coNevime } = await import(L + 'nevime.js');
+const { osaSDobou } = await import(L + 'deti-na-ose.js');
+const p = (x) => ({ facts: [], years: '', father: 'o', mother: 'm', child: 'd', ...x });
+assert.deepEqual(coNevime(p({ facts: ['* 29. 2. 1756 Lhota', '× 1780 Lhota, Eva', '† 1810 Lhota'] })), { hledat: [], bezeStopy: [] });
+assert.deepEqual(coNevime(p({ facts: ['* 1756 Lhota', '× 1780 Lhota, Eva'], years: '1756–po 1799' })).bezeStopy, ['úmrtí (po roce 1799)']);
+assert.deepEqual(coNevime(p({ years: '† před 1700', father: null, mother: null, facts: ['† před 29. 2. 1699', '× Dorota'] })).bezeStopy, ['křest', 'rodiče', 'svatba', 'úmrtí (nejpozději 1699)']);
+assert.deepEqual(coNevime(p({ father: null, fatherUnknown: true, child: null, facts: ['* 1756 Lhota', '† 1810 Lhota'] })).bezeStopy, [], 'nemanželské dítě, bez dětí');
+assert.deepEqual(coNevime(p({ years: '≈1756–1810', facts: ['† 1810 Lhota', '× 1780 Lhota'] }), { polozky: [{ druh: 'narození', roky: '1751–1761', misto: 'Lhota', asi: true, kniha: null }] }), { hledat: [{ co: 'Křest', kde: 'asi Lhota, 1751–1761', kniha: null }], bezeStopy: [] });
+assert.deepEqual(coNevime(p({ facts: ['nejspíš křest 29. 2. 1756 Lhota', '× 30. 2. 1780 Lhota, Eva', '† mezi 30. 2. 1810 a 31. 4. 1816'] })).bezeStopy, ['úmrtí (mezi roky 1810 a 1816)']);
+assert.deepEqual(coNevime(p({ facts: ['křest vnučky 1842', '× 1780 Lhota', '† 1810 Lhota'] })).bezeStopy, ['křest'], 'cizí křest se nepočítá');
+assert.deepEqual(coNevime(p({ facts: ['* 1756 Lhota', '× asi 30. 2. 1780 Lhota, Eva', '† před 30. 2. 1810 (u svatby syna)'] })).bezeStopy, ['svatba (asi 1780)', 'úmrtí (nejpozději 1810)']);
+assert.deepEqual(coNevime(p({ facts: ['* 1756 Lhota', '† 1810 Lhota'] })).bezeStopy, ['svatba'], 'bez údaje nic v závorce');
+assert.deepEqual(coNevime(p({ facts: ['křest pravděpodobně 29. 2. 1756 Lhota', '× 1780 Lhota', '† 1810 Lhota'] })).bezeStopy, []);
+const umrti = [{ druh: 'úmrtí', roky: '1810', misto: 'Lhota', asi: false, kniha: null }], zaklad = ['* 1756 Lhota', '× 1780 Lhota'];
+assert.equal(coNevime(p({ facts: [...zaklad, '† 30. 2. 1810 Lhota'] }), { polozky: umrti }).hledat.length, 0, 'den známe, chybí jen zápis');
+assert.equal(coNevime(p({ facts: [...zaklad, '† 1810 Lhota'] }), { polozky: umrti }).hledat.length, 1, 'známe jen rok');
+const dite = (rok) => ({ rok, stitek: 'narození dítěte' });
+const osa = [{ rok: 1756, stitek: 'křest' }, dite(1780), dite(1782), { rok: 1783, stitek: 'úmrtí otce' }, dite(1784), dite(1786), dite(1788), { rok: 1790, stitek: 'úmrtí' }];
+const o = osaSDobou(osa, [{ rok: 1784, text: 'Hlad' }, { rok: 1790, text: 'Válka' }]);
+assert.deepEqual(o.map((e) => (e.souhrn ? `souhrn ${e.souhrn.pocet} ${e.souhrn.od}–${e.souhrn.do}` : e.doba ? e.text : `${e.rok}${e.sbalene ? 's' : ''}`)), ['1756', 'souhrn 5 1780–1788', '1780s', '1782s', '1783', '1784s', 'Hlad', '1786s', '1788s', 'Válka', '1790']);
+assert.equal(osaSDobou(osa.slice(0, 5)).some((e) => e.souhrn || e.sbalene), false, 'málo dětí se nesbalí');
+console.log('Co nevíme a osa s dobou: OK');

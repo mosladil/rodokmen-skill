@@ -42,3 +42,7 @@ export function nadpisPovolani(rows) {
   if (!a) return 'Čím se živili';
   return `Nejčastěji to byli ${kratce(a.name)}${b ? `${b.people.length === a.people.length ? ' a' : ', pak'} ${kratce(b.name)}` : ''}`;
 }
+
+/** Barva století, na celém webu stejná: starší světlejší. Barvy dob (Kronika, Časová osa, Cesta časem) jsou něco jiného. */
+const STOLETI = { 16: '#dfc9a4', 17: '#c9a878', 18: '#a87a45', 19: '#7d5024', 20: '#4a2c10', 21: '#24140a' };
+export const barvaStoleti = (c) => STOLETI[Math.min(21, Math.max(16, c))];

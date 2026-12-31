@@ -18,6 +18,8 @@ function skoc(posun = true) {
     for (let d = el.closest<HTMLDetailsElement>('details:not([open])'); d; d = d.parentElement!.closest<HTMLDetailsElement>('details:not([open])')) { if (el.closest('summary')?.parentElement === d) { if (!d.parentElement!.closest('details:not([open])')) break; continue; } d.open = true; }
     const vRodine = el.closest('.osa-rod') && el.closest('.jen-vlastni')?.querySelector<HTMLInputElement>('.s-pribuznymi input');
     if (vRodine) vRodine.checked = true;
+    const dite = el.closest('.osa-dite') && el.closest('.zivot')?.querySelector<HTMLInputElement>('.s-detmi');
+    if (dite) dite.checked = true;
     return rozsah(i).getClientRects().length > 0;
   };
   const cil = nalez.poradi.find(ukaz);

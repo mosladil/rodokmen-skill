@@ -6,7 +6,8 @@ from co_najit import misto, roky_text, seznam, uzsi
 
 J = {"Jan", "Eva"}
 for f, m in [("* 19. 1. 1861 Lhota č. 34, syn Jana", "Lhota"), ("× 1807 fara Horní Ves, Eva Malá", "Horní Ves"), ("* (křest) 2. 2. 1712 Ves nad Labem čp. 2", "Ves nad Labem"),
-             ("× 1792 Jan Malý", ""), ("* asi 1790 (1810 20 let)", ""), ("× asi 1745, Eva Malá", ""), ("† 1720 Dobrá jako vdovec", "Dobrá"), ("† 3. 4. 1901", "")]:
+             ("× 1792 Jan Malý", ""), ("* asi 1790 (1810 20 let)", ""), ("× asi 1745, Eva Malá", ""), ("† 1720 Dobrá jako vdovec", "Dobrá"), ("† 3. 4. 1901", ""),
+             ("† před 3. 4. 1782 (u svatby dcery Evy uveden jako zemřelý)", ""), ("× 21. (?) 11. 1741 Lhota (fara Dobrá)", "Lhota")]:
     assert misto(f, J) == m, (f, misto(f, J))
 assert misto("× 1792 Jan nad Vodou", J, {"Jan nad Vodou": 1}) == "Jan nad Vodou"
 assert uzsi((1700, None), (None, 1750), (1800, 1810)) == (1700, 1750)

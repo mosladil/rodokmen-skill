@@ -1,0 +1,25 @@
+// Vyznání a křest z faktů (lib/vira.js), vymyšlená data. Spuštění: node tests/osoba/test_vira.mjs
+import assert from 'node:assert';
+const { vira, viraRadky, krest } = await import('../../skills/rodokmen/template/web/src/lib/vira.js');
+const r = (facts, sex = 'M') => viraRadky(vira(facts), sex);
+assert.deepEqual(r(['vyznání: římskokatolické (křest 1890, sňatek 1915), od 1922 bez vyznání, 1926 československé']), ['Katolické', 'od 1922 bez vyznání', 'od 1926 československé']);
+assert.deepEqual(r(['vyznání: římskokatolické (křest 1890), později Církev československá', '1921 vystoupil z církve římskokatolické a vstoupil do Církve československé']), ['Katolické', 'od 1921 československé']);
+assert.deepEqual(r(['vyznání: katolické (křest 1870), přestup k československé církvi (1921)']), ['Katolické', 'od 1921 československé']);
+assert.deepEqual(r(['3. 3. 1931 vystoupila z církve, stejného dne jako manžel'], 'F'), ['1931 vystoupila z církve']);
+assert.deepEqual(r(['1652 zapsaná jako nekatolička'], 'F'), ['Nekatolické (1652)']);
+assert.deepEqual(r(['při sňatku 1850: 30 let, svobodný, katolík']), ['Katolické']);
+assert.deepEqual(r(['× 4. 5. 1822 Lhota, reformovaný kostel, Ida Vzorová']), ['Evangelické (svatba 1822)']);
+assert.deepEqual(r(['1779 pokřtěna dcera; katolická rodina', '5. 5. 1948 se ve sboru Církve československé oženil jeho syn', '1735 se u souseda scházeli tajní evangelíci']), [], 'cizí vyznání se nebere');
+assert.deepEqual(r(['vyznání: nejspíš tajně evangelické (výslech 1735)']), ['Nejspíš tajně evangelické (1735)']);
+assert.deepEqual(r(['vyznání: katolické (křest 1702), tajně evangelické (výslech 1735), od 1782 evangelické']), ['Katolické', 'tajně evangelické (1735)', 'od 1782 evangelické']);
+const k = (facts, radek) => { const x = krest(facts, radek); return x && [x.datum ?? x.rok, x.asi, x.zapis]; };
+const radek = { stitek: 'křest', text: 'Křest Jana Nového (1792)', datum: '29. 2. 1792', rok: 1792, zapis: 'z' };
+assert.deepEqual(k(['* a křest 29. 2. 1788 Lhota']), ['29. 2. 1788', false, null]);
+assert.deepEqual(k(['* 27. 2. 1756 Lhota č. 5, křest 29. 2.']), ['29. 2. 1756', false, null]);
+assert.deepEqual(k(['křest pravděpodobně 9. 9. 1700 ve Lhotě']), ['9. 9. 1700', true, null]);
+assert.deepEqual(k(['křtěn 29. 2. 1744 ve Lhotě']), ['29. 2. 1744', false, null]);
+assert.deepEqual(k(['* 29. 2. 1792 Lhota'], radek), [1792, false, 'z'], 'den v zápisu je den narození');
+assert.deepEqual(k(['* 1792'], radek), ['29. 2. 1792', false, 'z']);
+assert.equal(k(['* 1792', 'křest dcery 1. 1. 1820', 'vyznání: katolické (křest 1792)']), null);
+assert.equal(k(['* 1. 1. 1953'], { ...radek, text: 'Narození Jana Nového (1953)' }), null);
+console.log('Vyznání a křest: OK');

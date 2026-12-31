@@ -3,7 +3,7 @@
 import { doba } from '../lib/osoba.js';
 import { vekText } from '../lib/doba-osoby.js';
 import Ikona from './Ikona.astro';
-const { p } = Astro.props;
+const { p, bezUdalosti = false } = Astro.props;   // události už jsou na ose života
 const x = doba(p);
 const e = x?.hlavni;
 ---
@@ -16,7 +16,7 @@ const e = x?.hlavni;
     <p class="do-perex">{e.perex}</p>
     {x.ostatni.length > 0 && <div class="do-dalsi"><span>{p.sex === 'M' ? 'Zažil' : 'Zažila'} i:</span><ul>{x.ostatni.map((o) => <li><a href={`/doby/${o.era.id}/`}>{o.era.name}</a>{o.vek && <span class="muted"> {vekText(o.vek)}</span>}</li>)}</ul></div>}
     </div>
-    {x.udalosti.length > 0 && <div class="do-udalosti"><h3>Za {p.sex === 'M' ? 'jeho' : 'jejího'} života</h3><ol>{x.udalosti.map((u) => <li><b>{u.rok}</b><span>{u.text}{u.vek !== null && <em>{u.asi ? 'asi ' : ''}{u.vek} let</em>}</span></li>)}</ol></div>}
+    {!bezUdalosti && x.udalosti.length > 0 && <div class="do-udalosti"><h3>Za {p.sex === 'M' ? 'jeho' : 'jejího'} života</h3><ol>{x.udalosti.map((u) => <li><b>{u.rok}</b><span>{u.text}{u.vek !== null && <em>{u.asi ? 'asi ' : ''}{u.vek} let</em>}</span></li>)}</ol></div>}
     </div>
     {e.life.length > 0 && <details><summary>Jak se tehdy žilo</summary><dl>{e.life.map(([t, v]) => <><dt>{t}</dt><dd>{v}</dd></>)}</dl><p class="do-pozn">Obecný popis života na venkově, ne údaj o této osobě.</p></details>}
     {e.text.length > 0 && <details><summary>Co se v zemi dělo</summary>{e.text.map((t) => <p>{t}</p>)}</details>}
