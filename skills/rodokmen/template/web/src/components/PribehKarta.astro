@@ -1,5 +1,5 @@
 ---
-// Karta příběhu (klikací celá): obrázek, doba, název, perex a dole strana rodiny. Na rozcestníku /pribehy/ a na úvodu; na telefonu malý obrázek vedle textu.
+// Karta příběhu (klikací celá): obrázek, doba, název, perex a dole strana rodiny. Na rozcestníku /pribehy/ a na úvodu.
 import Strana from './Strana.astro';
 import { vetve } from '../lib/strana.js';
 import { predekPribehu } from '../lib/strana-pribehu.js';
@@ -26,12 +26,11 @@ const predek = predekPribehu(s.slug, s.rod);
   .pr-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .35rem; background: var(--paper); border: 1px solid var(--line);
     border-radius: var(--radius); padding: 0 1.3rem 1.2rem; transition: box-shadow .15s, transform .15s; }
   .pr-card[hidden] { display: none; }
-  .pr-card:hover { box-shadow: 0 6px 18px rgba(59, 46, 34, .13); transform: translateY(-2px); }
+  @media (hover: hover) { .pr-card:hover { box-shadow: 0 6px 18px rgba(59, 46, 34, .13); transform: translateY(-2px); } .pr-card:hover h3 a { color: var(--accent); } }   /* na telefonu by zvýraznění po klepnutí zůstalo viset */
   .pr-card h3 a::after { content: ''; position: absolute; inset: 0; }   /* celá karta vede na příběh */
   .pr-line a { position: relative; z-index: 1; }
   .pr-card h3 { margin: 0; font-size: 1.3rem; }
   .pr-card h3 a { color: inherit; text-decoration: none; }
-  .pr-card:hover h3 a { color: var(--accent); }
   .pr-card p { margin: 0; }
   .pr-obr { overflow: hidden; margin: 0 -1.3rem .7rem; }
   .pr-obr img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; transform: scale(1.04); }   /* kresba až k okraji karty, vlastní rámeček zmizí */
@@ -47,17 +46,12 @@ const predek = predekPribehu(s.slug, s.rod);
   .pr-text .strana-text { margin: 0; }
   .pr-card[style*='--c'] { border-top: 5px solid var(--c); }   /* rozcestník podle rodů: barva rodu */
   .pr-card:target { border-color: #d3b48c; box-shadow: 0 0 0 4px var(--accent-soft); }   /* návrat z příběhu na jeho kartu */
-  @media (max-width: 520px) {   /* telefon: dlouhý seznam zkrátí malý obrázek vedle textu */
-    .pr-cards.pr-cas { gap: .9rem; }
-    .pr-cas .pr-card { flex-direction: row; gap: .8rem; padding: 0; }
-    .pr-cas .pr-obr { flex: 0 0 30%; margin: 0; }
+  @media (max-width: 520px) {   /* telefon: celá kresba nad textem (výřez vypadal jako náhodné přiblížení), text kratší */
+    .pr-cards.pr-cas { gap: 1.1rem; }
+    .pr-cas .pr-card { gap: 0; padding: 0 1rem .9rem; }
+    .pr-cas .pr-obr { margin: 0 -1rem .7rem; }
     .pr-cas .pr-text { gap: .3rem; }
     .pr-cas .pr-text .strana { padding-top: .3rem; }
-    .pr-cas .pr-obr:not(.erb) img { height: 100%; aspect-ratio: auto; object-position: 20%; }   /* hlavní předmět kresby je vlevo */
-    .pr-cas .pr-obr.erb { padding: .8rem 0 0 .8rem; }
-    .pr-cas .pr-text { flex: 1; padding: .8rem .9rem .9rem 0; }
-    .pr-cas .pr-card:not(:has(.pr-obr)) .pr-text { padding-left: .8rem; }
-    .pr-cas h3 { font-size: 1.12rem; }
     .pr-cas .pr-lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   }
   .pr-card > :first-child:not(.pr-obr) { padding-top: .8rem; }

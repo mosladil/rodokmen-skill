@@ -27,6 +27,12 @@ export function kdySeBrali(mesice, dny) {
   return co.length ? `Nejvíc svateb bylo ${co.join(' a ')}` : 'Kdy se brali';
 }
 
+/** Nadpis o úmrtích: porovná leden až duben s červnem až zářím, tedy čtyři měsíce proti čtyřem. */
+export function kdyUmirali(mesice) {
+  const s = (a, b) => mesice.slice(a, b).reduce((x, y) => x + y, 0), zima = s(0, 4), leto = s(5, 9), vic = Math.max(zima, leto), min = Math.min(zima, leto);
+  return { zima, leto, nadpis: vic < min * 1.25 ? 'Umíralo se po celý rok podobně' : zima > leto ? 'Nejvíc se umíralo od ledna do dubna' : 'Nejvíc se umíralo od června do září' };
+}
+
 /** První slovo názvu skupiny do věty: „Sedláci, rolníci, statkáři“ → „sedláci“. */
 export const kratce = (nazev) => nazev.split(/,|\(| a /)[0].trim().toLowerCase();
 

@@ -1,4 +1,6 @@
 ---
+import Ikona from '../../components/Ikona.astro';
+import { ikonaUdalosti } from '../../lib/ikony.js';
 // Jedna doba: text o tom, co se dělo, kdo z předků tehdy žil (podle rodů, s věkem v roce doby) a rodinné události.
 import Base from '../../layouts/Base.astro';
 import '../../styles/doby.css';
@@ -45,8 +47,8 @@ const prev = i > 0 ? SHOWN[i - 1] : null, next = i >= 0 ? SHOWN[i + 1] : null;
       <h2>Co se v rodině stalo ({e.roky})</h2>
       <ol class="osa">
         {e.events.map((x) => (
-          <li><span class="osa-rok">{x.y}</span><span class="osa-znak" title={EVENT_WORD[x.t]}>{EVENT_SIGN[x.t]}</span>
-            <span class="osa-text"><i class="doba-dot" style={`background:${lineColor(x.line)}`}></i><a href={href.person(x.slug)}>{x.name}</a> <span class="muted">{x.text.replace(/^\S+\s*/, '')}</span></span></li>
+          <li><span class="osa-rok">{x.y}</span><span class="osa-znak" title={EVENT_WORD[x.t]}><Ikona jmeno={ikonaUdalosti(EVENT_SIGN[x.t])} /></span>
+            <span class="osa-text"><i class="osa-tecka" style={`--c:${lineColor(x.line)}`}></i><a href={href.person(x.slug)}>{x.name}</a><span class="osa-meta">{[EVENT_WORD[x.t], x.text.replace(/^(\d\.\s*)?\S+\s*/, '')].filter(Boolean).join(' · ')}</span></span></li>
         ))}
       </ol>
     </>}

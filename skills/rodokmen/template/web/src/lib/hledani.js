@@ -6,6 +6,11 @@ export const slova = (s) => bezDiakritiky(s).match(/[\p{L}\d]+/gu) ?? [];
 /** Slovo bez pádové nebo ženské koncovky, ať „Čepický“ najde i Čepickou a „Zbyslavi“ Zbyslav. */
 const kmen = (s) => (s.length >= 5 ? s.replace(/(?:ovi|ove|ova|ou|[aeiouy])$/, '') : s);
 
+/** Je slovo ze stránky tvarem hledaného? („Alena“ → „Aleny“, „Alenou“, ne „Alenka“.) Pro zvýraznění, proto přísnější než hledání. */
+export const sediSlovo = (hledane, slovo) => slovo === hledane || (hledane.length >= 4 && slovo.length >= 4 && !/\d/.test(hledane)
+  && kratky(slovo) === kratky(hledane));
+const kratky = (s) => s.replace(/(?:ovi|ove|ova|ovou|ou|em|um|ach|[aeiouy])$/, '');
+
 const shoda = (hledane, seznam) => {
   let b = 0;
   for (const w of seznam) {

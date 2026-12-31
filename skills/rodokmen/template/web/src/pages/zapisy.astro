@@ -12,8 +12,8 @@ const stoleti = [...new Set(recordList.map((r) => +(r.date.match(/\d{4}/)?.[0] ?
   <p class="lead">Archiv všeho, na čem rodokmen stojí.</p>
   <div class="hledani zp-filtr">
     <input type="search" class="zp-q" placeholder="Jméno, obec nebo rok…" aria-label="Hledat v zápisech" autocomplete="off" />
-    <select class="zp-druh" aria-label="Druh zápisu"><option value="">Všechny druhy</option>{druhy.map(([d, n]) => <option value={d}>{d} ({n})</option>)}</select>
-    <select class="zp-st" aria-label="Století"><option value="">Všechna století</option>{stoleti.map((s) => <option value={s}>{s}. století</option>)}</select>
+    <select class="zp-druh vyber" aria-label="Druh zápisu"><option value="">Všechny druhy</option>{druhy.map(([d, n]) => <option value={d}>{d} ({n})</option>)}</select>
+    <select class="zp-st vyber" aria-label="Století"><option value="">Všechna století</option>{stoleti.map((s) => <option value={s}>{s}. století</option>)}</select>
   </div>
   <p class="muted zp-stav" aria-live="polite">{recordList.length} zápisů</p>
   <ul class="zp"></ul>
@@ -52,7 +52,7 @@ const stoleti = [...new Set(recordList.map((r) => +(r.date.match(/\d{4}/)?.[0] ?
 </script>
 <style is:global>
   .zp-filtr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .6rem; max-width: 60rem; }
-  .zp-filtr select { font: inherit; padding: .5rem .7rem; border: 1px solid #cfc5b6; border-radius: 10px; background: var(--paper); color: inherit; min-width: 0; }
+  .zp-filtr select { max-width: none; }
   .zp { margin: 0; padding: 0; list-style: none; max-width: 60rem; }
   .zp li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); border-top: 1px solid var(--line); }
   .zp-datum { padding: .6rem 0; color: var(--muted); font-variant-numeric: tabular-nums; }

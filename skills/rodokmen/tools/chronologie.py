@@ -10,7 +10,7 @@ jak přesně je zapsané: „14. 2. 1890“ jeden den, „3/1867“ celý měsí
 „před 1740“ cokoli do konce roku 1740, „po 1921“ cokoli od roku 1921, „asi 1760–64“ rozmezí. Hlásí se jen rozpor,
 který platí pro všechna možná data. Ověřený neobvyklý údaj se odškrtne polem `overeno` u osoby (reference/data.md).
 """
-import calendar, os, sys
+import calendar, os, re, sys
 from fractions import Fraction
 from dataclasses import dataclass
 
@@ -44,10 +44,11 @@ def udalosti(P, k):
 
 
 PRAVIDLA = ("umrti-pred-narozenim", "snatek-mlady", "snatek-po-umrti", "otec-zemrel", "matka-zemrela",
-            "vek-matky", "vek-otce", "vysoky-vek")
+            "vek-matky", "vek-otce", "vysoky-vek", "vek-v-zapisu")
 POHROBEK_DNI = 280                    # dítě se může narodit až ~9 měsíců po smrti otce
 MATKA_VEK, OTEC_VEK = (15, 50), (15, 75)   # věk rodiče při narození dítěte, mimo rozsah = upozornění
 SNATEK_VEK = 15
+VEK_V_ZAPISU = (10, 15)                # o tolik let se smí lišit věk zapsaný u úmrtí, od osmdesátky víc: faráři ho odhadovali a stáří přeháněli
 NEJVYSSI_VEK = 105
 NEJISTE_STAVY = ("prob", "mh", "fam")
 _JISTE, _NEJISTE = " – jeden z údajů asi nesedí.", " – údaje jsou nejisté, možná nesedí."
@@ -160,6 +161,31 @@ def kontrola(P, SAME=None):
     return out
 
 
+def vek_v_zapisu(P, SAME=None):
+    """Věk zapsaný ve faktu o úmrtí proti datu narození. Velký rozdíl bývá křest nebo úmrtí jmenovce."""
+    out = []
+    for k in sorted(k for k in P if isinstance(k, int) and k >= 1 and k not in (SAME or {}) and not zastupna(P[k])):
+        u = udalosti(P, k)
+        b, d = u["narozeni"], u["umrti"]
+        if not b or not d or b.approx or MIN in (b.od, d.od) or MAX in (b.do, d.do) or "vek-v-zapisu" in (P[k].get("overeno") or {}):
+            continue
+        for f in P[k].get("f", []):
+            x = fakt(f) if isinstance(f, str) else None
+            m = re.search(r"(?<![\d.–-])(\d{1,3})\s*(?:\(\?\)\s*)?(?:let|rok[ůy]?)\b(?!\s+(?:po|před|od|vdov|manžel))", f) if x and x[0] == "†" else None
+            if not m:
+                continue
+            if re.search(r"podle (?:křtu|narození|matriky)", f):
+                break                         # rozdíl už někdo vysvětlil
+            n, nejmin, nejvic = int(m[1]), _vek(b.do, d.od), _vek(b.od, d.do)
+            smi = VEK_V_ZAPISU[n >= 80]
+            if n < nejmin - smi or n > nejvic + smi:
+                nejiste = d.approx or P[k].get("st") in NEJISTE_STAVY
+                out.append(Varovani(k, "vek-v-zapisu", f"{P[k]['n']}: u úmrtí ({d.text}) je zapsáno {_let(n)}, podle narození ({b.text}) to bylo {nejmin}. "
+                                    "Není křest nebo úmrtí jmenovce?", nejiste, (k,)))
+            break
+    return out
+
+
 def radky(P, SAME=None):
     """Řádky časové osy [(pozice, hlavní číslo)]: otec nad dítětem, matka pod ním (průchod stromem in-order).
 
@@ -202,7 +228,7 @@ def main():
     ns = {}
     root = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     exec(open(os.path.join(root, "data", "osoby.py"), encoding="utf-8-sig").read(), ns)
-    v = kontrola(ns.get("P", {}), ns.get("SAME", {}))
+    v = kontrola(ns.get("P", {}), ns.get("SAME", {})) + vek_v_zapisu(ns.get("P", {}), ns.get("SAME", {}))
     for x in v:
         print(f"upozornění: časová návaznost u osoby {x.k}: {x.text} Pokud údaj platí, přidej k osobě {x.k} "
               f"do overeno: \"{x.pravidlo}\": \"proč údaj platí\"")

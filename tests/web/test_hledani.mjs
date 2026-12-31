@@ -36,4 +36,15 @@ assert(nahled.includes('viewBox="30 30 190 290"') && nahled.includes('red') && n
 const { nazevDvema } = await import(new URL('znak.js', L));
 assert.deepStrictEqual(nazevDvema('Rodokmen Novákových a Vzorných'), ['Rodokmen', 'Novákových a\u00a0Vzorných']);
 assert.deepStrictEqual(nazevDvema('Naše rodina'), ['', 'Naše rodina']);
+// z výsledku na místo výskytu: podle okolí, ne na první stejné slovo
+const { kotvaNalezu, najdiNalez } = await import(new URL('nalez.js', L));
+const { slova } = await import(new URL('hledani.js', L));
+const stranka = slova('Eva z Lhoty. Kovář Petr měl dceru. Maminka Eva přišla na svět v zimě. U Evy v Lhotě.');
+const kotva = kotvaNalezu([{ text: 'měl dceru. Maminka ' }, { text: 'Eva', nalez: true }, { text: ' přišla na svět' }], 'eva');
+assert(kotva.startsWith('#najdi='));
+const n = najdiNalez(kotva, stranka);
+assert.deepStrictEqual([n.poradi, n.vse], [[8, 0], [0, 8]]);
+assert.deepStrictEqual(najdiNalez(kotvaNalezu([{ text: 'Lhoty', nalez: true }], 'lhota'), stranka).vse, [2, 17], 'zvýrazní se i jiné pády');
+assert.strictEqual(najdiNalez('#tema-2', stranka), null);
+assert.strictEqual(kotvaNalezu([{ text: 'bez nálezu' }], 'x'), '');
 console.log('hledání: vše prošlo');

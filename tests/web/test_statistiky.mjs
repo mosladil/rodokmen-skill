@@ -16,6 +16,13 @@ assert.equal(new Set(vybery([18, 19]).map(klic)).size, 21);
 assert(vetevSedi(new Set([4, 7]), { q: [6, 7] }) && !vetevSedi(new Set([4]), { q: [5] }) && vetevSedi(undefined, {}) && stoletiSedi(18, { c: 18 }) && !stoletiSedi(null, { c: 18 }));
 const { souvislost } = await import('../../skills/rodokmen/template/web/src/lib/souvislosti.js');
 assert(souvislost('kdy', 20).includes('občanskou') && souvislost('kdy', 18) === '' && souvislost('kdy', null) === '');
+// úmrtí podle měsíců a jména podle svatých
+const { kdyUmirali } = await import('../../skills/rodokmen/template/web/src/lib/pocty.js');
+assert.deepEqual(kdyUmirali([5, 5, 5, 5, 9, 1, 1, 1, 1, 0, 0, 0]), { zima: 20, leto: 4, nadpis: 'Nejvíc se umíralo od ledna do dubna' });
+assert.equal(kdyUmirali(Array(12).fill(3)).nadpis, 'Umíralo se po celý rok podobně');
+const { odSvatku, nahodou } = await import('../../skills/rodokmen/template/web/src/lib/svatky.js');
+assert.deepEqual([odSvatku('Martin', 11, 11), odSvatku('Kašpar', 12, 31), odSvatku('Jan', 7, 1), odSvatku('Marie', 8, 15)], [0, 6, 7, null]);
+assert.equal(nahodou('Martin', 7), 15 / 365); assert.equal(nahodou('Jan', 7), 45 / 365);
 console.log('Statistiky: OK');
 
 // ikona tématu zajímavostí: podle prvního známého slova, neznámé téma má hvězdu
@@ -24,3 +31,11 @@ const temata = { 'Vzorce v rodině': 'generace', 'Osudy, které se opakovaly': '
   'Domy a řemesla': 'dum', 'Jména': 'pero', 'Úřad, soud a víra': 'listina', 'Co prozradil písař': 'kniha', 'Neobvyklí lidé': 'clovek', 'Velké dějiny za humny': 'svet', 'Všelicos': 'hvezda' };
 for (const [t, i] of Object.entries(temata)) { assert.equal(ikonaTematu(t), i, t); assert.ok(IKONY[i], i); }
 console.log('Ikony témat: OK');
+
+// statistiky ↔ zajímavosti: témata se párují podle ikony, prázdná (ve vybrané větvi) se nenabízejí
+const { temataCasti, castTematu } = await import('../../skills/rodokmen/template/web/src/lib/souvisi.js');
+const zaj = [{ tema: 'Láska a svatby', polozky: [1] }, { tema: 'Jména', polozky: [2] }, { tema: 'Všelicos', polozky: [3] }];
+assert.deepEqual(temataCasti('svatby', zaj), [{ tema: 'Láska a svatby', href: '/zajimavosti/#tema-0' }]);
+assert.deepEqual(temataCasti('jmena', zaj, (z) => z === 1), []);
+assert.deepEqual([castTematu('Jména'), castTematu('Všelicos')], [{ cast: 'zivoty', kotva: 'jmena' }, null]);
+console.log('Souvislosti: OK');

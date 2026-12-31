@@ -4,6 +4,7 @@
 // .osa (global.css) – vlevo rok a uzel, vpravo karta události; doby jsou na ose jako milníky. Starý formát (po liniích) se zobrazí jako text.
 import Base from '../layouts/Base.astro';
 import { Content } from '../generated/kronika.md';
+import IkonyUdalosti from '../components/IkonyUdalosti.astro';
 import { config } from '../lib/data.js';
 const osa = config.kronikaOsa;
 ---
@@ -12,11 +13,12 @@ const osa = config.kronikaOsa;
   {osa
     ? <p class="lead">Co se dělo ve všech rodech najednou. Otevřete dobu, nebo si vyberte rod či století.</p>
     : <p class="lead">Vše, co stojí v zápisech, po rodech a generacích. Vyprávění je v <a href="/pribehy/">příbězích</a>.</p>}
+  {osa && <IkonyUdalosti />}
   {osa && config.maKroniku && (
     <div class="kr-filtr" hidden>
-      <select data-typ="rod" aria-label="Rod"></select>
-      <select data-typ="st" aria-label="Století"></select>
-      <select data-typ="typ" aria-label="Událost"></select>
+      <select class="vyber" data-typ="rod" aria-label="Rod"></select>
+      <select class="vyber" data-typ="st" aria-label="Století"></select>
+      <select class="vyber" data-typ="typ" aria-label="Událost"></select>
       <p class="small muted kr-f-info"><span></span> <button type="button" class="kr-zrusit" hidden>Zrušit výběr</button></p>
     </div>
   )}
@@ -71,6 +73,7 @@ const osa = config.kronikaOsa;
         function apply(zmena) {
           let n = 0, doba = null, kapitola = null;
           const aktivni = druhy.some((t) => vyber[t].value);
+          osa.classList.toggle('kr-vyber', aktivni);
           for (const e of radky) {
             // doba (války, hladomory…) zůstane při výběru jen tam, kde po ní následuje aspoň jedna zobrazená událost
             if (e.classList.contains('kr-doba')) { e.hidden = aktivni; doba = kapitola = e; continue; }
@@ -85,7 +88,7 @@ const osa = config.kronikaOsa;
             for (const e of ev) if (sedi(e, t)) for (const v of new Set(hodnoty[t](e))) pocty[v] = (pocty[v] || 0) + 1;
             for (const o of vyber[t].options) if (o.value) { o.textContent = nazev[t](o.value) + (o.selected ? '' : ` (${pocty[o.value] || 0})`); o.disabled = !pocty[o.value] && !o.selected; }
             vyber[t].options[0].textContent = vyber[t].value ? '– vše –' : vse[t];
-            vyber[t].classList.toggle('kr-vybrano', !!vyber[t].value);
+            vyber[t].classList.toggle('vybrano', !!vyber[t].value);
           }
           zrusit.hidden = !aktivni;
           box.querySelector('.kr-f-info span').textContent = aktivni ? `Zobrazeno ${n} z ${ev.length} událostí.` : `${ev.length} událostí`;
@@ -113,22 +116,22 @@ const osa = config.kronikaOsa;
 <style is:global>
   .kr-filtr { position: sticky; top: var(--hlavicka, 0); z-index: 5; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; background: var(--bg, #faf7f2); padding: 0.5rem 0; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; }
   .kr-filtr[hidden], .kr-ud[hidden], .kr-doba[hidden] { display: none; }
-  .kr-filtr select { flex: 1 1 0; min-width: 0; max-width: 16rem; font: inherit; font-size: 16px; padding: 0.45rem 0.3rem; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: inherit; text-overflow: ellipsis; }   /* menší písmo by iPhone po klepnutí přiblížil */
-  .kr-filtr select.kr-vybrano { border-color: var(--accent, #7a5a3a); background: var(--accent-soft, #f3e6d6); font-weight: 600; }
   .kr-f-info { margin: 0; white-space: nowrap; }
   .kr-zrusit { font: inherit; border: 0; background: none; color: var(--accent, #7a5a3a); text-decoration: underline; cursor: pointer; padding: 0.3rem; }
   .kronika-osa { max-width: none; }
   .kr-osa { padding: 1rem 0 2rem; }
   .kr-osa > * { padding-bottom: 1.1rem; }
   .kr-osa > :last-child::before { bottom: 0; height: auto; }
-  .kr-karta { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: var(--radius, 10px); padding: 0.5rem 1rem; margin-left: .3rem; }
+  .kr-karta { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius, 10px); padding: 0.5rem 1rem; margin-left: .3rem; }
   .kr-karta h3 { margin: 0.1rem 0 0.4rem; font-size: 1.05rem; }
   .kr-karta p, .kr-karta ul { font-size: 0.95rem; margin: 0.3rem 0; }
   .kr-karta ul { padding-left: 1.1rem; }
   .kr-karta b.kr-rod { color: var(--ink); }
   .kr-zapisy { font-size: 0.8rem !important; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 0.35rem; }
-  .kr-doba a { display: block; margin-left: .3rem; background: var(--accent-soft); border-radius: var(--radius, 10px); padding: 0.5rem 1rem; text-decoration: none; color: inherit; }
-  .kr-otevrit { margin: .3rem 0 0 .3rem; padding: .5rem .7rem; font: inherit; font-size: .92rem; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .kr-doba .osa-text { padding-left: .3rem; }
+  .kr-doba a { display: block; background: var(--accent-soft); border-radius: var(--radius, 10px); padding: 0.5rem 1rem; text-decoration: none; color: inherit; }
+  .kr-otevrit { margin: .3rem 0 0; padding: .5rem .7rem; font: inherit; font-size: .92rem; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .kr-vyber .kr-otevrit { display: none; }
   .kr-otevrit::after { content: ' ▾'; } .kr-otevrit[aria-expanded='true']::after { content: ' ▴'; }
   .kr-doba small { display: block; font-size: 0.85rem; }
   @media (max-width: 760px) { .kr-f-info { flex-basis: 100%; } .kr-karta, .kr-doba a { padding: 0.5rem 0.7rem; } }

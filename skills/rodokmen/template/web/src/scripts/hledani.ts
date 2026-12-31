@@ -1,9 +1,13 @@
 // Obsluha Hledani.astro. Názvy hledá hned v /hledat.json (lib/hledani.js), text stránek potom přes Pagefind.
 import { hledej } from '../lib/hledani.js';
+import { kotvaNalezu } from '../lib/nalez.js';
 
 const SKUPINY = [['lide', 'Lidé', 8], ['rody', 'Rody', 4], ['mista', 'Místa a domy', 5], ['pribehy', 'Příběhy', 4]] as const;
 const TEXTY = [['pribehy', 'V příbězích a zajímavostech'], ['lide', 'Na stránkách lidí'], ['zapisy', 'V zápisech z matrik']] as const;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+// úryvek s <mark> → odkaz přímo na to místo stránky
+const naMisto = (uryvek: string, q: string) => { const t = document.createElement('template'); t.innerHTML = uryvek;
+  return kotvaNalezu([...t.content.childNodes].map((n) => ({ text: n.textContent ?? '', nalez: n.nodeName === 'MARK' })), q); };
 let seznam: Promise<any[]> | null = null, pagefind: Promise<any> | null = null;
 const nactiSeznam = () => (seznam ??= fetch('/hledat.json').then((r) => r.json()).catch(() => []));
 const cesta = '/pagefind/pagefind.js';   // vzniká až při sestavení; v náhledu `npm run dev` není
@@ -35,13 +39,15 @@ for (const box of document.querySelectorAll<HTMLElement>('.hledani:has(.hl-vysle
       const v = await pf.search(q, { filters: { druh } });
       const data = await Promise.all(v.results.slice(0, max).map((x: any) => x.data()));
       if (ja !== cislo) return;
-      html += oddil(klic, nadpis, data.map((d) => radek(d.url, d.meta.title ?? '', d.excerpt)), v.results.length, max);   // excerpt je z našeho webu, už ošetřený
+      html += oddil(klic, nadpis, data.map((d) => radek(d.url + naMisto(d.excerpt, q), d.meta.title ?? '', d.excerpt)), v.results.length, max);   // excerpt je z našeho webu, už ošetřený
     }
     ven.innerHTML = html || '<p class="hl-stav">Nic jsme nenašli. Zkuste jen příjmení nebo obec.</p>';
   }
   pole.addEventListener('focus', () => { nactiSeznam(); nactiPagefind(); });
   pole.addEventListener('input', () => { kolik = {}; ukaz(pole.value); if (cela) history.replaceState(null, '', pole.value.trim() ? `?q=${encodeURIComponent(pole.value.trim())}` : location.pathname); });
   pole.addEventListener('keydown', (e) => { if (e.key === 'Enter') ven.querySelector<HTMLAnchorElement>('a')?.click(); });
+  ven.addEventListener('click', (e) => { const a = (e.target as Element).closest('a');   // nález na téhle stránce: zavřít okno a skočit
+    if (a && a.pathname === location.pathname && a.hash) { box.closest('dialog')?.close(); if (a.hash === location.hash) dispatchEvent(new Event('hashchange')); } });
   ven.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-vic]'); if (b) { const k = b.dataset.vic!; kolik[k] = (kolik[k] ?? 8) + 30; ukaz(pole.value); } });
   if (cela) { pole.value = new URLSearchParams(location.search).get('q') ?? ''; pole.focus(); ukaz(pole.value); }
 }

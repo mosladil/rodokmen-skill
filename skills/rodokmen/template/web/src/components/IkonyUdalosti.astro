@@ -1,0 +1,6 @@
+---
+// Ikony událostí pro text, který nevzniká v Astru (Kronika rodu z tools/kronika.py, kalendář): <svg><use href="#ik-kolebka"/></svg>
+import { IKONY } from '../lib/ikony.js';
+const JMENA = ['kolebka', 'kapka', 'krouzky', 'krizek', 'listina', 'hodiny'];
+---
+<svg style="display:none" aria-hidden="true">{JMENA.map((j) => <symbol id={`ik-${j}`} viewBox="0 0 24 24" set:html={IKONY[j]} />)}</svg>

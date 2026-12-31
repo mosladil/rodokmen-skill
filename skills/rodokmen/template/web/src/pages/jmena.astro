@@ -4,6 +4,11 @@ import PersonLink from '../components/PersonLink.astro';
 import { people, lines, lineByK } from '../lib/data.js';
 import { firstNames, personLines, living, showLiving } from '../lib/zivoty.js';
 import { zakladJmena } from '../lib/jmena.js';
+import { kotvaJmena } from '../lib/nositele.js';
+import { temataCasti } from '../lib/souvisi.js';
+import { zajimavostiTemata } from '../lib/osoba.js';
+import { maStatistiky } from '../lib/stats.js';
+import Osudy from '../components/Osudy.astro';
 
 const GREY = '#9aa3ad';
 const lineList = Object.values(lines).sort((a, b) => a.k - b.k);
@@ -42,18 +47,20 @@ const usesNoline = sections.some(([, list]) => list.some((g) => g.rozpis.some((r
 <Base title="Jména">
   <h1>Jména</h1>
   <p class="lead">Křestní jména, která se v rodině dědila. Klepnutím na jméno uvidíte, kdo ho nosil.</p>
+  {maStatistiky && <p><a href="/statistiky/#jmena">Kolik dětí dostalo jméno po rodičích nebo podle svatého →</a></p>}
+  <Osudy temata={temataCasti('jmena', zajimavostiTemata)} />
   <div class="chips">
     {lineList.map((l) => <span class="chip"><span class="dot" style={`background:${l.color}`}></span>{l.name}</span>)}
     <span class="chip"><span class="dot" style={`background:${GREY}`}></span>Nejbližší rodina</span>
     {usesNoline && <span class="chip"><span class="dot" style={`background:${GREY}`}></span>Bez rodu</span>}
   </div>
-  {sections.map(([title, list]) => (
+  {sections.map(([title, list], i) => (
     <section>
       <h2>{title} <span class="muted small">({list.length})</span></h2>
       <div class="names">
         {list.map((g) => (
           <details class="card name-card">
-            <summary>
+            <summary id={kotvaJmena(g.name, i ? 'F' : 'M')}>
               <span class="nm-row"><strong class="nm-big">{g.name}</strong><span class="nm-count">{g.count}×</span></span>
               <span class="nm-bar" aria-hidden="true">{g.rozpis.map((r) => <span style={`flex:${r.list.length};background:${r.line.color}`}></span>)}</span>
               <span class="nm-lines small">{g.rozpis.map((r) => <span><span class="dot" style={`background:${r.line.color}`}></span>{r.line.name} {r.list.length}</span>)}</span>

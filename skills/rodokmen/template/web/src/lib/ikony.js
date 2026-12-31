@@ -1,6 +1,11 @@
 // Čárové ikony k nadpisům (24 × 24, kreslí je components/Ikona.astro) a výběr ikony podle názvu tématu zajímavostí.
 export const IKONY = {
   cesta: '<circle cx="5" cy="18.5" r="2"/><path d="M7 18.5h7.5a3 3 0 0 0 0-6H9.500a3 3 0 0 1 0-6H13"/><path d="M18 9.500c-1.900-2.100-2.800-3.500-2.800-4.700a2.800 2.800 0 0 1 5.600 0c0 1.200-.9 2.600-2.800 4.700z"/>',
+  kolebka: '<path d="M3.500 11.500h17a8.500 6.500 0 0 1-17 0zM3.500 11.500a8 8 0 0 1 8-8v8M5 20c4.500 1.700 9.500 1.700 14 0"/>',
+  kapka: '<path d="M12 3c3.500 4.500 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2.500-6.500 6-11z"/>',
+  krouzky: '<circle cx="8.700" cy="12" r="5.700"/><circle cx="15.300" cy="12" r="5.700"/>',
+  rozvod: '<circle cx="6.300" cy="13" r="4.300"/><circle cx="17.700" cy="13" r="4.300"/><path d="M13.800 4 10.200 21"/>',
+  krizek: '<path d="M12 3v18M6.500 8.500h11"/>',
   prsteny: '<circle cx="8.500" cy="14.500" r="5.500"/><circle cx="15.500" cy="14.500" r="5.500"/><path d="M6.500 5.500 8.500 3l2 2.500L8.500 9z"/>',
   kalendar: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 2.800V7M16 2.800V7"/><path d="M12 18c-2.300-1.500-3-2.400-3-3.500a1.500 1.500 0 0 1 3-.4 1.500 1.500 0 0 1 3 .4c0 1.100-.7 2-3 3.500z"/>',
   deti: '<circle cx="6" cy="8" r="2.300"/><circle cx="18" cy="8" r="2.300"/><circle cx="12" cy="10.500" r="2.300"/><path d="M2.500 18v-2.500A3.500 3.500 0 0 1 7.500 12.400M21.500 18v-2.500a3.500 3.500 0 0 0-5-3.100M8.500 20.500V18.500a3.500 3.500 0 0 1 7 0v2"/>',
@@ -34,6 +39,13 @@ export const IKONY = {
   zvonek: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500a2.200 2.200 0 0 0 4 0M12 5V3"/>',
   hvezda: '<path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>',
 };
+
+const PODLE_ZNAKU = { '*': 'kolebka', '×': 'krouzky', '⚭': 'krouzky', '⚮': 'rozvod', '†': 'krizek', '⌂': 'dum' };
+/** Jméno ikony k události na časové ose podle znaku a štítku („křest“, „práce a bydlení“). */
+export function ikonaUdalosti(znak, stitek = '') {
+  if (znak === '*' && /^křest/.test(stitek)) return 'kapka';
+  return PODLE_ZNAKU[znak] ?? (/^práce/.test(stitek) ? 'kladivo' : /^kmotr/.test(stitek) ? 'lide' : 'listina');
+}
 
 // Témata pojmenovává rodina sama, proto se ikona hledá podle slova; rozhoduje to, které je v názvu první.
 const PODLE_SLOVA = [

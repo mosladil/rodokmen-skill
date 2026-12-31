@@ -1,4 +1,5 @@
 ---
+import IkonyUdalosti from '../components/IkonyUdalosti.astro';
 import Base from '../layouts/Base.astro';
 import { people, href } from '../lib/data.js';
 import { calendarEvents, showLiving } from '../lib/zivoty.js';
@@ -12,13 +13,14 @@ const count = (k) => events.filter((e) => e.k === k).length;
 const json = JSON.stringify(events).replace(/</g, '\\u003c');
 ---
 <Base title="Kalendář" wide>
+  <IkonyUdalosti />
   <h1>Kalendář</h1>
   <p class="lead">Výročí narození, svateb a úmrtí předků.</p>
   <div class="kal-legend small">
-    <span><i class="kal-ico narozeni">*</i> narození ({count('narozeni')})</span>
-    <span><i class="kal-ico krest">*</i> křest – narození neznáme ({count('krest')})</span>
-    <span><i class="kal-ico svatba">⚭</i> svatba ({count('svatba')})</span>
-    <span><i class="kal-ico umrti">†</i> úmrtí ({count('umrti')})</span>
+    <span><i class="kal-ico narozeni"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-kolebka"></use></svg></i> narození ({count('narozeni')})</span>
+    <span><i class="kal-ico krest"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-kapka"></use></svg></i> křest – narození neznáme ({count('krest')})</span>
+    <span><i class="kal-ico svatba"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-krouzky"></use></svg></i> svatba ({count('svatba')})</span>
+    <span><i class="kal-ico umrti"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-krizek"></use></svg></i> úmrtí ({count('umrti')})</span>
   </div>
   <div class="kal-nav">
     <button type="button" class="kal-btn" data-krok="-1" aria-label="Předchozí měsíc">← <span class="kal-btn-txt"></span></button>
@@ -36,7 +38,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
       const MES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
       const MES2 = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
       const DNY = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
-      const ICO = { narozeni: '*', krest: '*', svatba: '⚭', umrti: '†' };
+      const ICO = { narozeni: 'kolebka', krest: 'kapka', svatba: 'krouzky', umrti: 'krizek' };
       const NAZ = { narozeni: 'narození', krest: 'křest', svatba: 'svatba', umrti: 'úmrtí' };
       const ORD = { narozeni: 0, krest: 1, svatba: 2, umrti: 3 };
       const grid = document.querySelector('.kal-grid'), title = document.querySelector('.kal-title'), souhrn = document.querySelector('.kal-souhrn');
@@ -69,7 +71,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
             const kdo = e.p.map(([u, n, st]) => `<a class="person-link ${st}" href="${u}"${st === 'mh' ? ' title="jen z cizího rodokmenu (neověřeno)"' : ''}><span class="nm">${esc(n)}</span></a>`).join(' a ');
             const pred = rok - e.y;
             const t = `${NAZ[e.k]} ${e.d}. ${e.m}. ${e.y}${e.q ? ' (datum nejisté)' : ''}${pred > 0 ? ` – před ${pred} lety` : ''}`;
-            return `<li class="kal-ev ${e.k}" title="${esc(t)}"><i class="kal-ico ${e.k}" aria-label="${NAZ[e.k]}">${ICO[e.k]}</i> <span class="kal-kdo">${kdo}</span> <span class="kal-rok">${e.y}${e.q ? '?' : ''}</span></li>`;
+            return `<li class="kal-ev ${e.k}" title="${esc(t)}"><i class="kal-ico ${e.k}" aria-label="${NAZ[e.k]}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-${ICO[e.k]}"></use></svg></i> <span class="kal-kdo">${kdo}</span> <span class="kal-rok">${e.y}${e.q ? '?' : ''}</span></li>`;
           }).join('');
           h += `<div class="kal-day${ev.length ? '' : ' empty'}${dnes(d) ? ' today' : ''}" role="gridcell"><div class="kal-num"><span class="kal-den">${den} </span>${d}.<span class="kal-mes"> ${MES2[mes]}</span></div>${li ? `<ul>${li}</ul>` : ''}</div>`;
         }
@@ -113,8 +115,8 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
 .kal-ev .kal-rok{color:var(--muted);grid-column:2}
 .kal-ev a{color:var(--ink);text-decoration:none}
 .kal-ev a:hover{color:var(--accent);text-decoration:underline}
-.kal-ico{display:inline-block;width:1rem;text-align:center;font-style:normal;font-weight:700}
-.kal-ico.svatba{font-size:1.15em;line-height:1}
+.kal-ico{display:inline-block;width:1.1rem;height:1.1rem;vertical-align:-.2rem}
+.kal-ico svg{display:block}
 .kal-ico.narozeni{color:#3f7d4a}
 .kal-ico.krest{color:#4f6d8f}
 .kal-ico.svatba{color:#b07a1e}

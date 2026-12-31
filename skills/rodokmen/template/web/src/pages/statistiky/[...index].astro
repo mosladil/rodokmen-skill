@@ -4,14 +4,18 @@ import Base from '../../layouts/Base.astro';
 import Hist from '../../components/Hist.astro';
 import Sloupce from '../../components/Sloupce.astro';
 import Ikona from '../../components/Ikona.astro';
+import Osudy from '../../components/Osudy.astro';
 import ListaSekci from '../../components/ListaSekci.astro';
 import FiltrVetvi from '../../components/FiltrVetvi.astro';
 import { klic, adresa } from '../../lib/vyber-statistik.js';
+import { temataCasti } from '../../lib/souvisi.js';
+import { zajimavostiTemata } from '../../lib/osoba.js';
+import { vetveZajimavosti } from '../../lib/strana.js';
 import { souvislost } from '../../lib/souvislosti.js';
 import PersonLink from '../../components/PersonLink.astro';
 import { stats, href } from '../../lib/data.js';
 import * as S from '../../lib/stats.js';
-import { sklon, rozsah, ROZDILY, kdySeBrali, nadpisPovolani } from '../../lib/pocty.js';
+import { sklon, rozsah, ROZDILY, kdySeBrali, kdyUmirali, nadpisPovolani } from '../../lib/pocty.js';
 
 // Stránka existuje jen při dostatku údajů (S.maStatistiky); jinak se nevygeneruje a není v menu.
 export function getStaticPaths() {
@@ -80,6 +84,8 @@ const life = S.lifespans(vyber);
 const lifeAll = vsichni(life);
 const lifeExt = extremes(life);
 const nap = S.nameAfterParent(vyber);
+const um = S.deathMonths(vyber), kdyUm = kdyUmirali(um.mon);
+const svaty = S.namesBySaint(vyber), blizko = svaty.who[0].length;
 const houses = S.maDomy ? S.houses(vyber).filter((h) => h.n >= 3 && h.span > 0).sort((a, b) => b.span - a.span || b.n - a.n) : [];
 const villages = S.villages(vyber);
 const kidsItems = [];
@@ -92,6 +98,7 @@ const show = {
   rodice: parentAge.M.length >= MIN && parentAge.F.length >= MIN, deti: kids.length >= MIN,
   profese: prof.known >= MIN, domy: houses.length >= 1, obce: villages.length >= 2,
   zivot: lifeAll.length >= MIN, jmena: nap.sons >= MIN && nap.daus >= MIN,
+  umrti: um.n >= 20, svatek: svaty.n >= 30 && blizko - svaty.ocekavano >= 2.5 * Math.sqrt(svaty.ocekavano),   // jinak by to mohla být náhoda
 };
 const predku = vybrano ? S.pocetLidi(vyber) : stats.ancestors;
 const cisla = [
@@ -104,8 +111,10 @@ const cisla = [
 const celky = [
   ['svatby', 'Svatba a rodina', 'prsteny', show.vzdalenost || show.kdy || show.svatba || show.rozdil || show.rodice || show.deti],
   ['prace', 'Práce a domov', 'dum', show.profese || show.domy || show.obce],
-  ['zivoty', 'Život a jména', 'hodiny', show.zivot || show.jmena],
+  ['zivoty', 'Život a jména', 'hodiny', show.zivot || show.umrti || show.jmena || show.svatek],
 ].filter((c) => c[3]);
+// konkrétní osudy k číslům, jen z vybrané větve
+const souvisi = (cast) => temataCasti(cast, zajimavostiTemata, (z) => !vetev || vetveZajimavosti(z).some((q) => vetev.includes(q))).map((t) => ({ ...t, href: vetev ? t.href.replace('/#', `/?vetev=${vetev.join('-')}#`) : t.href }));
 const je = (id) => celky.some(([x]) => x === id);
 ---
 <Base title="Statistiky">
@@ -119,6 +128,12 @@ const je = (id) => celky.some(([x]) => x === id);
         return <Prvek class="fv" href={jde ? adresa(v) : undefined} aria-current={c === stol ? 'true' : undefined}>{c ? CENT(c) : 'Všechna století'}{c && <> <small>{S.pocetLidi(v)}</small></>}</Prvek>;
       })}
     </div>}
+    {stoleti.length > 1 && <select slot="vyber" class:list={['vyber', { vybrano: stol }]} aria-label="Století">
+      {[null, ...stoleti].map((c) => {
+        const v = { q: vetev, c }, jde = !c || S.maVyber(v);
+        return <option value={jde ? adresa(v) : ''} selected={c === (stol ?? null)} disabled={!jde}>{c ? `${CENT(c)} (${S.pocetLidi(v)})` : 'Všechna století'}</option>;
+      })}
+    </select>}
   </FiltrVetvi>
 
   <ul class="cisla">
@@ -178,7 +193,7 @@ const je = (id) => celky.some(([x]) => x === id);
   <Hist podSebou rows={buckets(parentAge, 15, 55, 5)} series={SER_MF} labelW="3.6rem" />
   </section>}
 
-  </div></>}
+  </div><Osudy temata={souvisi('svatby')} /></>}
 
   {je('prace') && <><h2 id="prace" class="s-ikonou"><Ikona jmeno="dum" />Práce a domov</h2>
   <div class="celek">
@@ -204,24 +219,40 @@ const je = (id) => celky.some(([x]) => x === id);
   <p><a href="/mista/">Všechny obce →</a></p>
   </section>}
 
-  </div></>}
+  </div><Osudy temata={souvisi('prace')} /></>}
 
   {je('zivoty') && <><h2 id="zivoty" class="s-ikonou"><Ikona jmeno="hodiny" />Život a jména</h2>
   <div class="celek">
 
-  {show.zivot && <section id="zivot" class:list={{ siroka: !show.jmena }}>
+  {show.zivot && <section id="zivot" class:list={{ siroka: !show.umrti }}>
   <h3><Ikona jmeno="hodiny" /><span>Dožívali se průměrně {cele(avg(veky(lifeAll)))} let, sedmdesátky se dožilo {cele((lifeAll.filter((r) => r.age >= 70).length / lifeAll.length) * 100)} %</span></h3>
   <Hist podSebou rows={buckets(life, 20, 100, 10)} series={SER_MF} labelW="3.6rem" />
   <p>Nejdéle žili: {lifeExt.high.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
   <details class="vic"><summary>Jak se to počítá</summary><p>{lifeAll.length} předků, u kterých známe rok narození i úmrtí. Všichni se dožili dospělosti, jinak by neměli děti. {doba('zivot') || 'Skutečný průměr té doby byl kvůli úmrtím malých dětí mnohem nižší.'}</p></details>
   </section>}
 
-  {show.jmena && <section id="jmena" class:list={{ siroka: !show.zivot }}>
-  <h3><Ikona jmeno="pero" /><span>Jméno po otci dostalo {cele((nap.same / nap.sons) * 100)} % synů, po matce {cele((nap.sameD / nap.daus) * 100)} % dcer</span></h3>
-  <p>{doba('jmena') || 'Často se dávalo i po kmotrovi nebo po světci.'} Která jména se v rodině dědí, je na stránce <a href="/jmena/">Jména</a>.</p>
+  {show.umrti && <section id="umrti" class:list={{ siroka: !show.zivot }}>
+  <h3><Ikona jmeno="kalendar" /><span>{kdyUm.nadpis}</span></h3>
+  <p>Od ledna do dubna zemřelo {cele((kdyUm.zima / um.n) * 100)} % předků, od června do září {cele((kdyUm.leto / um.n) * 100)} %.{kdyUm.zima >= kdyUm.leto * 1.25 && ' Zima a předjaří přinášely nemoci plic a docházely zásoby.'}</p>
+  <Sloupce popis="Úmrtí podle měsíce" items={um.mon.map((v, i) => ({ label: MES_KR[i], nazev: MES[i], v, who: um.who[i] }))} />
+  <details class="vic"><summary>Jak se to počítá</summary><p>{um.n} předků, u kterých známe den úmrtí. Děti, které umíraly nejvíc, v tom nejsou.</p></details>
   </section>}
 
-  </div></>}
+  {show.jmena && <section id="jmena" class:list={{ siroka: !show.svatek }}>
+  <h3><Ikona jmeno="pero" /><span>Jméno po otci dostalo {cele((nap.same / nap.sons) * 100)} % synů, po matce {cele((nap.sameD / nap.daus) * 100)} % dcer</span></h3>
+  <p>{doba('jmena') || 'Často se dávalo i po kmotrovi nebo po světci.'} Která jména se v rodině dědí, je na stránce <a href="/jmena/">Jména</a>.</p>
+  <Osudy temata={souvisi('jmena')} />
+  </section>}
+
+  {show.svatek && <section id="svatek" class:list={{ siroka: !show.jmena }}>
+  <h3><Ikona jmeno="kolebka" /><span>Kolem svátku svého svatého se narodilo {cele((blizko / svaty.n) * 100)} % předků, náhodou by to {sklon(cele((svaty.ocekavano / svaty.n) * 100), 'bylo', 'byla', 'bylo')} {cele((svaty.ocekavano / svaty.n) * 100)} %</span></h3>
+  <p>Dítě často dostalo jméno světce, který měl zrovna svátek: Matěj v únoru, Václav v září, Kateřina v listopadu.</p>
+  <p class="osa-popis small muted">Kolik týdnů od svátku se narodili</p>
+  <Sloupce popis="Narození podle vzdálenosti od svátku" items={svaty.who.map((w, i) => ({ label: `${i + 1}.`, nazev: `${i + 1}. týden od svátku`, v: w.length, who: w }))} />
+  <details class="vic"><summary>Jak se to počítá</summary><p>{svaty.n} předků se známým dnem narození nebo křtu, před svátkem i po něm. Svátky jsou podle starého církevního kalendáře; Marie se nepočítají, mariánských svátků bylo přes rok moc.</p></details>
+  </section>}
+
+  </div><Osudy temata={souvisi('zivoty')} /></>}
 
   <p class="muted konec">{stol && 'Do století patří lidé podle narození (i přibližného), svatby podle roku svatby a rodiny podle narození dětí. Kdo nemá známý rok, v žádném není. '}{vybrano && 'Části, pro které je ve výběru málo údajů, tu chybí. '}{S.showLiving ? 'Počítají se i žijící.' : 'Žijící se nepočítají.'} <a href="/co-najit/#zname">Kolik předků v které generaci známe →</a></p>
 </Base>

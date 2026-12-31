@@ -24,7 +24,7 @@ const written = list.filter((l) => storyByK[l.k]).length;
 <Base title="Příběhy">
   <h1>Příběhy</h1>
   {podleDoby
-    ? <p class="lead">{pocetPribehu(poradi.length)} od nejstaršího po dnešek, podle doby, ve které začínají.</p>
+    ? <p class="lead"><span class="pr-pocet">{pocetPribehu(poradi.length)}</span> od nejstaršího po dnešek, podle doby, ve které začínají.</p>
     : <p class="lead">Za každý z {list.length ? `${list.length} rodů` : 'rodů'} jeden příběh – odkud rod přišel, čím se živil a co ho potkalo.{' '}
     {list.length > 0 && <>Napsané jsou zatím {written} z {list.length}; ostatní přibudou, jak bude hledání pokračovat.</>}</p>}
   {config.maKroniku && <p class="small">Všechny detaily ze zápisů, rod po rodu, jsou v <a href="/kronika/">kronice</a>.</p>}

@@ -8,12 +8,19 @@ from datetime import date
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "skills", "rodokmen", "tools"))
-from chronologie import MIN, MAX, datum, kontrola, radky, rok, udalosti, zije  # noqa: E402
+from chronologie import MIN, MAX, datum, kontrola, radky, rok, udalosti, vek_v_zapisu, zije  # noqa: E402
 
 
 def test_cele_datum():
     d = datum("* 14. 2. 1890 Holice čp. 112")
     assert (d.od, d.do, d.approx, d.text) == (date(1890, 2, 14), date(1890, 2, 14), False, "14. 2. 1890")
+
+
+def test_vek_v_zapisu():
+    o = lambda b, d, **k: dict(n="Jan Malý", f=[b, d], st="doc", **k)
+    P = {1: o("* 1. 1. 1760 Lhota", "† 1. 1. 1800 Lhota, 60 let"), 2: o("* 1. 1. 1730 Lhota", "† 1. 1. 1800 Lhota, 73 let"), 4: o("* 1. 1. 1730 Lhota", "† 1. 1. 1800 Lhota, 84 let"),
+         8: o("* 1. 1. 1760 Lhota", "† 1. 1. 1800 Lhota, 60 let, podle křtu 40"), 16: o("* 1. 1. 1760 Lhota", "† 1. 1. 1800 Lhota, 60 let", overeno={"vek-v-zapisu": "sedí podle svatby"})}
+    assert [(v.k, v.pravidlo) for v in vek_v_zapisu(P)] == [(1, "vek-v-zapisu")]
 
 
 def test_mesic():

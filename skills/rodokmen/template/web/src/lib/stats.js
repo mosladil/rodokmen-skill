@@ -8,6 +8,7 @@ import { sestavSkupiny, trid } from './povolani.js';
 import { zakladJmena } from './jmena.js';
 import { presneRoky } from './roky-zivota.js';
 import { vetve } from './strana.js';
+import { odSvatku, nahodou } from './svatky.js';
 import { klic, vybery, vetevSedi, stoletiSedi } from './vyber-statistik.js';
 
 const all = Object.values(people);
@@ -190,6 +191,26 @@ export function lifespans(v) {
 
 // ---------- jména ----------
 /** Kolikrát syn dostal jméno po otci a dcera po matce (první křestní jméno). */
+/** Úmrtí podle měsíců: lidé, u kterých známe den. */
+export function deathMonths(v) {
+  const who = Array.from({ length: 12 }, () => []);
+  for (const p of lide(v)) { const d = fullDate(p, 'd'); if (d?.m) who[d.m - 1].push(p.slug); }
+  return { n: who.flat().length, who, mon: who.map((w) => w.length) };
+}
+/** Jak daleko od svátku svého svatého se kdo narodil, po týdnech: who[0] = do 7 dnů. nahodou = kolik by jich tak blízko bylo náhodou. */
+export function namesBySaint(v) {
+  const who = Array.from({ length: 8 }, () => []);
+  let n = 0, ocekavano = 0;
+  for (const p of lide(v)) {
+    const jm = zakladJmena(firstNames(p)[0]), r = p.facts.map(parseFact).find((x) => x?.t === 'b' && x.exact && x.m && x.d);
+    const dni = r && jm ? odSvatku(jm, r.m, r.d) : null;
+    if (dni === null) continue;
+    n++;
+    ocekavano += nahodou(jm, 7);
+    who[dni <= 7 ? 0 : Math.ceil(dni / 7) - 1]?.push(p.slug);
+  }
+  return { n, who, ocekavano };
+}
 export function nameAfterParent(v) {
   let sons = 0, same = 0, daus = 0, sameD = 0;
   const first = (p) => zakladJmena(firstNames(p)[0]);   // Lidmila a Ludmila je totéž jméno

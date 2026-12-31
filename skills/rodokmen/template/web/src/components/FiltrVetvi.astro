@@ -1,5 +1,6 @@
 ---
 // Výběr podle větve rodiny. Příběhy a zajímavosti (vetve) se skrývají na místě, statistiky (odkaz, pocet, vybrano) mají pro každý výběr vlastní stránku: strana tatínka a maminky a jejich čtyři rodiče. Barvy jsou stejné jako na kartách.
+// Na telefonu jsou místo tlačítek výběry jako v Kronice rodu (.vyber v global.css); další výběr stránky patří do slotu „vyber“.
 import { strana } from '../lib/strana.js';
 const { vetve = [], odkaz, pocet, vybrano = '' } = Astro.props;   // u každé karty čísla prarodičů, viz lib/strana.js vetve()
 const n = (...q) => (pocet ? pocet(q.length ? q : null) : q.length ? vetve.filter((v) => v.some((x) => q.includes(x))).length : vetve.length);
@@ -14,7 +15,14 @@ const pouzite = [4, 5, 6, 7].filter((q) => n(q));
 const strany = [['Tatínkova strana', 4, 5], ['Maminčina strana', 6, 7]];
 // Jen příjmení, ať je panel na jednom řádku; celé jméno po najetí. Dodatky („zvaný …“, „(?)“) se nepočítají.
 const kratce = (q) => { const [kdo, ...jmeno] = strana(q).kdo.replace(/\s*(\(| zvan).*$/, '').split(' '); return [kdo, jmeno.at(-1)].filter(Boolean).join(' '); };
+const volby = [['Celá rodina'], ...strany.flatMap(([text, a, b]) => [[text, a, b], [kratce(a), a], [kratce(b), b]])];
 ---
+{(pouzite.length > 1 || Astro.slots.has('vyber')) && <div class:list={['fv-vybery', { 'na-miste': !odkaz }]} data-pagefind-ignore hidden={!odkaz}>
+  {pouzite.length > 1 && <select class:list={['vyber', { vybrano }]} aria-label="Větev rodiny">
+    {volby.map(([text, ...q]) => <option value={odkaz ? jde(...q) || '' : q.join(' ')} selected={vybrano === q.join(' ')} disabled={!jde(...q)}>{text}{q.length > 0 && ` (${n(...q)})`}</option>)}
+  </select>}
+  <slot name="vyber" />
+</div>}
 {pouzite.length > 1 && <div class:list={['filtr-vetvi', { 'na-miste': !odkaz }]} role="group" aria-label="Větev rodiny" data-pagefind-ignore hidden={!odkaz}>
   <Tl class="fv" {...vlastnosti()}>Všechny <small>{n()}</small></Tl>
   {strany.map(([text, a, b]) => <div class="fv-strana">
@@ -27,7 +35,7 @@ const kratce = (q) => { const [kdo, ...jmeno] = strana(q).kdo.replace(/\s*(\(| z
 <style is:global>
   .filtr-vetvi { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin: 1.2rem 0; }
   .filtr-vetvi + .filtr-vetvi { margin-top: -.6rem; }
-  .filtr-vetvi[hidden] { display: none; }
+  .filtr-vetvi[hidden], .fv-vybery { display: none; }
   .fv-strana { display: flex; flex-wrap: wrap; gap: .4rem; }
   .fv { padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: .95rem; text-decoration: none; cursor: pointer; }
   .fv:is(:disabled, :not(button, [href])) { opacity: .45; cursor: default; }
@@ -37,17 +45,19 @@ const kratce = (q) => { const [kdo, ...jmeno] = strana(q).kdo.replace(/\s*(\(| z
   .fv.fv:is([aria-pressed=true], [aria-current]), .fv.fv[aria-current]:hover { background: #3b2e22; border-color: #3b2e22; color: #fbf3e6; }
   .fv:is([aria-pressed=true], [aria-current]) small { color: #cdbba4; }
   @media (max-width: 640px) {
-    .filtr-vetvi { flex-wrap: nowrap; gap: .4rem; overflow-x: auto; scrollbar-width: none; margin-inline: -.8rem; padding-inline: .8rem; }
-    .fv-strana { flex-wrap: nowrap; }
-    .fv { flex: none; white-space: nowrap; }
+    .filtr-vetvi { display: none; }
+    .fv-vybery:not([hidden]) { display: flex; gap: .4rem; margin: 1.2rem 0; }
   }
 </style>
 
 <script>
   import { pocetPribehu, poStoletich } from '../lib/poradi-pribehu.js';
   const filtr = document.querySelector<HTMLElement>('.filtr-vetvi.na-miste');
+  // vybraná větev platí i na dalších stránkách s výběrem: odkazy na ně ji přidá Base.astro
+  const zapamatuj = (q: string) => { try { sessionStorage.setItem('vetev', q.replace(' ', '-')); } catch {} dispatchEvent(new Event('vetev')); };
   if (filtr) {
     const tlacitka = [...filtr.querySelectorAll('button')];
+    const seznam = document.querySelector<HTMLSelectElement>('.fv-vybery.na-miste select')!;
     const pas = document.querySelector<HTMLElement>('.lista-sekci');
     const sekce = [...document.querySelectorAll<HTMLElement>('section:has(> .pr-cas)')];
     const karty = [...document.querySelectorAll<HTMLElement>('.pr-cas .pr-card')].map((el) => ({ el, rok: Number(el.dataset.rok) || null, vetve: (el.dataset.vetve ?? '').split(' ') }));
@@ -70,9 +80,14 @@ const kratce = (q) => { const [kdo, ...jmeno] = strana(q).kdo.replace(/\s*(\(| z
     const vyber = (q: string) => {
       const chci = q.split(' ');
       tlacitka.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.q === q)));
+      seznam.value = q;
+      seznam.classList.toggle('vybrano', !!q);
       if (temata.length) return vyberTemata((el) => !q || (el.dataset.vetve ?? '').split(' ').some((v) => chci.includes(v)));
       // vybrané příběhy se znovu rozdělí po stoletích, ať ani po výběru nezůstane století s jednou kartou
-      const oddily = poStoletich(karty.filter((x) => !q || x.vetve.some((v) => chci.includes(v))));
+      const vybrane = karty.filter((x) => !q || x.vetve.some((v) => chci.includes(v)));
+      const oddily = poStoletich(vybrane);
+      const pocet = document.querySelector('.pr-pocet');
+      if (pocet) pocet.textContent = pocetPribehu(vybrane.length);
       karty.forEach((x) => { x.el.hidden = true; });
       sekce.forEach((s, i) => {
         const [nazev, pribehy] = oddily[i] ?? ['', []];
@@ -87,23 +102,35 @@ const kratce = (q) => { const [kdo, ...jmeno] = strana(q).kdo.replace(/\s*(\(| z
       });
       if (pas) pas.hidden = oddily.length < 3;
     };
-    filtr.addEventListener('click', (e) => {
-      const q = (e.target as HTMLElement).closest('button')?.dataset.q;
+    const zvol = (q?: string) => {
       if (q === undefined) return;
       vyber(q);
       history.replaceState(null, '', q ? `?vetev=${q.replace(' ', '-')}` : location.pathname);
-    });
+      zapamatuj(q);
+    };
+    filtr.addEventListener('click', (e) => zvol((e.target as HTMLElement).closest('button')?.dataset.q));
+    seznam.addEventListener('change', () => zvol(seznam.value));
     const zAdresy = (new URLSearchParams(location.search).get('vetev') ?? '').replace('-', ' ');
     if (zAdresy && tlacitka.some((b) => b.dataset.q === zAdresy && !b.disabled)) vyber(zAdresy);
-    filtr.hidden = false;
+    zapamatuj(tlacitka.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.q ?? '');
+    filtr.hidden = seznam.parentElement!.hidden = false;
   }
-  // výběr s vlastní stránkou: po kliknutí zůstanu ve stejné výšce a vybrané tlačítko je na mobilu vidět
+  // výběr s vlastní stránkou: po kliknutí zůstanu ve stejné výšce
   const odkazy = document.querySelectorAll<HTMLAnchorElement>('.filtr-vetvi a.fv');
   odkazy.forEach((a) => a.addEventListener('click', () => sessionStorage.setItem('vyber-vyska', String(scrollY))));
+  const seznamy = document.querySelectorAll<HTMLSelectElement>('.fv-vybery:not(.na-miste) select');
+  seznamy.forEach((s) => s.addEventListener('change', () => { sessionStorage.setItem('vyber-vyska', String(scrollY)); location.href = s.value; }));
+  addEventListener('pageshow', () => seznamy.forEach((s) => { s.selectedIndex = [...s.options].findIndex((o) => o.defaultSelected); }));   // po návratu zpět platí výběr téhle stránky
+  if (seznamy.length) {
+    // statistiky mají pro větev vlastní stránku; ?vetev= přišlo z Příběhů nebo Zajímavostí
+    const chci = new URLSearchParams(location.search).get('vetev');
+    const cil = chci && [...document.querySelectorAll<HTMLAnchorElement>('.filtr-vetvi a.fv[href]')].find((a) => a.pathname === `/statistiky/vetev-${chci}/`);
+    if (cil) location.replace(cil.href + location.hash);
+    else zapamatuj(location.pathname.match(/\/vetev-([\d-]+)\//)?.[1] ?? '');
+  }
   if (odkazy.length) {
     const vyska = sessionStorage.getItem('vyber-vyska');
     sessionStorage.removeItem('vyber-vyska');
     if (vyska) scrollTo({ top: Number(vyska), behavior: 'instant' });
-    document.querySelectorAll<HTMLElement>('.fv[aria-current]').forEach((a) => { const r = a.closest<HTMLElement>('.filtr-vetvi')!; r.scrollLeft = a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; });
   }
 </script>

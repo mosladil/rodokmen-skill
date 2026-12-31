@@ -5,7 +5,8 @@ Obrázky jsou z ukázkového webu s vymyšlenou rodinou Novákových.
 
 ## Stránka předka
 Nahoře roky, jméno a kdo to pro vás je. Pod tím vyprávění, rodina, život na ose, doba, ve které člověk žil, a jeho předci. Rodina ukáže
-i sourozence a další děti, o kterých víme ze zápisů. Vpravo zůstává fotografie nebo kresba v dobovém oblečení a cesta až k vám.
+i sourozence a další děti, o kterých víme ze zápisů. Život ukáže všechno, co o člověku víme: narození a úmrtí dětí, svatby, rozvody, práci
+i ovdovění. Pod vyprávěním jsou zajímavosti, ve kterých se o něm píše. Vpravo zůstává fotografie nebo kresba v dobovém oblečení a cesta až k vám.
 
 ![Stránka osoby s příběhem, rodinou a panelem vpravo](../fork/osoba.jpg)
 
@@ -45,29 +46,30 @@ za moře.
 ## Rodinné vzorce a výběr zajímavostí
 Zajímavosti nejsou dlouhý seznam, ale nejvýš třicet krátkých kousků po tématech. První jsou vzorce, které se v rodině opakují přes
 generace: svatby kvůli dítěti, děti před svatbou, benjamínci, brzká ztráta rodiče, druhé svatby, řemeslo. U vzorce jsou vedle sebe lidé, kterých se týká.
+Hledají se i rodiny, které se znaly dávno před svatbou, třeba když tchyně nesla nevěstu ke křtu, kdo se dožil pravnoučat a dlouhá vdovství.
 Co potkalo různé rodiny, je zvlášť jako „Osudy, které se opakovaly“, aby to nevypadalo jako vlastnost rodu. Drobnosti
 zůstávají na stránkách osob.
 
 ![Vzorec v rodině s řadou lidí](../fork/vzorce.jpg)
 
 - **Na webu:** Zajímavosti.
-- **Řekněte Claudovi:** „Co se v naší rodině opakuje?“, „Kdo se u nás bral kvůli dítěti?“ nebo „Udělej ze zajímavostí výběr.“ Chybí-li data: „Kde máme neúplné rodiny?“
+- **Řekněte Claudovi:** „Co se v naší rodině opakuje?“, „Kdo se u nás bral kvůli dítěti?“, „Které rodiny se znaly už před svatbou?“ nebo „Udělej ze zajímavostí výběr.“ Chybí-li data: „Kde máme neúplné rodiny?“
 - **Potřebuje:** data narození, svateb a úmrtí, čím víc generací, tím líp. Claude u vzorce spočítá, jestli to není jen náhoda.
 
 ## Výběr podle rodu
 Příběhy a zajímavosti se dají omezit na tatínkovu nebo maminčinu stranu, nebo na větev jednoho z prarodičů. U tlačítka je počet, a co větev
-nemá, je zašedlé. Výběr zůstane v adrese stránky, takže jde poslat: „Tady jsou příběhy tvojí babičky.“
+nemá, je zašedlé. Vybraná větev platí i na dalších stránkách, kam přejdete, a zůstane v adrese, takže jde poslat: „Tady jsou příběhy tvojí babičky.“
 
-- **Na webu:** tlačítka nahoře na stránkách Příběhy, Zajímavosti a Statistiky.
+- **Na webu:** nahoře na stránkách Příběhy, Zajímavosti a Statistiky, na mobilu jako rozbalovací seznam.
 - **Potřebuje:** nic, větev se pozná z rodokmenu.
 
 ## Statistiky podle rodu a století
-Kdy se brali, kolik měli dětí, jak daleko si chodili pro nevěstu, čím se živili a jaká nosili jména. Čísla i věty k nim se přepočtou
+Kdy se brali, kolik měli dětí, jak daleko si chodili pro nevěstu, čím se živili, kdy se umíralo, jaká nosili jména a kolik dětí dostalo jméno po světci, který měl zrovna svátek. Čísla i věty k nim se přepočtou
 pro celou rodinu, pro jednu větev nebo pro jedno století.
 
 ![Statistiky vybrané pro tatínkovu stranu](../fork/statistiky.jpg)
 
-- **Na webu:** Statistiky. Klepnutím na graf zjistíte, o koho jde.
+- **Na webu:** Statistiky. Klepnutím na graf zjistíte, o koho jde. Od čísel vede odkaz k zajímavostem na stejné téma a zpátky.
 - **Potřebuje:** data narození, svateb a úmrtí. Výběr se ukáže, má-li aspoň deset lidí.
 
 ## Čí je to předek
@@ -133,7 +135,7 @@ příběhu a co se mezitím dělo v zemi. Kdykoli můžete odbočit do jiné vě
 Události všech rodů na jedné ose od nejstaršího předka po dnešek, i s dobami, které rodina prožila. Při posouvání zůstává nahoře
 vidět, kde v čase právě jste. Vybírat jde podle rodu, století a druhu události. Stejnou osu má i stránka osoby, domu a doby.
 
-![Kronika rodu Novákových, 1757–1857](../fork/kronika.jpg)
+![Kronika rodu Novákových](../fork/kronika.jpg)
 
 - **Na webu:** Archiv → Kronika rodu.
 - **Řekněte Claudovi:** „Sepiš kroniku rodu.“
@@ -162,15 +164,18 @@ a Archiv. Různé pohledy na totéž, třeba strom a vějíř, se přepínají t
 
 ![Menu s rozbalenou skupinou Předci](../fork/menu.jpg)
 
-<img src="../fork/mobil.jpg" alt="Menu, procházka životem a stránka osoby na mobilu" width="620">
+<img src="../fork/mobil.jpg" alt="Menu, příběhy s výběrem větve a život předka na mobilu" width="620">
 
 - **Na webu:** nahoře na každé stránce. Dole je Větší písmo a Vytisknout stránku.
 - **Potřebuje:** nic. Stránky, pro které nejsou data, se v menu neukážou.
 
 ## Rychlé hledání
-Začnete psát a hned vidíte lidi, obce, příběhy a zápisy. Háčky a čárky psát nemusíte.
+Začnete psát a hned vidíte lidi, obce, příběhy a zápisy. Háčky a čárky psát nemusíte. Výsledek z textu otevře stránku rovnou na tom
+místě, i když je ve sbaleném oddílu, a hledané slovo na ní zvýrazní.
 
 ![Hledání jména Jan Novák](../fork/hledani.jpg)
+
+<img src="../fork/nalez.jpg" alt="Výsledek hledání a místo v příběhu, na které vede" width="420">
 
 - **Na webu:** lupa vpravo nahoře, na počítači i klávesy ⌘K (Ctrl+K) nebo `/`.
 - **Potřebuje:** nic.

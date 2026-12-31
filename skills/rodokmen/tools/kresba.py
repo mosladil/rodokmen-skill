@@ -2,14 +2,14 @@
 """Kresby k příběhům: jeden styl (teplé barvy, tmavý obrys, formát 900 × 360) a hotové díly, ze kterých se scéna složí.
 
   python3 -I tools/kresba.py dily [soubor.svg]       přehled všech dílů s názvy (výchozí pracovni/kresba_dily.svg)
-  python3 -I tools/kresba.py srovnani [soubor.svg]   všechny kresby projektu vedle sebe i ve výřezu pro mobil (pracovni/kresba_srovnani.svg)
+  python3 -I tools/kresba.py srovnani [soubor.svg]   všechny kresby projektu vedle sebe (pracovni/kresba_srovnani.svg)
 
 Kresby projektu piš do data/kresby.py a spouštěj z kořene projektu, uloží se do data/ilustrace/:
   import sys; sys.path.insert(0, "tools")
   from kresba import *
   uloz("mlynar.svg", scena("Pytel mouky, za ním mlýn", slunce(820, 60) + kopec(196) + kopec(228, POLE) + mlyn(560, 262, .8)
        + voda(268) + kopec(318, POLE, 8) + pytel(240, 338), nebe="#f3dfae"))
-Pravidla obrazu jsou v reference/pribehy.md → Obrázky. Velký předmět patří doleva (x kolem 240): mobil ukazuje x 140–340.
+Pravidla obrazu jsou v reference/pribehy.md → Obrázky. Velký předmět patří doleva (x kolem 240).
 Díly se kreslí v pořadí zápisu (první je vzadu). x, y = střed dole, tedy místo, kde věc stojí; s = velikost.
 Chybí-li díl, nakresli ho v data/kresby.py jako funkci, která vrátí SVG. Obrys a tloušťku čáry dědí ze scény.
 """
@@ -543,7 +543,7 @@ def prehled():
 
 
 def srovnani(slozka=os.path.join("data", "ilustrace")):
-    """Všechny kresby projektu vedle sebe, u každé vpravo výřez, který ukáže karta na mobilu."""
+    """Všechny kresby projektu vedle sebe."""
     kresby = []
     for n in sorted(os.listdir(slozka)):
         if n.endswith(".svg"):
@@ -551,8 +551,8 @@ def srovnani(slozka=os.path.join("data", "ilustrace")):
                 t = f.read().replace('id="r"', f'id="r{len(kresby)}"').replace("url(#r)", f"url(#r{len(kresby)})")
             if f'viewBox="0 0 {SIRKA} {VYSKA}"' in t:
                 kresby.append((n, t[t.index("<svg"):]))
-    sl, w, h = 3, 480, 172
-    okna = "".join(f'<g transform="translate({i % sl * w},{i // sl * h})">{t.replace("<svg", "<svg width='360' height='144'", 1)}<svg x="368" width="80" height="144" viewBox="140 0 200 360">{re.sub(r"<svg[^>]*>", "<g>", t, count=1)[:-6].rstrip()}</g></svg>'
+    sl, w, h = 3, 380, 172
+    okna = "".join(f'<g transform="translate({i % sl * w},{i // sl * h})">{t.replace("<svg", "<svg width='360' height='144'", 1)}'
                    f'<text x="4" y="162" font-family="sans-serif" font-size="13">{n}</text></g>' for i, (n, t) in enumerate((n, t.rstrip()) for n, t in kresby))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 {sl * w} {-(-len(kresby) // sl) * h + 10}"><rect x="-10" y="-10" width="100%" height="100%" fill="#fff"/>{okna}</svg>'
 

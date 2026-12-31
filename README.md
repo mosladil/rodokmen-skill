@@ -5,7 +5,7 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.24 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.25 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -21,12 +21,12 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 ### Vyprávět rodinnou historii
 | Funkce | K čemu je |
 |---|---|
-| [Stránka předka](docs/funkce/pribehy.md#stránka-předka) | vyprávění, rodina se sourozenci, život a doba, ve které žil |
+| [Stránka předka](docs/funkce/pribehy.md#stránka-předka) | vyprávění, rodina se sourozenci, celý život na ose a doba, ve které žil |
 | [Kdo to je](docs/funkce/pribehy.md#kdo-to-je) | po najetí na jméno v textu se ukáže, o koho jde a jak je s vámi příbuzný |
 | [Čtení příběhů za sebou](docs/funkce/pribehy.md#čtení-příběhů-za-sebou) | příběhy jdou po stoletích, z jednoho přejdete rovnou na další |
 | [Kresby a obrázky v příbězích](docs/funkce/pribehy.md#kresby-a-obrázky-v-příbězích) | každý příběh má vlastní kresbu, všechny v jednom stylu, a dobové obrázky |
-| [Rodinné vzorce a výběr zajímavostí](docs/funkce/pribehy.md#rodinné-vzorce-a-výběr-zajímavostí) | co se v rodině opakuje: svatby kvůli dítěti, benjamínci, řemesla |
-| [Výběr podle rodu](docs/funkce/pribehy.md#výběr-podle-rodu) | jen příběhy a zajímavosti babiččiny nebo dědečkovy větve |
+| [Rodinné vzorce a výběr zajímavostí](docs/funkce/pribehy.md#rodinné-vzorce-a-výběr-zajímavostí) | co se v rodině opakuje, od svateb kvůli dítěti po rodiny, které se znaly už od křtu |
+| [Výběr podle rodu](docs/funkce/pribehy.md#výběr-podle-rodu) | jen příběhy, zajímavosti a čísla babiččiny nebo dědečkovy větve |
 | [Statistiky podle rodu a století](docs/funkce/pribehy.md#statistiky-podle-rodu-a-století) | čísla pro celou rodinu, jednu větev nebo jedno století |
 | [Čí je to předek](docs/funkce/pribehy.md#čí-je-to-předek) | u každého předka strana rodiny, blízký vztah a cesta až k vám |
 | [Odkud víme zajímavosti](docs/funkce/pribehy.md#odkud-víme-zajímavosti) | pod zajímavostí je výřez přesného místa v zápisu |
@@ -38,7 +38,7 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Proměna rodu](docs/funkce/pribehy.md#proměna-rodu) | předkové jedné linie v oblečení své doby |
 | [Co je nového](docs/funkce/pribehy.md#co-je-nového) | krátké zprávy o posledních nálezech |
 | [Přehledné menu](docs/funkce/pribehy.md#přehledné-menu) | nejčtenější stránky jedním klepnutím, ostatní ve třech skupinách |
-| [Rychlé hledání](docs/funkce/pribehy.md#rychlé-hledání) | lidé, obce, příběhy a zápisy hned při psaní, i bez háčků |
+| [Rychlé hledání](docs/funkce/pribehy.md#rychlé-hledání) | lidé, obce, příběhy a zápisy hned při psaní, výsledek otevře stránku na místě výskytu |
 
 ### Vydat se na místa
 | Funkce | K čemu je |

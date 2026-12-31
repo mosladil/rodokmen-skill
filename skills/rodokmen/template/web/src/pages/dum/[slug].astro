@@ -1,4 +1,6 @@
 ---
+import Ikona from '../../components/Ikona.astro';
+import { ikonaUdalosti } from '../../lib/ikony.js';
 import Base from '../../layouts/Base.astro';
 import HouseMap from '../../components/HouseMap.astro';
 import MapaVen from '../../components/MapaVen.astro';
@@ -20,7 +22,7 @@ const lineK = [...new Set(ppl.map((p) => p.rod ?? p.line).filter((k) => k && lin
 const ZNAK = { N: '*', O: '×', Z: '†', S: '⌂', J: '§' };
 const events = [
   ...recs.map((r) => ({ key: dateKey(r.date), year: yearOf(r.date), znak: ZNAK[r.kind] ?? '·', title: r.kindName, text: r.title, href: href.record(r.key), meta: `${r.kindName ?? ''} · ${r.date}` })),
-  ...h.facts.filter((f) => f.year && !(/^[*†]/.test(f.text) && recs.some((r) => yearOf(r.date) === f.year && r.people.includes(f.person)))).map((f) => ({ key: f.year * 10000 + 9999, year: f.year, znak: '⌂', title: 'údaj o osobě', fakt: true, who: people[f.person], text: f.text })),
+  ...h.facts.filter((f) => f.year && !(/^[*†]/.test(f.text) && recs.some((r) => yearOf(r.date) === f.year && r.people.includes(f.person)))).map((f) => ({ key: f.year * 10000 + 9999, year: f.year, znak: f.text.match(/^[*×†]/)?.[0] ?? '⌂', title: 'údaj o osobě', who: people[f.person], text: f.text.replace(/^[*×†]\s*/, '') })),
 ].sort((a, b) => a.key - b.key);
 const dalsi = domy.filter((x) => x.obec === h.obec && x.slug !== h.slug);
 ---
@@ -47,11 +49,11 @@ const dalsi = domy.filter((x) => x.obec === h.obec && x.slug !== h.slug);
   <h2>Časová osa domu</h2>
   <ol class="osa">
     {events.map((e) => (
-      <li class={e.fakt ? 'fakt' : ''}>
+      <li>
         <span class="osa-rok">{e.year || ''}</span>
-        <span class="osa-znak" title={e.title}>{e.znak}</span>
+        <span class="osa-znak" title={e.title}><Ikona jmeno={ikonaUdalosti(e.znak, e.title)} /></span>
         <span class="osa-text">
-          {e.href ? <a href={e.href}>{e.text}</a> : <><PersonLink slug={e.who.slug} showYears={false} />: {e.text}</>}
+          {e.href ? <a href={e.href}>{e.text}</a> : <><PersonLink slug={e.who.slug} showYears={false} /><span class="osa-meta">{e.text}</span></>}
           {e.meta && <span class="osa-meta">{e.meta}</span>}
         </span>
       </li>
@@ -69,6 +71,5 @@ const dalsi = domy.filter((x) => x.obec === h.obec && x.slug !== h.slug);
   .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 1rem; }
   .lide { list-style: none; padding: 0; }
   .lide li { margin-bottom: .6rem; }
-  .osa .fakt .osa-text { opacity: .8; font-size: .92em; }
   .crumbs { font-size: .9rem; margin-bottom: .5rem; }
 </style>

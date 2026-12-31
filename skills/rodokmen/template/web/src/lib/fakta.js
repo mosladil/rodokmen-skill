@@ -38,7 +38,7 @@ export function parseFact(f) {
 
 /** Datum zápisu („1856-09-21“, „10. 11. 1913“, „1651“) → { y, m?, d? } nebo null. */
 export function datumZapisu(t) {
-  const s = String(t ?? '');
+  const s = String(t ?? '').replace(/(\d\.)\s*\(\?\)/g, '$1');   // „26. (?) 11. 1782“
   const iso = s.match(/(?<!\d)(\d{4})-(\d{1,2})(?:-(\d{1,2}))?(?!\d)/);
   if (iso && +iso[2] >= 1 && +iso[2] <= 12) return { y: +iso[1], m: +iso[2], ...(iso[3] ? { d: +iso[3] } : {}) };
   const cz = s.match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);

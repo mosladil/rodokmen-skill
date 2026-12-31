@@ -1,4 +1,6 @@
 ---
+import Ikona from '../../components/Ikona.astro';
+import { ikonaUdalosti } from '../../lib/ikony.js';
 // Stránka jedné obce: poloha mezi sousedními obcemi, kdo tu žil (podle rodů, s tím, co se tu s ním stalo), události
 // v čase a domy předků na mapě stabilního katastru s posuvníkem „tehdy / dnes“ (data/domy.json, tools/dnes_domy.py).
 // Podle webu Matrika (lunashirley/rodokmen-matrika, MIT); data z map-data.ts, stejná jako na stránce Místa.
@@ -119,7 +121,7 @@ const kontext = (t: string) => t.replace(/\[\[([^\]]*)\]\]/g, (_, slug) => (slug
             <h4><span class="m-dot" style={`background:${g.color}`}></span>{g.name}<span class="m-n">{g.people.length}</span></h4>
             <ul class="misto-people">{g.people.map((x) => (
               <li><a class="m-person" href={`${d.urls.person}${x.slug}/`}>{x.name}</a> <span class="m-yrs">{x.yrs}</span>
-                {x.here.length > 0 && <span class="misto-here">{x.here.map((e) => <span title={WORD[e[2]]}>{SIGN[e[2]]} {e[1]}</span>)}</span>}</li>
+                {x.here.length > 0 && <span class="misto-here">{x.here.map((e) => <span title={WORD[e[2]]}><Ikona jmeno={ikonaUdalosti(SIGN[e[2]])} />{e[1]}</span>)}</span>}</li>
             ))}</ul>
           </div>
         ))}
@@ -128,11 +130,10 @@ const kontext = (t: string) => t.replace(/\[\[([^\]]*)\]\]/g, (_, slug) => (slug
 
     {timeline.length > 0 && <section>
       <h2>Co se tu stalo</h2>
-      <p class="small muted">* narození · × sňatek · † úmrtí · ⌂ bydliště (rok z údajů)</p>
-      <ul class="misto-time">{timeline.map((e) => (
-        <li><span class="misto-y">{e[1]}</span><span class="misto-sign">{SIGN[e[2]]}</span>
-          <span><i class="m-dot" style={`background:${lineColor(d.people[e[0]].k)}`}></i><a href={`${d.urls.person}${d.people[e[0]].slug}/`}>{d.people[e[0]].name}</a> <span class="muted">{WORD[e[2]]}</span></span></li>
-      ))}</ul>
+      <ol class="osa">{timeline.map((e) => (
+        <li><span class="osa-rok">{e[1]}</span><span class="osa-znak" title={WORD[e[2]]}><Ikona jmeno={ikonaUdalosti(SIGN[e[2]])} /></span>
+          <span class="osa-text"><i class="osa-tecka" style={`--c:${lineColor(d.people[e[0]].k)}`}></i><a href={`${d.urls.person}${d.people[e[0]].slug}/`}>{d.people[e[0]].name}</a><span class="osa-meta">{WORD[e[2]]}</span></span></li>
+      ))}</ol>
     </section>}
   </div>
 </Base>

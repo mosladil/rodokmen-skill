@@ -35,7 +35,9 @@ i člověka mimo rodinu. Nejvýš **30 kousků**; přijde-li lepší, slabší z
 **1. Co se opakuje** je nejcennější a na stránce první:
 nemanželské děti a děti před svatbou, mrtvě narozené a brzy zemřelé děti, brzká ztráta rodiče, násilné smrti, druhé svatby, dvojčata, řemeslo,
 příčina smrti. Po každém větším kole spusť
-`python3 -I tools/zajimavosti.py vzorce` a `… svatby` (svatba kvůli dítěti, dítě před svatbou) a `… benjaminci` (poslední dítě dlouho po ostatních). Rozliš, jinak zkreslíš závěr:
+`python3 -I tools/zajimavosti.py vzorce` a `… svatby` (svatba kvůli dítěti, dítě před svatbou a kdo se hlásil za otce, dítě počaté za předchozího vztahu nebo narozené po smrti otce; otcovství
+z dat jen naznačí, nikdy ho nepiš jako jisté) a `… benjaminci` (poslední dítě dlouho po ostatních). `python3 -I tools/spolu.py` najde rodiny, které se znaly už před svatbou
+(kmotr nebo svědek), kdo se dožil pravnoučat, víc úmrtí v rodině krátce po sobě a dlouhé vdovství. Rozliš, jinak zkreslíš závěr:
 - **Vzorce v rodině**: jedna linie, aspoň tři generace po sobě, nebo víc případů u jednoho páru. Stranu rodiny, vztah a cestu k výchozí osobě doplní web sám, v textu
   je neopakuj; řadu jen přes muže nebo jen přes ženy popisuj „z otce na syna“, „z matky na dceru“ („po otci“ si čtenář splete se stranou tatínka);
 - **Osudy, které se opakovaly**: totéž v různých rodinách. O rodu nic netvrď, řekni, že spolu rodiny nesouvisely;
@@ -55,7 +57,7 @@ U obojího:
 **2. Výjimečnosti**: dramatická chvíle, osobní věta písaře, záhada, omyl, slavný člověk, zvyk, který dnes udiví. Kdo čím v rodině
 vybočuje, vypíše `python3 -I tools/zajimavosti.py vyjimky` (dramata, tresty, neštěstí, krajní hodnoty), drobnější náměty
 `python3 -I tools/napady.py`. Víc stejných případů spoj do jedné zajímavosti („Šest nevěst, které to stihly“).
-**Slabé** jsou shody jmen, svědek pozdějším tchánem, dva stejnojmenní sousedé, běžné dispense a stáří. Hodí se jen na začátku,
+**Slabé** jsou shody jmen, jeden svědek z rodiny budoucího partnera (silné je, když se rodiny stýkaly opakovaně nebo dlouho předem), dva stejnojmenní sousedé, běžné dispense a stáří. Hodí se jen na začátku,
 když má rodokmen pár osob a nic lepšího není. Pak je z výběru vyřaď.
 
 **Zápis** v `data/zajimavosti.md`:
@@ -154,10 +156,10 @@ a úvod (`uvod.nadpis`, 2–3 odstavce).
 1. **Kresba nahoře** má každý příběh, tatáž je i na kartě v přehledu; fotografie patří jen do textu. Skládej ji z dílů `tools/kresba.py`
    v `data/kresby.py` (postup v hlavičce nástroje), chybějící věc dokresli stejně.
    - Ukazuje okamžik, kterým se příběh liší od ostatních, ne místo děje: má jít poznat i bez názvu.
-   - Vpředu vlevo jeden velký předmět, za ním vpravo malý děj nebo krajina. Předmět musí být znát i ve výřezu pro mobil.
+   - Vpředu vlevo jeden velký předmět, za ním vpravo malý děj nebo krajina.
    - Téma se opakovat smí, obraz ne: každý příběh má jiný předmět, sousední i jiné prostředí, dobu a barvu nebe či stěny.
    - Žádná podoba skutečného člověka. Do `obrazek_popis` napiš, co na ní je, a „Volná kresba“.
-   - Hotovou porovnej s ostatními: `kresba.py srovnani` je dá vedle sebe i s výřezem pro mobil.
+   - Hotovou porovnej s ostatními: `kresba.py srovnani` je dá vedle sebe.
    `obrazek_tvar: erb` = obrázek na výšku.
 2. **Dobové obrázky v textu**, 1–4 na příběh, tam, kde se o nich mluví: výřez zápisu, stará mapa, pohlednice, rytina, fotografie.
    Jen takové, které k místu, době nebo osobě opravdu patří; je-li z jiné doby, řekni to v popisku. Hledej na Wikimedia Commons,

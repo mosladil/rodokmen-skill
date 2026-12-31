@@ -6,6 +6,24 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.25 – 31. 12. 2026
+
+**Nové**
+- **Hledání** otevře stránku rovnou na místě výskytu, i ve sbaleném oddílu, a hledané slovo na ní zvýrazní.
+- **Život předka** ukáže všechno, co o člověku víme: narození a úmrtí dětí, svatby, rozvody, ovdovění i práci. Osa má všude stejné ikony,
+  i v Kronice, u domu, obce a doby.
+- **Rodiny, které se znaly před svatbou**, pravnoučata, úmrtí krátce po sobě a dlouhá vdovství hledá nový `spolu.py`.
+  `zajimavosti.py svatby` najde i děti počaté za předchozího vztahu nebo narozené po smrti otce.
+- **Statistiky:** kdy se umíralo a kolik dětí dostalo jméno po světci, který měl zrovna svátek.
+- **Propojené stránky:** Statistiky, Zajímavosti, Jména a stránky osob na sebe odkazují, vybraná větev rodiny platí i na další stránce.
+- **Na mobilu** se větev, století a druh události vybírají ze seznamu místo řady tlačítek a karta příběhu ukáže celou kresbu.
+- **Kontrola dat** upozorní na věk zapsaný u úmrtí, který nesedí k narození (`vek-v-zapisu`).
+
+**Opravy**
+- Na ose je u úmrtí dítěte, partnera nebo rodiče věk zemřelého, ne předka, a údaj jen s rokem stojí až za přesnými daty.
+- Nová osoba stejného jména bez letopočtu nepřevezme adresu stránky starší osobě.
+- Kronika neřadí mezi narození událost, která je jen připsaná u starého křtu.
+
 ## 0.13.1+mos.24 – 31. 12. 2026
 
 **Opravy**

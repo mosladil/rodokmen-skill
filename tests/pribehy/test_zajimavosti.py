@@ -94,4 +94,27 @@ S = z.Rodina({1: o("Jan Malý", "* 1. 1. 1936 Lhota"), 2: o("Vít Malý", "* 190
 b, e = z.benjaminci(S)
 assert e == {1} and b[1][0].startswith("Iva") and b[1][1] == 13 and b[1][3] == 3 and dict(b[1][4])[3] in (40, 41), b
 assert z.narozeni_side({"n": "Jan Malý (svatba 1770)", "t": "Bratr Jiřího."}) is None and z.narozeni_side({"n": "Ota Malý (* 1780)", "t": "Bratr Jana. Syn Karel * 1. 1. 1805."}).rok == 1780
+# první svatba bez dne se nesmí zaměnit s druhou; den nebo měsíc narození se vezme ze zápisu o křtu; nevlastní sestra z faktu „děti“ se nepočítá
+P = {1: o("Jan Malý", "* 1. 2. 1743 Lhota"), 2: o("Vít Malý", "× listopad 1738 Lhota, Ida Bílá", "× 8. 11. 1748 Lhota, Eva Horová"), 3: o("Ida Dlouhá")}
+assert z.Rodina(P).snatek(1) is None
+P = {1: dict(o("Jan Malec", "* 1. 2. 1743 Lhota"), r=["a", "b"]), 2: o("Vít Malec", "× 5. 10. 1738 Lhota, Ida Bílá", "děti: Ema 1739, Ota 1731"), 3: o("Ida Bílá")}
+side = [{"k": 1, "n": "Ota Malec (* 1731)", "t": "Nevlastní bratr Jana."}]
+for kdy, dni, kdo in (("3. 1. 1739", 90, "Ema (* 1739)"), ("1739-01-03", 90, "Ema (* 1739)"), ("leden 1739", 118, "Ema (* 1739) nejvýš")):
+    S = z.Rodina(P, {}, side, {"a": (z.datum_zapisu(kdy), "Křest Emy Malcové (1739)"), "b": (z.datum_zapisu("3. 3. 1739"), "Křest Emy Nové (1739)")})
+    assert z.svatba_a_dite(S)[0][1][:2] == (dni, kdo) and not z.svatba_a_dite(S)[1], (kdy, z.svatba_a_dite(S))
+# vztahy, které se překrývají: dítě brzy po rozvodu, rychlá nová svatba, dítě po smrti otce, uznání otcovství, rozvod bez data
+P = {1: o("Jan Malec", "* 1. 6. 1851 Lhota"), 2: o("Vít Malec", "× 1. 3. 1851 Lhota, Ida Bílá", "† 1. 1. 1855 Lhota"), 3: o("Ida Bílá", "rozvedena 1. 2. 1851"),
+     4: o("Petr Malec", "ovdověl 1. 5. 1820", "× 1. 6. 1820 Lhota, Eva Nová"), 5: o("Eva Nová", "poprvé provdaná Horová, rozvedená před rokem 1820")}
+side = [{"k": 1, "n": "Ota Malec", "t": "Bratr Jana, * 1. 3. 1855 Lhota."}, {"k": 1, "n": "Ema Malcová", "t": "Sestra Jana, * 1. 3. 1857 Lhota."}, {"k": 1, "n": "Pavla", "t": "Sestra Jana, * 1. 3. 1850, otec ji uznal 5. 5. 1851."},
+        {"k": 1, "n": "Karel Kos", "t": "Synovec Jana, syn jeho sestry Emy. * 1. 3. 1859 Lhota."}]
+R = z.Rodina(P, {}, side[:2] + side[3:])
+poceti, rychle, po_otci, bez_data = z.mezi_vztahy(R)
+assert [(k, v[1], v[3]) for k, v in poceti.items()] == [((1, 3), "Jan Malec", "rozvod")], poceti
+assert list(rychle.values()) == [31] and bez_data == [5], (rychle, bez_data)
+assert po_otci == {(1, "Ota Malec [bez zápisu]"): 59, (1, "Ema Malcová [bez zápisu]"): 790}, po_otci
+assert "uznal" in z.otcovstvi(z.Rodina(P, {}, side), 1, "Pavla [bez zápisu]") and not z.otcovstvi(R, 1, "Jan Malec")
+for t, n in (("nemanželská dcera Idy", 1), ("v křtu „legitima filia“, rodiče byli oddáni dvakrát", 0)):
+    P = {1: o("Eva Malcová", "* 1. 3. 1850 Lhota", t), 2: o("Vít Malec", "× 1. 3. 1851 Lhota, Ida Bílá"), 3: o("Ida Bílá")}
+    assert len(z.svatba_a_dite(z.Rodina(P))[1]) == n, t
+assert z.datum_zapisu("1739") is None and z.datum_zapisu("31. 2. 1739") is None
 print("Zajímavosti: OK")

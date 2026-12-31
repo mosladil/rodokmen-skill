@@ -682,7 +682,7 @@ def main():
         for x in o:
             if x not in (*chronologie.PRAVIDLA, "matka-ve-krtu"):
                 warn.append(f"osoba {k}: overeno – neznámé pravidlo '{x}' (platná: {', '.join((*chronologie.PRAVIDLA, 'matka-ve-krtu'))})")
-    for v in chronologie.kontrola(P, SAME) if chronologie else ():
+    for v in [*chronologie.kontrola(P, SAME), *getattr(chronologie, "vek_v_zapisu", lambda *_: [])(P, SAME)] if chronologie else ():
         warn.append(f"časová návaznost u osoby {v.k}: {v.text} Pokud údaj platí, přidej k osobě {v.k} "
                     f"do overeno: \"{v.pravidlo}\": \"proč údaj platí\"")
     for k, r, matka in jina_matka_ve_krtu(P, zaz, prep):

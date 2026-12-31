@@ -108,16 +108,26 @@ def barva_rodu(rod, barvy):
 TYPY = [("narozeni", r"narodil|narozen|pokřt|křest|křtin"), ("snatek", r"žení|vdává|svatb|sňat|oddán|bere si|berou|ženil|vdala"),
         ("umrti", r"umírá|zemřel|úmrtí|smrt|pohřb|umřel")]
 DRUH_TYP = {"N": "narozeni", "O": "snatek", "Z": "umrti"}
-ZNAKY = {"narozeni": ("*", "narození"), "snatek": ("×", "sňatek"), "umrti": ("†", "úmrtí"), "jine": ("•", "událost")}   # znaky jako na ose osoby (osa.js)
+# ikony jako na ostatních osách webu (lib/ikony.js), do stránky je vkládá components/IkonyUdalosti.astro
+IKONY = {"narozeni": ("kolebka", "narození"), "krest": ("kapka", "křest"), "snatek": ("krouzky", "sňatek"), "umrti": ("krizek", "úmrtí"),
+         "jine": ("listina", "událost"), "doba": ("hodiny", "doba")}
+
+
+def uzel(co):
+    jmeno, slovo = IKONY[co]
+    return f'<span class="osa-znak" title="{slovo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-{jmeno}"></use></svg></span>'
 
 
 def typ_udalosti(u, druhy=None):
-    """narozeni / snatek / umrti / jine – podle titulku, jinak podle druhu prvního zápisu."""
+    """narozeni / snatek / umrti / jine – podle titulku, jinak podle druhu prvního zápisu z téže doby (změna víry 1921 připsaná ke křtu 1868 není narození)."""
     t = (u.get("titulek") or "").lower()
     for typ, vzor in TYPY:
         if re.search(vzor, t):
             return typ
     for k in u.get("zapisy", []):
+        zap, ud = re.search(r"_(\d{4})(?!\d)", k), _rok(u.get("datum", ""))
+        if zap and ud and not ud[0] - 2 <= int(zap[1]) <= ud[1] + 2:
+            continue
         if (druhy or {}).get(k) in DRUH_TYP:
             return DRUH_TYP[druhy[k]]
     return "jine"
@@ -150,19 +160,19 @@ def pro_web(path, barvy=None, doby=None, zaznamy=None, druhy=None):
             if rok and e["id"] not in vlozene and od <= rok:
                 vlozene.add(e["id"])
                 if rok <= do + 30:
-                    out.append(f'<div class="kr-doba" data-st="{stoleti(od)}">\n<span class="osa-rok">{od}</span><span class="osa-znak" title="doba">◆</span>'
+                    out.append(f'<div class="kr-doba osa-mez" data-st="{stoleti(od)}">\n<span class="osa-rok">{od}</span>{uzel("doba")}'
                                f'<div class="osa-text"><a href="/doby/{html.escape(e["id"])}/"><b>{html.escape(e["nazev"])}</b> '
                                f'<span class="muted">{html.escape(str(e["roky"]))}</span><small>{html.escape(e.get("perex", ""))}</small></a></div>\n</div>\n')
         c = barva_rodu(u["rod"], barvy)
         typ = typ_udalosti(u, druhy)
-        znak, slovo = ZNAKY[typ]
+        krest = typ == "narozeni" and re.search(r"pokřt|křest|křtin", (u["titulek"] or "").lower())
         rok_text = "dnes" if rok and rok >= 9999 else str(rok or "")
         # na ose je rok jako na ostatních osách webu, celé datum („asi 1618“, „9. 3. 1643“) je v kartě vedle rodu
-        meta = [f'<b class="kr-rod">{html.escape(u["rod"])}</b>'] if u["rod"] else []
+        meta = [f'<i class="osa-tecka"></i><b class="kr-rod">{html.escape(u["rod"])}</b>'] if u["rod"] else []
         if u["datum"] != rok_text:
             meta.append(html.escape(u["datum"]))
         out.append(f'<article class="kr-ud" style="--c:{c}" data-rod="{html.escape(u["rod"])}" data-st="{stoleti(rok)}" data-typ="{typ}">\n'
-                   f'<span class="osa-rok">{rok_text}</span><span class="osa-znak" title="{slovo}">{znak}</span>\n'
+                   f'<span class="osa-rok">{rok_text}</span>{uzel("krest" if krest else typ)}\n'
                    f'<div class="osa-text kr-karta">\n' + (f'<div class="osa-meta">{" · ".join(meta)}</div>\n' if meta else "") + "\n")
         if u["titulek"]:
             out += [f"### {u['titulek']}", ""]

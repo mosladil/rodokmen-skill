@@ -21,7 +21,8 @@ ma('ženský rod', krokyZivota({ osa: [e(1700, 'narození', 'asi 1700 (1725 25 l
 ma('rozmezí roků zůstane celé', krokyZivota({ osa: [e(1700, 'narození', 'asi 1700–1703 (podle věku)'), osa[1], osa[6]] })[0].rokText === 'asi 1700–1703');
 ma('svatba rodičů a křest jmenovce nejsou jeho kroky', krokyZivota({ osa: [e(1690, 'sňatek', 'rodiče'), ...osa], narozeni: { rok: 1700, asi: false }, jmeno: 'Jan', zapisy }).every((x) => x.rok >= 1700));
 ma('méně než tři kroky = žádná stránka', krokyZivota({ osa: osa.slice(0, 2) }).length === 0);
-ma('události z faktů: jen datovaná práce a bydlení', udalostiZFaktu(['30. 8. 1939 odešel z Lhoty', 'povolání: kovář (1900)', '1900–1905 sedlák', '1901 kmotr u Nováků']).map((x) => x.klic).join() === '19390830');
+ma('víc let u jednoho údaje zůstane pohromadě', udalostiZFaktu(['1716, 1718 a 1720 podruh'])[0].text === 'Podruh (1716, 1718 a 1720)');
+ma('události z faktů: jen datovaná práce a bydlení', udalostiZFaktu(['3. 9. 1912 odešel z Lhoty', 'povolání: kovář (1900)', '1900–1905 sedlák', '1901 kmotr u Nováků']).map((x) => x.klic).join() === '19120903,19000000');
 const dlouhy = zkrat(`Jan se oženil s Annou. ${'Svědci byli sedláci ze vsi. '.repeat(20)}`);
 ma('dlouhé shrnutí končí celou větou', dlouhy.length <= 300 && dlouhy.endsWith('.'), dlouhy);
 ma('citace v závorce', bezCitaci('oženil se (úmrtní zápis, s. 5) v Mýtě (u Rokycan)') === 'oženil se v Mýtě (u Rokycan)');

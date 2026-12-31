@@ -59,7 +59,7 @@ def main():
     web = K.pro_web(p, {"Brokešové": "#123456"},
                     [dict(id="baroko", nazev="Baroko", roky="1600–1700", perex="Doba po válce.")], {"z_1698": "Úmrtí Matěje"})
     assert web.count('class="kr-ud"') == 4 and web.count('class="osa-znak"') == 5   # 4 události a jedna doba, uzly jako na ostatních osách
-    assert '<span class="osa-rok">1618</span><span class="osa-znak" title="narození">*</span>' in web and "asi 1618" in web
+    assert '<span class="osa-rok">1618</span><span class="osa-znak" title="narození"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-kolebka">' in web and "asi 1618" in web
     assert "--c:#123456" in web and 'href="/doby/baroko/"' in web and web.index("kr-doba") < web.index("kr-ud")
     assert 'data-rod="Brokešové" data-st="17"' in web and 'data-st="dnes"' in web and K.stoleti(1700) == "17" and K.stoleti(9999) == "dnes"
     assert 'data-typ="narozeni"' in web and 'data-typ="umrti"' in web
@@ -71,6 +71,10 @@ def main():
     out = subprocess.run([sys.executable, "-I", os.path.join(KOREN, "skills", "rodokmen", "tools", "kronika.py"), "kontrola", p],
                          capture_output=True, text=True).stdout
     assert "z_1698" not in out and "neni_v_datech" in out, out
+    # změna víry připsaná ke křtu není narození; zápis z téže doby druh určí
+    vira = dict(datum='1921', titulek='Novákovi přestupují', zapisy=['lhota_krest_jan_1868'])
+    assert K.typ_udalosti(vira, {'lhota_krest_jan_1868': 'N'}) == 'jine'
+    assert K.typ_udalosti({**vira, 'datum': 'asi 1868'}, {'lhota_krest_jan_1868': 'N'}) == 'narozeni'
     print("kronika: všechny testy prošly")
 
 

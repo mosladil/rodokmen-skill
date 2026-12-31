@@ -155,6 +155,25 @@ def house_data(domy, dnes, slugs, places):
                 zdroj_dnes=dnes.get("zdroj", ""), domy=out)
 
 
+def drivejsi_adresy():
+    """{adresa: číslo osoby} z minulého exportu; napoprvé prázdné."""
+    try:
+        with open(os.path.join(WEB, "src", "data", "site.json"), encoding="utf-8") as f:
+            return {s: p.get("k") for s, p in json.load(f).get("people", {}).items()}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def adresy_osob(zaklady, drive):
+    """{číslo: adresa}. Stejně pojmenovaní („Dorota“ bez letopočtu): adresu bez čísla si nechá, kdo ji měl, aby nová osoba nepřevzala
+    odkazy starší; napoprvé ji má nejnižší číslo."""
+    skupiny = {}
+    for k in sorted(zaklady):
+        skupiny.setdefault(zaklady[k], []).append(k)
+    drzi = {s: drive[s] if drive.get(s) in ks else ks[0] for s, ks in skupiny.items() if s}
+    return {k: s if drzi.get(s) == k else f"{s}-{k}" for k, s in zaklady.items()}
+
+
 def slugify(text):
     text = text.replace("ß", "ss").replace("ẞ", "SS")   # Rißner → rissner (NFKD by ß zahodil)
     t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
@@ -609,18 +628,15 @@ def main():
     docs_cfg = jload("dokumenty.json", [])
     recs = {r["key"]: r for r in record_rows()}
 
-    slugs, used = {}, set()
+    zaklady = {}
     for k in sorted(P):
         p = P[k]
         if placeholder(p) or k in SAME:
             continue
         yv = (p.get("y") or "").strip()
         ys = [] if yv.startswith(("?", "†")) else re.findall(r"\d{4}", yv)   # rok úmrtí do adresy nedávat
-        s = slugify(p["n"] + (" " + ys[0] if ys else ""))
-        if s in used or not s:
-            s = f"{s}-{k}"
-        used.add(s)
-        slugs[k] = s
+        zaklady[k] = slugify(p["n"] + (" " + ys[0] if ys else ""))
+    slugs = adresy_osob(zaklady, drivejsi_adresy())
     for a, c in list(SAME.items()):
         if c not in slugs:   # hlavní osoba je zástupná (bez jména) nebo chybí – alias nemá kam ukazovat
             print(f"POZOR: SAME {a} -> {c} – osoba {c} je zástupná nebo chybí, alias vynechávám (oprav data/osoby.py)")

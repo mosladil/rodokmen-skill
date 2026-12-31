@@ -6,7 +6,7 @@ import Pedigree from '../../components/Pedigree.astro';
 import MobileTree from '../../components/MobileTree.astro';
 import DobaOsoby from '../../components/DobaOsoby.astro';
 import PersonMap from '../../components/PersonMap.astro';
-import { zmínky, dumOsoby, povolaniSeZdrojem, osaZivota, vVejiri, vypraveni, doba } from '../../lib/osoba.js';
+import { zmínky, dumOsoby, povolaniSeZdrojem, osaZivota, detiOsoby, vVejiri, vypraveni, doba } from '../../lib/osoba.js';
 import { maZivot } from '../../lib/zivot-osoby.js';
 import { odkazCesty } from '../../lib/cesty.js';
 import { skupinyFaktu } from '../../lib/skupiny-faktu.js';
@@ -15,8 +15,11 @@ import SeznamDeti from '../../components/SeznamDeti.astro';
 import { detiPary, dalsiManzelstvi } from '../../lib/sourozenci.js';
 import OsobaPanel from '../../components/OsobaPanel.astro';
 import Ikona from '../../components/Ikona.astro';
+import { ikonaUdalosti } from '../../lib/ikony.js';
 import ListaSekci from '../../components/ListaSekci.astro';
 import { zkratVztah } from '../../lib/vztah.js';
+import { sklon } from '../../lib/pocty.js';
+import { jmenovci } from '../../lib/nositele.js';
 import { vztah, gen, strana } from '../../lib/strana.js';
 import { people, families, lineByK, records, dateKey, href, statusClass } from '../../lib/data.js';
 
@@ -30,7 +33,7 @@ const recs = [...new Set(p.records)].filter((r) => records[r]).sort((a, b) => da
 const dum = dumOsoby(p.slug);
 const prof = povolaniSeZdrojem(p);
 const osa = osaZivota(p, recs.map((r) => records[r]));
-const zm = zmínky(p.slug);
+const zm = zmínky(p.slug), jmena = jmenovci(p);
 // Pořadí podle toho, co čtenáře zajímá: příběh, rodina, život, předci, místa; údaje a zápisy jsou podklad, proto sbalené dole.
 const pribeh = vypraveni(p);
 const maPribeh = !!pribeh.html || zm.own.length > 0;
@@ -46,12 +49,12 @@ const doklady = p.docs.filter((d) => d.img !== p.portrait?.img);   // portrét j
 const s = strana(p.k);
 const kdo = gen(p.k) > 4 ? `${vztah(p.k)} · ${gen(p.k)}. generace` : `${vztah(p.k) || p.rel || ''}${s ? ` z ${s.q < 6 ? 'tatínkovy' : 'maminčiny'} strany` : ''}`;
 // všechny známé děti a sourozenci, nejen ti v přímé linii
-const deti = p.child ? detiPary({ [p.sex === 'F' ? 'matka' : 'otec']: p, [p.sex === 'F' ? 'otec' : 'matka']: people[p.spouse], linie: p.children.map((c) => people[c]) }, p.sex === 'F' ? 'matka' : 'otec') : [];
+const deti = detiOsoby(p);
 const sourozenci = detiPary({ otec: people[p.father], matka: people[p.mother], linie: [p] }).filter((d) => d.slug !== p.slug);
 const velke = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const bezRoku = (x) => String(x ?? '').replace(/\s*\((?:\d{4}(?:[–-]\d{4})?)\)\s*$/, '');   // rok už stojí vlevo na ose
 // na ose napřed co se stalo, zápis až pod tím; u příbuzných a ostatních zápisů říká víc jejich název
-const naOse = osa.map((e) => ({ ...e, hlavni: !e.pribuzny && '*×†'.includes(e.znak) ? velke(e.stitek) : null, nazev: e.text === String(e.rok) ? '' : bezRoku(e.text) }));
+const naOse = osa.map((e) => ({ ...e, hlavni: e.hlavicka ?? (!e.pribuzny && '*×†'.includes(e.znak) ? velke(e.stitek) : null), nazev: e.text === String(e.rok) ? '' : bezRoku(e.text) }));
 const casti = [
   maPribeh && ['pribeh', 'Příběh', 'kniha'], ['rodina', 'Rodina', 'lide'], osa.length > 0 && ['zivot', 'Život', 'hodiny'], maDobu && ['doba', 'Doba', 'svet'], (p.father || p.mother) && ['predci', 'Předci', 'strom'],
   maMista && ['mista', 'Místa', 'mapa'], doklady.length > 0 && ['dokumenty', 'Dokumenty', 'archiv'], (maFakta || recs.length > 0) && ['podklady', 'Podklady', 'listina'],
@@ -82,10 +85,10 @@ const casti = [
     <section class="cast-pribeh" aria-labelledby="pribeh">
       <h2 id="pribeh" class="s-ikonou"><Ikona jmeno="kniha" />Příběh</h2>
       {pribeh.html && <div class="prose vypraveni" set:html={pribeh.html} />}
-      {zm.own.map((z) => <section class="osoba-pribeh"><h3>{z.title}</h3><div class="prose" set:html={z.html} /><Doklady nadpis={z.title} /></section>)}
+      {zm.own.map((z) => <section class="osoba-pribeh"><h3>{z.title}</h3><div class="prose" set:html={z.html} /><Doklady nadpis={z.title} />{z.href && <p class="small"><a href={z.href}>Mezi zajímavostmi →</a></p>}</section>)}
     </section>
   )}
-  {zm.other.length > 0 && <p class="small muted">Zmínka také v: {zm.other.map((z, i) => <>{i > 0 && ', '}<a href={z.href}>{z.title}</a></>)}</p>}
+  {zm.other.length > 0 && <p class="small muted">{zm.other.length > 1 ? 'V zajímavostech a příbězích' : 'Zmínka také v'}: {zm.other.map((z, i) => <>{i > 0 && ', '}<a href={z.href}>{z.title}</a></>)}</p>}
 
   <h2 id="rodina" class="s-ikonou"><Ikona jmeno="lide" />Rodina</h2>
   <div class:list={['rodina-karty', { ctyri: sourozenci.length > 0 && p.child }]}>
@@ -110,6 +113,8 @@ const casti = [
     </>}
   </div>
 
+  {jmena.length > 0 && <p class="small muted">{jmena.map((x, i) => <>{i > 0 && ', '}Jméno {x.jmeno} <a href={x.href}>{sklon(x.pocet, 'nosil', 'nosili', 'nosilo')} {x.pocet} {sklon(x.pocet, 'předek', 'předkové', 'předků')}</a></>)}</p>}
+
   {p.side.length > 0 && (
     <details class="vic"><summary>Další příbuzní ({p.side.length})</summary>
       <div class="grid2">
@@ -126,11 +131,12 @@ const casti = [
     <section class:list={['zivot', { 'jen-vlastni': skrytPribuzne }]}>
       <h2 id="zivot" class="s-ikonou"><Ikona jmeno="hodiny" />Život</h2>
       <ol class="osa">{naOse.map((e) => {
-        const vek = e.vek && `${e.vek.asi ? 'asi ' : ''}${e.vek.let} ${e.vek.let === 1 ? 'rok' : e.vek.let >= 2 && e.vek.let <= 4 ? 'roky' : 'let'}`;
+        const v = e.vekZemreleho === undefined ? e.vek : e.vekZemreleho;   // u „Zemřel syn Pavel“ se čte jako věk syna
+        const vek = v && `${v.asi ? 'asi ' : ''}${v.let} ${sklon(v.let, 'rok', 'roky', 'let')}`;
         const odkaz = e.zapis ? <a href={href.record(e.zapis)}>{e.nazev}</a> : e.nazev;
-        return <li class={e.pribuzny ? 'osa-rod' : undefined}><span class="osa-rok">{e.rok}</span><span class="osa-znak" title={e.stitek}>{e.znak}</span>
+        return <li class={e.pribuzny ? 'osa-rod' : ['narození', 'křest', 'úmrtí'].includes(e.stitek) ? 'osa-mez' : undefined}><span class="osa-rok">{e.pred && <small>{e.pred} </small>}{e.rok}</span><span class="osa-znak" title={e.stitek}><Ikona jmeno={ikonaUdalosti(e.znak, e.stitek)} /></span>
           <span class="osa-text">{e.hlavni ? <b>{e.hlavni}</b> : odkaz}{vek && <span class="muted"> · {vek}</span>}
-            <span class="osa-meta">{[e.hlavni ? e.nazev && odkaz : velke(e.stitek), e.datum].filter(Boolean).map((x, i) => <>{i > 0 && ' · '}{x}</>)}</span></span></li>;
+            <span class="osa-meta">{[e.hlavni ? e.nazev && odkaz : velke(e.stitek), !e.nazev?.includes(e.datum) && e.datum].filter(Boolean).map((x, i) => <>{i > 0 && ' · '}{x}</>)}</span></span></li>;
       })}</ol>
       {skrytPribuzne && <label class="s-pribuznymi"><input type="checkbox" /> Ukázat i křty, svatby a úmrtí v rodině ({pribuzni})</label>}
     </section>

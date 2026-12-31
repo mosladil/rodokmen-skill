@@ -6,10 +6,10 @@ import { vety } from './odkazy-pribehu.js';
 const VLASTNI = {   // štítek z osy → [nadpis u muže, u ženy, druh místa v events]
   'narození': ['Narodil se', 'Narodila se', 'birth'], 'křest': ['Pokřtili ho', 'Pokřtili ji', 'birth'],
   'sňatek': ['Svatba', 'Svatba', 'marriage'], 'úmrtí': ['Zemřel', 'Zemřela', 'death'],
-  'sčítání': ['Sčítání lidu', 'Sčítání lidu', 'residence'],
+  'sčítání': ['Sčítání lidu', 'Sčítání lidu', 'residence'], 'rozvod': ['Rozvod', 'Rozvod', 'residence'],
 };
 const RODINA = {
-  'křest dítěte': 'Narodilo se dítě', 'svatba dítěte': 'Svatba dítěte', 'úmrtí dítěte': 'Zemřelo dítě',
+  'narození dítěte': 'Narodilo se dítě', 'křest dítěte': 'Narodilo se dítě', 'svatba dítěte': 'Svatba dítěte', 'úmrtí dítěte': 'Zemřelo dítě',
   'úmrtí manželky': 'Zemřela manželka', 'úmrtí manžela': 'Zemřel manžel',
 };
 
@@ -37,12 +37,16 @@ const NENI_PRACE = /^(?:se|si|jí|mu|při|a|i|z|ze|jako|až)\s|křt|kmotr|kmotř
 const zminena = (nazev, text) => text.toLocaleLowerCase('cs').includes(nazev.toLocaleLowerCase('cs').slice(0, Math.max(3, nazev.length - (nazev.length > 5 ? 2 : 1))));
 const velke = (s) => (s ? s[0].toLocaleUpperCase('cs') + s.slice(1) : s);
 
-/** Datované události z práce a bydlení: „30. 8. 1939 odešel z Československa“, „1948 elektromechanik v Plzni“. */
+/** Datované události z práce a bydlení: „3. 9. 1912 odešel ze Lhoty“, „1925 kovář v Horní Lhotě“. */
 export function udalostiZFaktu(fakta) {
   return (fakta || []).filter((f) => skupinaFaktu(f) === 'prace').map((f) => {
     const m = f.match(/^(?:(\d{1,2})\.\s?(\d{1,2})\.\s?)?(1[4-9]\d\d|20\d\d)(?![\d–-])[:,]?\s+(\S[\s\S]*)$/u);
-    if (!m) return null;
-    const [, d, mes, y, text] = m;
+    const konec = m ? null : f.match(/^([^(\d][^(]*?)\s*\((?:zápis[y]?\s+)?(1[4-9]\d\d|20\d\d)(?:[\s,–-]+\d{4})*\)$/u);   // „chalupník ve Lhotě čp. 9 (1801)“
+    if (!m && !konec) return null;
+    // „1816, 1818 a 1820 podruh“ → „podruh (1816, 1818 a 1820)“
+    const vice = m && !m[1] && f.match(/^((?:\d{4}(?:,\s*|\s+a\s+))+\d{4})[:,]?\s+(\S[\s\S]*)$/u);
+    if (vice) m[4] = /\d{4}/.test(vice[2]) ? vice[2] : `${vice[2]} (${vice[1]})`;
+    const [, d, mes, y, text] = m ?? [null, null, null, konec[2], konec[1].replace(/^povolání:\s*/iu, '')];
     return { klic: +y * 10000 + (+mes || 0) * 100 + (+d || 0), rok: +y, datum: d ? `${+d}. ${+mes}. ${y}` : null, text: NENI_PRACE.test(bezCitaci(text)) ? '' : zkrat(bezCitaci(text), 220) };
   }).filter((x) => x && x.text);
 }
@@ -60,8 +64,9 @@ export function krokyZivota({ osa, fakta = [], sex = 'M', jmeno = '', zapisy = {
   let nar = null;
   osa.forEach((e, poradi) => {
     const v = !e.pribuzny && VLASTNI[e.stitek];
-    const r = e.pribuzny && RODINA[e.stitek];
+    const r = (e.pribuzny || e.hlavicka) && RODINA[e.stitek] && (e.hlavicka ?? RODINA[e.stitek]);
     if (!v && !r) return;
+    if (e.stitek === 'narození dítěte' && !e.zapis && !e.datum) return;   // jen rok a jméno: je na ose, na samostatný krok to nestačí
     const z = e.zapis ? zapisy[e.zapis] : null;
     if (narozeni && (e.rok < narozeni.rok - (narozeni.asi ? 15 : 1) || (v && v[2] === 'birth' && e.rok > narozeni.rok + (narozeni.asi ? 15 : 1)))) return;   // zápis o někom jiném (svatba rodičů, křest jmenovce)
     if (v && v[2] === 'birth') { if (nar) return; nar = e.rok; }   // křest po vlastním narození patří někomu jinému (osoba byla u křtu kmotrou)

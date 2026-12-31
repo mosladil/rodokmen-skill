@@ -5,6 +5,8 @@ import Ikona from '../components/Ikona.astro';
 import { ikonaTematu } from '../lib/ikony.js';
 import ListaSekci from '../components/ListaSekci.astro';
 import FiltrVetvi from '../components/FiltrVetvi.astro';
+import { castTematu } from '../lib/souvisi.js';
+import { maStatistiky } from '../lib/stats.js';
 import { vetveZajimavosti } from '../lib/strana.js';
 import KartaZajimavosti from '../components/KartaZajimavosti.astro';
 import { zajimavosti, zajimavostiUvod, zajimavostiTemata, VZORCE, OSUDY } from '../lib/osoba.js';
@@ -34,6 +36,7 @@ function doSloupcu(polozky) {
       {zajimavostiTemata.map((t, i) => (
         <section class="zaj-tema">
           <h2 id={`tema-${i}`} class="s-ikonou"><Ikona jmeno={ikonaTematu(t.tema)} />{t.tema}</h2>
+          {maStatistiky && castTematu(t.tema) && <p class="muted"><a href={`/statistiky/#${castTematu(t.tema).kotva}`}>Jak to bylo v celé rodině</a></p>}
           {t.tema === VZORCE && <p class="muted">Co se opakovalo v jedné rodině, z rodičů na děti.</p>}
           {t.tema === OSUDY && <p class="muted">Co potkalo různé rodiny našich předků, které spolu často neměly nic společného.</p>}
           {t.polozky.some((z) => z.rada.length)

@@ -1,0 +1,6 @@
+---
+// Odkaz od čísel ke konkrétním osudům: témata ze Zajímavostí, která k části statistik nebo ke jménům patří (lib/souvisi.js).
+const { temata } = Astro.props;
+---
+{temata.length > 0 && <p class="osudy">Ze zajímavostí: {temata.map((t, i) => <>{i > 0 && ', '}<a href={t.href}>{t.tema}</a></>)}</p>}
+<style>.osudy { margin: .9rem 0; color: var(--muted); }</style>

@@ -8,6 +8,7 @@ import { dobyZivota, udalostiZivota } from './doba-osoby.js';
 import obecne from './udalosti.json';
 import { sestavSkupiny, slovaPovolani } from './povolani.js';
 import { sestavOsu } from './osa.js';
+import { detiPary } from './sourozenci.js';
 import { cislaFaktu } from './skupiny-faktu.js';
 import { pribuzniOsoby, sOdkazy } from './odkazy-pribehu.js';
 import { mdHtml } from './md.js';
@@ -32,7 +33,7 @@ const zaj = zajOddily.map((s) => {
   const rada = radek(vse, 'Řada').split(';').map((x) => x.split('|').map((y) => y.trim())).filter(([x]) => people[x]).map(([x, text = '']) => ({ p: people[x], text }));
   const body = vse.replace(/^(?:Téma|Řada):.*\n?/gm, '');
   const links = [...body.matchAll(osobaRx)].map((m) => m[1]);
-  return { title, id: slugger.slug(title), tema, rada, body, owner: links[0] ?? null, mentions: new Set(links) };
+  return { title, id: slugger.slug(title), tema, rada, body, owner: links.find((x) => people[x]) ?? null, mentions: new Set(links) };
 });
 const pribehMentions = new Set([...strip(pribehRaw).matchAll(osobaRx)].map((m) => m[1]));
 
@@ -54,8 +55,8 @@ export const zajimavostHref = (nadpis) => kde(zaj.find((z) => z.title === nadpis
 
 /** Zajímavosti, které osoba otevírá (první odkaz na osobu), a odkazy na ostatní zmínky. */
 export function zmínky(slug) {
-  const own = zaj.filter((z) => z.owner === slug).map((z) => ({ title: z.title, html: mdHtml(z.body) }));
-  const other = zaj.filter((z) => z.owner !== slug && z.mentions.has(slug)).map((z) => ({ title: z.title, href: kde(z) }));
+  const own = zaj.filter((z) => z.owner === slug).map((z) => ({ title: z.title, html: mdHtml(z.body), href: z.tema ? kde(z) : null }));
+  const other = zaj.filter((z) => z.owner !== slug && (z.mentions.has(slug) || z.rada.some((r) => r.p.slug === slug))).map((z) => ({ title: z.title, href: kde(z) }));
   if (pribehMentions.has(slug) && config?.pribeh) other.push({ title: config.pribeh.menu || 'Příběh', href: '/pribehy/' });
   return { own, other };
 }
@@ -88,6 +89,12 @@ export function vypraveni(p) {
   return { html, fakta: pouzite };
 }
 
+/** Všechny známé děti osoby, nejen ti v přímé linii. */
+export function detiOsoby(p) {
+  if (!p.child) return [];
+  const [ja, on] = p.sex === 'F' ? ['matka', 'otec'] : ['otec', 'matka'];
+  return detiPary({ [ja]: p, [on]: people[p.spouse], linie: p.children.map((c) => people[c]) }, ja).map((d) => (d.slug ? { ...d, sex: people[d.slug].sex, den: people[d.slug].facts?.[0]?.match(/^\*\s*(\d{1,2}\.\s?\d{1,2}\.\s?\d{4})/)?.[1] ?? null } : d));
+}
 /** Časová osa života (pravidla v osa.js); u žijících nic. */
 export function osaZivota(p, recs = []) {
   if (living.has(p.slug)) return [];
@@ -95,6 +102,8 @@ export function osaZivota(p, recs = []) {
     deti: (p.children || []).map((c) => people[c]).filter((c) => c && !living.has(c.slug)),
     partner: p.spouse && !living.has(p.spouse) ? people[p.spouse] : null,
     svatby: p.ownFamily ? families[p.ownFamily]?.marriage : [],
+    vsechnyDeti: detiOsoby(p),
+    rodice: [people[p.father], people[p.mother]].filter((r) => r && !living.has(r.slug)),
   });
 }
 

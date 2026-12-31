@@ -5,7 +5,7 @@ import { datumZapisu, parseFact } from '../../skills/rodokmen/template/web/src/l
 import { sestavSkupiny, slovaPovolani } from '../../skills/rodokmen/template/web/src/lib/povolani.js';
 import { vejirOd } from '../../skills/rodokmen/template/web/src/lib/fan-od.js';
 import { skupinaFaktu, skupinyFaktu, cislaFaktu, textFaktu } from '../../skills/rodokmen/template/web/src/lib/skupiny-faktu.js';
-import { detiPary, sourozenec, dalsiManzelstvi } from '../../skills/rodokmen/template/web/src/lib/sourozenci.js';
+import { detiPary, sourozenec, dalsiManzelstvi, rokNarozeni } from '../../skills/rodokmen/template/web/src/lib/sourozenci.js';
 import { faktaVet, pribuzniOsoby, sOdkazy } from '../../skills/rodokmen/template/web/src/lib/odkazy-pribehu.js';
 
 let chyby = 0;
@@ -93,7 +93,34 @@ ma('úmrtí manželky ve stejném roce se nebere jako jeho', osa2.find((x) => x.
 ma('odhad narození → „asi“', osa2.find((x) => !x.zapis && x.znak === '†')?.vek.asi === true, osa2);
 const tata = { name: 'Jan Starý', years: '1784–1823', sex: 'M', facts: ['* a křest 16. 1. 1784 Lhota', 'děti: Anna (* 1810), Jan (* 1811)'] };
 const osa3 = sestavOsu(tata, [{ key: 'd', kind: 'N', date: '10. 2. 1810', title: 'Křest Anny Staré 1810' }, { key: 'n', kind: 'N', date: '10. 2. 1811', title: 'Křest Petra Nového 1811' }], {});
-ma('dítě z faktu „děti“ je křest dítěte, cizí křest téhož roku ne', osa3.map((x) => x.stitek).join() === 'narození,křest dítěte,křest v příbuzenstvu', osa3);
+ma('dítě z faktu „děti“ je křest dítěte, cizí křest téhož roku ne', osa3.map((x) => x.stitek).join() === 'narození,křest dítěte,křest v příbuzenstvu,úmrtí', osa3);
+// celý život: děti, rozvod, předchozí manželství, práce a úmrtí známé jen z let života
+const zivotJany = sestavOsu({ name: 'Jana Nová', sex: 'F', years: '1901–≈1980', facts: ['* 3. 3. 1901 Lhota', '× 5. 5. 1925 Lhota, Petr Nový', 'poprvé provdaná Malá, rozvedená před rokem 1925', 'manželství rozvedeno rozsudkem soudu ve Lhotě 7. 7. 1950', '1930 bydlela ve Lhotě č. 5'] },
+  [{ key: 'k', kind: 'N', date: '9. 9. 1926', title: 'Křest Evy Nové (1926)' }],
+  { vsechnyDeti: [{ jmeno: 'Eva Nová', rok: 1926, roky: '* 1926' }, { jmeno: 'Karel', rok: 1928, roky: '1928–1931' }, { jmeno: 'Marie', rok: 1970, roky: '* 1970' }], partner: { name: 'Petr Nový', sex: 'M', years: '1899–1960', facts: ['† 1. 2. 1960 Lhota'] } });
+ma('osa ukáže děti, rozvody, práci, ovdovění i přibližné úmrtí', zivotJany.map((x) => `${x.rok} ${x.stitek}`).join() === '1901 narození,1925 rozvod,1925 sňatek,1926 narození dítěte,1928 narození dítěte,1930 práce a bydlení,1931 úmrtí dítěte,1950 rozvod,1960 úmrtí manžela,1980 úmrtí', zivotJany);
+ma('u úmrtí blízkých je věk zemřelého, věk předka zůstává vedle', (({ vekZemreleho: z, vek: v }) => z.let === 61 && z.asi && v.let === 58)(zivotJany.find((x) => x.stitek === 'úmrtí manžela')) && zivotJany.find((x) => x.stitek === 'úmrtí dítěte').vekZemreleho.let === 3 && !zivotJany.some((x) => x.pribuzny), zivotJany);
+const rokem = sestavOsu({ name: 'Jan Nový', sex: 'M', years: '1900–1970', facts: ['* 3. 3. 1900 Lhota', '1930 bydlel ve Lhotě č. 5'] }, [], { vsechnyDeti: [{ jmeno: 'Eva Nová', rok: 1930, roky: '1930–1930', den: '5. 5. 1930' }] });
+ma('údaj jen s rokem je až za přesnými daty: dítě se napřed narodí', rokem.map((x) => x.stitek).join() === 'narození,narození dítěte,úmrtí dítěte,práce a bydlení,úmrtí' && rokem.find((x) => x.stitek === 'úmrtí dítěte').vekZemreleho === null, rokem);
+ma('zápis o křtu je na řádku dítěte, ne podruhé', zivotJany.find((x) => x.rok === 1926).zapis === 'k' && zivotJany.find((x) => x.rok === 1926).hlavicka === 'Narodila se dcera Eva', zivotJany);
+ma('rok narození jen z narození, ne z úmrtí', ['1824–1880', '≈1662', '* 1950', '1662/1668 – po 1720', '? – asi 1731', '† 1844', '? – 1737', 'před 1668', '– před 1782', '* ?', '* asi 1756'].map((x) => rokNarozeni(x).rok).join() === '1824,1662,1950,1662,,,,,,,1756');
+ma('dítě na dvou místech stromu je jednou', detiPary({ linie: [{ slug: 'eva', name: 'Eva', years: '1700' }, { slug: 'eva', name: 'Eva', years: '1700' }] }).length === 1);
+const dveEvy = sestavOsu({ name: 'Jan Nový', sex: 'M', years: '1670–1740', facts: [] }, [{ key: 'e', kind: 'N', date: '6. 12. 1700', title: 'Křest Evy Nové (1700)' }], { vsechnyDeti: [{ jmeno: 'Eva', rok: 1699, roky: '* 1699' }, { jmeno: 'Eva', rok: 1700, roky: '* 1700' }] });
+ma('zápis patří té ze dvou stejnojmenných dětí, které sedí rok', dveEvy.map((x) => `${x.rok} ${x.zapis}`).join() === '1699 null,1700 e,1740 null', dveEvy);
+const bratranec = sestavOsu({ name: 'Petr Nový', sex: 'M', years: '1727–1790', facts: ['× 4. 5. 1750 Lhota, Ida Bílá', '× 4. 5. 1750 Lhota, Ida'] }, [
+  { key: 'b', kind: 'N', date: '3. 6. 1762', title: 'Křest Víta, syna Jiřího Nového (1762)' }, { key: 'v', kind: 'N', date: '9. 4. 1763', title: 'Křest Víta, syna Petra Nového (1763)' }], { vsechnyDeti: [{ jmeno: 'Vít', rok: 1763, roky: '* 1763', den: '7. 4. 1763' }] });
+ma('křest bratrance se nepřipojí k dítěti a svatba je jednou', bratranec.find((x) => x.stitek === 'narození dítěte').zapis === 'v' && bratranec.filter((x) => x.stitek === 'sňatek').length === 1, bratranec);
+ma('křest syna není vlastní křest', !sestavOsu({ name: 'Petr Nový', sex: 'M', years: '– před 1782', facts: ['× 4. 5. 1750 Lhota, Ida Bílá'] }, [{ key: 's', kind: 'N', date: '1. 2. 1752', title: 'Křest Petra, syna Petra Nového (1752)' }], {}).some((x) => x.stitek === 'křest'));
+const trojeVity = detiPary({ otec: { name: 'Petr Nový', facts: ['děti: Vít 1839, Vít 1840, Vít 1841, Marie 1843, Eva 1846'] }, linie: [{ slug: 'm', name: 'Markéta Nová', years: '? – 1890', side: [{ name: 'Vít Nový (asi 1841–1855)', text: 'Bratr Markéty.' }, { name: 'Eva Nová (asi 1845–1900)', text: 'Sestra Markéty.' }] }] }).map((x) => `${x.jmeno.split(' ')[0]} ${x.rok}`).join();
+ma('stejnojmenné děti po sobě a Marie s Markétou se neslijí, odhad vedle seznamu se nezdvojí', trojeVity === 'Vít 1839,Vít 1840,Vít 1841,Marie 1843,Eva 1845,Markéta null', trojeVity);
+const troj = sestavOsu({ name: 'Jan Nový', sex: 'M', years: '1670 – před 1730', facts: [] }, [{ key: 't', kind: 'N', date: '5. 2. 1700', title: 'Křest dvojčat Nových (1700)' }], { vsechnyDeti: [{ jmeno: 'Eva', rok: 1700, roky: '* 1700' }, { jmeno: 'Vít', rok: 1700, roky: '1700–1745' }] });
+ma('dvojčata mají společný zápis a po „před 1730“ už nic není', troj.map((x) => `${x.rok} ${x.zapis}`).join() === '1700 t,1700 t', troj);
+ma('„† před 1718“ nežil už ani v roce 1718', sestavOsu({ name: 'Jan Nový', sex: 'M', years: '1670 – před 1718', facts: [] }, [], { vsechnyDeti: [1716, 1717, 1718].map((rok) => ({ jmeno: 'Eva', rok, roky: `* ${rok}` })) }).at(-1)?.rok === 1717);
+ma('rozvod „před rokem“ nemá datum', zivotJany[1].pred === 'před' && zivotJany[1].datum === null);
+const doRoku = sestavOsu({ name: 'Jana Nová', sex: 'F', years: '1901–1980', facts: ['rozvedená před 6. 12. 1925 (zápis o sňatku)'] }, [{ key: 'o', kind: 'O', date: '6. (?) 11. 1935', title: 'Sňatek Petra Nového (1935)' }], { deti: [{ name: 'Petr Nový', facts: ['× listopad 1935 Lhota, Eva Malá'] }] });
+ma('rozvod před celým datem je „do“ toho roku a nejistý den nevadí svatbě dítěte', doRoku[0].pred === 'do' && doRoku[1].stitek === 'svatba dítěte' && doRoku[1].datum === '6. (?) 11. 1935', doRoku);
+ma('jediná událost: celé datum se ukáže, samotný rok ne', sestavOsu({ name: 'Ota Nový', sex: 'M', years: '* 1950', facts: ['* 2. 3. 1950 Lhota'] }, []).length === 1 && sestavOsu({ name: 'Ota Nový', sex: 'M', years: '* 1950', facts: ['* 1950'] }, []).length === 0);
+ma('úmrtí doložené zápisem se z let života neopakuje', sestavOsu({ name: 'Jan Nový', sex: 'M', years: '1801–1853', facts: ['* 1801 Lhota'] }, [{ key: 'u', kind: 'Z', date: '9. 8. 1853', title: 'Úmrtí Jana Nového (1853)' }], {}).filter((x) => x.stitek === 'úmrtí').length === 1);
 ma('„* a křest“ je den narození, „* (křest)“ den křtu', parseFact('* a křest 16. 1. 1784 Lhota')?.krest === false && parseFact('* (křest) 2. 2. 1712 Lhota')?.krest === true);
 const osa4 = sestavOsu({ name: 'Petr Malý', years: '', facts: ['† 1694 Lhota'] }, [{ key: 's', kind: 'O', date: '1682', title: 'Sňatek Tomáše Malého 1682 (otec Petr Malý)' }], {});
 ma('svatba někoho jiného je označená i bez faktu o vlastní svatbě', osa4[0].stitek === 'svatba v příbuzenstvu', osa4);
@@ -102,6 +129,9 @@ const osaK = sestavOsu({ name: 'Jan Novák', years: '1700–1760', facts: ['* 17
   { key: 'dite', kind: 'Z', date: '1. 1. 1760', title: 'Úmrtí Jana Nováka' }, { key: 'otec', kind: 'Z', date: '5. 3. 1760', title: 'Úmrtí Jana Nováka' }]);
 ma('kmotr a svědek není vlastní křest ani svatba', ['kmotr', 'svedek'].every((k) => { const x = osaK.find((r) => r.zapis === k); return x.stitek === 'kmotr nebo svědek' && x.znak === '•' && !x.vek; }), osaK);
 ma('jmenovce z téhož roku rozliší den pohřbu', osaK.find((r) => r.zapis === 'otec')?.stitek === 'úmrtí' && osaK.find((r) => r.zapis === 'dite')?.stitek === 'úmrtí v příbuzenstvu', osaK);
+const osaN = sestavOsu({ name: 'Jan Novák', years: '≈1700–1760', facts: ['† před 1765', '† 5. 3. 1760 Lhota'] }, [
+  { key: 'syn', kind: 'N', date: '1. 2. 1731', title: 'Křest Jana Nováka' }, { key: 'on', kind: 'N', date: '1. 2. 1702', title: 'Křest Jana Nováka' }]);
+ma('vlastní křest je jen ten u roku narození', osaN.map((x) => x.stitek).join() === 'křest,křest v příbuzenstvu,úmrtí', osaN);
 ma('pořadí v roce: ISO i české datum', JSON.stringify([datumZapisu('1856-09-21'), datumZapisu('10. 11. 1913'), datumZapisu('1651')]) === '[{"y":1856,"m":9,"d":21},{"y":1913,"m":11,"d":10},{"y":1651}]');
 
 // 3. vějíř od osoby: jen její předci

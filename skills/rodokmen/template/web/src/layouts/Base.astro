@@ -122,6 +122,16 @@ const [malyNazev, hlavniNazev] = nazevDvema(siteName);
         const h = [...t.querySelectorAll('thead th')].map((x) => x.textContent?.trim() ?? '');
         t.querySelectorAll('tbody tr').forEach((r) => [...r.children].forEach((b, i) => b.setAttribute('data-sloupec', h[i] ?? '')));
       });
+      // větev vybraná v Příbězích, Zajímavostech nebo Statistikách se přenese odkazem i na zbylé dvě stránky; odkaz na jednu kartu zůstane bez výběru, ať ji neskryje
+      const prenesVetev = () => {
+        let v = ''; try { v = sessionStorage.getItem('vetev') ?? ''; } catch {}
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="/pribehy/"], a[href^="/zajimavosti/"], a[href^="/statistiky/"]').forEach((a) => {
+          if (!['/pribehy/', '/zajimavosti/', '/statistiky/'].includes(a.pathname) || a.closest('.filtr-vetvi') || (a.hash && !/^#(tema-|svatby|prace|zivoty|jmena)/.test(a.hash))) return;
+          a.setAttribute('href', `${a.pathname}${v ? `?vetev=${v}` : ''}${a.hash}`);
+        });
+      };
+      addEventListener('vetev', prenesVetev); addEventListener('pageshow', prenesVetev); prenesVetev();
+      import '../scripts/nalez.ts';   // z hledání rovnou na místo výskytu
       // odkaz na místo ve sbaleném oddílu ho otevře; před tiskem se otevře vše
       const ukaz = () => { const x = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
         const sbalene = x && x.closest<HTMLDetailsElement>('details:not([open])'); if (sbalene) { sbalene.open = true; x.scrollIntoView(); } };

@@ -303,6 +303,8 @@ main.full { max-width: none; padding: 0; }
 .hl-roky { color: var(--muted); margin-left: 0.3em; }
 .hl-vysledky small { display: block; color: var(--muted); font-size: 0.88rem; }
 .hl-vysledky mark { background: #f8e3bd; color: inherit; }
+::highlight(nalezy) { background: #f8e3bd; }
+::highlight(nalez) { background: #f0b95c; }
 .hl-vysledky button, .vic-tlacitko { font: inherit; font-size: 0.92rem; padding: 0.5rem 0.6rem; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .hl-stav { color: var(--muted); }
 .hledat-okno { width: min(44rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); margin: 1rem auto; padding: 1rem; border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4); overflow-y: auto; }
@@ -444,22 +446,33 @@ html { scroll-padding-top: 100px; }
 .doklad-posun { overflow-x: auto; border-radius: 8px; }
 .doklad-img img, .prose .doklady .doklad-img img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; max-height: none; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; }
 
-/* Svislá časová osa – jeden vzhled pro osobu, dům, dobu i Kroniku rodu: rok, kulatý uzel se znakem, text.
+/* výběr (Kronika rodu, na telefonu i filtr větví a století); menší písmo by iPhone po klepnutí přiblížil */
+.vyber { flex: 1 1 0; min-width: 0; max-width: 16rem; padding: 0.5rem 1.8rem 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; color: inherit; font: inherit; font-size: 16px; text-overflow: ellipsis; -webkit-appearance: none; appearance: none;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238a5a2b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.2 6 8.2l4-4'/%3E%3C/svg%3E") no-repeat right 0.7rem center / 0.75rem; }   /* vlastní šipka: systémová má v každém prohlížeči jiný okraj */
+.vyber.vybrano { border-color: var(--accent); background-color: var(--accent-soft); font-weight: 600; }
+
+/* Svislá časová osa – jeden vzhled pro osobu, dům, dobu, obec i Kroniku rodu: rok, kulatý uzel s ikonou, text.
    Rok a uzel poslední minulé události drží při posouvání pod hlavičkou, dokud je nevystřídá další řádek.
    --osa-top = výška toho, co je nahoře přilepené (Kronika rodu ho nastavuje i s lištou filtru). */
 .osa { margin: .6rem 0 .4rem; padding: 0; list-style: none; }
-.osa > * { display: grid; grid-template-columns: 3.2rem 1.6rem minmax(0, 1fr); align-items: start; margin: 0; padding: .2rem 0 .5rem; position: relative; }
+.osa > * { display: grid; grid-template-columns: 3.2rem 2.1rem minmax(0, 1fr); align-items: start; margin: 0; padding: .25rem 0 .75rem; position: relative; }
 .osa > [hidden] { display: none; }
-.osa > ::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(4rem - 1px); border-left: 2px solid var(--line); }
+.osa > ::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(4.25rem - 1px); border-left: 2px solid var(--line); }
 .osa > :first-child::before { top: .7rem; }
 .osa > :last-child::before { bottom: auto; height: .7rem; }
 .osa-rok, .osa-znak { position: sticky; top: var(--osa-top, 5rem); z-index: 1; }
 .osa-rok { text-align: right; font-variant-numeric: tabular-nums; padding-right: .4rem; font-weight: 600; }
-.osa-znak { justify-self: center; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; text-align: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .9rem; font-weight: 700; }
-.osa-rod .osa-znak { color: var(--muted); border: 1px solid var(--line); box-sizing: border-box; line-height: 1.25rem; background: var(--paper); }
+.osa-rok small { display: block; font-size: .72rem; font-weight: 400; line-height: 1; margin-bottom: -.15rem; color: var(--muted); }
+.osa-znak { justify-self: center; display: grid; place-items: center; box-sizing: border-box; width: 2rem; height: 2rem; margin-top: -.2rem; box-shadow: 0 0 0 3px var(--bg); border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .9rem; font-weight: 700; }
+.osa-znak svg, .kal-ico svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.osa .osa-znak svg { width: 1.2rem; height: 1.2rem; color: inherit; stroke-width: 1.7; }
+.osa-mez .osa-znak { background: var(--accent); color: #fff; }   /* narození a úmrtí drží osu na obou koncích */
+.osa-rod .osa-znak { width: 1.5rem; height: 1.5rem; margin-top: .05rem; color: var(--muted); border: 1px solid var(--line); background: var(--paper); }
+.osa .osa-rod .osa-znak svg { width: .9rem; height: .9rem; }
 .osa-rod .osa-rok { font-weight: 400; color: var(--muted); }
 .osa-text { padding-left: .4rem; min-width: 0; overflow-wrap: anywhere; }
 .osa-meta { display: block; color: var(--muted); font-size: .88rem; }
+.osa-tecka { display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--c); }   /* barva rodu */
 
 /* stránka příběhu: nahoře název a pás s kapitolami, vlevo text a obrázky se stejnými okraji, vpravo šipky a cesta k nám (PribehTelo.astro) */
 .pribeh-telo { max-width: 52rem; }
