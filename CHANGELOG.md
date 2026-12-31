@@ -6,6 +6,22 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.22 – 31. 12. 2026
+
+**Nové**
+- **Místo na disku.** Claude uloží text starých konverzací, ověří ho a smaže je. Zabírají hlavně obrázky, které si při čtení
+  otevřel. Stažené snímky knih zůstávají (`konverzace.py`, nápad OPlevka, PR #365 originálu).
+- **Stejnojmenné obce.** Nová obec na mapě se vybere ta nejblíž ostatním místům rodiny a Claude vypíše i ostatní stejného jména
+  (podle miloslavPansky).
+
+**Opravy**
+- **Mapa:** „poddaný v Hořicích“ se počítá jako bydliště a obec s přídavným jménem v názvu se neztratí, když za ní stojí číslo knihy
+  nebo kraj (podle Adama Haunera, #357).
+- **Vějíř:** rámeček při najetí myší už nezakryje jméno ve starších generacích (EMOholcicka, PR #367 originálu).
+
+**Návody**
+- Kde hledat živnostníky, řemeslníky a starosty na vsi po roce 1900: seznam adresářů v Krameriu a jejich pasti (podle Adama Haunera, #362).
+
 ## 0.13.1+mos.21 – 30. 12. 2026
 
 **Nové**

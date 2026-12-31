@@ -574,7 +574,7 @@ matrikami (online do ~1895) a vzpomínkami rodiny. Zachované je celé Slovensko
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,
 poštmistři, starostové, podnikatelé – noviny otiskovaly jmenování, přeložení, vyznamenání, penze, konkurzy, oznámení
 sňatků a parte (zhruba od 1860). Z toho plyne, **kde člověk kdy žil** → kde hledat křty dětí, sňatek, úmrtí.
-A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službou). **Spíš ne:** sedláci a řemeslníci na vsi.
+A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službou). **Spíš ne:** sedláci a řemeslníci na vsi (ti jsou v adresářích, níže).
 - ANNO (rakouské noviny 1700–1950, i Prager Zeitung, Wiener Zeitung): `python3 -I tools/anno.py '"Johann Nowak"' 1860 1915 [stran] [--snip]`
   – jména **německy** („Johann Nowak“, „Wenzel Dworschak“). Výřez místa: `tools/anno_snap.py <docId> "<dotaz>" pracovni/x.jpg`.
   ALEX a annoshow jsou za Cloudflare – neobcházet.
@@ -589,8 +589,21 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   čtenář NK je otevře po přihlášení na ndk.cz („Přihlásit knihovním účtem / eduID“, souhlas s podmínkami zaškrtává
   uživatel sám); TERMINÁL – jen na počítačích v NK (případně žádost o kopii). Postup: úryvky nástrojem → stojí-li strana
   za to, `kramerius.py snimek`, a když ho server nevydá, otevřít `https://ndk.cz/uuid/<uuid>` v prohlížeči → přečíst → zapsat.
-  Hodnotné bývají **adresáře** (Chytilův adresář 1915 – obecní zastupitelstva, hostince, živnosti po obcích; Adresář
-  Republiky československé 1924–1938, Adressbuch des Protektorates 1939) a **okresní noviny** (zprávy z obcí, spolky, dary).
+  Hodnotné bývají **okresní noviny** (zprávy z obcí, spolky, dary) a **adresáře**: po obcích starosta a výbor, úředníci
+  velkostatku, řemeslníci, hostinští, obchodníci. Víš-li, kde předek po roce 1900 žil, potvrdí povolání a že ještě žil. Jen
+  v jednom díle: `kramerius.py 'text_ocr:(Příjmení AND Obec) AND root_pid:"uuid:<dílo>"'`. Veřejné jsou:
+  | Dílo | Rok | uuid |
+  |---|---|---|
+  | Chytil, Čechy | 1912–1915, dodatky 1919 | `2b057ad0-9044-11ef-bb77-0050568d319f` |
+  | Chytil, Morava | 1924 | `a3288cd0-9e1c-11ed-9708-005056827e51` |
+  | Chytil, Slovensko (jen města a sídla úřadů) | 1921 | `9d7531e0-2019-11f0-b383-005056827e51` |
+  | Chytil, Praha: osoby podle abecedy, často i manželka | 1925 | `cd9fc250-70dc-11ef-bc66-005056827e51` |
+  | Adresář Protektorátu, Čechy | 1939 | `37466720-c176-11e4-b2e2-005056827e52` |
+  | Adresář Protektorátu, Morava | 1939 | `4f1dc410-c176-11e4-b2e2-005056827e52` |
+
+  Bez nálezu hledej jen obec a přečti i další stranu: zápis větší obce tam pokračuje bez jejího jména. Křestní jména jsou
+  zkrácená a věk chybí, bez shody obce i povolání proto jen `prob` (pozor na otce a syna). Kdo neměl živnost ani funkci,
+  v adresáři není. Rok ustavení výboru u obce je přesnější než rok vydání. Adresáře ČSR 1924–1938 jsou neveřejné.
 - Vojenské schematismy: fulltext na archive.org (např. `militrschematis13kriegoog` = 1850).
 - **Vojáci 1. světové války – seznamy ztrát** (ANNO, plný text): `python3 -I tools/anno.py '"Příjmení Jméno"' 1914 1919 3 --snip --ztraty`
   (jen `vll` Verlustliste, `vlv` abecední rejstřík s číslem seznamu, `nvv` Nachrichten über Verwundete; jiné listy

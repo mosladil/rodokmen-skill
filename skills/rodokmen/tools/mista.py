@@ -17,7 +17,7 @@ Použití:
       a vypíše seznam. Když bod nesedí, opravte lat/lon v data/mista.json ručně.
 
 Hledá jen sídla (featuretype=settlement); když žádné nenajde, vezme cokoli a pod seznamem napíše „POZOR: není obec“
-(bar, ulice, ostrov, chráněné území). Pod seznamem varuje i u nového bodu dál než VZDALENE_KM od všech ostatních míst – nejspíš jiná obec
+(bar, ulice, ostrov, chráněné území). Z více obcí téhož jména vybere nejbližší ostatním místům projektu a ostatní vypíše. Pod seznamem varuje i u nového bodu dál než VZDALENE_KM od všech ostatních míst – nejspíš jiná obec
 stejného jména. Vystěhovalci (Chicago, Vídeň) varování dostanou taky, jen jednou při přidání; stačí ověřit adresu.
 
 Položka může mít "hypoteza": true a "rod": <Kekulé 8–15> – pak se na mapě ukáže jako hypotéza bez osob.
@@ -34,6 +34,7 @@ ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(os.path.dirname(os.
 OUT = os.path.join(ROOT, "data", "mista.json")
 
 
+STEJNA_KM = 5     # dva výsledky téhož jména blíž než tohle = jedna obec (ves a její katastr)
 VZDALENE_KM = 50   # nový bod dál než tohle od všech ostatních míst projektu = asi jiná obec stejného jména
 
 
@@ -80,13 +81,31 @@ def vyber(res):
     return (obce[0], True) if obce else (res[0], False) if res else None
 
 
-def geocode(q, zeme=None):
-    """(lat, lon, adresa z OSM, je_obec); nejdřív jen sídla (featuretype=settlement), když nic, tak cokoli."""
+def jmenovci(res):
+    """Různé obce téhož jména jako první sídlo, v pořadí Nominatimu; ves a její obec (do STEJNA_KM) jsou jedna."""
+    obce = [r for r in res if je_sidlo(r)]
+    jmeno = lambda r: r.get("display_name", "").split(",")[0].strip().casefold()   # noqa: E731
+    out = []
+    for r in obce:
+        if jmeno(r) == jmeno(obce[0]) and all(vzdalenost_km(bod(r), bod(x)) > STEJNA_KM for x in out):
+            out.append(r)
+    return out
+
+
+def geocode(q, zeme=None, znama=(), dalsi=None):
+    """(lat, lon, adresa z OSM, je_obec); nejdřív jen sídla (featuretype=settlement), když nic, tak cokoli.
+    Z více obcí téhož jména vezme nejbližší bodům `znama`; adresy ostatních přidá do seznamu `dalsi`."""
     nalez = None
     for sidla in ({"featuretype": "settlement"}, {}):
         par = {"q": q, "format": "json", "limit": 5} | sidla | ({"countrycodes": zeme} if zeme else {})
-        v = vyber(nominatim(par))
+        res = nominatim(par)
+        v = vyber(res)
         if v and v[1]:
+            stejne = jmenovci(res)
+            if znama and len(stejne) > 1:
+                v = min(stejne, key=lambda r: min(vzdalenost_km(bod(r), b) for b in znama)), True
+            if dalsi is not None:
+                dalsi.extend(r["display_name"] for r in stejne if r is not v[0])
             nalez = v
             break
         nalez = nalez or v
@@ -214,14 +233,16 @@ def main():
             print(f"přepočítávám: {name} (nový dotaz „{dotaz}“)")
         if souradnice:
             cache[name].update(lat=souradnice[0], lon=souradnice[1], osm="souřadnice zadané ručně")
-    pozor, nove = [], []   # varování se vypíšou až pod seznamem, aby se v něm neztratila
+    pozor, nove, stejne = [], [], {}   # varování se vypíšou až pod seznamem, aby se v něm neztratila
     def uloz():
         json.dump(cache, open(OUT, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
 
     for name, e in cache.items():
         if "lat" not in e:
             try:
-                g = geocode(e.get("dotaz") or f"{name}, Česko")
+                znama = [b for n, o in cache.items() if n != name and (b := bod(o))]
+                dalsi = stejne[name] = []
+                g = geocode(e.get("dotaz") or f"{name}, Česko", znama=znama, dalsi=dalsi)
                 if not g and e.get("dotaz", f"{name}, Česko") == f"{name}, Česko":   # výchozí dotaz: zkus sousední země
                     g = geocode(name, "sk,pl,at,de,hu")
                     if g:
@@ -249,7 +270,8 @@ def main():
     for name in nove:   # pod seznamem, ať to nezapadne: blízkého jmenovce (Lhota) hlídání vzdálenosti nepozná
         n = nejblizsi(name, cache)
         print(f"NOVÉ MÍSTO: {name} → {uzemi(cache[name].get('osm'))}"
-              + (f" ({n[0]:.0f} km od místa {n[1]})" if n else "") + " – sedí okres?")
+              + (f" ({n[0]:.0f} km od místa {n[1]})" if n else "") + " – sedí okres?"
+              + (f" Stejně se jmenuje: {'; '.join(uzemi(a) for a in stejne[name])}" if stejne.get(name) else ""))
     for p in pozor:
         print(p)
 

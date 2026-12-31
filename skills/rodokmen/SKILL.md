@@ -373,6 +373,7 @@ Další nástroje (kontroly dat, texty u osob, žádosti, kniha, příbuznost, d
 | `kmotri.py` | síť kmotrů a svědků (příjmení u ≥ 2 zápisů) → `pracovni/kmotri.md`; stopa na rodinu matky |
 | `mapa_svazku.py` | co o knize víme: snímek → rok a obec, oddíly vsí, prohledané rozsahy; odhad snímku `kde` (`matriky.md`) |
 | `cache.py` | sdílená mezipaměť snímků; uložení snímku z prohlížeče |
+| `konverzace.py` | dochází místo na disku: uloží text starých konverzací a smaže je, **jen se souhlasem uživatele**; snímky v `pracovni/` nemaž, sdílejí je i jiné projekty |
 | `ged_import.py`, `ftb_export.py` | rodinný strom (GEDCOM, záloha MyHeritage); `--ged-id` vazba osob na strom (`ged`, `uid`) – `data.md` |
 | `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder) – `data.md` |
 | `vyrez.py`, `ramecek.py`, `overit.py` | výřez zápisu (zlomky stránky; `--pripoj` druhá stránka), rámeček (zlomky výřezu, `--pozn` poznámka), ověření čtení na dvou polovinách |

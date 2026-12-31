@@ -235,9 +235,10 @@ NEVESTA = re.compile(rf"(^×[^,;()]*\(ze?\s+[^()]+\)(?=\s+{_JMENO}))|(?<!ženich
 
 # Kde se událost stala osobě, poví začátek věty; co následuje o lidech kolem zápisu (kmotři, svědci, oddávající, vrchnost,
 # u muže nevěsta), jsou cizí obce: „kmotr Jan Kolář z Lhoty“, „svědci … z Dolan“, „poddaní lhotského panství“.
+# „poddaný v Hořicích“ je bydliště; „poddaného v …“ bývá otec, „poddaní v …“ rodiče.
 OKOLNOSTI = re.compile(r"^\s*(?:\w+\s+)?okolnosti zápisu\s*:")
 KOLEM_ZAPISU = (r"\b(?:kmot[rř]|svěd[ek]|svědc|družb|družič|řečník|factor|oddáv|oddal|křtil|pokřtil|zaopat[rř]|porodní b|bába|souhlas|svolil|"
-                r"přítomn|poddan|ohlášk|na rukou ho držel{})[^;]*")
+                r"přítomn|poddan(?!(?:ý|á)\s+ve?\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])|ohlášk|na rukou ho držel{})[^;]*")
 KOLEM_MUZ, KOLEM_ZENA = re.compile(KOLEM_ZAPISU.format("|nevěst")), re.compile(KOLEM_ZAPISU.format(""))
 
 
@@ -258,10 +259,11 @@ def vlastni_text(fakty, muz):
 
 
 def jen_nazev(text, m):
-    """Shoda `m` je přídavné jméno v názvu knihy nebo území („v Bílé knize“, „Červené panství“), ne obec."""
+    """Shoda `m` je přídavné jméno v názvu knihy nebo území („v Bílé knize“, „Červené panství“), ne obec.
+    S číslem nebo jménem za ní („* 1790 Bílá kniha 5“, „v Bílé kraj Hořice“) jde o obec."""
     slovo = re.compile(r"\w*").match(text, m.end())
-    return bool(re.search(r"(?:[ýáé]|ou|ém|ého|ým)$", text[m.start():slovo.end()])
-                and re.compile(r"\s+(?:kni[hz]|matri[kc]|panstv|kraj)").match(text, slovo.end()))
+    return bool(re.search(r"(?:^|\s)[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]\w*(?:[ýáé]|ou|ém|ého|ým)$", text[m.start():slovo.end()])
+                and re.compile(rf"\s+(?:kni[hz]|matri[kc]|panstv|kraj)\w*(?!\w|\s+(?:\d|{_JMENO}))").match(text, slovo.end()))
 
 
 def zil_v(text, rx, fary=False):

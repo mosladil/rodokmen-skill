@@ -82,3 +82,11 @@ Přehled, co se komu poslalo, na co se čeká a co na čem závisí. Claude text
 - **Na webu:** Archiv → Žádosti, jen když si stránku zapnete.
 - **Řekněte Claudovi:** „Připrav žádost matričnímu úřadu.“ nebo „Na co ještě čekáme?“
 - **Potřebuje:** `data/zadosti.md`, pro stránku na webu volbu `zadosti_na_webu` ve `web.json`.
+
+## Místo na disku
+Každý obrázek, který si Claude při čtení otevře, zůstane i v záznamu konverzace a po pár týdnech to jsou desítky GB. Claude z těch
+starých uloží celý text, ověří ho a teprve pak je smaže. Stažené snímky knih nechává být. Ve smazané konverzaci už nejde pokračovat.
+
+- **Na webu:** není.
+- **Řekněte Claudovi:** „Ukliď staré konverzace.“
+- **Potřebuje:** Claude Code. Texty jsou v `pracovni/konverzace/`. Nástroj `konverzace.py`.

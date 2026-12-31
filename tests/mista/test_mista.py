@@ -85,6 +85,23 @@ ok("main: první dotaz má featuretype=settlement", dotazy and dotazy[0].get("fe
 ok("main: uloží ves, ne bar", cache["Andělka"].get("lat") == 50.989, cache["Andělka"])
 ok("main: ves 25 km od Liberce bez varování", "POZOR" not in vystup, vystup)
 
+# main(): z více obcí téhož jména nejbližší známým místům, ostatní se vypíšou
+def _lhota(lat, lon, okres, **k):
+    return dict({"class": "place", "type": "village", "lat": lat, "lon": lon, "display_name": f"Lhota, okres {okres}, Česko"}, **k)
+
+
+LHOTY = [_lhota("49.40", "14.70", "Tábor"), _lhota("49.41", "14.71", "Tábor", type="municipality"), _lhota("50.40", "15.30", "Jičín"),
+         dict(_lhota("50.43", "15.35", "Jičín"), display_name="Dlouhá Lhota, okres Jičín, Česko")]
+JICIN = {"Jičín": {"re": "Jičín", "lat": 50.437, "lon": 15.352}}
+vystup, cache, dotazy = spust_mista(JICIN, ["pridej", "Lhota"], {"Lhota, Česko": LHOTY})
+ok("jmenovci: vybere nejbližší známým místům", cache["Lhota"].get("lat") == 50.4, cache["Lhota"])
+ok("jmenovci: ostatní vypíše, ves s obcí jednou a jiný název ne", vystup.count("okres Tábor") == 1 and "Stejně se jmenuje: okres Tábor" in vystup, vystup)
+ok("jmenovci: stačí jeden dotaz", len(dotazy) == 1, dotazy)
+vystup, cache, _ = spust_mista({}, ["pridej", "Lhota"], {"Lhota, Česko": LHOTY})
+ok("jmenovci: první místo projektu = první výsledek, ostatní vypíše", cache["Lhota"].get("lat") == 49.4 and "Stejně se jmenuje: okres Jičín" in vystup, vystup)
+vystup, _, _ = spust_mista(JICIN, ["pridej", "Andělka"], {"Andělka, Česko": [BAR, VES]})
+ok("jmenovci: jediná obec bez poznámky", "Stejně se jmenuje" not in vystup, vystup)
+
 # main(): jen bar → zkusí bez omezení, uloží s varováním
 vystup, cache, dotazy = spust_mista({"Liberec": {"re": "Libere", "lat": 50.767, "lon": 15.056}},
                                     ["pridej", "Andělka", "Anděl", "Andělka, Liberec"], {"Andělka, Liberec": [BAR]})

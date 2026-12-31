@@ -61,6 +61,11 @@ PRIPADY = [   # (název, údaje, muž?, obce na mapě)
     ("poddaní panství", ["rodiče Jan a Marie; poddaní do Hořic", "sedlák ve Střelné"], True, ["Střelná"]),
     ("matka: „matka Marie z …“", ["matka Marie z Bašnic"], True, []),
     ("kniha není obec", ["* 1754 Hořice", "starší zápis má být v Červené knize, list 304"], True, ["Hořice"]),
+    ("obec s přídavným jménem před číslem knihy", ["* 1790 Červená kniha 5"], True, ["Červená"]),
+    ("obec s přídavným jménem před krajem", ["* 1790 v Červené kraj Benešov"], True, ["Červená"]),
+    ("„poddaný v …“ je bydliště", ["poddaný v Hořicích, panství Chlum", "poddaná ve Střelné"], True, ["Hořice", "Střelná"]),
+    ("„poddaného v …“ je otec", ["syn Jana, poddaného v Hořicích"], True, []),
+    ("„poddaní v …“ jsou rodiče", ["rodiče Jan a Marie, poddaní v Hořicích"], True, []),
     ("obec stejného jména jako kniha zůstává", ["sedlák v Červené čp. 5 (kniha 12)"], True, ["Červená"]),
     ("obec před slovem kniha zůstává", ["* 1790 Hořice kniha 5"], True, ["Hořice"]),
     ("panství a kraj", ["z Bašnic, poddaný panství Hořice, kraj Benešov"], True, ["Bašnice"]),
@@ -78,6 +83,9 @@ for nazev, fakty, muz, cekam in PRIPADY:
 
 t = ew.vlastni_text(["* 1790 Bašnice (fara Prčice, okres Benešov)"], True)
 ok("mapa_fary: fara se počítá, okres ne", [n for n, rx in MISTA.items() if ew.zil_v(t, re.compile(rx), True)] == ["Prčice", "Bašnice"])
+
+t = ew.vlastni_text(["z Bašnic na hořickém panství"], True)
+ok("výraz obce s upřesněním za názvem", ew.zil_v(t, re.compile(r"Bašnic na hořick")))
 
 # kontrola.py vypíše všechny předky bez vlastní obce (dřív jen 3) a obec matky se nepočítá
 d = tempfile.mkdtemp(prefix="mapa_kontrola_")

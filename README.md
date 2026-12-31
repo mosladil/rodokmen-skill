@@ -5,7 +5,7 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.21 (vydána 30. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.22 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -66,6 +66,7 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Knihy bez rejstříku](docs/funkce/prameny.md#knihy-bez-rejstříku) | správný rok se najde na pár stažení |
 | [Návštěva archivu](docs/funkce/prameny.md#návštěva-archivu) | co si objednat a na místě rada ke každé fotce z mobilu |
 | [Žádosti archivům a úřadům](docs/funkce/prameny.md#žádosti-archivům-a-úřadům) | přehled, na co se čeká |
+| [Místo na disku](docs/funkce/prameny.md#místo-na-disku) | ze starých konverzací zůstane text, zmizí jen obrázky |
 
 ### Sdílet web s rodinou
 | Funkce | K čemu je |

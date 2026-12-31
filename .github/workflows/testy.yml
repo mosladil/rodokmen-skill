@@ -107,6 +107,7 @@ jobs:
           zkus node tests/uvod/test_uvod.mjs
           zkus python3 -I tests/v_datech/test_v_datech.py
           zkus python3 -I tests/badatelna/test_badatelna.py
+          zkus python3 -I tests/konverzace/test_konverzace.py
           zkus node tests/web/test_zamek.mjs
           exit $rc
 
