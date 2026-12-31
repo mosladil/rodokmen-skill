@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Vztah from '../../components/Vztah.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
+import { detiPary, sourozenec } from '../../lib/sourozenci.js';
 import { people, families, lineByK, records, href } from '../../lib/data.js';
 
 export function getStaticPaths() {
@@ -12,6 +13,13 @@ const f = families[Astro.params.id];
 const father = f.father ? people[f.father] : null;
 const mother = f.mother ? people[f.mother] : null;
 const children = f.children.map((s) => people[s]);
+// děti jsou jen vlastní děti obou rodičů; nevlastní sourozenci, bratranci a ostatní jsou dál mezi dalšími příbuznými
+const deti = detiPary({ otec: father, matka: mother, linie: children }).filter((d) => d.druh === 'vlastni');
+const klic = (s) => `${s.name}|${s.text}`;
+const uDeti = new Set(deti.filter((d) => d.zdroj).map((d) => klic(d.zdroj)));
+const zbyli = f.side.filter((s) => !uDeti.has(klic(s)));
+const jeDite = (s) => children.some((c) => c.side.some((x) => klic(x) === klic(s)) && sourozenec(s, c)?.druh === 'vlastni');   // „Matouš a Dorota Novákovi“ v jednom zápisu
+const oDetech = zbyli.filter(jeDite), dalsi = zbyli.filter((s) => !jeDite(s));
 const line = f.line ? lineByK[f.line] : null;
 const title = [father?.name ?? (f.fatherUnknown ? 'otec neuveden' : 'neznámý otec'), mother?.name ?? 'neznámá matka'].join(' a ');
 ---
@@ -41,14 +49,16 @@ const title = [father?.name ?? (f.fatherUnknown ? 'otec neuveden' : 'neznámý o
     </>
   )}
 
-  <h2>Děti</h2>
+  <h2>{deti.length > 1 ? 'Děti' : children[0]?.sex === 'F' ? 'Dcera' : 'Syn'}</h2>
   <ul class="facts">
-    {children.map((c) => <li><PersonLink slug={c.slug} /> <span class="small muted">– <Vztah rel={c.rel} /></span></li>)}
+    {deti.map((d) => d.slug ? <li><PersonLink slug={d.slug} /> <span class="small muted">– <Vztah rel={people[d.slug].rel} /></span></li>
+      : <li>{d.jmeno} <span class="small muted">{d.roky}{d.nejiste && ' · nejspíš'}</span>{d.zdroj && <div class="small">{d.zdroj.text}</div>}</li>)}
   </ul>
-  {f.side.length > 0 && (
-    <div class="grid2">{f.side.map((s) => <div class="card"><h3>{s.name}</h3><p class="small">{s.text}</p></div>)}</div>
-  )}
-  <p class="small muted">Další sourozence zatím systematicky nehledáme – tady jsou jen ti, na které jsme narazili.</p>
+  {oDetech.map((s) => <p class="small">{s.text}</p>)}
+  {dalsi.length > 0 && <>
+    <h2>Další příbuzní</h2>
+    <div class="grid2">{dalsi.map((s) => <div class="card"><h3>{s.name}</h3><p class="small">{s.text}</p></div>)}</div>
+  </>}
 
   {f.records.length > 0 && (
     <>

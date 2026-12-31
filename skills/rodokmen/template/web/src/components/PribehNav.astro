@@ -1,16 +1,18 @@
 ---
-// Přechod mezi příběhy: nahoře úzký řádek, dole (dole) karta dalšího a předchozího příběhu. Pořadí je v lib/stories.js.
+// Přechod mezi příběhy: nahoře období, pořadí a tlačítka; vPanelu = pořadí, období, název a tlačítka nad panelem vpravo, když název odjede z obrazovky, dole (dole; rod = odkaz na rod příběhu) karta dalšího a předchozího příběhu. Pořadí je v lib/stories.js.
 import { poradi } from '../lib/stories.js';
+import { href as adresa } from '../lib/data.js';
 import { sousedi, kotvaPribehu } from '../lib/poradi-pribehu.js';
-const { href, dole = false } = Astro.props;
+const { href, dole = false, rod, doba, vPanelu = false, nazev } = Astro.props;
 const s = sousedi(poradi, href);
 const seznam = `/pribehy/#${kotvaPribehu(href)}`;
 ---
-{!dole && s && s.celkem > 1 && (
+{!dole && !vPanelu && <p class="pn-uvod">{doba && <span class="pn-doba">{doba}</span>}{s?.celkem > 1 && <span class="pn-cislo">Příběh {s.cislo} z {s.celkem}</span>}</p>}
+{vPanelu && <p class="pn-kde"><span>Příběh{s?.celkem > 1 && ` ${s.cislo} z ${s.celkem}`}{doba && ` · ${doba}`}</span>{nazev}</p>}
+{!dole && s?.celkem > 1 && (
   <nav class="pn-rada" aria-label="Přechod mezi příběhy">
-    {s.pred ? <a href={s.pred.href} rel="prev" title={s.pred.title}><span aria-hidden="true">←</span> Předchozí</a> : <span />}
-    <a class="pn-seznam" href={seznam}>Příběh {s.cislo} z {s.celkem}</a>
-    {s.dalsi ? <a href={s.dalsi.href} rel="next" title={s.dalsi.title}>Další <span aria-hidden="true">→</span></a> : <span />}
+    {s.pred ? <a href={s.pred.href} rel="prev" title={s.pred.title}><span aria-hidden="true">←</span> <span class="pn-slovo">Předchozí</span></a> : <span />}
+    {s.dalsi ? <a href={s.dalsi.href} rel="next" title={s.dalsi.title}><span class="pn-slovo">Další</span> <span aria-hidden="true">→</span></a> : <span />}
   </nav>
 )}
 {dole && (
@@ -33,17 +35,21 @@ const seznam = `/pribehy/#${kotvaPribehu(href)}`;
         </span>
       </a>
     )}
-    <p class="pn-odkazy"><a href={seznam}>Všechny příběhy</a> <a href="/zajimavosti/">Zajímavosti z rodokmenu</a></p>
+    <p class="pn-odkazy"><a href={seznam}>Všechny příběhy</a> {rod && <a href={adresa.line(rod.slug)}>Rod {rod.name}</a>} <a href="/zajimavosti/">Zajímavosti z rodokmenu</a></p>
   </nav>
 )}
 
 <style>
-  .pn-rada { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; max-width: 56rem; margin: .3rem 0 .6rem; border-block: 1px solid var(--line); font-size: .95rem; }
-  .pn-rada a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 600; text-decoration: none; }
-  .pn-rada a:hover { text-decoration: underline; }
-  .pn-rada > :last-child { justify-self: end; }
-  .pn-rada .pn-seznam { padding: 0 .8rem; color: var(--muted); font-weight: 400; }
-  .pn-dole { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .9rem; max-width: 56rem; margin-top: 2.5rem; }
+  .pn-uvod { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8rem; margin: 0; }
+  .pn-doba { font: 1.4rem/1.2 var(--serif); color: var(--accent); }
+  .pn-cislo { font-size: .9rem; color: var(--muted); }
+  @media (min-width: 1100px) { .pn-uvod { display: contents; } .pn-doba { grid-column: 1; } .pn-cislo { grid-column: 2; grid-row: 1; align-self: end; } }   /* pořadí nad tlačítky, stejně jako v panelu */
+  .pn-kde { margin-bottom: .7rem; }
+  .pn-rada { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .pn-rada a { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); font-weight: 600; text-decoration: none; }
+  .pn-rada a:hover { border-color: var(--accent); }
+  @media (max-width: 1099px) { .pn-slovo { position: absolute; clip-path: inset(50%); } }   /* v užším okně jen šipky vedle období */
+  .pn-dole { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .9rem; margin-top: 2.5rem; }
   .pn-karta { display: flex; gap: 1rem; padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
   .pn-karta:hover { border-color: var(--accent); }
   .pn-karta:hover strong { color: var(--accent); }

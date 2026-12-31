@@ -2,6 +2,10 @@
 // Příběhy: rozcestník. Mají-li příběhy v hlavičce „doba“, jdou za sebou podle ní po stoletích; jinak za každý rod jedna
 // karta s jeho příběhem (nebo „zatím nenapsáno“ a odkaz na data rodu). Příběhy v lib/stories.js.
 import Base from '../../layouts/Base.astro';
+import FiltrVetvi from '../../components/FiltrVetvi.astro';
+import { predekPribehu } from '../../lib/strana-pribehu.js';
+import { vetve } from '../../lib/strana.js';
+import ListaSekci from '../../components/ListaSekci.astro';
 import PribehKarta from '../../components/PribehKarta.astro';
 import { config, lines, people, href } from '../../lib/data.js';
 import { storyByK, extraStories, poradi, podleDoby } from '../../lib/stories.js';
@@ -14,6 +18,7 @@ const naKartach = new Set(list.map((l) => String(l.k)));
 // příběh rodu, který tu nemá kartu, se ukáže mezi dalšími příběhy
 const loose = Object.entries(storyByK).filter(([k]) => !naKartach.has(k)).map(([, s]) => s).concat(extraStories);
 const bezPribehu = list.filter((l) => !storyByK[l.k]);
+const oddily = podleDoby ? poStoletich(poradi) : [];
 const written = list.filter((l) => storyByK[l.k]).length;
 ---
 <Base title="Příběhy">
@@ -24,9 +29,11 @@ const written = list.filter((l) => storyByK[l.k]).length;
     {list.length > 0 && <>Napsané jsou zatím {written} z {list.length}; ostatní přibudou, jak bude hledání pokračovat.</>}</p>}
   {config.maKroniku && <p class="small">Všechny detaily ze zápisů, rod po rodu, jsou v <a href="/kronika/">kronice</a>.</p>}
 
-  {podleDoby && poStoletich(poradi).map(([od, ps]) => (
+  {podleDoby && <FiltrVetvi vetve={poradi.map((s) => vetve(predekPribehu(s.slug, s.rod)))} />}
+  {oddily.length > 2 && <ListaSekci nazev="Doba" sekce={oddily.map(([od, ps], i) => ({ id: `doba-${i}`, text: od, popis: pocetPribehu(ps.length) }))} />}
+  {oddily.map(([od, ps], i) => (
     <section>
-      <h2>{od}</h2>
+      <h2 id={`doba-${i}`}>{od}</h2>
       <div class="pr-cards pr-cas">
         {ps.map((s) => <PribehKarta s={s} />)}
       </div>

@@ -3,29 +3,38 @@
 
 Obrázky jsou z ukázkového webu s vymyšlenou rodinou Novákových.
 
-## Příběh a doba vedle sebe
-Na stránce osoby je vlevo vyprávění a pod ním rodina, život a údaje ze zápisů, vpravo doba, ve které člověk žil: fotografie nebo kresba v dobovém oblečení
-a co se za jeho života dělo.
+## Stránka předka
+Nahoře roky, jméno a kdo to pro vás je. Pod tím vyprávění, rodina, život na ose, doba, ve které člověk žil, a jeho předci. Rodina ukáže
+i sourozence a další děti, o kterých víme ze zápisů. Vpravo zůstává fotografie nebo kresba v dobovém oblečení a cesta až k vám.
 
-![Stránka osoby s příběhem a panelem doby](../fork/osoba.jpg)
+![Stránka osoby s příběhem, rodinou a panelem vpravo](../fork/osoba.jpg)
 
 - **Na webu:** stránka každého předka.
 - **Řekněte Claudovi:** „Napiš vyprávění k Janu Novákovi.“
 - **Potřebuje:** vyprávění v `data/vypraveni.md`. Fakta a doba se doplní samy, bez vyprávění stránka ukáže jen je.
 
-## Čtení příběhů za sebou
-Příběhy jsou seřazené podle doby, o které vyprávějí. Pod každým je karta dalšího a předchozího, nahoře řádek „Příběh 4 z 8“, ze
-kterého se vrátíte na totéž místo v seznamu. Na počítači fungují i šipky ← →.
+## Kdo to je
+V příběhu padne jméno a nevíte, kdo to byl. Najeďte na něj myší a ukáže se panel s obrázkem, roky života, příbuzenstvím a cestou k vám.
 
-![Konec příběhu s kartou předchozího a dalšího](../fork/pribehy.jpg)
+![Panel u jména v příběhu](../fork/nahled.jpg)
+
+- **Na webu:** u jmen v příbězích, zajímavostech, na stránkách osob a ve statistikách. Na mobilu jméno rovnou otevře stránku předka.
+- **Potřebuje:** nic, panel se skládá z rodokmenu.
+
+## Čtení příběhů za sebou
+Příběhy jsou na přehledu po stoletích, ve kterých začínají. V příběhu se nahoře přepínají jeho části, vpravo je další a předchozí příběh
+a na konci karta s pokračováním. Na počítači fungují i šipky ← →.
+
+![Příběh s částmi nahoře a panelem vpravo](../fork/pribehy.jpg)
 
 - **Na webu:** Příběhy, a pak nahoře a dole v každém příběhu.
 - **Řekněte Claudovi:** „Doplň k příběhům dobu, ať jdou za sebou.“
 - **Potřebuje:** aspoň dva příběhy. Podle doby se řadí, když ji mají v hlavičce (`doba: 1757–1795`), jinak podle rodů.
 
 ## Kresby a obrázky v příbězích
-Každý příběh má nahoře kresbu ve stejném stylu a v textu dobové obrázky: výřez zápisu, starou mapu, pohlednici. Příběhy jsou krátké,
-každý o jedné věci, třeba o mlýně, vojně nebo cestě za moře.
+Každý příběh má kresbu ve stejném stylu: vpředu velký předmět, podle kterého se pozná, vzadu krajina nebo děj.
+V textu jsou dobové obrázky: výřez zápisu, stará mapa, pohlednice. Příběhy jsou krátké, každý o jedné věci, třeba o mlýně, vojně nebo cestě
+za moře.
 
 ![Rozcestník příběhů s kresbami](../fork/kresby.jpg)
 
@@ -35,21 +44,37 @@ každý o jedné věci, třeba o mlýně, vojně nebo cestě za moře.
 
 ## Rodinné vzorce a výběr zajímavostí
 Zajímavosti nejsou dlouhý seznam, ale nejvýš třicet krátkých kousků po tématech. První jsou vzorce, které se v rodině opakují přes
-generace: děti před svatbou, brzká ztráta rodiče, druhé svatby, řemeslo. U vzorce jsou vedle sebe lidé, kterých se týká.
+generace: svatby kvůli dítěti, děti před svatbou, benjamínci, brzká ztráta rodiče, druhé svatby, řemeslo. U vzorce jsou vedle sebe lidé, kterých se týká.
 Co potkalo různé rodiny, je zvlášť jako „Osudy, které se opakovaly“, aby to nevypadalo jako vlastnost rodu. Drobnosti
 zůstávají na stránkách osob.
 
 ![Vzorec v rodině s řadou lidí](../fork/vzorce.jpg)
 
 - **Na webu:** Zajímavosti.
-- **Řekněte Claudovi:** „Co se v naší rodině opakuje?“ nebo „Udělej ze zajímavostí výběr.“ Chybí-li data: „Kde máme neúplné rodiny?“
+- **Řekněte Claudovi:** „Co se v naší rodině opakuje?“, „Kdo se u nás bral kvůli dítěti?“ nebo „Udělej ze zajímavostí výběr.“ Chybí-li data: „Kde máme neúplné rodiny?“
 - **Potřebuje:** data narození, svateb a úmrtí, čím víc generací, tím líp. Claude u vzorce spočítá, jestli to není jen náhoda.
+
+## Výběr podle rodu
+Příběhy a zajímavosti se dají omezit na tatínkovu nebo maminčinu stranu, nebo na větev jednoho z prarodičů. U tlačítka je počet, a co větev
+nemá, je zašedlé. Výběr zůstane v adrese stránky, takže jde poslat: „Tady jsou příběhy tvojí babičky.“
+
+- **Na webu:** tlačítka nahoře na stránkách Příběhy, Zajímavosti a Statistiky.
+- **Potřebuje:** nic, větev se pozná z rodokmenu.
+
+## Statistiky podle rodu a století
+Kdy se brali, kolik měli dětí, jak daleko si chodili pro nevěstu, čím se živili a jaká nosili jména. Čísla i věty k nim se přepočtou
+pro celou rodinu, pro jednu větev nebo pro jedno století.
+
+![Statistiky vybrané pro tatínkovu stranu](../fork/statistiky.jpg)
+
+- **Na webu:** Statistiky. Klepnutím na graf zjistíte, o koho jde.
+- **Potřebuje:** data narození, svateb a úmrtí. Výběr se ukáže, má-li aspoň deset lidí.
 
 ## Čí je to předek
 Kdo zná jen babičky a dědečky, u cizího příjmení tápe. U zajímavostí, příběhů a předků je proto barevný štítek strany rodiny, vztah
 k někomu blízkému, předkyně, se kterou se rod přidal k vašemu, a cesta až k vám. U různých rodin má štítek každý zvlášť.
 
-![Štítek strany rodiny a cesta k výchozí osobě](../fork/strana.jpg)
+![Stránka předka se stranou rodiny a cestou k výchozí osobě](../fork/strana.jpg)
 
 - **Na webu:** Zajímavosti, Příběhy a stránka každého předka.
 - **Řekněte Claudovi:** nic, web to spočítá z rodokmenu. Na linie samotné: „Co víme o mužské a ženské linii?“
@@ -147,5 +172,5 @@ Začnete psát a hned vidíte lidi, obce, příběhy a zápisy. Háčky a čárk
 
 ![Hledání jména Jan Novák](../fork/hledani.jpg)
 
-- **Na webu:** lupa vpravo nahoře, na počítači i klávesa `/`.
+- **Na webu:** lupa vpravo nahoře, na počítači i klávesy ⌘K (Ctrl+K) nebo `/`.
 - **Potřebuje:** nic.

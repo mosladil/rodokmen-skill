@@ -381,7 +381,7 @@ Další nástroje (kontroly dat, texty u osob, žádosti, kniha, příbuznost, d
 | `mista.py` | místa pro mapu (OpenStreetMap); `navrhni` = skutečné obce v okolí k nejistému čtení |
 | `brno_encyklopedie.py` | Encyklopedie dějin města Brna: adresy, povolání, hroby |
 | `zajimavosti.py rodiny` | neúplné rodiny: chybějící děti, jejich úmrtí, osud matky (`rozsireni.md` → Doplnění celých rodin) |
-| `zajimavosti.py vzorce` / `vyjimky` / `kontrola` | co se v rodině opakuje přes generace / dramata a krajnosti / hlídá výběr na webu (`pribehy.md`) |
+| `zajimavosti.py vzorce` / `svatby` / `benjaminci` / `vyjimky` / `kontrola` | co se v rodině opakuje přes generace / svatby kvůli dítěti / pozdní poslední děti / dramata a krajnosti / hlídá výběr na webu (`pribehy.md`) |
 | `napady.py` | náměty na jednotlivé zajímavosti z dat |
 | `novinky.py pridej\|kontrola` | zprávy pro stránku Co je nového (po každém kole s nálezem, `web.md`) |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |

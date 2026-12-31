@@ -1,11 +1,14 @@
 ---
-// „Odkud to víme“: výřezy přesných míst v zápisech pod zajímavostí.
+// „Odkud to víme“: výřezy přesných míst v zápisech pod zajímavostí a odkazy na další zápisy ({ title, odkaz }), které výřez nemají.
 import { doklady } from '../lib/doklady.js';
-const d = doklady(Astro.props.nadpis);
+const { nadpis, zapisy = [] } = Astro.props;
+const d = doklady(nadpis) ?? { items: [], pozn: '' };
+const dalsi = zapisy.filter((z) => !d.items.some((x) => (x.href ?? x.odkaz) === z.odkaz));
+const pocet = d.items.length + dalsi.length;
 ---
-{d && (
+{(pocet > 0 || d.pozn) && (
   <details class="doklady">
-    <summary>Odkud to víme{d.items.length > 0 && ` (${d.items.length})`}</summary>
+    <summary>Odkud to víme{pocet > 0 && ` (${pocet})`}</summary>
     {d.items.map((x) => x.img ? (
       <figure>
         <div class="doklad-posun"><a class="doklad-img" href={x.href} style={x.box}><img src={x.img} alt={`${x.title}: ${x.text}`} loading="lazy" style={x.pos} /></a></div>
@@ -13,6 +16,7 @@ const d = doklady(Astro.props.nadpis);
       </figure>
     ) : x.title ? <p>{x.text}<br /><a href={x.odkaz}>Celý zápis: {x.title} →</a></p>
       : <p><a href={x.odkaz} target="_blank" rel="noopener">{x.text} ↗</a></p>)}
+    {dalsi.length > 0 && <ul class="doklady-dalsi">{dalsi.map((z) => <li><a href={z.odkaz}>{z.title}</a></li>)}</ul>}
     {d.pozn && <p class="small muted">{d.pozn}</p>}
   </details>
 )}

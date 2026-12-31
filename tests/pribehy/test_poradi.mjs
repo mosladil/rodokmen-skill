@@ -16,7 +16,12 @@ assert.equal(jmena(bez), 'b a');
 const s = seradPribehy([p('x'), p('novy', '1900–1908'), p('stary', 1649), p('stejny', '1649–1948'), p('y')]);
 assert.equal(s.podleDoby, true);
 assert.equal(jmena(s), 'stary stejny novy x y');
-assert.deepEqual(poStoletich(s.poradi).map(([n, l]) => [n, l.length]), [['Od roku 1600', 2], ['Od roku 1900', 1], ['Další příběhy', 2]]);
+// století, které má jeden nebo dva příběhy, se spojí s dalším, poslední s předchozím; příběhy bez doby zvlášť
+const oddily = (...pocty) => poStoletich(seradPribehy(pocty.flatMap(([rok, n]) => Array.from({ length: n }, (_, i) => p(`${rok}-${i}`, rok)))).poradi).map(([n, l]) => [n, l.length]);
+assert.deepEqual(poStoletich(s.poradi).map(([n, l]) => [n, l.length]), [['Od roku 1600', 3], ['Další příběhy', 2]]);
+assert.deepEqual(oddily([1500, 1], [1600, 14], [1700, 12], [1900, 3], [2000, 1]), [['Do roku 1700', 15], ['Od roku 1700', 12], ['Od roku 1900', 4]]);
+assert.deepEqual(oddily([1500, 3], [1600, 1], [1700, 1], [1800, 5]), [['Od roku 1500', 3], ['Od roku 1600', 7]]);
+assert.deepEqual(oddily([1700, 1]), [['Od roku 1700', 1]]);
 
 // krajní příběhy mají jen jednoho souseda, neznámý žádného
 assert.deepEqual([sousedi(s.poradi, '/pribehy/stary/')].map((n) => [n.cislo, n.celkem, n.pred, n.dalsi.title]), [[1, 5, undefined, 'stejny']]);

@@ -2,6 +2,8 @@
 """Zajímavosti: rodinné vzorce, které se opakují přes generace, a kontrola stránky Zajímavosti. Pravidla: reference/pribehy.md.
 
   python3 -I tools/zajimavosti.py vzorce [slovo]   co se opakuje v jedné linii a co napříč rodinami (jen to s tím slovem v názvu)
+  python3 -I tools/zajimavosti.py svatby           svatba kvůli dítěti (narozené do osmi měsíců) a dítě před svatbou; kde k výpočtu chybí den narození
+  python3 -I tools/zajimavosti.py benjaminci       poslední dítě narozené dlouho po ostatních: po kolika letech a kolik bylo rodičům
   python3 -I tools/zajimavosti.py vyjimky          čím kdo v rodině vybočuje: dramata, tresty, neštěstí, krajní hodnoty
   python3 -I tools/zajimavosti.py rodiny [--vse | číslo]   neúplné rodiny: kde hledat další děti, úmrtí dětí a osud matky (reference/rozsireni.md)
   python3 -I tools/zajimavosti.py linie            co jde jen po mužích (příjmení, usedlost), jen po ženách (stěhování, věk u svatby) a kde se větve spojily
@@ -13,6 +15,7 @@ Je to výpočet z dat: každý případ ověř v zápisu.
 Potraty matriky nezapisovaly, dohledat jdou jen mrtvě narozené děti (většinou až od konce 18. století).
 """
 import json, os, re, sys, unicodedata
+from datetime import timedelta
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
@@ -24,6 +27,8 @@ ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(TOOLS)
 DATA = os.path.join(ROOT, "data")
 NEJVIC_VYBER, NEJVIC_SLOV, NEJVIC_SLOV_VZOREC = 30, 45, 80
 VZORCE, OSUDY = "Vzorce v rodině", "Osudy, které se opakovaly"   # témata, která jsou na webu první (web/src/lib/osoba.js)
+NA_CESTE = 245   # dní od svatby; dřív narozené dítě bylo při svatbě na cestě
+BENJAMINEK = 6   # let od předposledního dítěte, a aspoň dvakrát tolik, co mezi ostatními
 NEJMIN_DOBA, NEJMIN_PRIPADU = 10, 5  # pod tím se srovnání s náhodou nepočítá
 RODINNE = ("Mrtvě", "Nejméně dvě", "Víc nemanželských", "Dvojčata")   # případy u jednoho páru rodičů
 MESICE = {m: i for i, m in enumerate("ledna února března dubna května června července srpna září října listopadu prosince".split(), 1)}
@@ -57,6 +62,19 @@ def cislem(t):
     return re.sub(r"(\d{1,2}\.)\s*(%s)\s+(\d{4})" % "|".join(MESICE), lambda m: f"{m[1]} {MESICE[m[2]]}. {m[3]}", t)
 
 
+def narozeni_side(s):
+    """Narození příbuzného ze SIDE: datum z textu, jinak rok ze jména. „Bratr Jana (* 1866). Narozen 19. 4. 1853“ → 19. 4. 1853."""
+    n = s.get("n", "")
+    ze_jmena = None if re.search(r"×|svatb|provd|†", n) and "*" not in n else najdi(n)     # „Jan (svatba 1770)“ není rok narození
+    # datum v závorce patří někomu jinému: „bratr Jana (* 1866)“, „(manžel Petr, * 1943)“
+    t = re.sub(r"\([^)]*\*[^)]*\)", "", cislem(str(s.get("t", ""))))
+    m = re.search(r"(?:\*|\b[Kk]řest|\b(?:[Pp]ok|[Kk])řtěn\w*|\b[Nn]arozen\w*)\s*(?=\d)", t)
+    d = najdi(t[m.end():m.end() + 14]) if m else None
+    if d and ze_jmena and MIN not in (d.od, ze_jmena.od) and MAX not in (d.do, ze_jmena.do) and abs(d.od.year - ze_jmena.od.year) > 2 and not ze_jmena.od <= d.od <= ze_jmena.do:
+        return ze_jmena                       # v textu je dřív datum jiného člověka
+    return d or ze_jmena
+
+
 def den(d):
     return d.od if d and d.od == d.do else None
 
@@ -74,17 +92,18 @@ class Rodina:
         self.lide = [k for k in sorted(k for k in P if isinstance(k, int)) if k not in self.SAME and not zastupna(P[k])]
         self.u = {k: udalosti(P, k) for k in self.lide}
         self.deti, self.dvojcata = {k: [] for k in self.lide}, {}
+        self.side = {}
         self.bok, self.mrtve, self.male, self.nemanz = {k: [] for k in self.lide}, {}, {}, {}
         for s in SIDE:
             k, t = self.SAME.get(s.get("k"), s.get("k")), cislem(str(s.get("t", "")))
+            self.side.setdefault(k, []).append(s)
             if k in self.bok:
                 self.bok[k].append((s.get("n", "?"), t))
                 if SOUROZENEC.search(t[:60]) and re.search(r"nemanžel|otce? (?:kněz |farář )?nezaps|syn (?:tehdy )?svobodné|dcera (?:tehdy )?svobodné", t, re.I):
                     self.nemanz.setdefault(k, []).append(s.get("n", "?"))
             if k not in self.deti or not SOUROZENEC.search(t[:60]) or NEVLASTNI.search(t[:90] + s.get("n", "")):
                 continue
-            m = re.search(r"(?:\*|\b[Kk]řest|\b[Pp]?o?křtěn\w*|\b[Nn]arozen\w*)\s*(?=\d)", t)
-            d = najdi(t[m.end():m.end() + 14]) if m else najdi(s.get("n", ""))
+            d = narozeni_side(s)
             smrt = re.search(r"†\s*(?=\d)", t)
             um = najdi(t[smrt.end():smrt.end() + 14]) if smrt else None
             if MRTVE.search(t):
@@ -112,6 +131,32 @@ class Rodina:
     def jmeno(self, k):
         p = self.P[k]
         return f"{p['n']} ({k}{', ' + p['y'] if p.get('y') else ''})" + (" [vazba nejistá]" if p.get("st") in NEJISTE_STAVY else "")
+
+    def deti_paru(self, k):
+        """Děti rodičů osoby k i s ní: vlastní sourozenci, příbuzní zapsaní jako „syn Víta a Ludmily“ a děti z faktu rodiče „děti: Jan 1820“."""
+        out = [(self.P[k]["n"], self.u[k]["narozeni"])] + self.deti[k]
+        kmen = lambda r: self.P[r]["n"].split()[0][:3].lower()
+        rod = self.rodice(k)
+        if len(rod) == 2:
+            for s in self.side.get(k, []):
+                t = str(s.get("t", ""))[:220]
+                m = re.search(r"\b(?:syn|dcera|dítě|děti)\b(.*)", t, re.I | re.S)
+                if m and not any(n.split(" [")[0] == s.get("n") for n, _ in out) and not re.search(r"nevlastn|polorod|z prvního|z druhého", t, re.I) and re.search(rf"\b{kmen(rod[0])}\w*\b[^.]{{0,40}}\ba\s+{kmen(rod[1])}", m[1], re.I):
+                    out.append((s.get("n", "?"), narozeni_side(s)))
+        out = [(n, d) for n, d in out if d and d.od != MIN and d.do != MAX]
+        for r in rod:                         # dítě narozené po smrti rodiče patří do jiného manželství (otec: do 300 dní může být jeho)
+            um = self.u[r]["umrti"]
+            if um and um.do != MAX:
+                out = [(n, d) for n, d in out if (d.od - um.do).days <= (0 if r % 2 else 300)]
+        for r in rod:
+            f = next((x for x in self.P[r].get("f", []) if isinstance(x, str) and re.match(r"děti[^:]*:", x)), None)
+            if f and svateb(self.P[r]) == 1:
+                for n, rok in re.findall(r"([^\W\d_]+) (\d{4})", f.split(":", 1)[1]):
+                    if not n[0].isupper():
+                        continue
+                    if not any(n[:3].lower() == x.split()[0][:3].lower() and d.od.year <= int(rok) <= d.do.year for x, d in out):
+                        out.append((f"{n} (* {rok})", najdi(rok)))
+        return out
 
     def snatek(self, k):
         """Den svatby rodičů osoby k, jen když je u jednoho z nich jediný sňatek nebo sedí příjmení partnera."""
@@ -174,6 +219,95 @@ def vyjimky(R):
     return [(n, x) for n, x in out if x]
 
 
+def svatba_a_dite(R):
+    """(na_ceste, pred, mozna, posuzovatelní): první známé dítě páru proti svatbě, {k: (dní, kdo, svatba)}; k = dítě v přímé linii.
+    mozna = narození známe jen na rok nebo měsíc a svatba kvůli dítěti se tím nevylučuje: {k: (kdo, svatba, mez, podíl dní před mezí)}."""
+    na_ceste, pred, mozna, posuz = {}, {}, {}, set()
+    for k in R.lide:
+        s = R.snatek(k)
+        deti = R.deti_paru(k) if s else []
+        dny = sorted((den(d), n) for n, d in deti if den(d))
+        dni = (dny[0][0] - s).days if dny else None
+        if dni is not None and dni > -5000:
+            posuz.add(k)
+            if 0 <= dni < NA_CESTE:
+                na_ceste[k] = (dni, dny[0][1], s)
+            elif dni < 0:
+                pred[k] = (dni, dny[0][1], s)
+        if k not in na_ceste and k not in pred:
+            for n, d in deti:
+                if not den(d) and (d.do - d.od).days < 366 and (d.od - s).days < NA_CESTE and (d.do - s).days >= 0:
+                    mez = s + timedelta(days=NA_CESTE)
+                    mozna[k] = (n, s, mez, (mez - max(d.od, s)).days / ((d.do - d.od).days + 1))
+                    break
+    return na_ceste, pred, mozna, posuz
+
+
+def benjaminci(R):
+    """({k: (kdo, let od předchozího, předchozí, kolikáté, [(rodič, věk)])}, posuzovatelní): poslední známé dítě dlouho po ostatních."""
+    out, posuz, videne = {}, set(), {}
+    for k in R.lide:
+        rod = tuple(R.rodice(k))
+        if len(rod) < 2:
+            continue
+        if rod in videne:                     # další předek z téže rodiny
+            if videne[rod] in posuz:
+                posuz.add(k)
+            if videne[rod] in out:
+                out[k] = out[videne[rod]]
+            continue
+        videne[rod] = k
+        deti = sorted((x for x in R.deti_paru(k) if (x[1].do - x[1].od).days < 366 and ", " not in x[0].split("(")[0]), key=lambda x: (x[1].od, x[1].do))
+        if len(deti) < 3:
+            continue
+        posuz.add(k)
+        po = [max(0, mezera(a[1], b[1])[0]) for a, b in zip(deti, deti[1:])]
+        if po[-1] >= BENJAMINEK and po[-1] >= 2 * max(po[:-1]):
+            vek = [(r, mezera(R.u[r]["narozeni"], deti[-1][1])) for r in rod]
+            matka = next((v[0] for r, v in vek if r % 2 and v), None)
+            if matka is not None and matka >= 50 or matka is None and mezera(deti[0][1], deti[-1][1])[0] > 27:
+                continue                      # to už není dítě téže matky, ale chyba nebo jiný člověk
+            out[k] = (deti[-1][0], int(po[-1]), deti[-2][0], len(deti), [(r, int(v[0])) for r, v in vek if v and v[1] - v[0] < 2.1])
+    return out, posuz
+
+
+def vypis_benjaminci(R):
+    f, posuz = benjaminci(R)
+    rodin = {tuple(R.rodice(k)): k for k in sorted(f, reverse=True)}.values()
+    print(f"# BENJAMÍNCI: {len(rodin)}× z {len({tuple(R.rodice(k)) for k in posuz})} rodin, kde známe aspoň tři děti s rokem narození")
+    for k in sorted(rodin, key=lambda k: -f[k][1]):
+        kdo, let, pred, n, vek = f[k]
+        print(f"   {' a '.join(R.P[r]['n'] for r in R.rodice(k))} (děti předka {k}): {kdo}, {n}. známé dítě, nejméně {let} let po předchozím ({pred})"
+              + "".join(f"; {'matce' if r % 2 else 'otci'} bylo {v}" for r, v in vek))
+    print("\nMezeru může dělat i dítě, které ještě neznáme, nebo zemřelé či mrtvě narozené: projdi v matrice roky mezi oběma dětmi, než to napíšeš.")
+
+
+def vypis_svatby(R):
+    na_ceste, pred, mozna, posuz = svatba_a_dite(R)
+    par = lambda k: " a ".join(R.P[r]["n"] for r in R.rodice(k)) or f"rodiče: {R.jmeno(k)}"
+    datum = lambda d: f"{d.day}. {d.month}. {d.year}"
+    sklonuj = lambda n, par, moc: f"{n} {par if n < 5 else moc}"
+    kdy = lambda dni: "v den svatby" if dni == 0 else f"{dni} dní po svatbě" if dni < 14 else sklonuj(round(dni / 7), 'týdny', 'týdnů') + " po svatbě"
+    rodin = lambda f: {tuple(R.rodice(k)) or k: k for k in f}.values()     # sourozenci v přímé linii = jedna rodina
+    print(f"# SVATBA KVŮLI DÍTĚTI: {len(rodin(na_ceste))}× z {len(rodin(posuz))} párů, u kterých známe den svatby i narození")
+    for k in sorted(rodin(na_ceste), key=lambda k: na_ceste[k][2]):
+        dni, kdo, s = na_ceste[k]
+        print(f"   {datum(s)} {par(k)} (děti předka {k}): {kdo} {kdy(dni)}")
+    print(f"\n# DÍTĚ PŘED SVATBOU RODIČŮ: {len(rodin(pred))}×")
+    for k in sorted(rodin(pred), key=lambda k: pred[k][2]):
+        dni, kdo, s = pred[k]
+        print(f"   {datum(s)} {par(k)} (děti předka {k}): {kdo} {sklonuj(-dni // 365, 'roky', 'let') if dni <= -730 else sklonuj(-dni // 30, 'měsíce', 'měsíců') if dni <= -60 else f'{-dni} dní'} před svatbou")
+    # čím víc dní roku vychází před hranici, tím spíš to platí; pod třetinou nestojí za hledání
+    nadeje = {k: v for k, v in mozna.items() if v[3] >= 1 / 3}
+    if nadeje:
+        print(f"\n# MOŽNÁ TAKÉ: {len(rodin(nadeje))}× – známe jen rok narození. Od nejnadějnějších; den doplň z křtu nebo se zeptej rodiny")
+        for k in sorted(rodin(nadeje), key=lambda k: -mozna[k][3]):
+            kdo, s, mez, _ = mozna[k]
+            print(f"   {datum(s)} {par(k)} (děti předka {k}): {kdo}, platí při narození před {datum(mez)}")
+    print("\nPrvní známé dítě nemusí být první. Osm měsíců je opatrná hranice, dítě mohlo přijít i předčasně. Nemanželské děti a řady přes generace: vzorce svatb."
+          "\nPiš, co je v zápisech, ne proč se vzali. U lidí z posledních 100 let se nejdřív zeptej uživatele (reference/soukromi.md).")
+
+
 def vzorce(R):
     """[(název, {k: popis}, posuzovatelní | None, přenos)]; k je dítě nebo osoba. přenos = přes koho se řada počítá: „oba“, „stejné pohlaví“."""
     P, u, out = R.P, R.u, []
@@ -182,19 +316,10 @@ def vzorce(R):
         if len(f) >= 2:
             out.append((nazev, f, e, prenos))
 
-    brzy, pred, e_sv = {}, {}, set()
+    na_ceste, driv, _, e_sv = svatba_a_dite(R)
+    brzy = {k: f"{kdo} {dni} dní po svatbě rodičů" for k, (dni, kdo, _) in na_ceste.items()}
+    pred = {k: f"{kdo} {-dni} dní před svatbou rodičů" for k, (dni, kdo, _) in driv.items()}
     for k in R.lide:
-        s = R.snatek(k)
-        nar = [(P[k]["n"], u[k]["narozeni"])] + R.deti[k]
-        dny = sorted((den(d), n) for n, d in nar if den(d))
-        if s and dny:
-            dni = (dny[0][0] - s).days
-            if dni > -5000:
-                e_sv.add(k)
-                if 0 <= dni < 245:
-                    brzy[k] = f"{dny[0][1]} {dni} dní po svatbě rodičů"
-                elif dni < 0:
-                    pred[k] = f"{dny[0][1]} {-dni} dní před svatbou rodičů"
         vlastni = " | ".join(f for f in P[k].get("f", []) if isinstance(f, str) and re.match(r"\s*(\*|nemanž|legitim)", f))
         if re.search(r"nemanž|legitim|otec neuveden", vlastni) or zastupna(P.get(2 * k, {"n": "x"})):
             pred.setdefault(k, "nemanželské dítě nebo otec nezapsán")
@@ -205,6 +330,9 @@ def vzorce(R):
         if k not in pred and (k in R.nemanz or porod):
             pred[k] = f"v rodině nemanželské dítě: {', '.join(R.nemanz.get(k, [])) or porod[:70]}"
     pridej("Dítě před svatbou, na cestě při svatbě nebo bez zapsaného otce", {**brzy, **pred}, e_sv)
+
+    ben, e_b = benjaminci(R)
+    pridej("Benjamínek, poslední dítě dlouho po ostatních", {k: f"{x[0]} {x[1]} let po předchozím" for k, x in ben.items()}, e_b)
 
     pohrobci, e_p = {}, set()
     for k in R.lide:
@@ -677,12 +805,20 @@ def main(argv):
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8", errors="replace")
-    if not argv or argv[0] not in ("vzorce", "vyjimky", "rodiny", "linie", "kontrola"):
+    if not argv or argv[0] not in ("vzorce", "svatby", "benjaminci", "vyjimky", "rodiny", "linie", "kontrola"):
         print(__doc__.strip())
         return 0 if not argv or argv[0] in ("-h", "--help") else 2
     if argv[0] == "vzorce":
         P, SAME, SIDE, _ = nacti()
         vypis(Rodina(P, SAME, SIDE), " ".join(argv[1:]))
+        return 0
+    if argv[0] == "svatby":
+        P, SAME, SIDE, _ = nacti()
+        vypis_svatby(Rodina(P, SAME, SIDE))
+        return 0
+    if argv[0] == "benjaminci":
+        P, SAME, SIDE, _ = nacti()
+        vypis_benjaminci(Rodina(P, SAME, SIDE))
         return 0
     if argv[0] == "linie":
         P, SAME, SIDE, _ = nacti()

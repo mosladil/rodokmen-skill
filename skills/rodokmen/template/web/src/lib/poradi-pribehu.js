@@ -16,14 +16,18 @@ export function sousedi(poradi, href) {
   return i < 0 ? null : { cislo: i + 1, celkem: poradi.length, pred: poradi[i - 1], dalsi: poradi[i + 1] };
 }
 
-/** Oddíly rozcestníku po stoletích: [['Od roku 1600', [...]], …], příběhy bez doby na konci. */
-export function poStoletich(poradi) {
-  const out = new Map();
-  for (const s of poradi) {
-    const nazev = s.rok ? `Od roku ${Math.floor(s.rok / 100) * 100}` : 'Další příběhy';
-    out.set(nazev, [...(out.get(nazev) ?? []), s]);
+/** Oddíly rozcestníku po stoletích: [['Do roku 1700', [...]], ['Od roku 1700', [...]], …], příběhy bez doby na konci.
+ *  Století, které má míň než „nejmin“ příběhů, se spojí s dalším (poslední s předchozím), ať nezůstane skoro prázdný řádek. */
+export function poStoletich(poradi, nejmin = 3) {
+  const out = [];
+  for (const s of poradi.filter((x) => x.rok)) {
+    const od = Math.floor(s.rok / 100) * 100, posledni = out.at(-1);
+    if (posledni && (od < posledni.do || posledni.p.length < nejmin)) { posledni.p.push(s); posledni.do = Math.max(posledni.do, od + 100); }
+    else out.push({ od, do: od + 100, p: [s] });
   }
-  return [...out];
+  if (out.length > 1 && out.at(-1).p.length < nejmin) { const x = out.pop(); out.at(-1).p.push(...x.p); }
+  const bez = poradi.filter((x) => !x.rok);
+  return [...out.map((x, i) => [i === 0 && out.length > 1 && x.do - x.od > 100 ? `Do roku ${out[1].od}` : `Od roku ${x.od}`, x.p]), ...(bez.length ? [['Další příběhy', bez]] : [])];
 }
 
 /** Kotva karty na rozcestníku: /pribehy/zlaty-gryf/ → p-zlaty-gryf. */

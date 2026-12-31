@@ -1,0 +1,6 @@
+---
+// Děti nebo sourozenci na kartě rodiny; kdo má svou stránku (přímá linie), je odkaz.
+import PersonLink from './PersonLink.astro';
+const { lide, nevlastni = false } = Astro.props;
+---
+{lide.map((d) => <p>{d.slug ? <PersonLink slug={d.slug} /> : <span>{d.jmeno}{d.roky && <> <span class="muted small">{d.roky}</span></>}{d.nejiste && <span class="muted small"> · nejspíš</span>}{nevlastni && d.druh !== 'vlastni' && <span class="muted small"> · nevlastní</span>}</span>}</p>)}

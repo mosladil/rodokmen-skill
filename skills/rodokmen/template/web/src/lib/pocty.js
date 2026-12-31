@@ -29,3 +29,10 @@ export function kdySeBrali(mesice, dny) {
 
 /** První slovo názvu skupiny do věty: „Sedláci, rolníci, statkáři“ → „sedláci“. */
 export const kratce = (nazev) => nazev.split(/,|\(| a /)[0].trim().toLowerCase();
+
+/** Nadpis o povoláních; sběrná skupina „Ostatní …“ do něj nepatří a stejně početné skupiny nemají pořadí. */
+export function nadpisPovolani(rows) {
+  const [a, b] = rows.filter((r) => !/^ostatní/i.test(r.name));
+  if (!a) return 'Čím se živili';
+  return `Nejčastěji to byli ${kratce(a.name)}${b ? `${b.people.length === a.people.length ? ' a' : ', pak'} ${kratce(b.name)}` : ''}`;
+}

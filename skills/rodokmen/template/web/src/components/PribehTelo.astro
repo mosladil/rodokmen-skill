@@ -1,0 +1,29 @@
+---
+// Tělo příběhu: vlevo obrázek, text (slot) a zdroje, vpravo panel s cestou k nám a nad ním název a šipky, když nadpis není vidět; na mobilu je cesta nahoře.
+import PribehNav from './PribehNav.astro';
+import PribehZdroje from './PribehZdroje.astro';
+import Strana from './Strana.astro';
+import CestaKNam from './CestaKNam.astro';
+import { strana, gen } from '../lib/strana.js';
+import { predekPribehu } from '../lib/strana-pribehu.js';
+const { href, slug = '', rod, line, fm } = Astro.props;
+const k = predekPribehu(slug, rod);
+---
+<div class="pribeh-telo">
+  <aside class:list={['pribeh-bok', { 'bez-cesty': !k }]} data-pagefind-ignore>
+    <div class="pribeh-kde"><PribehNav href={href} nazev={fm.title} doba={fm.doba} vPanelu /></div>
+    {k && <Strana k={k} vice />}
+    {k && strana(k) && gen(k) > 2 && <><h2>Cesta k nám</h2><CestaKNam k={k} kratka /></>}
+  </aside>
+  <div>
+    {fm.obrazek && (
+      <figure class={`pribeh-obr${fm.obrazek_tvar === 'erb' ? ' erb' : ''}`}>
+        <img src={`/img/ilustrace/${fm.obrazek}`} alt={fm.obrazek_popis || ''} />
+        {fm.obrazek_popis && <figcaption>{fm.obrazek_popis}</figcaption>}
+      </figure>
+    )}
+    <div class="prose"><slot /></div>
+    <PribehZdroje klic={slug} />
+    <PribehNav href={href} rod={line} dole />
+  </div>
+</div>

@@ -3,7 +3,7 @@ title: Dílna v čp. 77
 doba: 1803–1931
 lead: Čtyři generace truhlářů v jednom chrudimském domě. (Ukázka – vymyšlená rodina.)
 obrazek: simkovi.svg
-obrazek_popis: "Truhlářův dům. Volná kresba."
+obrazek_popis: "Hoblík na ponku, za oknem dům. Volná kresba."
 rod: 14
 ---
 

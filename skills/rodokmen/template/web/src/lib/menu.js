@@ -28,16 +28,16 @@ export function menu(ma) {
     { nazev: 'Jména', url: '/jmena/', ikona: 'pero' },
     { nazev: 'Místa a doby', ikona: 'mapa', odkazy: [
       o(true, '/mapa/', 'Mapa a obce', 'kde žili a kam se stěhovali', 'mapa', [...dalsi('mapa'), '/misto/', '/dum/']),
-      o(true, '/doby/', 'Doby', 'jak se tehdy žilo', 'svet'),
+      o(true, '/doby/', 'Doby', 'jak se tehdy žilo', 'hodiny'),
       o(true, '/kalendar/', 'Kalendář', 'výročí v rodině', 'kalendar'),
     ].filter(Boolean) },
     { nazev: 'Archiv', ikona: 'archiv', odkazy: [
-      o(ma.kronika, '/kronika/', 'Kronika rodu', 'všechny rody popořadě', 'pruhy'),
+      o(ma.kronika, '/kronika/', 'Kronika rodu', 'všechny rody popořadě', 'seznam'),
       o(true, '/zapisy/', 'Zápisy z matrik', 'vše, co jsme našli', 'listina', ['/zdroj/']),
       o(ma.zadosti, '/zadosti/', 'Žádosti', 'dotazy na archivy a úřady', 'zadost'),
       o(true, '/hledame/', 'Co hledáme', 'otázky, chybějící zápisy, deník', 'otaznik', ['/co-najit/', '/denik/']),
-      o(true, '/pismo/', 'Čtení starého písma', 'slovníček a cvičení', 'pero'),
-      o(ma.novinky, '/novinky/', 'Co je nového', 'poslední nálezy', 'hvezda'),
+      o(true, '/pismo/', 'Čtení starého písma', 'slovníček a cvičení', 'pismeno'),
+      o(ma.novinky, '/novinky/', 'Co je nového', 'poslední nálezy', 'zvonek'),
     ].filter(Boolean) },
   ].filter(Boolean);
 }

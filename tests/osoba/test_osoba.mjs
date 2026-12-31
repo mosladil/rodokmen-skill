@@ -5,6 +5,7 @@ import { datumZapisu, parseFact } from '../../skills/rodokmen/template/web/src/l
 import { sestavSkupiny, slovaPovolani } from '../../skills/rodokmen/template/web/src/lib/povolani.js';
 import { vejirOd } from '../../skills/rodokmen/template/web/src/lib/fan-od.js';
 import { skupinaFaktu, skupinyFaktu, cislaFaktu, textFaktu } from '../../skills/rodokmen/template/web/src/lib/skupiny-faktu.js';
+import { detiPary, sourozenec } from '../../skills/rodokmen/template/web/src/lib/sourozenci.js';
 import { faktaVet, pribuzniOsoby, sOdkazy } from '../../skills/rodokmen/template/web/src/lib/odkazy-pribehu.js';
 
 let chyby = 0;
@@ -105,4 +106,22 @@ ma('vějíř od osoby 2 má 5 lidí z její větve', (svg.match(/<a href/g) || [
 ma('vějíř: jména jsou ošetřená a bez NaN', !svg.includes('<b>') && !/NaN|undefined/.test(svg));
 
 console.log(chyby ? `${chyby} chyb` : 'Všechno prošlo.');
+// sourozenci a všechny děti rodiny
+{
+  const jan = { k: 4, slug: 'jan', name: 'Jan Novák', years: '1822–1890', facts: ['* 1822 Lhota'], side: [
+    { name: 'Marie Nováková (* 1820)', text: 'Sestra Jana, * 1. 2. 1820 Lhota.' },
+    { name: 'Josef Novák (1826)', text: 'Nejspíš bratr Jana (4), křest 3. 3. 1826.' },
+    { name: 'Karel Novák (* 1835)', text: 'Nevlastní bratr Jana z otcova druhého manželství.' },
+    { name: 'Petr Malý', text: 'Bratr Evy, tedy strýc Jana.' }, { name: 'Adam Malý', text: 'Synovec Jana, syn jeho bratra.' }] };
+  const slova = (x) => x.map((d) => `${d.jmeno} ${d.rok}${d.nejiste ? '?' : ''}`).join(', ');
+  const otec = { facts: ['× 1819 Lhota, Anna Malá'] }, matka = { facts: ['* 1800'] };
+  ma('sourozenci osoby jen z těch, kdo jimi jsou', slova(detiPary({ otec, matka, linie: [jan] })) === 'Marie Nováková 1820, Jan Novák 1822, Josef Novák 1826?, Karel Novák 1835', slova(detiPary({ otec, matka, linie: [jan] })));
+  ma('dítě z otcova druhého manželství není u matky', !slova(detiPary({ otec, matka, linie: [jan] }, 'matka')).includes('Karel') && slova(detiPary({ otec, matka, linie: [jan] }, 'otec')).includes('Karel'));
+  ma('sourozenec někoho jiného není sourozenec', sourozenec(jan.side[3], jan) === null && sourozenec(jan.side[4], jan) === null);
+  const seznam = { facts: ['× 1819 Lhota, Anna Malá', 'děti: Marie 1820, Jan 1822, Tomáš 1824'] };
+  ma('fakt „děti“ doplní, kdo mezi příbuznými není, a nikoho nezdvojí', slova(detiPary({ otec: seznam, matka, linie: [jan] }, 'matka')) === 'Marie Nováková 1820, Jan Novák 1822, Tomáš 1824, Josef Novák 1826?', slova(detiPary({ otec: seznam, matka, linie: [jan] }, 'matka')));
+  const dve = { facts: ['1. × 1819, Anna Malá', '2. × 1834, Eva Malá', 'děti: Marie 1820, Jan 1822, Tomáš 1836'] };
+  ma('seznam ze dvou manželství se nepřipíše manželce', !slova(detiPary({ otec: dve, matka, linie: [jan] }, 'matka')).includes('Tomáš') && slova(detiPary({ otec: dve, matka, linie: [jan] }, 'otec')).includes('Tomáš'));
+}
+
 process.exit(chyby ? 1 : 0);

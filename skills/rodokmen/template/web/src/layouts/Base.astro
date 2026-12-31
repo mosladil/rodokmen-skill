@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Ikona from '../components/Ikona.astro';
 import Hledani from '../components/Hledani.astro';
+import NahledOsoby from '../components/NahledOsoby.astro';
 import { config, news, requests } from '../lib/data.js';
 import { znak, nazevDvema } from '../lib/znak.js';
 import { menu, patri, druhStranky } from '../lib/menu.js';
@@ -41,9 +42,12 @@ const [malyNazev, hlavniNazev] = nazevDvema(siteName);
       <a class="brand" href="/" aria-label={`${siteName}, úvod`} title={rodokmeny.length ? 'Úvod' : undefined}><Fragment set:html={znak('#fbf3e6')} />{!rodokmeny.length && <span>{malyNazev && <small>{malyNazev}</small>}{hlavniNazev}</span>}</a>
       {rodokmeny.length > 0 && (
         <details class="nav-group nav-weby" name="menu">
-          <summary title="Další rodokmeny v rodině"><span><small>{malyNazev || 'Rodokmen'}</small>{hlavniNazev}</span></summary>
+          <summary><span><small>{malyNazev || 'Rodokmen'}</small>{hlavniNazev}</span></summary>
           <ul>
-            {rodokmeny.map((r) => <li><a href={r.adresa} aria-current={r.tady ? 'true' : undefined}><span>{nazevDvema(r.nazev)[1]}{r.popis && <small>{r.popis}</small>}</span></a></li>)}
+            {rodokmeny.map((r) => {
+              const Prvek = r.tady ? 'span' : 'a';   // tenhle web je jen označený, není kam přejít
+              return <li><Prvek class="web" href={r.tady ? undefined : r.adresa} aria-current={r.tady ? 'true' : undefined}><span>{nazevDvema(r.nazev)[1]}{r.popis && <small>{r.popis}</small>}</span></Prvek></li>;
+            })}
           </ul>
         </details>
       )}
@@ -59,7 +63,7 @@ const [malyNazev, hlavniNazev] = nazevDvema(siteName);
           </details>
         ))}
       </nav>
-      <a class="nav-search" href="/hledat/" aria-current={path === '/hledat/' ? 'page' : undefined} title="Hledat (klávesa /)"><Ikona jmeno="lupa" /><span>Hledat</span></a>
+      <a class="nav-search" href="/hledat/" aria-current={path === '/hledat/' ? 'page' : undefined} title="Hledat"><Ikona jmeno="lupa" /><span>Hledat</span><kbd aria-hidden="true">Ctrl K</kbd></a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     </header>
     <script>
@@ -67,16 +71,12 @@ const [malyNazev, hlavniNazev] = nazevDvema(siteName);
       const nastav = (open: boolean) => {
         document.body.classList.toggle('nav-open', open);
         btn?.setAttribute('aria-expanded', String(open));
+        if (btn) btn.textContent = open ? 'Zavřít' : 'Menu';
       };
       btn?.addEventListener('click', () => nastav(!document.body.classList.contains('nav-open')));
       // přepínač rodokmenů a menu se na mobilu střídají
       const weby = document.querySelector<HTMLDetailsElement>('.nav-weby');
       weby?.addEventListener('toggle', () => { if (weby.open) nastav(false); });
-      // myší se otevře už najetím na název; klepnutí ho pak nezavře, jen potvrdí
-      let zavrit = 0;
-      weby?.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(zavrit); weby.open = true; } });
-      weby?.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') zavrit = window.setTimeout(() => { weby.open = false; }, 250); });
-      weby?.querySelector('summary')?.addEventListener('click', (e) => { if (weby.open && (e as PointerEvent).pointerType === 'mouse') e.preventDefault(); });
       // otevřené menu na mobilu zavře klepnutí mimo hlavičku, posun stránky a klávesa Esc
       document.addEventListener('click', (e) => {
         if (document.body.classList.contains('nav-open') && !(e.target as Element).closest('.site-header')) nastav(false);
@@ -87,6 +87,16 @@ const [malyNazev, hlavniNazev] = nazevDvema(siteName);
       }, { passive: true });
       // rozbalená skupina: zavře ji klepnutí mimo menu a Esc (vrátí kurzor na její název); otevřená smí být jen jedna
       const skupiny = [...document.querySelectorAll<HTMLDetailsElement>('.nav-group')];
+      // v liště na počítači se skupina myší otevře už najetím (krátká prodleva: kurzor jen přejíždí); klepnutí ji pak nezavře, jen potvrdí
+      const lista = matchMedia('(min-width: 1021px)');
+      for (const s of skupiny) {
+        let cas = 0;
+        const mysi = (e: Event) => lista.matches && (e as PointerEvent).pointerType === 'mouse';
+        const za = (ms: number, open: boolean) => { clearTimeout(cas); cas = window.setTimeout(() => { s.open = open; }, ms); };
+        s.addEventListener('pointerenter', (e) => { if (mysi(e)) za(90, true); });
+        s.addEventListener('pointerleave', (e) => { if (mysi(e)) za(250, false); });
+        s.querySelector('summary')?.addEventListener('click', (e) => { if (mysi(e)) { e.preventDefault(); clearTimeout(cas); s.open = true; } });
+      }
       for (const s of skupiny) s.addEventListener('toggle', () => { if (s.open) for (const x of skupiny) if (x !== s) x.open = false; });
       document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.nav-group')) for (const s of skupiny) s.open = false; });
       document.addEventListener('keydown', (e) => {
@@ -95,11 +105,17 @@ const [malyNazev, hlavniNazev] = nazevDvema(siteName);
         if (s) { s.open = false; if (s.contains(document.activeElement)) s.querySelector('summary')?.focus(); } else nastav(false);
       });
 
-      // lupa otevře hledání přes stránku (klávesa / také); bez JavaScriptu vede na stránku /hledat/
+      // pole Hledat otevře hledání přes stránku (⌘K, Ctrl K a / také); bez JavaScriptu vede na stránku /hledat/
       const okno = document.querySelector<HTMLDialogElement>('.hledat-okno');
       const hledat = (e: Event) => { if (!okno?.showModal) return; e.preventDefault(); nastav(false); okno.showModal(); okno.querySelector('input')?.focus(); };
       document.querySelector('.nav-search')?.addEventListener('click', (e) => { if (!(e as MouseEvent).metaKey && !(e as MouseEvent).ctrlKey) hledat(e); });
-      document.addEventListener('keydown', (e) => { if (e.key === '/' && !(e.target as Element).closest('input, textarea, select')) hledat(e); });
+      const zkratka = document.querySelector('.nav-search kbd');
+      if (zkratka && /Mac|iP(hone|ad)/.test(navigator.platform)) zkratka.textContent = '⌘K';
+      document.addEventListener('keydown', (e) => {
+        const k = (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k';
+        if (k && okno?.open) { e.preventDefault(); okno.querySelector('input')?.select(); }
+        else if (k || (e.key === '/' && !(e.target as Element).closest('input, textarea, select'))) hledat(e);
+      });
       okno?.addEventListener('click', (e) => { if (e.target === okno || (e.target as Element).closest('.hledat-zavrit')) okno.close(); });
       // tabulka jako karty na mobilu: každá buňka si nese název sloupce
       document.querySelectorAll<HTMLTableElement>('.karty table').forEach((t) => {
@@ -127,5 +143,6 @@ const [malyNazev, hlavniNazev] = nazevDvema(siteName);
       {config.zapati || 'Dohledáno v digitalizovaných matrikách'} · rodinný web, neveřejný
       <p><button type="button" class="pismo-vetsi" aria-pressed="false">Větší písmo</button> <button type="button" class="tisk">Vytisknout stránku</button></p>
     </footer>}
-  </body>
+  <NahledOsoby />
+</body>
 </html>

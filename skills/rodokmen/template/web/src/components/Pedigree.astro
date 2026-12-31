@@ -6,7 +6,10 @@ const { k } = Astro.props;
 const canon = (kk) => byK[kk]?.k ?? kk;
 const cols = [[k]];
 for (let d = 1; d < 4; d++) cols.push(cols[d - 1].flatMap((kk) => [2 * canon(kk), 2 * canon(kk) + 1]));
-cols.forEach((col, d) => (cols[d] = col.map((kk, i) => ({ k: kk, span: 8 / 2 ** d, row: 1 + i * (8 / 2 ** d) }))));
+const sloupcu = cols.findLastIndex((col) => col.some((kk) => byK[kk])) + 1, radku = 2 ** (sloupcu - 1);   // prázdné generace se nekreslí
+cols.length = sloupcu;
+cols.forEach((col, d) => (cols[d] = col.map((kk, i) => ({ k: kk, span: radku / 2 ** d, row: 1 + i * (radku / 2 ** d) }))));
+const rodice = (kk) => !!(byK[2 * kk] || byK[2 * kk + 1]);
 // path = čísla na cestě dolů: alias, který ukazuje na vlastního předka, by jinak cyklil donekonečna (kontrola.py to hlásí)
 const depth = (kk, path = []) => {
   kk = canon(kk);
@@ -20,20 +23,23 @@ const known = (kk, path = []) => {
 };
 const genWord = (n) => (n === 1 ? 'generace' : n < 5 ? 'generace' : 'generací');
 ---
-<div class="pedigree" role="list" aria-label="Rodokmen tři generace nazpět">
+<div class="pedigree" role="list" aria-label="Rodokmen tři generace nazpět" style={`--sloupcu:${sloupcu};--radku:${radku}`}>
   {cols.map((col, c) =>
     col.map(({ k: kk, span, row }) => {
       const p = byK[kk];
       const style = `grid-column:${c + 1};grid-row:${row} / span ${span}`;
       const more = c === 3 && p ? depth(kk) : 0;
-      return p ? (
+      const dal = p && c < sloupcu - 1 && rodice(canon(kk));   // čáry k rodičům
+      if (!p && !byK[kk - (kk % 2)] && !byK[kk - (kk % 2) + 1]) return null;   // o rodičích nevíme nic
+      return p ? (<>
         <a role="listitem" class={`box ${c === 0 ? 'self' : ''} ${more ? 'has-more' : ''}`} style={style} href={href.person(p.slug)}
           title={more ? `Rodokmen pokračuje: ${known(kk) - 1} dalších předků` : undefined}>
           {p.name}<span class="y">{p.years || ' '}</span>
           {more > 0 && <span class="more">a dál {more} {genWord(more)} →</span>}
         </a>
-      ) : (
-        <span role="listitem" class="box empty" style={style}>?</span>
+        {dal && <span class="cary" aria-hidden="true" style={`grid-column:${c + 2};grid-row:${row} / span ${span}`}></span>}
+      </>) : (
+        <span role="listitem" class="box empty" style={style}>neznáme</span>
       );
     })
   )}

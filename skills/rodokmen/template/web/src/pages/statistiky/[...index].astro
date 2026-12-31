@@ -4,15 +4,24 @@ import Base from '../../layouts/Base.astro';
 import Hist from '../../components/Hist.astro';
 import Sloupce from '../../components/Sloupce.astro';
 import Ikona from '../../components/Ikona.astro';
+import ListaSekci from '../../components/ListaSekci.astro';
+import FiltrVetvi from '../../components/FiltrVetvi.astro';
+import { klic, adresa } from '../../lib/vyber-statistik.js';
+import { souvislost } from '../../lib/souvislosti.js';
 import PersonLink from '../../components/PersonLink.astro';
 import { stats, href } from '../../lib/data.js';
 import * as S from '../../lib/stats.js';
-import { sklon, rozsah, ROZDILY, kdySeBrali, kratce } from '../../lib/pocty.js';
+import { sklon, rozsah, ROZDILY, kdySeBrali, nadpisPovolani } from '../../lib/pocty.js';
 
 // Stránka existuje jen při dostatku údajů (S.maStatistiky); jinak se nevygeneruje a není v menu.
 export function getStaticPaths() {
-  return S.maStatistiky ? [{ params: { index: undefined } }] : [];
+  return S.maStatistiky ? S.vyberyStranek().map((vyber) => ({ params: { index: klic(vyber) }, props: { vyber } })) : [];
 }
+const { vyber } = Astro.props;   // { q: větve, c: století }, viz lib/vyber-statistik.js
+const { q: vetev, c: stol } = vyber;
+const vybrano = Boolean(vetev || stol);
+const stoleti = S.stoletiVyberu();
+const doba = (cast) => souvislost(cast, stol);
 
 const SER_MF = [{ name: 'muži', color: '#6f4320' }, { name: 'ženy', color: '#d9a03f' }];
 const RAMPA = ['#c9a878', '#a87a45', '#7d5024', '#4a2c10'];   // starší století světlejší
@@ -22,6 +31,8 @@ const DNY = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 
 const DNY_KR = ['po', 'út', 'st', 'čt', 'pá', 'so', 'ne'];
 const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
 const cs = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+/** „5 dětí“, ale „5,3 dítěte“ */
+const sPrumerem = (n, jeden, dva, pet, desetinne) => { const t = cs(n); return `${t} ${t.includes(',') ? desetinne : sklon(Number(t), jeden, dva, pet)}`; };
 const cele = (n) => Math.round(n);
 const MIN = S.MIN_ROW;
 const veky = (rows) => rows.map((r) => r.age);
@@ -41,7 +52,7 @@ const extremes = (rows, n = 3) => {
 };
 const CENT = (c) => `${c}. století`;
 
-const prof = S.professionsByCentury();
+const prof = S.professionsByCentury(vyber);
 const NEJVIC = 8;
 const profHl = prof.rows.slice(0, NEJVIC), profDal = prof.rows.slice(NEJVIC);
 const profBez = profHl.some((r) => r.vals.at(-1));
@@ -49,28 +60,28 @@ const barvaStoleti = (i, n) => (n <= RAMPA.length ? RAMPA[n === 1 ? 2 : Math.rou
 const profSer = [...prof.stol.map((c, i) => ({ name: CENT(c), color: barvaStoleti(i, prof.stol.length) })), ...(profBez ? [{ name: 'století neznáme', color: '#ddd8cf' }] : [])];
 const bezZavorky = (t) => t.replace(/\s*\([^)]*\)/, '');
 
-const dist = S.marriageDistances();
+const dist = S.marriageDistances(vyber);
 const distMed = S.median(dist.map((d) => d.km));
 const kmCele = (n) => (n > 0 && n < 1 ? 'méně než 1' : cele(n));
 const distCent = [...new Set(dist.map((d) => d.cent).filter(Boolean))].sort((a, b) => a - b)
   .map((c) => { const a = dist.filter((d) => d.cent === c); return { c, n: a.length, med: S.median(a.map((d) => d.km)) }; }).filter((x) => x.n >= 3);
 const distMax = Math.max(1, ...distCent.map((x) => x.med));
 const PASMA = [['stejná obec', 0, 0], ['do 5 km', 0, 5], ['5–10 km', 5, 10], ['10–20 km', 10, 20], ['20–50 km', 20, 50], ['50–100 km', 50, 100], ['přes 100 km', 100, Infinity]];
-const wedAge = S.ageAtMarriage();
+const wedAge = S.ageAtMarriage(vyber);
 const wedExt = extremes(wedAge);
-const wm = S.weddingMonths();
-const gaps = S.spouseGap();
+const wm = S.weddingMonths(vyber);
+const gaps = S.spouseGap(vyber);
 const gapAvg = avg(gaps.map((g) => g.gap));
-const parentAge = S.parentAge();
+const parentAge = S.parentAge(vyber);
 const parentExt = extremes(parentAge);
-const kids = S.childrenCounts();
-const bigFam = S.biggestFamilies();
-const life = S.lifespans();
+const kids = S.childrenCounts(vyber);
+const bigFam = S.biggestFamilies(vyber);
+const life = S.lifespans(vyber);
 const lifeAll = vsichni(life);
 const lifeExt = extremes(life);
-const nap = S.nameAfterParent();
-const houses = S.maDomy ? S.houses().filter((h) => h.n >= 3 && h.span > 0).sort((a, b) => b.span - a.span || b.n - a.n) : [];
-const villages = S.villages();
+const nap = S.nameAfterParent(vyber);
+const houses = S.maDomy ? S.houses(vyber).filter((h) => h.n >= 3 && h.span > 0).sort((a, b) => b.span - a.span || b.n - a.n) : [];
+const villages = S.villages(vyber);
 const kidsItems = [];
 for (let n = 2; n <= Math.max(2, ...kids.map((k) => k.n)); n++) { const r = kids.filter((k) => k.n === n); kidsItems.push({ label: n, nazev: `${n} ${sklon(n, 'dítě', 'děti', 'dětí')}`, v: r.length, who: r.map((k) => k.p.slug) }); }
 
@@ -82,8 +93,9 @@ const show = {
   profese: prof.known >= MIN, domy: houses.length >= 1, obce: villages.length >= 2,
   zivot: lifeAll.length >= MIN, jmena: nap.sons >= MIN && nap.daus >= MIN,
 };
+const predku = vybrano ? S.pocetLidi(vyber) : stats.ancestors;
 const cisla = [
-  { n: stats.ancestors, co: sklon(stats.ancestors, 'známý předek', 'známí předkové', 'známých předků'), kam: '/predci/' },
+  { n: predku, co: sklon(predku, 'známý předek', 'známí předkové', 'známých předků'), kam: '/predci/' },
   show.obce && { n: villages.length, co: sklon(villages.length, 'obec, kde žili', 'obce, kde žili', 'obcí, kde žili'), kam: '/mista/' },
   show.domy && { n: houses[0].span, co: `let v jednom domě, ${houses[0].h.obec} čp. ${houses[0].h.cp}`, kam: `/dum/${houses[0].h.slug}/` },
   show.deti && { n: bigFam[0].n, co: `${sklon(bigFam[0].n, 'dítě', 'děti', 'dětí')} v jedné rodině, ${bigFam[0].p.name}`, kam: href.person(bigFam[0].p.slug) },
@@ -100,16 +112,25 @@ const je = (id) => celky.some(([x]) => x === id);
   <h1>Statistiky</h1>
   <p class="lead">Klepnutím na graf zjistíte, o koho jde.</p>
 
+  <FiltrVetvi vybrano={vetev?.join(' ') ?? ''} odkaz={(q) => S.maVyber({ q, c: stol }) && adresa({ q, c: stol })} pocet={(q) => (q || stol ? S.pocetLidi({ q, c: stol }) : stats.ancestors)}>
+    {stoleti.length > 1 && <div class="fv-strana">
+      {[null, ...stoleti].map((c) => {
+        const v = { q: vetev, c }, jde = !c || S.maVyber(v), Prvek = jde ? 'a' : 'span';
+        return <Prvek class="fv" href={jde ? adresa(v) : undefined} aria-current={c === stol ? 'true' : undefined}>{c ? CENT(c) : 'Všechna století'}{c && <> <small>{S.pocetLidi(v)}</small></>}</Prvek>;
+      })}
+    </div>}
+  </FiltrVetvi>
+
   <ul class="cisla">
     {cisla.map((c) => <li><a href={c.kam}><strong>{c.n.toLocaleString('cs')}</strong><span>{c.co}</span></a></li>)}
   </ul>
-  {celky.length > 1 && <nav class="zaj-temata" aria-label="Části">{celky.map(([id, label, ikona]) => <a href={`#${id}`}><Ikona jmeno={ikona} />{label}</a>)}</nav>}
+  {celky.length > 1 && <ListaSekci nazev="Části" sekce={celky.map(([id, text, ikona]) => ({ id, text, ikona }))} />}
 
   {je('svatby') && <><h2 id="svatby" class="s-ikonou"><Ikona jmeno="prsteny" />Svatba a rodina</h2>
   <div class="celek">
-  {show.vzdalenost && <section id="vzdalenost">
+  {show.vzdalenost && <section id="vzdalenost" class:list={{ siroka: !show.svatba }}>
   <h3><Ikona jmeno="cesta" /><span>{distMed > 0 ? `Polovina párů pocházela z obcí nejvýš ${distMed < 1 ? 1 : cele(distMed)} km od sebe` : 'Nejčastěji si brali někoho ze stejné obce'}</span></h3>
-  <p>Ze stejné obce {sklon(dist.filter((d) => d.same).length, 'byl', 'byly', 'bylo')} {dist.filter((d) => d.same).length} z {dist.length} párů.{distCent.length >= 2 && ' Vzdálenost, do které se vešla polovina párů:'}</p>
+  <p>Ze stejné obce {sklon(dist.filter((d) => d.same).length, 'byl', 'byly', 'bylo')} {dist.filter((d) => d.same).length} z {dist.length} párů.{distCent.length >= 2 && ' Vzdálenost, do které se vešla polovina párů:'} {doba('vzdalenost')}</p>
   {distCent.length >= 2 && <div class="dalka">
     {distCent.map((x) => <div class="dalka-r"><span>{CENT(x.c)}<small>{x.n} {sklon(x.n, 'pár', 'páry', 'párů')}</small></span><span class="dalka-b"><i style={`width:${(x.med / distMax) * 100}%`}></i><b>{x.med > 0 ? `do ${kmCele(x.med)} km` : 'stejná obec'}</b></span></div>)}
   </div>}
@@ -120,12 +141,13 @@ const je = (id) => celky.some(([x]) => x === id);
   <details class="vic"><summary>Jak se to počítá</summary><p>Vzdušná čára mezi obcemi, kde se narodili ženich a nevěsta, podle mapy. Jen páry, u kterých známe obě obce. U století s několika málo páry berte číslo s rezervou.</p></details>
   </section>}
 
-  {show.svatba && <section id="svatba">
+  {show.svatba && <section id="svatba" class:list={{ siroka: !show.vzdalenost }}>
   <h3><Ikona jmeno="prsteny" /><span>Nevěstám bylo průměrně {cele(avg(veky(wedAge.F)))} let, ženichům {cele(avg(veky(wedAge.M)))}</span></h3>
+  {doba('svatba') && <p>{doba('svatba')}</p>}
   <Hist podSebou rows={buckets(wedAge, 15, 55, 5)} series={SER_MF} labelW="3.6rem" />
   <p>Nejmladší: {wedExt.low.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}. Nejstarší: {wedExt.high.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
   {show.rozdil && <>
-  <p>Muž byl v průměru o {cs(gapAvg)} roku starší. Žena byla starší {sklon(gaps.filter((g) => g.gap < 0).length, 'v', 've', 'v')} {gaps.filter((g) => g.gap < 0).length} z {gaps.length} párů.</p>
+  <p>{Math.abs(gapAvg) < .05 ? 'Muži a ženy byli v průměru stejně staří.' : `${gapAvg > 0 ? 'Muž byl' : 'Žena byla'} v průměru o ${sPrumerem(Math.abs(gapAvg), 'rok', 'roky', 'let', 'roku')} starší.`} Žena byla starší {sklon(gaps.filter((g) => g.gap < 0).length, 'v', 've', 'v')} {gaps.filter((g) => g.gap < 0).length} z {gaps.length} párů.</p>
   <details class="vic"><summary>Věkový rozdíl manželů</summary>
     <Hist rows={ROZDILY.map(([label, od, po]) => { const m = gaps.filter((g) => g.gap >= od && g.gap <= po); return { label, vals: [m.length], who: m.map((g) => g.m.father.slug) }; })} labelW="min(12.5rem, 48%)" />
   </details></>}
@@ -134,7 +156,7 @@ const je = (id) => celky.some(([x]) => x === id);
 
   {show.kdy && <section id="kdy" class="siroka">
   <h3><Ikona jmeno="kalendar" /><span>{kdySeBrali(wm.mon, wm.wd)}</span></h3>
-  <p>Ženilo se po sklizni a v masopustu. V postní době a v adventu se svatby zpravidla nekonaly, proto je jich v březnu {wm.mon[2]} a v prosinci {wm.mon[11]}.</p>
+  {doba('kdy') ? <p>{doba('kdy')}</p> : wm.n >= 10 && wm.mon[2] + wm.mon[11] <= wm.n / 20 && <p>Ženilo se po sklizni a v masopustu. V postní době a v adventu se svatby zpravidla nekonaly, proto je jich v březnu {wm.mon[2]} a v prosinci {wm.mon[11]}.</p>}
   <div class="dvojice">
     <Sloupce popis="Svatby podle měsíce" items={wm.mon.map((v, i) => ({ label: MES_KR[i], nazev: MES[i], v, who: wm.who[i] }))} />
     <Sloupce popis="Svatby podle dne v týdnu" items={wm.wd.map((v, i) => ({ label: DNY_KR[i], nazev: DNY[i], v, who: wm.wdWho[i] }))} />
@@ -142,15 +164,15 @@ const je = (id) => celky.some(([x]) => x === id);
   <details class="vic"><summary>Jak se to počítá</summary><p>{wm.n} svateb předků, u kterých známe přesné datum.</p></details>
   </section>}
 
-  {show.deti && <section id="deti">
+  {show.deti && <section id="deti" class:list={{ siroka: !show.rodice }}>
   <h3><Ikona jmeno="deti" /><span>Největší rodina měla {bigFam[0].n} {sklon(bigFam[0].n, 'dítě', 'děti', 'dětí')}</span></h3>
-  <p>{bigFam.slice(0, 3).map((r, i) => <>{i > 0 && '; '}<PersonLink slug={r.p.slug} />{r.partner && <> a <PersonLink slug={r.partner.slug} /></>} ({r.n})</>)}. Průměrně známe {cs(avg(kids.map((k) => k.n)))} dítěte na rodinu.</p>
+  <p>{bigFam.slice(0, 3).map((r, i) => <>{i > 0 && '; '}<PersonLink slug={r.p.slug} />{r.partner && <> a <PersonLink slug={r.partner.slug} /></>} ({r.n})</>)}. Průměrně známe {sPrumerem(avg(kids.map((k) => k.n)), 'dítě', 'děti', 'dětí', 'dítěte')} na rodinu. {doba('deti')}</p>
   <p class="osa-popis small muted">Kolik rodin mělo kolik dětí</p>
   <Sloupce popis="Počet rodin podle počtu dětí" items={kidsItems} />
   <details class="vic"><summary>Jak se to počítá</summary><p>{kids.length} rodin, u kterých známe aspoň dvě děti. Skutečně jich bylo víc: počítají se jen ty, které jsme našli v matrikách.</p></details>
   </section>}
 
-  {show.rodice && <section id="rodice">
+  {show.rodice && <section id="rodice" class:list={{ siroka: !show.deti }}>
   <h3><Ikona jmeno="rodic" /><span>Otcům bylo průměrně {cele(avg(veky(parentAge.M)))} let, matkám {cele(avg(veky(parentAge.F)))}</span></h3>
   <p>Tolik jim bylo, když se narodilo dítě, ze kterého pocházíme. Nejmladší: {parentExt.low.slice(0, 1).map((r) => <><PersonLink slug={r.p.slug} /> ({r.age})</>)}, nejstarší: {parentExt.high.slice(0, 1).map((r) => <><PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
   <Hist podSebou rows={buckets(parentAge, 15, 55, 5)} series={SER_MF} labelW="3.6rem" />
@@ -162,21 +184,21 @@ const je = (id) => celky.some(([x]) => x === id);
   <div class="celek">
 
   {show.profese && <section id="profese" class="siroka">
-  <h3><Ikona jmeno="klas" /><span>Nejčastěji to byli {kratce(prof.rows[0].name)}{prof.rows[1] && `, pak ${kratce(prof.rows[1].name)}`}</span></h3>
-  <p>Povolání známe u {prof.known} předků.</p>
+  <h3><Ikona jmeno="klas" /><span>{nadpisPovolani(prof.rows)}</span></h3>
+  <p>Povolání známe u {prof.known} předků. {doba('profese')}</p>
   <Hist rows={profHl.map((r) => ({ label: bezZavorky(r.name), vals: r.vals, who: r.people }))} series={profSer} labelW="min(19rem, 42%)" />
   {profDal.length > 0 && <details class="vic"><summary>{sklon(profDal.length, 'Další', 'Další', 'Dalších')} {profDal.length} {sklon(profDal.length, 'skupina', 'skupiny', 'skupin')}</summary><Hist rows={profDal.map((r) => ({ label: bezZavorky(r.name), vals: r.vals, who: r.people }))} series={profSer} labelW="min(19rem, 42%)" max={prof.rows[0].people.length} legenda={false} /></details>}
-  <details class="vic"><summary>Jak se to počítá</summary><p>Z matrik, sčítání lidu a od rodiny. Kdo měl víc živností, je ve všech skupinách. Kde neznáme rok narození, rozhoduje rok úmrtí.</p></details>
+  <details class="vic"><summary>Jak se to počítá</summary><p>Z matrik, sčítání lidu a od rodiny. Kdo měl víc živností, je ve všech skupinách. Do století patří podle narození, i přibližného; kde ho neznáme, podle úmrtí nebo roku, kdy žili.</p></details>
   </section>}
 
-  {show.domy && <section id="domy">
+  {show.domy && <section id="domy" class:list={{ siroka: !show.obce }}>
   <h3><Ikona jmeno="dum" /><span>Nejdéle doložený dům: {houses[0].span} let</span></h3>
   <ol class="poradi">{houses.slice(0, 3).map((x) => <li><a href={`/dum/${x.h.slug}/`}>{x.h.obec} čp. {x.h.cp}</a> {x.from}–{x.to}, {x.n} {sklon(x.n, 'předek', 'předci', 'předků')}</li>)}</ol>
   <p><a href="/domy/">Všechny domy předků →</a></p>
   <details class="vic"><summary>Jak se to počítá</summary><p>Rozdíl mezi nejstarším a nejnovějším rokem, kdy je u někoho z předků toto číslo domu zapsané. Počítají se domy aspoň se třemi předky. Číslo se mohlo časem změnit.</p></details>
   </section>}
 
-  {show.obce && <section id="obce">
+  {show.obce && <section id="obce" class:list={{ siroka: !show.domy }}>
   <h3><Ikona jmeno="obec" /><span>Nejvíc předků žilo v obci {villages[0].name}</span></h3>
   <ol class="poradi">{villages.slice(0, 3).map((v) => <li><strong>{v.name}</strong> {v.n} {sklon(v.n, 'předek', 'předci', 'předků')}</li>)}</ol>
   <p><a href="/mista/">Všechny obce →</a></p>
@@ -187,21 +209,21 @@ const je = (id) => celky.some(([x]) => x === id);
   {je('zivoty') && <><h2 id="zivoty" class="s-ikonou"><Ikona jmeno="hodiny" />Život a jména</h2>
   <div class="celek">
 
-  {show.zivot && <section id="zivot">
+  {show.zivot && <section id="zivot" class:list={{ siroka: !show.jmena }}>
   <h3><Ikona jmeno="hodiny" /><span>Dožívali se průměrně {cele(avg(veky(lifeAll)))} let, sedmdesátky se dožilo {cele((lifeAll.filter((r) => r.age >= 70).length / lifeAll.length) * 100)} %</span></h3>
   <Hist podSebou rows={buckets(life, 20, 100, 10)} series={SER_MF} labelW="3.6rem" />
   <p>Nejdéle žili: {lifeExt.high.map((r, i) => <>{i > 0 && ', '}<PersonLink slug={r.p.slug} /> ({r.age})</>)}.</p>
-  <details class="vic"><summary>Jak se to počítá</summary><p>{lifeAll.length} předků, u kterých známe rok narození i úmrtí. Všichni se dožili dospělosti, jinak by neměli děti. Skutečný průměr té doby byl kvůli úmrtím malých dětí mnohem nižší.</p></details>
+  <details class="vic"><summary>Jak se to počítá</summary><p>{lifeAll.length} předků, u kterých známe rok narození i úmrtí. Všichni se dožili dospělosti, jinak by neměli děti. {doba('zivot') || 'Skutečný průměr té doby byl kvůli úmrtím malých dětí mnohem nižší.'}</p></details>
   </section>}
 
-  {show.jmena && <section id="jmena">
+  {show.jmena && <section id="jmena" class:list={{ siroka: !show.zivot }}>
   <h3><Ikona jmeno="pero" /><span>Jméno po otci dostalo {cele((nap.same / nap.sons) * 100)} % synů, po matce {cele((nap.sameD / nap.daus) * 100)} % dcer</span></h3>
-  <p>Často se dávalo i po kmotrovi nebo po světci. Která jména se v rodině dědí, je na stránce <a href="/jmena/">Jména</a>.</p>
+  <p>{doba('jmena') || 'Často se dávalo i po kmotrovi nebo po světci.'} Která jména se v rodině dědí, je na stránce <a href="/jmena/">Jména</a>.</p>
   </section>}
 
   </div></>}
 
-  <p class="muted konec">{S.showLiving ? 'Počítají se i žijící.' : 'Žijící se nepočítají.'} <a href="/co-najit/#zname">Kolik předků v které generaci známe →</a></p>
+  <p class="muted konec">{stol && 'Do století patří lidé podle narození (i přibližného), svatby podle roku svatby a rodiny podle narození dětí. Kdo nemá známý rok, v žádném není. '}{vybrano && 'Části, pro které je ve výběru málo údajů, tu chybí. '}{S.showLiving ? 'Počítají se i žijící.' : 'Žijící se nepočítají.'} <a href="/co-najit/#zname">Kolik předků v které generaci známe →</a></p>
 </Base>
 <style>
   .cisla { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0 1.6rem; list-style: none; margin: 1.6rem 0 1.2rem; padding: 0; }
@@ -219,6 +241,7 @@ const je = (id) => celky.some(([x]) => x === id);
   section h3 { display: flex; gap: .6rem; align-items: flex-start; font: 1.35rem/1.3 var(--serif); margin: 0 0 .5rem; text-wrap: balance; }
   section h3 :global(.ikona) { margin-top: .05rem; }
   section p { margin: .4rem 0; }
+  section :global(.person-link:hover .nm) { text-decoration: underline; }
   .vic > summary { width: fit-content; padding: .3rem 0; color: var(--accent); font-size: .92rem; cursor: pointer; }
   .vic > p { font-size: .92rem; color: var(--muted); margin: 0 0 .5rem; }
   .osa-popis { margin: .9rem 0 -.4rem; }

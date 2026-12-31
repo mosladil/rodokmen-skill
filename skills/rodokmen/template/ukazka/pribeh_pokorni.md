@@ -3,7 +3,7 @@ title: Statek v Dolní Rovni
 doba: 1827–1919
 lead: Sedláci na čp. 7, kde se hospodařilo přes sto let. (Ukázka – vymyšlená rodina.)
 obrazek: pokorni.svg
-obrazek_popis: "Statek, vůz se snopy a kráva. Volná kresba."
+obrazek_popis: "Klobouk sedláka, za ním vůz se snopy. Volná kresba."
 rod: 9
 ---
 

@@ -1,0 +1,17 @@
+---
+// Kdo to je na první pohled: fotografie nebo kresba v dobovém oblečení, strana rodiny a cesta k nám. Panel vpravo na stránce osoby.
+import Strana from './Strana.astro';
+import CestaKNam from './CestaKNam.astro';
+import { strana, gen } from '../lib/strana.js';
+import { doba } from '../lib/osoba.js';
+import { postava } from '../lib/postava.js';
+const { p } = Astro.props;
+const x = !p.portrait && doba(p);
+const svg = x ? postava({ rok: x.rok, sex: p.sex, seed: p.slug, povolani: x.povolani }) : '';
+---
+{p.portrait ? <figure class="op-obr"><a href={`/img/${p.portrait.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${p.portrait.img}.jpg`} alt={p.portrait.caption} /></a><figcaption>{p.portrait.caption}</figcaption></figure>
+  : svg && <figure class="op-obr op-kresba" style={`--doba:${x.hlavni.color}`}><Fragment set:html={svg} /><figcaption>Ilustrace, oblečení kolem roku {Math.round(x.rok / 10) * 10}</figcaption></figure>}
+{p.k > 1 && <div class="op-kdo">
+  <Strana k={p.k} vice jen={gen(p.k) === 2} />
+  {strana(p.k) && <><h2>Cesta k nám</h2><CestaKNam k={p.k} kratka od={2} /></>}
+</div>}

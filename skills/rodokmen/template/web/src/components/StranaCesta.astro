@@ -1,0 +1,10 @@
+---
+// Strana rodiny a vedle ní odkaz „cesta k nám“, který rozbalí řadu od předka k nám.
+import Strana from './Strana.astro';
+import CestaKNam from './CestaKNam.astro';
+import { strana, gen } from '../lib/strana.js';
+const { k, vice = false } = Astro.props;
+const s = k ? strana(k) : null;
+---
+{s && gen(k) > 2 ? <details class="strana-cesta"><summary class={`strana strana-${s.q}`}><span class="strana-text">{s.text}</span> <span>{s.dal || s.kdo}</span><span class="ukaz">cesta k nám</span></summary><CestaKNam k={k} /></details>
+  : <Strana k={k} vice={vice} />}

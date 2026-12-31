@@ -1,0 +1,109 @@
+---
+// Výběr podle větve rodiny. Příběhy a zajímavosti (vetve) se skrývají na místě, statistiky (odkaz, pocet, vybrano) mají pro každý výběr vlastní stránku: strana tatínka a maminky a jejich čtyři rodiče. Barvy jsou stejné jako na kartách.
+import { strana } from '../lib/strana.js';
+const { vetve = [], odkaz, pocet, vybrano = '' } = Astro.props;   // u každé karty čísla prarodičů, viz lib/strana.js vetve()
+const n = (...q) => (pocet ? pocet(q.length ? q : null) : q.length ? vetve.filter((v) => v.some((x) => q.includes(x))).length : vetve.length);
+const jde = (...q) => (odkaz ? odkaz(q.length ? q : null) : n(...q) > 0);
+// tlačítko, nebo odkaz na stránku výběru
+const Tl = odkaz ? 'a' : 'button';
+const vlastnosti = (...q) => (odkaz
+  ? { href: jde(...q) || undefined, 'aria-current': vybrano === q.join(' ') ? 'true' : undefined }
+  : { type: 'button', 'data-q': q.join(' '), 'aria-pressed': String(!q.length), disabled: !jde(...q) });
+const pouzite = [4, 5, 6, 7].filter((q) => n(q));
+// Stejná tlačítka ve stejném pořadí na každé stránce: i prarodič, o kterém tu nic není, zůstane (nejde vybrat).
+const strany = [['Tatínkova strana', 4, 5], ['Maminčina strana', 6, 7]];
+// Jen příjmení, ať je panel na jednom řádku; celé jméno po najetí. Dodatky („zvaný …“, „(?)“) se nepočítají.
+const kratce = (q) => { const [kdo, ...jmeno] = strana(q).kdo.replace(/\s*(\(| zvan).*$/, '').split(' '); return [kdo, jmeno.at(-1)].filter(Boolean).join(' '); };
+---
+{pouzite.length > 1 && <div class:list={['filtr-vetvi', { 'na-miste': !odkaz }]} role="group" aria-label="Větev rodiny" data-pagefind-ignore hidden={!odkaz}>
+  <Tl class="fv" {...vlastnosti()}>Všechny <small>{n()}</small></Tl>
+  {strany.map(([text, a, b]) => <div class="fv-strana">
+    <Tl class="fv" {...vlastnosti(a, b)}>{text}{' '}<small>{n(a, b)}</small></Tl>
+    {[a, b].map((q) => <Tl class={`fv fv-vetev strana-${q}`} title={strana(q).kdo} {...vlastnosti(q)}>{kratce(q)}{' '}<small>{n(q)}</small></Tl>)}
+  </div>)}
+</div>}
+{Astro.slots.has('default') && <div class="filtr-vetvi" data-pagefind-ignore><slot /></div>}
+
+<style is:global>
+  .filtr-vetvi { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin: 1.2rem 0; }
+  .filtr-vetvi + .filtr-vetvi { margin-top: -.6rem; }
+  .filtr-vetvi[hidden] { display: none; }
+  .fv-strana { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .fv { padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: .95rem; text-decoration: none; cursor: pointer; }
+  .fv:is(:disabled, :not(button, [href])) { opacity: .45; cursor: default; }
+  .fv:is([href], button:not(:disabled)):not([aria-pressed=true], [aria-current]):hover { border-color: var(--accent); color: var(--ink); }
+  .fv small { margin-left: .2em; color: var(--muted); }
+  .fv-vetev::before { content: ''; display: inline-block; width: .65em; height: .65em; margin-right: .5em; border-radius: 50%; background: var(--s); }
+  .fv.fv:is([aria-pressed=true], [aria-current]), .fv.fv[aria-current]:hover { background: #3b2e22; border-color: #3b2e22; color: #fbf3e6; }
+  .fv:is([aria-pressed=true], [aria-current]) small { color: #cdbba4; }
+  @media (max-width: 640px) {
+    .filtr-vetvi { flex-wrap: nowrap; gap: .4rem; overflow-x: auto; scrollbar-width: none; margin-inline: -.8rem; padding-inline: .8rem; }
+    .fv-strana { flex-wrap: nowrap; }
+    .fv { flex: none; white-space: nowrap; }
+  }
+</style>
+
+<script>
+  import { pocetPribehu, poStoletich } from '../lib/poradi-pribehu.js';
+  const filtr = document.querySelector<HTMLElement>('.filtr-vetvi.na-miste');
+  if (filtr) {
+    const tlacitka = [...filtr.querySelectorAll('button')];
+    const pas = document.querySelector<HTMLElement>('.lista-sekci');
+    const sekce = [...document.querySelectorAll<HTMLElement>('section:has(> .pr-cas)')];
+    const karty = [...document.querySelectorAll<HTMLElement>('.pr-cas .pr-card')].map((el) => ({ el, rok: Number(el.dataset.rok) || null, vetve: (el.dataset.vetve ?? '').split(' ') }));
+    // zajímavosti: témata zůstanou, zmizí jen karty jiné větve a téma, ve kterém žádná nezbyla
+    const temata = [...document.querySelectorAll<HTMLElement>('.zaj-tema')].map((el) => ({ el, karty: [...el.querySelectorAll<HTMLElement>('.zaj-karta')].sort((a, b) => Number(a.style.order) - Number(b.style.order)), sloupce: [...el.querySelectorAll<HTMLElement>('.zaj-sloupec')] }));
+    const vyberTemata = (je: (el: HTMLElement) => boolean) => temata.forEach(({ el, karty, sloupce }, i) => {
+      const videt = karty.filter(je);
+      karty.forEach((k) => { k.hidden = !videt.includes(k); });
+      el.hidden = !videt.length;
+      const odkaz = pas?.querySelectorAll('a')[i];
+      if (odkaz) odkaz.hidden = el.hidden;
+      if (!sloupce.length || !videt.length) return;
+      // zbylé karty se znovu rozdělí do sloupců, každá do toho nejkratšího
+      const n = Math.min(sloupce.length, videt.length === 4 ? 2 : videt.length);
+      sloupce[0].parentElement!.className = `zaj-karty po-${n}`;
+      sloupce.forEach((s, j) => { s.hidden = j >= n; s.replaceChildren(); });
+      videt.forEach((k) => sloupce.slice(0, n).reduce((a, b) => (b.offsetHeight + 40 < a.offsetHeight ? b : a)).append(k));
+      sloupce[0].append(...karty.filter((k) => k.hidden));
+    });
+    const vyber = (q: string) => {
+      const chci = q.split(' ');
+      tlacitka.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.q === q)));
+      if (temata.length) return vyberTemata((el) => !q || (el.dataset.vetve ?? '').split(' ').some((v) => chci.includes(v)));
+      // vybrané příběhy se znovu rozdělí po stoletích, ať ani po výběru nezůstane století s jednou kartou
+      const oddily = poStoletich(karty.filter((x) => !q || x.vetve.some((v) => chci.includes(v))));
+      karty.forEach((x) => { x.el.hidden = true; });
+      sekce.forEach((s, i) => {
+        const [nazev, pribehy] = oddily[i] ?? ['', []];
+        s.hidden = !pribehy.length;
+        s.querySelector('h2')!.textContent = nazev;
+        pribehy.forEach((x: { el: HTMLElement }) => { x.el.hidden = false; s.querySelector('.pr-cards')!.append(x.el); });
+        const odkaz = pas?.querySelectorAll('a')[i];
+        if (!odkaz) return;
+        odkaz.hidden = s.hidden;
+        odkaz.querySelector('span')!.textContent = nazev;
+        odkaz.querySelector('small')!.textContent = pocetPribehu(pribehy.length);
+      });
+      if (pas) pas.hidden = oddily.length < 3;
+    };
+    filtr.addEventListener('click', (e) => {
+      const q = (e.target as HTMLElement).closest('button')?.dataset.q;
+      if (q === undefined) return;
+      vyber(q);
+      history.replaceState(null, '', q ? `?vetev=${q.replace(' ', '-')}` : location.pathname);
+    });
+    const zAdresy = (new URLSearchParams(location.search).get('vetev') ?? '').replace('-', ' ');
+    if (zAdresy && tlacitka.some((b) => b.dataset.q === zAdresy && !b.disabled)) vyber(zAdresy);
+    filtr.hidden = false;
+  }
+  // výběr s vlastní stránkou: po kliknutí zůstanu ve stejné výšce a vybrané tlačítko je na mobilu vidět
+  const odkazy = document.querySelectorAll<HTMLAnchorElement>('.filtr-vetvi a.fv');
+  odkazy.forEach((a) => a.addEventListener('click', () => sessionStorage.setItem('vyber-vyska', String(scrollY))));
+  if (odkazy.length) {
+    const vyska = sessionStorage.getItem('vyber-vyska');
+    sessionStorage.removeItem('vyber-vyska');
+    if (vyska) scrollTo({ top: Number(vyska), behavior: 'instant' });
+    document.querySelectorAll<HTMLElement>('.fv[aria-current]').forEach((a) => { const r = a.closest<HTMLElement>('.filtr-vetvi')!; r.scrollLeft = a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; });
+  }
+</script>

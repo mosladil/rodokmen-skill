@@ -26,6 +26,12 @@ export function strana(k) {
   return { q, text: q < 6 ? 'Tatínkova strana' : 'Maminčina strana', kdo: osoba(2, q), dal: r ? osoba(3, r) : '' };
 }
 
+/** Čísla prarodičů (4 až 7), přes které k předkovi vede cesta: jeden, u rodičů dva, u výchozí osoby všichni. */
+export const vetve = (k) => (!k ? [] : gen(k) >= 2 ? [k >> (gen(k) - 2)] : k === 1 ? [4, 5, 6, 7] : [2 * k, 2 * k + 1]);
+
+/** Větve zajímavosti: všech lidí v řadě, bez řady osoby, o které je. */
+export const vetveZajimavosti = (z) => [...new Set((z.rada.length ? z.rada.map((r) => r.p) : [z.owner]).flatMap((p) => vetve(p?.k)))].sort();
+
 /** Předkyně, se kterou se cizí rod přidal k naší rodině (číslo), nebo null, když je příjmení známé nebo jde o ni samu. */
 export function most(k) {
   let b = k;

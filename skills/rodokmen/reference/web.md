@@ -296,7 +296,8 @@ pod grafem. Kolik předků v které generaci známe, je na `/co-najit/#zname`. P
 (stejné pravidlo jako u stránky Jména, `web/src/lib/zivoty.js`). Stránka **vznikne a v menu je jen tehdy**, když je
 v rodokmenu aspoň **15 zemřelých osob s doloženým rokem narození** (`MIN_OSOB` v `web/src/lib/stats.js`); jinak se
 nevygeneruje vůbec. Jednotlivé části (svatby, rodiče, děti, délka života, jména, obce) se ukážou, jen když mají aspoň
-**5 údajů** (`MIN_ROW`). Počet dětí se čte z faktu ve tvaru
+**5 údajů** (`MIN_ROW`). Výběr větve a století má každý vlastní předem spočítanou stránku (`/statistiky/vetev-4-5/18-stoleti/`,
+`web/src/lib/vyber-statistik.js`); vzniknou samy. Počet dětí se čte z faktu ve tvaru
 `děti: Jan 1820, Marie 1822` (rodina se počítá jednou, i když fakt mají oba rodiče); bez něj se část „Děti v rodině“
 nezobrazí. (Nástroj deti.py z PR #243 zatím převzatý není.)
 

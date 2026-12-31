@@ -6,6 +6,25 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.23 – 31. 12. 2026
+
+**Nové**
+- **Stránka předka** přehledněji: kdo to je, rodina se sourozenci a dalšími dětmi, život na ose a panel s obrázkem a cestou k vám.
+- **Kdo to je:** po najetí na jméno v textu se ukáže obrázek, roky a příbuzenství.
+- **Příběhy** jsou na přehledu po stoletích, v příběhu se nahoře přepínají jeho části a vpravo zůstává cesta k vám a další příběh.
+- **Výběr podle rodu** na Příbězích, Zajímavostech a Statistikách. Statistiky jdou vybrat i podle století a věty u nich tomu odpovídají.
+- **Vzorce:** svatba kvůli dítěti, dítě před svatbou a benjamínek, dítě narozené dlouho po sourozencích
+  (`zajimavosti.py svatby`, `benjaminci`).
+- **Kresby příběhů:** vpředu velký předmět, vzadu děj. Přibyly díly a `kresba.py srovnani`, které ukáže všechny kresby vedle sebe.
+- Hlavička: širší hledání se zkratkou ⌘K (Ctrl+K), v přepínači rodokmenů je vybraný web označený fajfkou.
+
+**Opravy**
+- Další příbuzní na stránce rodiny se nepletou mezi děti rodičů, sourozenci a nevlastní děti jsou zvlášť.
+- Ve výsledcích hledání se neslepují slova.
+
+**Návody**
+- Pravidla kreseb: okamžik místo místa děje, každý příběh jiný předmět, předmět musí být znát i na mobilu.
+
 ## 0.13.1+mos.22 – 31. 12. 2026
 
 **Nové**

@@ -7,6 +7,8 @@ export { showLiving };
 import { sestavSkupiny, trid } from './povolani.js';
 import { zakladJmena } from './jmena.js';
 import { presneRoky } from './roky-zivota.js';
+import { vetve } from './strana.js';
+import { klic, vybery, vetevSedi, stoletiSedi } from './vyber-statistik.js';
 
 const all = Object.values(people);
 const ok = (p) => p && !living.has(p.slug);
@@ -22,6 +24,38 @@ const lifeYears = (p) => presneRoky(p.years);
 export const nDolozeno = all.filter((p) => ok(p) && lifeYears(p).b !== null).length;
 export const maStatistiky = nDolozeno >= MIN_OSOB;
 
+/** Století z roku (1800 patří do 18.). */
+export const stoleti = (y) => Math.floor((y - 1) / 100) + 1;
+
+// ---------- výběr větve a století (vyber-statistik.js); bez něj se počítá celá rodina ----------
+// předek, který je ve vývodu víckrát, patří do všech větví, kterými k němu cesta vede
+const vetveOsob = new Map();
+for (const [k, p] of Object.entries(byK)) if (p) vetveOsob.set(p.slug, new Set([...(vetveOsob.get(p.slug) ?? []), ...vetve(Number(k))]));
+const veVetvi = (p, v) => vetevSedi(vetveOsob.get(p?.slug), v);
+const vRoce = (y, v) => stoletiSedi(y == null ? null : stoleti(y), v);
+/** Rok, podle kterého osoba patří do století: narození, i přibližné („asi 1687“), jinak úmrtí nebo kdy žila. */
+const rokOsoby = (p) => lifeYears(p).b ?? (Number(String(p.years ?? '').match(/\d{4}/)?.[0]) || null);
+/** Lidé výběru. */
+const lideVyberu = new Map();   // stránek s výběrem jsou desítky a každá se ptá na počty všech ostatních
+export const lide = (v) => {
+  const k = klic(v);
+  if (!lideVyberu.has(k)) lideVyberu.set(k, all.filter((p) => ok(p) && veVetvi(p, v) && vRoce(rokOsoby(p), v)));
+  return lideVyberu.get(k);
+};
+export const pocetLidi = (v) => lide(v).length;
+/** Kolik lidí musí mít výběr, aby měl vlastní stránku; pod tím by na ní zbyla jedna dvě části. */
+export const MIN_VYBER = 10;
+const vlastniStranka = new Map();
+export const maVyber = (v) => {
+  const k = klic(v);
+  if (!vlastniStranka.has(k)) vlastniStranka.set(k, pocetLidi(v) >= MIN_VYBER && villages(v).length >= 2);
+  return vlastniStranka.get(k);
+};
+/** Století, ve kterých je dost lidí, a výběry, které mají vlastní stránku. */
+let stoletiCache;
+export const stoletiVyberu = () => (stoletiCache ??= [...new Set(all.filter(ok).map(rokOsoby).filter((y) => y != null).map(stoleti))].sort((a, b) => a - b).filter((c) => maVyber({ c })));
+export const vyberyStranek = () => vybery(stoletiVyberu()).filter((v) => !klic(v) || maVyber(v));
+
 /** Úplné datum narození („* 3. 5. 1921 …“, ne křest) nebo úmrtí („† …“) z faktů, ne odhad. */
 const fullDate = (p, t) => p.facts.map(parseFact).find((r) => r && r.t === t && r.exact && !r.krest) ?? null;
 const fullBirth = (p) => fullDate(p, 'b');
@@ -33,8 +67,12 @@ const exactAge = (bd, y1, m1, d1) =>
 // Skupiny, klíčová slova (česky, německy, latinsky) a třídění jsou v povolani.js; projekt je smí doplnit v data/web.json
 // (položka „povolani“, viz reference/web.md). Povolání, které žádná skupina nezná, dostane vlastní řádek.
 const skupiny = sestavSkupiny(site.config?.povolani);
-export function professions() {
-  return trid(all.filter(ok), skupiny);
+let povolaniVsech;   // roztřídit slova je zdaleka nejpomalejší, dělá se jednou pro všechny a výběr z toho jen vybere lidi
+export function professions(v) {
+  povolaniVsech ??= trid(lide(), skupiny);
+  const vybrani = new Set(lide(v).map((p) => p.slug));
+  const rows = povolaniVsech.rows.map((r) => ({ ...r, people: r.people.filter((s) => vybrani.has(s)) })).filter((r) => r.people.length);
+  return { known: new Set(rows.flatMap((r) => r.people)).size, rows: rows.sort((a, b) => b.people.length - a.people.length) };
 }
 
 // ---------- sňatky ----------
@@ -49,20 +87,24 @@ function marriageDate(lines) {
   }
   return best;
 }
-export function marriages() {
+/** Svatba patří do větve, ve které je aspoň jeden z páru, a do století, kdy byla (bez data odhadem 27 let po narození ženicha). */
+export function marriages(v) {
   const out = [];
   for (const f of Object.values(families)) {
     const fa = people[f.father], mo = people[f.mother];
     if (!fa || !mo || !ok(fa) || !ok(mo)) continue;
-    out.push({ fam: f, date: marriageDate(f.marriage), father: fa, mother: mo });
+    const date = marriageDate(f.marriage), b = lifeYears(fa).b;
+    if (!(veVetvi(fa, v) || veVetvi(mo, v)) || !vRoce(date?.y ?? (b === null ? null : b + 27), v)) continue;
+    out.push({ fam: f, date, father: fa, mother: mo });
   }
   return out;
 }
-export function ageAtMarriage() {
+export function ageAtMarriage(v) {
   const rows = { M: [], F: [] };
-  for (const m of marriages()) {
+  for (const m of marriages(v)) {
     if (!m.date) continue;
     for (const [p, sex] of [[m.father, 'M'], [m.mother, 'F']]) {
+      if (!veVetvi(p, v)) continue;
       const ly = lifeYears(p);
       if (ly.b === null) continue;
       let age = m.date.y - ly.b;
@@ -73,11 +115,11 @@ export function ageAtMarriage() {
   }
   return rows;
 }
-export function weddingMonths() {
+export function weddingMonths(v) {
   const mon = Array(12).fill(0), wd = Array(7).fill(0), who = Array.from({ length: 12 }, () => []);
   const wdWho = Array.from({ length: 7 }, () => []);
   let n = 0;
-  for (const m of marriages()) {
+  for (const m of marriages(v)) {
     if (!m.date || !m.date.m || !m.date.d) continue;
     mon[m.date.m - 1]++;
     who[m.date.m - 1].push(m.father.slug);
@@ -88,9 +130,9 @@ export function weddingMonths() {
   }
   return { n, mon, wd, who, wdWho };
 }
-export function spouseGap() {
+export function spouseGap(v) {
   const gaps = [];
-  for (const m of marriages()) {
+  for (const m of marriages(v)) {
     const a = lifeYears(m.father).b, b = lifeYears(m.mother).b;
     if (a !== null && b !== null) gaps.push({ gap: b - a, m });
   }
@@ -98,14 +140,14 @@ export function spouseGap() {
 }
 
 // ---------- rodiče a děti ----------
-export function parentAge() {
+export function parentAge(v) {
   const rows = { M: [], F: [] };
   for (const p of all) {
     if (!ok(p)) continue;
     const cb = lifeYears(p).b;
-    if (cb === null) continue;
+    if (cb === null || !vRoce(cb, v)) continue;
     for (const [par, sex] of [[people[p.father], 'M'], [people[p.mother], 'F']]) {
-      if (!par) continue;
+      if (!par || !veVetvi(par, v)) continue;
       const pb = lifeYears(par).b;
       if (pb === null) continue;
       const a = cb - pb;
@@ -116,16 +158,17 @@ export function parentAge() {
 }
 /** Počet dětí z faktu „děti: Jan 1820, Marie 1822“ (počítají se jména s rokem; od dvou dětí výš; rodina se počítá jednou,
  *  i když fakt mají oba manželé – tvar viz reference/data.md, větu navrhne tools/deti.py). */
-export function childrenCounts() {
+export function childrenCounts(v) {
   const rows = [];
   const spocteno = new Set();
   for (const p of all) {
-    if (!ok(p) || spocteno.has(p.slug)) continue;
+    if (!ok(p) || spocteno.has(p.slug) || !(veVetvi(p, v) || veVetvi(people[p.spouse], v))) continue;
     for (const f of p.facts) {
       const m = f.match(/děti[^:]*:\s*(.+)$/iu);
       if (!m) continue;
       // „Marina 1748 a Kateřina 1748“ jsou dvě děti; rok úmrtí („* 1816, † 1818“) další dítě není
       const n = m[1].replace(/†[^,;)]*/g, '').split(/,\s*|\s+a\s+/).filter((x) => /\d{4}/.test(x)).length;
+      if (n >= 2 && !vRoce(Number(m[1].match(/\d{4}/)[0]), v)) { if (p.spouse) spocteno.add(p.spouse); break; }   // rodina patří do století prvního dítěte
       if (n >= 2) { rows.push({ n, p }); if (p.spouse) spocteno.add(p.spouse); break; }
     }
   }
@@ -133,10 +176,9 @@ export function childrenCounts() {
 }
 
 // ---------- délka života ----------
-export function lifespans() {
+export function lifespans(v) {
   const rows = { M: [], F: [] };
-  for (const p of all) {
-    if (!ok(p)) continue;
+  for (const p of lide(v)) {
     const ly = lifeYears(p);
     if (ly.b === null || ly.d === null || ly.d < ly.b) continue;
     const um = fullDate(p, 'd');
@@ -148,11 +190,11 @@ export function lifespans() {
 
 // ---------- jména ----------
 /** Kolikrát syn dostal jméno po otci a dcera po matce (první křestní jméno). */
-export function nameAfterParent() {
+export function nameAfterParent(v) {
   let sons = 0, same = 0, daus = 0, sameD = 0;
   const first = (p) => zakladJmena(firstNames(p)[0]);   // Lidmila a Ludmila je totéž jméno
-  for (const p of all) {
-    if (!ok(p) || !first(p)) continue;
+  for (const p of lide(v)) {
+    if (!first(p)) continue;
     const par = p.sex === 'F' ? people[p.mother] : people[p.father];
     if (!ok(par) || !first(par)) continue;
     if (p.sex === 'F') { daus++; if (first(par) === first(p)) sameD++; }
@@ -162,11 +204,11 @@ export function nameAfterParent() {
 }
 
 // ---------- obce ----------
-export function villages() {
-  const rows = [];
+export function villages(v) {
+  const rows = [], vybrani = new Set(lide(v).map((p) => p.slug));
   for (const pl of site.places) {
     if (pl.hypothesis) continue;
-    const slugs = new Set(pl.lines.flatMap((l) => l.people).filter((s) => ok(people[s])));
+    const slugs = new Set(pl.lines.flatMap((l) => l.people).filter((s) => vybrani.has(s)));
     if (slugs.size) rows.push({ name: pl.name, n: slugs.size, years: pl.years, lines: pl.lines.length });
   }
   return rows.sort((a, b) => b.n - a.n);
@@ -176,9 +218,10 @@ export function villages() {
 const domyFile = import.meta.glob('../data/domy.json', { eager: true });
 const domy = Object.values(domyFile)[0]?.default ?? [];
 export const maDomy = domy.length > 0;
-export function houses() {
+export function houses(v) {
+  const vybrani = new Set(lide(v));
   return domy.map((h) => {
-    const ppl = Object.keys(h.people).map((s) => people[s]).filter(ok);
+    const ppl = Object.keys(h.people).map((s) => people[s]).filter((p) => vybrani.has(p));
     const slugs = new Set(ppl.map((p) => p.slug));
     // dům zůstal v rodině: rodič i dítě s tímto číslem
     const inherited = ppl.filter((p) => slugs.has(p.father) || slugs.has(p.mother)).length;
@@ -204,20 +247,14 @@ export function knowledge(maxGen) {
 }
 
 // ---------- doplňky: století, povolání podle století, věkový rozdíl, vzdálenost sňatků ----------
-/** Století z roku (1800 patří do 18.). */
-export const stoleti = (y) => Math.floor((y - 1) / 100) + 1;
 export const median = (a) => { const b = [...a].sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : null; };
 
 
-/** Povolání podle století narození (nebo úmrtí): { known, stol: [17, 18, …], rows: [{ name, people, vals }] }.
+/** Povolání podle století (rokOsoby): { known, stol: [17, 18, …], rows: [{ name, people, vals }] }.
  *  `vals` jde po stoletích ze `stol`, poslední číslo jsou lidé, u kterých století neznáme. */
-export function professionsByCentury() {
-  const pr = professions();
-  const cent = (slug) => {
-    const ly = lifeYears(people[slug]);
-    const y = ly.b ?? ly.d;
-    return y === null ? null : stoleti(y);
-  };
+export function professionsByCentury(v) {
+  const pr = professions(v);
+  const cent = (slug) => { const y = rokOsoby(people[slug]); return y === null ? null : stoleti(y); };
   const stol = [...new Set(pr.rows.flatMap((r) => r.people.map(cent)))].filter((c) => c !== null).sort((a, b) => a - b);
   return { known: pr.known, stol, rows: pr.rows.map((r) => ({ ...r, vals: [...stol, null].map((c) => r.people.filter((s) => cent(s) === c).length) })) };
 }
@@ -236,12 +273,17 @@ export function parentAgeByCentury() {
 }
 
 /** Největší rodiny: stejný počet jako v části Děti v rodině, seřazeno od nejpočetnějších; s druhým rodičem. */
-export const biggestFamilies = () => childrenCounts().map((r) => ({ ...r, partner: people[r.p.spouse] })).sort((a, b) => b.n - a.n);
+export const biggestFamilies = (v) => childrenCounts(v).map((r) => ({ ...r, partner: people[r.p.spouse] })).sort((a, b) => b.n - a.n);
 
 // ---------- vzdálenost rodných obcí ženicha a nevěsty ----------
 const mista = site.places.filter((pl) => !pl.hypothesis && pl.lat != null && pl.lon != null).map((pl) => ({ ...pl, rx: new RegExp(pl.re, 'i') }));
 /** Obec narození z faktu „* 11. 2. 1753 Lučiště (křest …)“ – místo z mapy, které je v textu za datem první (závorky „(fara …)“ se nečtou). */
+const rodneObce = new Map();
 function birthPlace(p) {
+  if (!rodneObce.has(p.slug)) rodneObce.set(p.slug, najdiRodnouObec(p));
+  return rodneObce.get(p.slug);
+}
+function najdiRodnouObec(p) {
   for (const f of p.facts) {
     if (!/^\*/.test(f)) continue;
     const t = f.replace(/^\*\s*(?:\(pokřtěn\)\s*)?(?:(?:před|po|asi|snad|kolem|≈)\s*)?(?:\d{1,2}\.\s*\d{1,2}\.\s*)?\d{4}\s*/i, '').replace(/\([^)]*(?:\)|$)/g, ' ').slice(0, 60);
@@ -257,9 +299,9 @@ const km = (a, b) => {
   return 2 * R * Math.asin(Math.sqrt(h));
 };
 /** Páry, u nichž známe obec narození obou: { km, same, cent, father, mother, a, b }. */
-export function marriageDistances() {
+export function marriageDistances(v) {
   const out = [];
-  for (const m of marriages()) {
+  for (const m of marriages(v)) {
     const a = birthPlace(m.father), b = birthPlace(m.mother);
     if (!a || !b) continue;
     const y = m.date?.y ?? (lifeYears(m.father).b !== null ? lifeYears(m.father).b + 27 : null);

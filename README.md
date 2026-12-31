@@ -5,7 +5,7 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.22 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.23 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -13,7 +13,7 @@ v [CHANGELOG.md](CHANGELOG.md).
 ![Úvodní stránka rodinného webu s předky po otci, příběhy a vějířem](docs/fork/uvod.jpg)
 
 *Úvod ukázkového webu, rodina Novákových je vymyšlená. Sami si ho spustíte větou „Ukaž mi ukázkový web.“ Jak vypadá
-[stránka předka](docs/funkce/pribehy.md#příběh-a-doba-vedle-sebe), uvidíte v přehledu funkcí.*
+[stránka předka](docs/funkce/pribehy.md#stránka-předka), uvidíte v přehledu funkcí.*
 
 ## Co je navíc
 Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní musí být v datech.
@@ -21,10 +21,13 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 ### Vyprávět rodinnou historii
 | Funkce | K čemu je |
 |---|---|
-| [Příběh a doba vedle sebe](docs/funkce/pribehy.md#příběh-a-doba-vedle-sebe) | na stránce předka je vyprávění a vedle něj doba, ve které žil |
-| [Čtení příběhů za sebou](docs/funkce/pribehy.md#čtení-příběhů-za-sebou) | příběhy jdou podle doby, z jednoho přejdete rovnou na další |
-| [Kresby a obrázky v příbězích](docs/funkce/pribehy.md#kresby-a-obrázky-v-příbězích) | příběhy mají kresby v jednom stylu a dobové obrázky |
-| [Rodinné vzorce a výběr zajímavostí](docs/funkce/pribehy.md#rodinné-vzorce-a-výběr-zajímavostí) | co se v rodině opakuje přes generace, a to nejlepší po tématech |
+| [Stránka předka](docs/funkce/pribehy.md#stránka-předka) | vyprávění, rodina se sourozenci, život a doba, ve které žil |
+| [Kdo to je](docs/funkce/pribehy.md#kdo-to-je) | po najetí na jméno v textu se ukáže, o koho jde a jak je s vámi příbuzný |
+| [Čtení příběhů za sebou](docs/funkce/pribehy.md#čtení-příběhů-za-sebou) | příběhy jdou po stoletích, z jednoho přejdete rovnou na další |
+| [Kresby a obrázky v příbězích](docs/funkce/pribehy.md#kresby-a-obrázky-v-příbězích) | každý příběh má vlastní kresbu, všechny v jednom stylu, a dobové obrázky |
+| [Rodinné vzorce a výběr zajímavostí](docs/funkce/pribehy.md#rodinné-vzorce-a-výběr-zajímavostí) | co se v rodině opakuje: svatby kvůli dítěti, benjamínci, řemesla |
+| [Výběr podle rodu](docs/funkce/pribehy.md#výběr-podle-rodu) | jen příběhy a zajímavosti babiččiny nebo dědečkovy větve |
+| [Statistiky podle rodu a století](docs/funkce/pribehy.md#statistiky-podle-rodu-a-století) | čísla pro celou rodinu, jednu větev nebo jedno století |
 | [Čí je to předek](docs/funkce/pribehy.md#čí-je-to-předek) | u každého předka strana rodiny, blízký vztah a cesta až k vám |
 | [Odkud víme zajímavosti](docs/funkce/pribehy.md#odkud-víme-zajímavosti) | pod zajímavostí je výřez přesného místa v zápisu |
 | [Zdroje pod příběhem](docs/funkce/pribehy.md#zdroje-pod-příběhem) | z příběhu se dostanete k zápisům, ze kterých vznikl |

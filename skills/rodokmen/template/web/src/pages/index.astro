@@ -49,7 +49,7 @@ const daleko = kolemDomova(site.places).daleko;
   {pribehy.length > 0 && (
     <>
       <h2>Příběhy</h2>
-      <div class="pr-cards pr-cas">{pribehy.map((s) => <PribehKarta s={s} />)}</div>
+      <div class="pr-cards pr-cas pr-ctyri">{pribehy.map((s) => <PribehKarta s={s} />)}</div>
       <p class="u-dal">
         <a class="btn" href={poradi[0].href}>{podleDoby ? 'Číst od nejstaršího' : 'Číst od začátku'} →</a>
         <a href="/pribehy/">Všechny: {pocetPribehu(poradi.length)} →</a>

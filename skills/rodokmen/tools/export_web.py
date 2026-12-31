@@ -929,11 +929,18 @@ def main():
         nazvy = {r.get("key"): (r.get("title") or r.get("nazev") or r.get("key")) for r in records}
         write(os.path.join(gen_dir, "kronika.md"), kron.pro_web(kronika_path, {l["name"]: l["color"] for l in lines.values()}, epochy, nazvy,
                                                                {r.get("key"): r.get("kind") for r in records}))
-    write(os.path.join(gen_dir, "pribeh.md"), pribehy_md[""] if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     # obrázky k příběhům (hlavička příběhu „obrazek: x.svg“): data/ilustrace/ → public/img/ilustrace/
     ilustrace = os.path.join(DATA, "ilustrace")
     if os.path.isdir(ilustrace):
         shutil.copytree(ilustrace, os.path.join(WEB, "public", "img", "ilustrace"), dirs_exist_ok=True)
+    import naslepo
+
+    def misto_pro_fotku(m):   # prohlížeč nechá místo předem, jinak se stránka při načtení fotky posune a odkaz na kapitolu mine cíl
+        cesta = os.path.join(ilustrace, m.group(2))
+        roz = naslepo.rozmer(cesta) if m.group(2).lower().endswith((".jpg", ".jpeg")) and os.path.exists(cesta) and "style=" not in m.group(0) else None
+        return m.group(0) if not roz else f'{m.group(1)} style="aspect-ratio:{roz[0]}/{roz[1]};width:min(100%,{roz[0]}px,{32 * roz[0] / roz[1]:.1f}rem)"'
+    pribehy_md = {k: re.sub(r'(<img [^>]*?src="/img/ilustrace/([^"/]+)")(?=[^>]*>)', misto_pro_fotku, t) for k, t in pribehy_md.items()}
+    write(os.path.join(gen_dir, "pribeh.md"), pribehy_md[""] if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     extra_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(extra_dir, exist_ok=True)
     for f in os.listdir(extra_dir):

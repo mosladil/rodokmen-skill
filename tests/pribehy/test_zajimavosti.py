@@ -75,4 +75,23 @@ Q[4], Q[5] = o("Karel Malý", "* 1. 1. 1770 Lhota", "† 1. 1. 1802 Lhota"), o("
 assert any("asi 1790–1803" in c for _, k, x in z.neuplne(z.Rodina(Q)) if k == 2 for c in x["hledat"])                        # otec zemřel 1802
 assert not z.neuplne(z.Rodina({1: o("A", "* 1. 1. 1950"), 2: o("B"), 3: o("C")}))            # mladší rodiny ne
 assert z.svateb(o("A", "× 1. 1. 1800 Ves, Eva", "× Eva")) == 1 and z.svateb(o("B", "1. × Eva", "2. × Anna")) == 2 and z.svateb(P[5]) == 2   # táž svatba dvakrát
+S = z.Rodina({1: o("Jan Malý", "* 1948 Lhota"), 2: o("Josef Malý", "× 6. 12. 1947 Lhota, Eva Bílá"), 3: o("Eva Bílá", "* 1. 6. 1923 Ves"),
+              4: o("Karel Malý"), 5: o("Anna Nová"), 6: o("Jiří Bílý", "× 1. 1. 1923 Ves, Marie Horová"), 7: o("Marie Horová", "* 1. 3. 1898 Ves"),
+              14: o("Petr Hora", "× 1. 1. 1899 Ves, Ida Dlouhá"), 15: o("Ida Dlouhá")})
+na_ceste, pred, mozna, posuz = z.svatba_a_dite(S)
+assert na_ceste[3][0] == 151 and pred[7][0] < -300 and set(mozna) == {1} and str(mozna[1][2]) == "1948-08-07" and posuz == {3, 7}, (na_ceste, pred, mozna)
+import contextlib, io
+with contextlib.redirect_stdout(io.StringIO()) as v:
+    z.vypis_svatby(S)
+assert "Jiří Bílý a Marie Horová (děti předka 3): Eva Bílá 22 týdnů po svatbě" in v.getvalue() and "platí při narození před 7. 8. 1948" in v.getvalue(), v.getvalue()
+S = z.Rodina({1: o("Jan Malý", "* 1. 1. 1866 Lhota"), 2: o("Vít Malý", "× 5. 4. 1853 Lhota, Ludmila Bílá", "děti: Ema 1854, Josef 1853"), 3: o("Ludmila Bílá")}, {}, [
+    {"k": 1, "n": "Josef Malý (* 1853)", "t": "Nejspíš bratr Jana (* 1866). Narozen 19. 4. 1853, syn kováře Víta Malého a Ludmily."},
+    {"k": 1, "n": "Petr Malý (* 1841)", "t": "Nevlastní bratr Jana, syn Víta a Ludmily, * 1. 1. 1841."}])
+assert [(n, str(d.od)) for n, d in S.deti_paru(1)] == [("Jan Malý", "1866-01-01"), ("Josef Malý (* 1853)", "1853-04-19"), ("Ema (* 1854)", "1854-01-01")], S.deti_paru(1)
+assert z.svatba_a_dite(S)[0][1][0] == 14
+S = z.Rodina({1: o("Jan Malý", "* 1. 1. 1936 Lhota"), 2: o("Vít Malý", "* 1900 Lhota"), 3: o("Ida Bílá", "* 1. 2. 1911 Lhota")}, {}, [
+    {"k": 1, "n": "Ema Malá", "t": "Sestra Jana, * 1. 3. 1938 Lhota."}, {"k": 1, "n": "Iva Malá (* 1952)", "t": "Sestra Jana, provdaná Nová (manžel Petr Nový, * 1943)."}])
+b, e = z.benjaminci(S)
+assert e == {1} and b[1][0].startswith("Iva") and b[1][1] == 13 and b[1][3] == 3 and dict(b[1][4])[3] in (40, 41), b
+assert z.narozeni_side({"n": "Jan Malý (svatba 1770)", "t": "Bratr Jiřího."}) is None and z.narozeni_side({"n": "Ota Malý (* 1780)", "t": "Bratr Jana. Syn Karel * 1. 1. 1805."}).rok == 1780
 print("Zajímavosti: OK")

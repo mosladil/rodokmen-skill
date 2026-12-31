@@ -1,11 +1,11 @@
 ---
-// Od předka krok za krokem k výchozí osobě. Tučně předkyně, se kterou se cizí rod přidal k naší rodině. „kratka“ vynechá mezikroky.
+// Od předka krok za krokem k výchozí osobě. „kratka“ vynechá mezikroky, ale nechá předkyni, se kterou se cizí rod přidal k naší rodině.
 import { href } from '../lib/data.js';
 import { cestaKNam, zkratCestu, gen, strana } from '../lib/strana.js';
-const { k, kratka = false } = Astro.props;
-const kroky = strana(k) && gen(k) > 2 ? (kratka ? zkratCestu(cestaKNam(k)) : cestaKNam(k)) : [];
+const { k, kratka = false, od = 3 } = Astro.props;   // od = od kolikáté generace cestu ukázat
+const kroky = strana(k) && gen(k) >= od ? (kratka ? zkratCestu(cestaKNam(k)) : cestaKNam(k)) : [];
 ---
 {kroky.length > 0 && <ol class={`cesta-k-nam strana-${strana(k).q}`} aria-label="Cesta k nám">
-  {kroky.map((x) => x.vynechano ? <li class="vynechano" title={`${x.vynechano} mezi nimi`}>…</li>
-    : <li>{x.slug ? <a href={href.person(x.slug)} class:list={{ most: x.most }}>{x.text}</a> : x.text}</li>)}
+  {kroky.map((x) => x.vynechano ? <li class="vynechano">… {x.vynechano} {x.vynechano < 5 ? 'předci' : 'předků'} mezi nimi</li>
+    : <li>{x.slug ? <a href={href.person(x.slug)}>{x.text}</a> : x.text}</li>)}
 </ol>}

@@ -1,0 +1,39 @@
+---
+// Jedna zajímavost. S řadou lidí (vzorce, osudy) je vlevo text a vpravo svislá osa; bez řady jen text.
+// Strana rodiny je jednou pod nadpisem a po kliknutí ukáže celou cestu k nám; u řady z více větví má větev každý člověk zvlášť.
+import Doklady from './Doklady.astro';
+import StranaCesta from './StranaCesta.astro';
+import { strana, druhLinie, vetveZajimavosti } from '../lib/strana.js';
+import { href } from '../lib/data.js';
+const { z, vetve = false, style } = Astro.props;   // vetve = lidé v řadě spolu nesouvisejí (osudy)
+const strany = z.rada.map((r) => strana(r.p.k));
+const vetev = (s) => s && (s.dal || s.kdo);
+const ruzne = strany.length > 1 && new Set(strany.map((s) => (vetve ? vetev(s) : s?.q))).size > 1;
+const jednaVetev = new Set(strany.map((s) => s?.q)).size === 1 ? `strana-${strany[0]?.q}` : '';   // barva bodu u nadpisu
+const jednaStrana = new Set(strany.map((s) => s?.text)).size === 1 ? strany[0]?.text : 'Obě strany rodiny';
+const kdo = z.rada.length ? z.rada.at(-1).p : z.owner;
+const s = !ruzne && kdo ? strana(kdo.k) : null;
+const druh = druhLinie(z.rada.map((r) => r.p));
+---
+<article class:list={['zaj-karta', { 's-radou': z.rada.length }]} style={style} data-vetve={vetveZajimavosti(z).join(' ')}>
+  <div class="zaj-text">
+    <h3 id={z.id}>{z.title}</h3>
+    {ruzne ? <p class={`strana ${jednaVetev}`}><span class="strana-text">{jednaStrana}</span></p>
+      : s && <StranaCesta k={kdo.k} />}
+    <div class="prose"><Fragment set:html={z.html} /></div>
+  </div>
+  {z.rada.length > 0 && (
+    <div class="zaj-osa">
+      {druh && <p class="zaj-druh">{druh}</p>}
+      <ol class="zaj-rada">
+        {z.rada.map((r, n) => (
+          <li class:list={[ruzne && strany[n] && `strana-${strany[n].q}`, { dal: (r.p.children || []).includes(z.rada[n + 1]?.p.slug) }]}>
+            <span class="kdo"><a href={href.person(r.p.slug)}>{r.p.name}</a> <span class="muted small">{r.p.years}</span>{' '}</span>
+            <span class="co">{r.text}{' '}{ruzne && vetev(strany[n]) && <small>{vetev(strany[n])}</small>}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+  <Doklady nadpis={z.title} zapisy={z.zapisy} />
+</article>

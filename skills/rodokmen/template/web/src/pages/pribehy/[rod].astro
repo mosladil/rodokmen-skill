@@ -1,13 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { lineByK, href } from '../../lib/data.js';
-import { Content, frontmatter } from '../../generated/pribeh.md';
+import { lineByK } from '../../lib/data.js';
+import { Content, frontmatter, getHeadings } from '../../generated/pribeh.md';
 import { MAIN_K, mainHref, mainSlug } from '../../lib/stories.js';
-import PribehNav from '../../components/PribehNav.astro';
-import Strana from '../../components/Strana.astro';
-import CestaKNam from '../../components/CestaKNam.astro';
-import { predekPribehu } from '../../lib/strana-pribehu.js';
-import PribehZdroje from '../../components/PribehZdroje.astro';
+import PribehHlava from '../../components/PribehHlava.astro';
+import PribehTelo from '../../components/PribehTelo.astro';
 
 // hlavní příběh rodu (data/pribeh.md) – stránka /pribehy/<rod>/; rozcestník všech příběhů je /pribehy/
 export function getStaticPaths() {
@@ -16,20 +13,8 @@ export function getStaticPaths() {
 const line = lineByK[MAIN_K];
 ---
 <Base title={frontmatter.title}>
-  <p class="crumbs"><a href="/pribehy/">Příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">zajímavosti</a></p>
-  <PribehNav href={mainHref} />
-  <Strana k={predekPribehu('', MAIN_K)} vice />
-  <h1>{frontmatter.title}</h1>
-  {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
-  <CestaKNam k={predekPribehu('', MAIN_K)} kratka />
-  {frontmatter.obrazek && (
-    <figure class={`pribeh-obr${frontmatter.obrazek_tvar === 'erb' ? ' erb' : ''}`}>
-      <img src={`/img/ilustrace/${frontmatter.obrazek}`} alt={frontmatter.obrazek_popis || ''} />
-      {frontmatter.obrazek_popis && <figcaption>{frontmatter.obrazek_popis}</figcaption>}
-    </figure>
-  )}
-  <div class="prose"><Content /></div>
-  <PribehZdroje klic={""} />
-
-  <PribehNav href={mainHref} dole />
+  <article class="pribeh">
+  <PribehHlava href={mainHref} fm={frontmatter} kapitoly={getHeadings().filter((h) => h.depth === 2)} />
+  <PribehTelo href={mainHref} rod={MAIN_K} line={line} fm={frontmatter}><Content /></PribehTelo>
+  </article>
 </Base>

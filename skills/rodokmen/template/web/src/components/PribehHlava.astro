@@ -1,0 +1,12 @@
+---
+// Začátek příběhu: přechod mezi příběhy, název, perex a pás s kapitolami. Pro hlavní příběh rodu i ostatní.
+import PribehNav from './PribehNav.astro';
+import ListaSekci from './ListaSekci.astro';
+const { href, fm, kapitoly = [] } = Astro.props;
+---
+<header class="pribeh-hlava">
+  <PribehNav href={href} doba={fm.doba} />
+  <h1>{fm.title}</h1>
+  {fm.lead && <p class="lead">{fm.lead}</p>}
+</header>
+{kapitoly.length > 1 && <ListaSekci nazev="Kapitoly" sekce={kapitoly.map((h) => ({ id: h.slug, text: h.text }))} />}

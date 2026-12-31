@@ -3,7 +3,7 @@ title: Příběh Nováků
 doba: 1665–1944
 lead: Jedenáct generací kovářů – z Ostřetína do Holic a z kovárny až k železnici. (Ukázka – vymyšlená rodina.)
 obrazek: novakovi.svg
-obrazek_popis: "Kovárna, kovadlina a vlak. Volná kresba."
+obrazek_popis: "Kovadlina s kladivem, za ní kovárna. Volná kresba."
 rod: 8
 ---
 

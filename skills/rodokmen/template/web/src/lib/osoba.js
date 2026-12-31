@@ -38,7 +38,10 @@ const pribehMentions = new Set([...strip(pribehRaw).matchAll(osobaRx)].map((m) =
 
 /** Text před první zajímavostí a všechny zajímavosti v pořadí souboru (stránka Zajímavosti). */
 export const zajimavostiUvod = mdHtml(zajZacatek.replace(/^# .*$/m, '').trim());
-const naWeb = (z) => ({ id: z.id, title: z.title, html: mdHtml(z.body), rada: z.rada, owner: people[z.owner] ?? null });
+// odkazy z řádku „Zápisy:“ patří na stránce Zajímavosti pod „Odkud to víme“, ne pod text
+const radekZapisu = /^Zápisy?: (.+)$/gm;
+const naWeb = (z) => ({ id: z.id, title: z.title, html: mdHtml(z.body.replace(radekZapisu, '').trim()), rada: z.rada, owner: people[z.owner] ?? null,
+  zapisy: [...z.body.matchAll(radekZapisu)].flatMap((m) => [...m[1].matchAll(/\[((?:\\.|[^\]])+)\]\(([^)]+)\)/g)]).map(([, title, odkaz]) => ({ title: title.replace(/\\(.)/g, '$1'), odkaz })) });
 export const zajimavosti = zaj.map(naWeb);
 /** Výběr po tématech: jen zajímavosti s řádkem „Téma:“, vzorce první; bez témat (starší projekt) prázdný a stránka ukáže všechny. */
 export const VZORCE = 'Vzorce v rodině', OSUDY = 'Osudy, které se opakovaly';

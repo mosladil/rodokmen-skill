@@ -39,5 +39,5 @@ neobvyklý údaj odškrtni polem `overeno` (`reference/data.md`).
 | `datumy.py "text"` | ukáže, jak `chronologie.py` čte datum nebo `y` (rozmezí od–do) |
 | `pribuznost.py` | stupeň příbuzenství manželů ve stromu (k dispensu); `--pridej 350=140` vyzkouší ztotožnění bez zápisu do dat |
 | `pribehy_kontrola.py [--schval]` | po `npm run data`: změny u osob z příběhů a co příběhu chybí (`pribehy.md`) |
-| `kresba.py dily` | díly a styl kreseb k příběhům (`pribehy.md` → Obrázky) |
+| `kresba.py dily`, `srovnani` | díly a styl kreseb k příběhům, všechny kresby vedle sebe (`pribehy.md` → Obrázky) |
 | `node web/scripts/povolani-kontrola.mjs [--schval]` | před nasazením: která povolání si web z faktů nově vyčetl a odkud |

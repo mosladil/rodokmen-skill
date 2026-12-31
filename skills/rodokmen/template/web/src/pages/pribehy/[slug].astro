@@ -1,12 +1,9 @@
 ---
 // Další příběh – seznam v lib/pribehy.js (hlavní příběh je v [rod].astro)
 import Base from '../../layouts/Base.astro';
-import { docs, lineByK, href } from '../../lib/data.js';
-import PribehNav from '../../components/PribehNav.astro';
-import Strana from '../../components/Strana.astro';
-import CestaKNam from '../../components/CestaKNam.astro';
-import { predekPribehu } from '../../lib/strana-pribehu.js';
-import PribehZdroje from '../../components/PribehZdroje.astro';
+import { docs, lineByK } from '../../lib/data.js';
+import PribehHlava from '../../components/PribehHlava.astro';
+import PribehTelo from '../../components/PribehTelo.astro';
 import { pribehy } from '../../lib/pribehy.js';
 
 export function getStaticPaths() {
@@ -18,22 +15,10 @@ const { Content, frontmatter } = p.mod;
 const line = lineByK[p.rod];
 ---
 <Base title={frontmatter.title}>
-  <p class="crumbs"><a href="/pribehy/">Příběhy</a>{line && <> · <a href={href.line(line.slug)}>rod {line.name}</a></>} · <a href="/zajimavosti/">zajímavosti</a></p>
-  <PribehNav href={p.url} />
-  <Strana k={predekPribehu(p.slug, p.rod)} vice />
-  <h1>{frontmatter.title}</h1>
-  {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
-  <CestaKNam k={predekPribehu(p.slug, p.rod)} kratka />
-  {frontmatter.obrazek && (
-    <figure class={`pribeh-obr${frontmatter.obrazek_tvar === 'erb' ? ' erb' : ''}`}>
-      <img src={`/img/ilustrace/${frontmatter.obrazek}`} alt={frontmatter.obrazek_popis || ''} />
-      {frontmatter.obrazek_popis && <figcaption>{frontmatter.obrazek_popis}</figcaption>}
-    </figure>
-  )}
-  <div class="prose"><Content /></div>
-  <PribehZdroje klic={p.slug} />
-
-  <PribehNav href={p.url} dole />
+  <article class="pribeh">
+  <PribehHlava href={p.url} fm={frontmatter} kapitoly={p.mod.getHeadings().filter((h) => h.depth === 2)} />
+  <PribehTelo href={p.url} slug={p.slug} rod={p.rod} line={line} fm={frontmatter}><Content /></PribehTelo>
+  </article>
 
   {p.hlavni && docs.length > 0 && (
     <>
