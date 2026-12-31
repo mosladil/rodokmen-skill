@@ -3,7 +3,7 @@ title: Soukeníci z Vysokého Mýta
 doba: 1805–1924
 lead: Tři generace u tkalcovského stavu v domě čp. 260 na předměstí. (Ukázka – vymyšlená rodina.)
 obrazek: hrubi.svg
-obrazek_popis: "Ovce, za ní soukenické městečko. Volná kresba."
+obrazek_popis: "Domy soukeníků a sukno na šňůrách. Volná kresba."
 rod: 11
 ---
 

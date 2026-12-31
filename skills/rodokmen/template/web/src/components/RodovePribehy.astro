@@ -1,0 +1,48 @@
+---
+// Rody čtyř prarodičů: karta s kresbou, větou o rodu a odkazem na příběh rodu (bez příběhu na stránku rodu). Na úvodu a nahoře
+// na /pribehy/. Text: web.json → uvod.rody {"10": "…"}, jinak perex příběhu, jinak popis rodu. Výběr: rodove v lib/stories.js.
+import Strana from './Strana.astro';
+import { rodove } from '../lib/stories.js';
+import { postava } from '../lib/postava.js';
+import { kotvaPribehu } from '../lib/poradi-pribehu.js';
+import { href, byK } from '../lib/data.js';
+const rok = (p) => Number(String(p.years ?? '').match(/\d{4}/)?.[0] ?? 1860) + 30;   // manželé, od kterých rod známe, v oblečení své doby
+---
+<div class="rp-karty">
+  {rodove.map(({ q, l, s, text }) => (
+    <article class="rp-karta" id={s && kotvaPribehu(s.href)} style={`--c:${l.color}`}>
+      <div class:list={['rp-obr', { 'rp-postava': !s?.obr }]} aria-hidden="true">
+        {s?.obr ? <img src={`/img/ilustrace/${s.obr}`} alt="" loading="lazy" />
+          : [2 * l.k, 2 * l.k + 1].map((k) => byK[k] ?? { sex: k % 2 ? 'F' : 'M', slug: `${l.slug}-${k}` }).map((p) => <Fragment set:html={postava({ rok: rok(p), sex: p.sex, seed: p.slug })} />)}
+      </div>
+      <div class="rp-text">
+        <h3><a href={s?.href ?? href.line(l.slug)}>{l.name}</a></h3>
+        <Strana k={q} />
+        <p>{text}</p>
+        <p class="rp-dal">{s ? 'Číst příběh rodu →' : 'Co o rodu víme →'}</p>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .rp-karty { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; margin: 1.2rem 0 1rem; }
+  .rp-karta { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); transition: box-shadow .15s, transform .15s; }
+  .rp-obr { aspect-ratio: 5 / 2; min-height: 0; overflow: hidden; position: relative; flex: none; background: color-mix(in srgb, var(--c) 22%, var(--paper)); }
+  .rp-obr img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .rp-postava { height: auto; display: flex; align-items: flex-end; justify-content: center; gap: .3rem; }
+  .rp-postava :global(svg) { position: absolute; bottom: 3%; width: auto; height: 92%; }
+  .rp-postava :global(svg:first-child) { right: 51%; }
+  .rp-postava :global(svg:last-child) { left: 51%; }
+  .rp-text { flex: 1; display: flex; flex-direction: column; gap: .4rem; padding: .9rem 1.1rem 1rem; }
+  .rp-text p { margin: 0; font-size: .95rem; line-height: 1.5; }
+  .rp-text :global(.strana) { margin: 0; font-size: .85rem; }
+  .rp-karta h3 { margin: 0; font-size: 1.5rem; line-height: 1.15; }
+  .rp-karta h3 a { color: inherit; text-decoration: none; }
+  .rp-karta h3 a::after { content: ''; position: absolute; inset: 0; }
+  .rp-text .rp-dal { margin-top: auto; padding-top: .4rem; color: var(--accent); font-weight: 600; }
+  @media (hover: hover) { .rp-karta:hover { box-shadow: 0 6px 18px rgba(59, 46, 34, .13); transform: translateY(-2px); } }
+  .rp-karta:target { border-color: #d3b48c; box-shadow: 0 0 0 4px var(--accent-soft); }   /* návrat z příběhu na jeho kartu */
+  @media (max-width: 1000px) { .rp-karty { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .rp-karty { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+</style>

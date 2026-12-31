@@ -34,8 +34,19 @@ a na konci karta s pokračováním. Na počítači fungují i šipky ← →.
 - **Řekněte Claudovi:** „Doplň k příběhům dobu, ať jdou za sebou.“
 - **Potřebuje:** aspoň dva příběhy. Podle doby se řadí, když ji mají v hlavičce (`doba: 1757–1795`), jinak podle rodů.
 
+## Příběhy rodů
+Každý ze čtyř prarodičů přinesl do rodiny svůj rod. Jejich karty stojí na úvodu a nahoře na stránce Příběhy, s kresbou, větou o rodu
+a odkazem na jeho příběh. Rod, který příběh ještě nemá, má na kartě dvojici v dobovém oblečení a odkaz na to, co se o něm ví.
+
+![Karty čtyř rodů nad krátkými příběhy](../fork/rody.jpg)
+
+- **Na webu:** úvodní stránka a Příběhy.
+- **Řekněte Claudovi:** „Napiš příběh babiččina rodu.“
+- **Potřebuje:** popsané rody. Na příběh stačí asi pět generací z matrik.
+
 ## Kresby a obrázky v příbězích
-Každý příběh má kresbu ve stejném stylu: vpředu velký předmět, podle kterého se pozná, vzadu krajina nebo děj.
+Každý příběh má kresbu ve stejném stylu, ale pokaždé jinak postavenou: krajina, lidé zblízka, stůl shora, dům v řezu
+nebo stavba zepředu. Barvy jsou tlumené a pozadí jen z několika tónů, takže sousední příběhy nevypadají stejně, a přesto patří k sobě.
 V textu jsou dobové obrázky: výřez zápisu, stará mapa, pohlednice. Příběhy jsou krátké, každý o jedné věci, třeba o mlýně, vojně nebo cestě
 za moře.
 
@@ -43,7 +54,8 @@ za moře.
 
 - **Na webu:** Příběhy, a nahoře v každém příběhu.
 - **Řekněte Claudovi:** „Rozděl náš dlouhý příběh na kratší a ke každému nakresli obrázek.“
-- **Potřebuje:** nic, kresby skládá Claude z hotových dílů. Co příběhu chybí, vypíše kontrola příběhů.
+- **Potřebuje:** nic, kresby skládá Claude z hotových dílů. Co příběhu chybí a které kresby jsou si moc podobné,
+  vypíše kontrola příběhů.
 
 ## Rodinné vzorce a výběr zajímavostí
 Zajímavosti nejsou dlouhý seznam, ale nejvýš třicet krátkých kousků po tématech. První jsou vzorce, které se v rodině opakují přes
@@ -116,8 +128,8 @@ literatura nebo vyprávění rodiny.
 
 ## Úvodní stránka z dat
 Úvod se skládá z dat při každém sestavení webu. Vedle krátkého textu o rodině stojí jména předků po otci s roky, od
-nejstaršího k dnešku čím dál větší, a každé vede na svůj krok Cesty časem. Pod nimi jsou čtyři příběhy, které se střídají, vějíř
-předků s novinkami, rody a mapa okolí domova. Ručně se píše jen úvodní text.
+nejstaršího k dnešku čím dál větší, a každé vede na svůj krok Cesty časem. Pod nimi jsou rody čtyř prarodičů, krátké příběhy, které se střídají, vějíř
+předků s novinkami a mapa okolí domova. Ručně se píše jen úvodní text.
 
 ![Úvodní stránka s příběhy a vějířem](../fork/uvod.jpg)
 

@@ -7,8 +7,9 @@ import { predekPribehu } from '../../lib/strana-pribehu.js';
 import { vetve } from '../../lib/strana.js';
 import ListaSekci from '../../components/ListaSekci.astro';
 import PribehKarta from '../../components/PribehKarta.astro';
+import RodovePribehy from '../../components/RodovePribehy.astro';
 import { config, lines, people, href } from '../../lib/data.js';
-import { storyByK, extraStories, poradi, podleDoby } from '../../lib/stories.js';
+import { storyByK, extraStories, poradi, podleDoby, rodove, kratke } from '../../lib/stories.js';
 import { poStoletich, kotvaPribehu, pocetPribehu } from '../../lib/poradi-pribehu.js';
 
 const list = Object.values(lines).sort((a, b) => a.k - b.k);
@@ -17,19 +18,20 @@ const groups = [['Po otci', list.filter((l) => l.k < 12)], ['Po matce', list.fil
 const naKartach = new Set(list.map((l) => String(l.k)));
 // příběh rodu, který tu nemá kartu, se ukáže mezi dalšími příběhy
 const loose = Object.entries(storyByK).filter(([k]) => !naKartach.has(k)).map(([, s]) => s).concat(extraStories);
-const bezPribehu = list.filter((l) => !storyByK[l.k]);
-const oddily = podleDoby ? poStoletich(poradi) : [];
+const bezPribehu = list.filter((l) => !storyByK[l.k] && !rodove.some((r) => r.l.k === l.k));
+const oddily = podleDoby ? poStoletich(kratke) : [];
 const written = list.filter((l) => storyByK[l.k]).length;
 ---
 <Base title="Příběhy">
   <h1>Příběhy</h1>
+  {podleDoby && rodove.length > 0 && <><h2>Příběhy rodů</h2><RodovePribehy />{kratke.length > 0 && <h2>Krátké příběhy</h2>}</>}
   {podleDoby
-    ? <p class="lead"><span class="pr-pocet">{pocetPribehu(poradi.length)}</span> od nejstaršího po dnešek, podle doby, ve které začínají.</p>
+    ? kratke.length > 0 && <p class="lead"><span class="pr-pocet">{pocetPribehu(kratke.length)}</span> od nejstaršího po dnešek, podle doby, ve které začínají.</p>
     : <p class="lead">Za každý z {list.length ? `${list.length} rodů` : 'rodů'} jeden příběh – odkud rod přišel, čím se živil a co ho potkalo.{' '}
     {list.length > 0 && <>Napsané jsou zatím {written} z {list.length}; ostatní přibudou, jak bude hledání pokračovat.</>}</p>}
   {config.maKroniku && <p class="small">Všechny detaily ze zápisů, rod po rodu, jsou v <a href="/kronika/">kronice</a>.</p>}
 
-  {podleDoby && <FiltrVetvi vetve={poradi.map((s) => vetve(predekPribehu(s.slug, s.rod)))} />}
+  {podleDoby && <FiltrVetvi vetve={kratke.map((s) => vetve(predekPribehu(s.slug, s.rod)))} />}
   {oddily.length > 2 && <ListaSekci nazev="Doba" sekce={oddily.map(([od, ps], i) => ({ id: `doba-${i}`, text: od, popis: pocetPribehu(ps.length) }))} />}
   {oddily.map(([od, ps], i) => (
     <section>

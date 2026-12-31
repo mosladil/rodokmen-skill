@@ -108,10 +108,11 @@ Zápisy: hermanice_umrti_matej_brokes_1698
 ## Příběhy
 Web má víc krátkých příběhů, každý o jedné věci, a čtou se za sebou podle doby. **Příběh hlavního rodu** (rod výchozí osoby,
 většinou č. 8 v `LINES`, jinak `web.json` → `pribeh.rod`) je jen první z nich: „Příběh Novákových“, `data/pribeh.md`, hlavní
-tlačítko na úvodu. Vypráví jen hlavní linii, ostatní rody a odbočky dostanou vlastní příběh.
+tlačítko na úvodu. Vypráví jen hlavní linii, odbočky dostanou vlastní příběh. **Příběh rodu má mít každý ze čtyř prarodičů** (karty rodů: `web.md`):
+vede od nejstaršího předka po dnešek a na krátké příběhy rodu odkazuje, nepřevypravuje je.
 
 **Kdy psát**
-- Hlavní rod: jakmile má asi 5 generací doložených matrikou. Nečekej, až bude „hotovo“.
+- Rod prarodiče: jakmile má asi 5 generací doložených matrikou. Nečekej, až bude „hotovo“.
 - **Rodová výjimečnost** je vzácná a patří jí vlastní vyprávění, ne jen zajímavost. Zaslouží si ho člověk, rodina nebo rod, který vyniká
   **dějem** (soud, neštěstí, cesta za moře), **osudem** (co musel unést a jak žil dál), **postavením** (rychtář, učitel, zámecký úředník, vzestup
   i pád) nebo **dobou** (válka, hlad, epidemie, zánik vsi). Po každém nálezu a z výpisu `zajimavosti.py vyjimky` se ptej: je tu víc než jeden
@@ -156,8 +157,9 @@ a úvod (`uvod.nadpis`, 2–3 odstavce).
 1. **Kresba nahoře** má každý příběh, tatáž je i na kartě v přehledu; fotografie patří jen do textu. Skládej ji z dílů `tools/kresba.py`
    v `data/kresby.py` (postup v hlavičce nástroje), chybějící věc dokresli stejně.
    - Ukazuje okamžik, kterým se příběh liší od ostatních, ne místo děje: má jít poznat i bez názvu.
-   - Vpředu vlevo jeden velký předmět, za ním vpravo malý děj nebo krajina.
-   - Téma se opakovat smí, obraz ne: každý příběh má jiný předmět, sousední i jiné prostředí, dobu a barvu nebe či stěny.
+   - Střídej rozvržení (`KOMPOZICE` v nástroji): sousední příběhy mají různé, žádné nemá víc než třetina kreseb. Výhled z okna a domek
+     na kopci jsou nouzovka, ne pozadí ke všemu. Rozvržení vyber podle děje: cesta je krajina, hlad stůl shora.
+   - Ať kresby drží pohromadě: pozadí jen z palety `NEBE`, výrazná je jedna věc. Téma se opakovat smí, obraz ne.
    - Žádná podoba skutečného člověka. Do `obrazek_popis` napiš, co na ní je, a „Volná kresba“.
    - Hotovou porovnej s ostatními: `kresba.py srovnani` je dá vedle sebe.
    `obrazek_tvar: erb` = obrázek na výšku.
@@ -175,7 +177,7 @@ a úvod (`uvod.nadpis`, 2–3 odstavce).
 proč a kam se obsah přesunul. Trvalé svolení psát nové příběhy pro mazání ani pro citlivé věci (`soukromi.md`) neplatí.
 
 Příběhy patří k datům: po nálezu a před nasazením spusť po `npm run data` `python3 -I tools/pribehy_kontrola.py`. Vypíše, co se
-u osob v příbězích změnilo, a příběhy bez zdroje, bez kresby, zahlcené daty nebo příliš dlouhé. Změny promítni do příběhu, do úvodu
+u osob v příbězích změnilo, a příběhy bez zdroje, bez kresby, jednotvárné kresby, příběhy zahlcené daty nebo příliš dlouhé. Změny promítni do příběhu, do úvodu
 a do příběhů, které na něj navazují, a ulož `--schval`. Příběhy o týchž lidech na sebe odkazují a neodporují si.
 **Příběh, který přeroste,** nekrať na úkor děje, ale rozděl na dva nebo víc dílů: každý má vlastní téma, kresbu a konec, díly na sebe odkazují.
 **Dlouhý starý příběh** rozděl: hlavní linii přepiš podle pravidel výš, z odboček udělej vlastní příběhy. Žádný údaj neztrať

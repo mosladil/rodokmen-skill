@@ -17,6 +17,12 @@
    "V roce 1786 se mladý kovář Václav Novák z Ostřetína přiženil na kovárnu v Holicích čp. 112. Jeho potomci v ní kuli koně dalších 158 let, pět generací za sebou.",
    "Kromě Nováků tu najdete mlynáře ze Slatiňan, soukeníky z Vysokého Mýta i hrnčíře z Luže. Je tu jedenáct generací až ke kováři Jakubovi, narozenému kolem roku 1665. Každý údaj má odkaz na původní zápis v matrice."
   ],
+  "rody": {
+   "8": "Pět generací kovářů za sebou v jedné kovárně, od roku 1786 do roku 1944.",
+   "10": "Rolníci z Holic. Babička Marie se narodila 114 dní po svatbě rodičů.",
+   "12": "Tkalci z Chrudimi, kteří na konci 19. století vyměnili stav za lokomotivu.",
+   "14": "Truhláři z Chrudimi. Ve své dílně pracovali čtyři generace."
+  },
   "foto": "",
   "foto_popis": ""
  },
@@ -26,11 +32,11 @@
  },
  "dalsi_pribehy": [
   {"soubor": "pribeh_pokorni.md", "slug": "pokorni", "menu": "Statek v Dolní Rovni", "rod": 9},
-  {"soubor": "pribeh_kralovi.md", "slug": "kralovi", "menu": "Rolníci z čp. 41", "rod": 10},
+  {"soubor": "pribeh_kralovi.md", "slug": "kralovi", "menu": "Rolníci z čp. 41", "rod": 10, "o_rodu": true},
   {"soubor": "pribeh_hrubi.md", "slug": "hrubi", "menu": "Soukeníci z Vysokého Mýta", "rod": 11},
-  {"soubor": "pribeh_dvorakovi.md", "slug": "dvorakovi", "menu": "Od stavu k lokomotivě", "rod": 12},
+  {"soubor": "pribeh_dvorakovi.md", "slug": "dvorakovi", "menu": "Od stavu k lokomotivě", "rod": 12, "o_rodu": true},
   {"soubor": "pribeh_kucerovi.md", "slug": "kucerovi", "menu": "Příběh Kučerů", "rod": 13},
-  {"soubor": "pribeh_simkovi.md", "slug": "simkovi", "menu": "Dílna v čp. 77", "rod": 14},
+  {"soubor": "pribeh_simkovi.md", "slug": "simkovi", "menu": "Dílna v čp. 77", "rod": 14, "o_rodu": true},
   {"soubor": "pribeh_vondrackovi.md", "slug": "vondrackovi", "menu": "Hrnčíři pod Chlumkem", "rod": 15}
  ],
  "zajimavosti_na_uvodu": [

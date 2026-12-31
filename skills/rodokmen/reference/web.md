@@ -58,16 +58,15 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   proto ať ji uživatel nepoužívá jako heslo jinde. Bez odpovědi nasazení (`npm run nasadit-cloudflare`, `nasadit`, `deploy-caprover`)
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
-- **Úvodní stránka** se skládá z dat při každém sestavení: vedle textu `uvod` jména po otci s roky (vedou do Cesty časem), čtyři
-  příběhy (střídají se podle dne), vějíř s počty, nejstarším předkem a novinkami, rody a mapa okolí domova. Nejstaršího předka ani počty proto
-  do `uvod` nepiš, zastarají. První odstavec `uvod` je vidět hned, další pod „Číst dál“. Nepovinně: `"pribehy_na_uvodu": ["mlyn"]` (slugy příběhů, které tam mají být
+- **Úvodní stránka** se skládá z dat při každém sestavení: vedle textu `uvod` jména po otci s roky (vedou do Cesty časem), rody
+  čtyř prarodičů, čtyři krátké příběhy (střídají se podle dne), vějíř s počty, nejstarším předkem a novinkami a mapa okolí domova. Nejstaršího předka ani počty proto
+  do `uvod` nepiš, zastarají. Piš jeden odstavec, další by byly schované pod „Číst dál“; co je o jiném rodu, patří na jeho kartu. Nepovinně: `"pribehy_na_uvodu": ["mlyn"]` (slugy příběhů, které tam mají být
   vždy) a `zajimavosti_na_uvodu` (vlastní karty, bez nich tam zajímavosti nejsou).
 - `uvod.foto` (nepovinná, pod textem) = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`), `foto_odkaz` = kam vede, jinak na hlavní příběh.
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
-- Úvod ukazuje **Osm rodů** (`components/OsmRodu.astro`): kartu za každého pradědečka a prababičku s monogramem, nebo
-  fotkou, když je ve výřezech obrázek jen té osoby (`docs` s jedinou osobou); počet předků a generací, nejstarší stopa
-  rodu (obec a rok) a odkaz na příběh rodu. Další příběhy rodů (vlastní stránky) přidej do `web.json`:
-  `"pribehy_rodu": [{"rod": 12, "odkaz": "/pribehy/homolkovi/", "nazev": "Příběh Homolků", "perex": "jedna věta"}]`.
+- **Karty rodů** (rody 8, 10, 12 a 14, úvod a vršek stránky Příběhy): jedna až dvě věty z `"uvod": {"rody": {"10": "…"}}`, jinak perex příběhu
+  nebo popis z `LINES`. Příběh celého rodu označ v `dalsi_pribehy` `"o_rodu": true`, bez něj karta vede na stránku rodu. Má-li příběh vlastní
+  adresu: `"pribehy_rodu": [{"rod": 12, "odkaz": "/pribehy/homolkovi/", "nazev": "Příběh Homolků", "perex": "jedna věta"}]`.
 - **Další příběhy** s vlastní stránkou: text `data/pribeh_<slug>.md` (hlavička jako `pribeh.md`) a ve `web.json`
   `"dalsi_pribehy": [{"soubor": "pribeh_mlyn.md", "slug": "mlyn", "menu": "Mlýn", "rod": 10}]` (`rod` nepovinný).
 - **Příběhy** v menu = rozcestník `/pribehy/`. Mají-li příběhy v hlavičce `doba`, jdou za sebou podle ní, jinak podle rodů (karta

@@ -574,7 +574,7 @@ def main():
     dle_roku = sorted((r, k) for k, p in znami.items() if (r := rok_narozeni(p)))
     nejst = dle_roku[:1] + [x for x in dle_roku if znami[x[1]].get("st") == "doc"][:1]
     uv = cfg.get("uvod") or {}
-    texty_uvodu = [uv.get("nadpis") or "", *(uv.get("odstavce") or [])]
+    texty_uvodu = [uv.get("nadpis") or "", *(uv.get("odstavce") or []), *(uv.get("rody") or {}).values()]
     texty_uvodu += [f"{c.get('nadpis', '')}: {c.get('text', '')}" for c in cfg.get("zajimavosti_na_uvodu") or []]
     for veta in (v for t in texty_uvodu for v in re.split(r"(?<=[.!?])\s+(?=[A-ZÁ-Ž])", t)):
         if nejst and re.search(r"nejstarší\b[^.]*\bpřed(?:ek|k)", veta, re.I):

@@ -6,6 +6,21 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.27 – 31. 12. 2026
+
+**Nové**
+- **Příběhy rodů:** rody čtyř prarodičů mají karty na úvodu a nahoře na stránce Příběhy, s větou o rodu a odkazem na jeho příběh. Krátké
+  příběhy jsou pod nimi.
+- **Úvodní stránka** má jednu sekci rodů místo dvou. Další odstavce úvodu, které byly schované pod „Číst dál“, nahradí věty na kartách,
+  jakmile je Claude vyplní.
+- **Pestřejší kresby k příběhům:** osm rozvržení místo jednoho (krajina, lidé zblízka, stůl shora, dům v řezu a další) a jedna klidná
+  paleta barev.
+  Kontrola příběhů upozorní, když vedle sebe stojí stejná rozvržení nebo když je na kresbách moc oken.
+
+**Návody**
+- Příběh rodu má mít každý ze čtyř prarodičů, nejen hlavní rod.
+- Kresby střídají rozvržení a drží se palety. Dřívější pravidlo „velký předmět vpředu vlevo“ neplatí.
+
 ## 0.13.1+mos.26 – 31. 12. 2026
 
 **Nové**

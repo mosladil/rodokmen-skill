@@ -2,27 +2,26 @@
 // Úvod. Kromě textu ve web.json (uvod) se všechno počítá z dat při každém sestavení: výběr příběhů a zajímavostí
 // se střídá podle dne, nejstarší předek, čísla, novinky, rody i mapa jsou vždy aktuální.
 import Base from '../layouts/Base.astro';
-import { stats, lines, news, href, people, config, linesTitle } from '../lib/data.js';
+import { stats, news, href, people, config } from '../lib/data.js';
 import FamilyMap from '../components/FamilyMap.astro';
-import OsmRodu from '../components/OsmRodu.astro';
 import UvodFoto from '../components/UvodFoto.astro';
 import CestaUvod from '../components/CestaUvod.astro';
 import PribehKarta from '../components/PribehKarta.astro';
+import RodovePribehy from '../components/RodovePribehy.astro';
 import { maCesty, naUvod } from '../lib/cesty.js';
-import { mainHref, poradi, podleDoby } from '../lib/stories.js';
+import { mainHref, poradi, podleDoby, rodove, kratke } from '../lib/stories.js';
 import { pocetPribehu } from '../lib/poradi-pribehu.js';
 import { vyber, dnes, nejstarsiPredci, kolemDomova } from '../lib/uvod.js';
 import site from '../data/site.json';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
-const lineList = Object.values(lines).sort((a, b) => a.k - b.k);
 const uvod = config.uvod ?? {};
 const odstavce = uvod.odstavce ?? [];
 const vlastniUvod = !!(uvod.nadpis || odstavce.length);   // jinak název a lead hlavního příběhu
 const nadpis = vlastniUvod ? uvod.nadpis : config.maPribeh && pribeh.title;
 const uvodem = vlastniUvod ? odstavce : [config.maPribeh && pribeh.lead].filter(Boolean);
 
-const pevne = poradi.filter((s) => (config.pribehy_na_uvodu ?? []).some((slug) => s.href === `/pribehy/${slug}/`));
-const pribehy = poradi.length > 1 ? vyber(poradi, 4, dnes(), pevne) : [];
+const pevne = kratke.filter((s) => (config.pribehy_na_uvodu ?? []).some((slug) => s.href === `/pribehy/${slug}/`));
+const pribehy = kratke.length > 1 ? vyber(kratke, 4, dnes(), pevne) : [];
 
 // zajímavosti: vlastní z web.json (bez těch, které jen vedou na příběh, ty už mají karty výš), zbytek ze zajimavosti.md
 const vlastni = (config.zajimavosti_na_uvodu ?? []).filter((c) => !(pribehy.length && c.odkaz?.startsWith('/pribehy/')));
@@ -36,7 +35,7 @@ const daleko = kolemDomova(site.places).daleko;
     <div class="u-text">
       <h1>{nadpis || config.nazev || 'Rodokmen'}</h1>
       {uvodem.slice(0, 1).map((t) => <p class="u-perex">{t}</p>)}
-      {uvodem.length > 1 && <details class="u-vic"><summary>Číst dál</summary>{uvodem.slice(1).map((t) => <p>{t}</p>)}</details>}
+      {uvodem.length > 1 && !(rodove.length && uvod.rody) && <details class="u-vic"><summary>Číst dál</summary>{uvodem.slice(1).map((t) => <p>{t}</p>)}</details>}
       <p class="u-dal">
         {config.maPribeh && <a class="btn" href={mainHref}>{config.pribeh?.tlacitko || 'Přečíst příběh'} →</a>}
         {maCesty && <a href="/cesta/">Cesta časem →</a>}
@@ -46,9 +45,11 @@ const daleko = kolemDomova(site.places).daleko;
     {naUvod ? <CestaUvod /> : <UvodFoto />}
   </section>
 
+  {rodove.length > 0 && <><h2>{rodove.length === 4 ? 'Čtyři rody' : 'Rody'}, ze kterých pocházíme</h2><RodovePribehy /><p class="u-dal"><a href="/rody/">Všechny rody →</a></p></>}
+
   {pribehy.length > 0 && (
     <>
-      <h2>Příběhy</h2>
+      <h2>{kratke.length < poradi.length ? 'Krátké příběhy' : 'Příběhy'}</h2>
       <div class="pr-cards pr-cas pr-ctyri">{pribehy.map((s) => <PribehKarta s={s} />)}</div>
       <p class="u-dal">
         <a class="btn" href={poradi[0].href}>{podleDoby ? 'Číst od nejstaršího' : 'Číst od začátku'} →</a>
@@ -70,14 +71,6 @@ const daleko = kolemDomova(site.places).daleko;
       </>}
     </div>
   </section>
-
-  {lineList.length > 0 && (
-    <>
-      <h2>{linesTitle(lineList.length)}</h2>
-      <OsmRodu />
-      <p class="u-dal"><a href="/rody/">Všechny rody s popisem →</a></p>
-    </>
-  )}
 
   {site.places.length > 0 && (
     <>

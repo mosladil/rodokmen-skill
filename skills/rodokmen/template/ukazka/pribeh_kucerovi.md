@@ -3,7 +3,7 @@ title: Příběh Kučerů
 doba: 1773–1925
 lead: Mlýn ve Slatiňanech, pět generací u jednoho kola. (Ukázka – vymyšlená rodina.)
 obrazek: kucerovi.svg
-obrazek_popis: "Mlýnské kolo ve vodě, za ním mlýn. Volná kresba."
+obrazek_popis: "Mlýn v řezu: kolo ve vodě, mlecí kameny a pytle mouky. Volná kresba."
 rod: 13
 ---
 

@@ -8,26 +8,59 @@ Kresby projektu piš do data/kresby.py a spouštěj z kořene projektu, uloží 
   import sys; sys.path.insert(0, "tools")
   from kresba import *
   uloz("mlynar.svg", scena("Pytel mouky, za ním mlýn", slunce(820, 60) + kopec(196) + kopec(228, POLE) + mlyn(560, 262, .8)
-       + voda(268) + kopec(318, POLE, 8) + pytel(240, 338), nebe="#f3dfae"))
-Pravidla obrazu jsou v reference/pribehy.md → Obrázky. Velký předmět patří doleva (x kolem 240).
+       + voda(268) + kopec(318, POLE, 8) + pytel(240, 338), nebe="den"))
+Pravidla obrazu jsou v reference/pribehy.md → Obrázky. Rozvržení vyber v KOMPOZICE a zapiš: scena(…, kompozice="krajina").
 Díly se kreslí v pořadí zápisu (první je vzadu). x, y = střed dole, tedy místo, kde věc stojí; s = velikost.
 Chybí-li díl, nakresli ho v data/kresby.py jako funkci, která vrátí SVG. Obrys a tloušťku čáry dědí ze scény.
 """
-import math, os, re, sys
+import colorsys, math, os, re, sys
 
 INK, RED, GOLD, BLUE, WHITE, PAPER = "#33261b", "#b2352b", "#e3ab2f", "#24578c", "#f2efe8", "#f5ecda"
 WOOD, DARKWOOD, STONE, IRON = "#a9713f", "#7b5233", "#cdbfa6", "#59636b"
 LOUKA, POLE, LES, HORY, CESTA, NOC, STRNISTE = "#a9b86c", "#8fa35a", "#6f8a4f", "#93a8a0", "#e3d0a3", "#24405f", "#b5a06a"
 SIRKA, VYSKA = 900, 360
+# Pozadí všech kreseb: jen těchto šest tónů, jinou barvu scena() převede na nejbližší. Výrazná má být jedna věc, ne obloha.
+NEBE = {"pisek": "#f0e3ca", "den": "#d8e2e0", "podvecer": "#ebd2bd", "louka": "#dfe2cb", "stena": "#dccdb8", "noc": "#43526c"}
 
 
-def scena(popis, *dily, nebe=PAPER):
-    """Celý obrázek. popis = krátká věta, kterou přečte čtečka."""
+KOMPOZICE = {   # rozvržení obrazu; sousední příběhy mají mít různé (hlídá pribehy_kontrola.py)
+    "predmet": "velký předmět vpředu, za ním malý děj",
+    "krajina": "široký pohled bez předmětu vpředu, děj a lidé jsou hlavní",
+    "lide": "postavy přes většinu výšky (postava s = 2.4 až 3.2)",
+    "detail": "jedna věc přes celý obraz na jednoduchém pozadí, klidně oříznutá",
+    "shora": "pohled shora na stůl: deska() a věci rozložené po ní",
+    "rez": "dům v řezu, v každé místnosti se něco děje: rez_domu()",
+    "silueta": "tmavé obrysy proti světlé obloze: silueta(); výjimečně, jedna na dvacet kreseb",
+    "pruceli": "jedna stavba nebo řada domů zepředu přes celou šířku: ulice()",
+}
+
+
+def _rgb(b):
+    b = b[1:] if len(b) == 7 else "".join(c * 2 for c in b[1:])
+    return [int(b[i:i + 2], 16) for i in (0, 2, 4)]
+
+
+def ztlum(barva):
+    """Všechny barvy scény o kus klidnější a teplejší, ať kresby drží pohromadě."""
+    if barva.lower() == INK:
+        return barva
+    h, l, s = colorsys.rgb_to_hls(*(c / 255 for c in _rgb(barva)))
+    return "#" + "".join(f"{round(c * 255 * .93 + p * .07):02x}" for c, p in zip(colorsys.hls_to_rgb(h, l, s * .78), _rgb(PAPER)))
+
+
+def scena(popis, *dily, nebe="pisek", kompozice="predmet"):
+    """Celý obrázek. popis = krátká věta, kterou přečte čtečka; nebe = klíč z NEBE; kompozice = klíč z KOMPOZICE."""
+    if nebe not in NEBE:
+        r, g, b = _rgb(nebe)
+        nebe = "noc" if b > r + 25 and max(r, g, b) < 180 else "stena" if max(r, g, b) < 150 else min((k for k in NEBE if k != "noc"), key=lambda k: sum((x - y) ** 2 for x, y in zip(_rgb(NEBE[k]), (r, g, b))))
+    telo = re.sub(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", lambda m: ztlum(m[0]), "".join(dily))
+    if kompozice not in KOMPOZICE:
+        raise SystemExit(f"kompozice {kompozice!r} není, vyber: {', '.join(KOMPOZICE)}")
     popis = popis.replace("&", "&amp;").replace("<", "&lt;")
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIRKA} {VYSKA}" role="img"><title>{popis}</title>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIRKA} {VYSKA}" role="img" data-kompozice="{kompozice}"><title>{popis}</title>'
             f'<defs><clipPath id="r"><rect width="{SIRKA}" height="{VYSKA}" rx="14"/></clipPath></defs>'
             f'<g clip-path="url(#r)" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'
-            f'<rect width="{SIRKA}" height="{VYSKA}" fill="{nebe}" stroke="none"/>{"".join(dily)}</g></svg>')
+            f'<rect width="{SIRKA}" height="{VYSKA}" fill="{NEBE[nebe]}" stroke="none"/>{telo}</g></svg>')
 
 
 def uloz(nazev, svg):
@@ -178,6 +211,47 @@ def vuz(x, y, s=1):
     return dil(x, y, s, f'<path d="M-60,-56C-54,-88 -20,-92 0,-80C24,-94 56,-84 62,-56Z" fill="{GOLD}"/><path d="M-70,-30L-78,-58H78L70,-30Z" fill="{WOOD}"/><path d="M70,-34L118,-30" stroke-width="5"/>{kolo(-42, -20, 18)}{kolo(42, -20, 18)}')
 
 
+# ---- celá rozvržení ----
+def silueta(*dily, barva="#2a2430"):
+    """Díly jako tmavý obrys; světla (lucerna, okna, měsíc) nakresli zvlášť až po ní."""
+    t = re.sub(r'(fill|stroke)="(?!none)[^"]*"', rf'\1="{barva}"', "".join(dily))
+    return f'<g fill="{barva}" stroke="{barva}">{t}</g>'
+
+
+def deska(barva=WOOD, prkna=4):
+    """Deska stolu shora přes celý obraz."""
+    h = VYSKA / prkna
+    cary = "".join(f"M-10,{h * i:.0f}H910" for i in range(1, prkna))
+    leta = "".join(f"M{120 + (i * 260) % 640},{h * i + h * .45:.0f}q60,-9 130,0t120,2" for i in range(prkna))
+    return f'<rect x="-10" y="-10" width="930" height="380" fill="{barva}"/><path d="{cary}"/><path d="{leta}" fill="none" stroke-width="1.6" opacity=".45"/>'
+
+
+def rez_domu(x, y, w, h, *mistnosti, strecha=RED, zed="#e9dcc3"):
+    """Dům v řezu, x, y = levý dolní roh. mistnosti: (podíl šířky, barva stěny, díly…); díly kolem x = 0 (střed místnosti), podlaha y = 0."""
+    out = f'<path d="M{x - 26},{y - h}L{x + w / 2},{y - h - w * .2:.0f}L{x + w + 26},{y - h}Z" fill="{strecha}"/><rect x="{x - 9}" y="{y - h}" width="{w + 18}" height="{h + 9}" fill="{zed}"/>'
+    a = x
+    for podil, barva, *dily in mistnosti:
+        s = w * podil
+        out += (f'<svg x="{a + 4:.1f}" y="{y - h + 9}" width="{s - 8:.1f}" height="{h - 9}" viewBox="{-s / 2 + 4:.1f} {-h + 9} {s - 8:.1f} {h - 9}">'
+                f'<rect x="{-s / 2:.1f}" y="{-h}" width="{s:.1f}" height="{h}" fill="{barva}" stroke="none"/>{"".join(dily)}</svg>'
+                f'<rect x="{a + 4:.1f}" y="{y - h + 9}" width="{s - 8:.1f}" height="{h - 9}" fill="none"/>')
+        a += s
+    return out
+
+
+def ulice(y, *domy):
+    """Řada domů zepředu bez mezer: (šířka, výška, zeď, střecha); první začíná u levého okraje."""
+    out, x = "", -20
+    for w, h, zed, strecha in domy:
+        n = max(1, round((w - 20) / 46))
+        r = (w - n * 24) / (n + 1)
+        okna = "".join(okno(x + r + i * (24 + r), y - h + 24 + p * 62, 24, 34) for i in range(n) for p in range(int((h - 30) // 62)) if p * 62 + 62 < h - 40 or i != n // 2)
+        out += (f'<rect x="{x}" y="{y - h}" width="{w}" height="{h}" fill="{zed}"/><path d="M{x - 6},{y - h}L{x + w / 2},{y - h - w * .42:.0f}L{x + w + 6},{y - h}Z" fill="{strecha}"/>{okna}'
+                f'<path d="M{x + w / 2 - 14},{y}v-46a14,14 0 0 1 28,0v46Z" fill="{DARKWOOD}"/>')
+        x += w
+    return out
+
+
 # ---- lidé, zvířata a věci ----
 def postava(x, y, s=1, saty=BLUE, klobouk=True, zena=False):
     """Malá postava bez rysů: nikdy ne podoba skutečného člověka."""
@@ -232,7 +306,7 @@ def stul(y=292, barva=DARKWOOD):
 
 def za_oknem(x, y, w, h, *dily, nebe="#9fb6c4"):
     """Okno místnosti s výhledem: díly se kreslí v souřadnicích celé scény a ořežou se."""
-    return (f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{nebe}" stroke="none"/>{"".join(dily)}</svg>'
+    return (f'<svg class="okno" x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{nebe}" stroke="none"/>{"".join(dily)}</svg>'
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{INK}" stroke-width="20"/><path d="M{x + w / 2},{y}V{y + h}" stroke="{INK}" stroke-width="15"/>'
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{DARKWOOD}" stroke-width="13"/><path d="M{x + w / 2},{y}V{y + h}" stroke="{DARKWOOD}" stroke-width="9"/>')
 

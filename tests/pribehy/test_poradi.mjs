@@ -1,8 +1,14 @@
 // Pořadí příběhů a přechod mezi nimi. Spuštění: node tests/pribehy/test_poradi.mjs
 import assert from 'node:assert/strict';
-import { rokPribehu, seradPribehy, sousedi, poStoletich, kotvaPribehu, pocetPribehu } from '../../skills/rodokmen/template/web/src/lib/poradi-pribehu.js';
+import { rokPribehu, seradPribehy, sousedi, poStoletich, kotvaPribehu, pocetPribehu, rodovePribehy } from '../../skills/rodokmen/template/web/src/lib/poradi-pribehu.js';
 
 assert.deepEqual([rokPribehu('1757–1795'), rokPribehu(1900), rokPribehu('asi 1649'), rokPribehu('dávno'), rokPribehu(undefined)], [1757, 1900, 1649, null, null]);
+
+// karty rodů: jen prarodiče, kteří mají rod; text z nastavení, jinak perex příběhu, jinak popis rodu
+const rody = { 8: { k: 8, desc: 'kováři' }, 9: { k: 9, desc: 'sedláci' }, 10: { k: 10, desc: 'rolníci' }, 14: { k: 14, desc: 'truhláři' } };
+assert.deepEqual(rodovePribehy(rody, { 8: { lead: 'perex' }, 10: { lead: 'jiný' }, 9: {} }, { 10: 'věta' }).map((x) => [x.q, x.l.k, !!x.s, x.text]),
+  [[4, 8, true, 'perex'], [5, 10, true, 'věta'], [7, 14, false, 'truhláři']]);
+assert.deepEqual(rodovePribehy({}, {}), []);
 
 const p = (slug, doba) => ({ href: `/pribehy/${slug}/`, title: slug, doba });
 const jmena = (x) => x.poradi.map((s) => s.title).join(' ');

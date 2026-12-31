@@ -5,7 +5,7 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.26 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.27 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -24,6 +24,7 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Stránka předka](docs/funkce/pribehy.md#stránka-předka) | vyprávění, rodina se sourozenci, celý život na ose a doba, ve které žil |
 | [Kdo to je](docs/funkce/pribehy.md#kdo-to-je) | po najetí na jméno v textu se ukáže, o koho jde a jak je s vámi příbuzný |
 | [Čtení příběhů za sebou](docs/funkce/pribehy.md#čtení-příběhů-za-sebou) | příběhy jdou po stoletích, z jednoho přejdete rovnou na další |
+| [Příběhy rodů](docs/funkce/pribehy.md#příběhy-rodů) | rody čtyř prarodičů na kartách, každý se svým příběhem od nejstaršího předka po dnešek |
 | [Kresby a obrázky v příbězích](docs/funkce/pribehy.md#kresby-a-obrázky-v-příbězích) | každý příběh má vlastní kresbu, všechny v jednom stylu, a dobové obrázky |
 | [Rodinné vzorce a výběr zajímavostí](docs/funkce/pribehy.md#rodinné-vzorce-a-výběr-zajímavostí) | co se v rodině opakuje, od svateb kvůli dítěti po rodiny, které se znaly už od křtu |
 | [Výběr podle rodu](docs/funkce/pribehy.md#výběr-podle-rodu) | jen příběhy, zajímavosti a čísla babiččiny nebo dědečkovy větve |

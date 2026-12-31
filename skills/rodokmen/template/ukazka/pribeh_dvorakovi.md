@@ -3,7 +3,7 @@ title: Od stavu k lokomotivě
 doba: 1807–1917
 lead: Tkalci z Hlinska a Chrudimi, kteří přešli na dráhu. (Ukázka – vymyšlená rodina.)
 obrazek: dvorakovi.svg
-obrazek_popis: "Kufr na nástupišti, za ním vlak a město. Volná kresba."
+obrazek_popis: "Dlouhý vlak na viaduktu nad městem. Volná kresba."
 rod: 12
 ---
 

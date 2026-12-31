@@ -5,7 +5,7 @@ Spouštět po `npm run data`:
   python3 -I tools/pribehy_kontrola.py            vypíše změny u osob, na které příběhy odkazují (kód 1 = něco se změnilo)
   python3 -I tools/pribehy_kontrola.py --schval   příběhy jsou přečtené a upravené, uložit stav (data/pribehy_stav.json)
 Vždy upozorní i na odstavec, který začíná datem („20. prosince 1943 …“): web by ho ukázal jako číslovaný seznam,
-a na příběh bez jediného zdroje (odkaz na zápis, řádek „Zápisy:“ nebo „Zdroj:“, viz zdroje_pribehu.py), příběh bez kresby nebo s chybějícím obrázkem, obrázek bez popisku, příběh zahlcený daty
+a na příběh bez jediného zdroje (odkaz na zápis, řádek „Zápisy:“ nebo „Zdroj:“, viz zdroje_pribehu.py), příběh bez kresby nebo s chybějícím obrázkem, jednotvárné kresby (stejné rozvržení), obrázek bez popisku, příběh zahlcený daty
 a příběh, který by se měl rozdělit (pravidla: reference/pribehy.md).
 """
 import json, os, re, sys
@@ -66,11 +66,28 @@ def podoba(text, slozka):
     return out
 
 
+def jednotvarnost(kresby):
+    """Kresby v pořadí, v jakém stojí na stránce Příběhy: [(název, svg)]. Bez kompozice = stará kresba, předmět vpředu."""
+    r = [(n, (re.search(r'data-kompozice="(\w+)"', s) or [0, "predmet"])[1], 'class="okno"' in s) for n, s in kresby]
+    out = [f"{a[0]} a {b[0]} stojí vedle sebe a mají stejné rozvržení ({b[1]})" for a, b in zip(r, r[1:]) if a[1] == b[1]]
+    if len(out) > 3:
+        out = [f"vedle sebe stojí {len(out)} dvojic se stejným rozvržením, třeba {out[0].split(' stojí')[0]}"]
+    for k in sorted({x[1] for x in r}):
+        n = sum(x[1] == k for x in r)
+        if len(r) >= 6 and n * 3 > len(r):
+            out.append(f"rozvržení {k} má {n} z {len(r)} kreseb, nejvýš by měla třetina")
+    if (n := sum(x[1] == "silueta" for x in r)) > max(1, len(r) // 20):
+        out.append(f"obrysů proti obloze je {n}, stačí jeden na dvacet kreseb")
+    if (n := sum(x[2] for x in r)) > max(1, len(r) // 10):
+        out.append(f"výhled z okna je na {n} kresbách, stačí jedna z deseti")
+    return out
+
+
 def main():
     site = nacti(os.path.join(ROOT, "web", "src", "data", "site.json"))
     lide = site["people"]
     soubory = ["pribeh.md"] + [d["soubor"] for d in nacti(os.path.join(DATA, "web.json")).get("dalsi_pribehy", [])]
-    ted, chyby = {}, 0
+    ted, chyby, kresby = {}, 0, []
     for s in soubory:
         cesta = os.path.join(DATA, s)
         if not os.path.exists(cesta):
@@ -84,6 +101,11 @@ def main():
             print(f"POZOR {s}: příběh nemá žádný zdroj. Doplň na konec oddílu řádek „Zápisy: klíč, klíč“ nebo „Zdroj: kniha, strana“.")
         for p in podoba(text, os.path.join(DATA, "ilustrace")):
             print(f"POZOR {s}: příběh {p}." if not p.startswith("obrázek") else f"POZOR {s}: {p}.")
+        m = re.search(r"^obrazek:\s*[\"']?([^\s\"']+\.svg)", text, re.M)
+        if m and os.path.exists(svg := os.path.join(DATA, "ilustrace", m[1])):
+            rok = re.search(r"^doba:.*?(\d{4})", text, re.M)
+            with open(svg, encoding="utf-8") as f:
+                kresby.append((int(rok[1]) if rok else 9999, m[1], f.read()))
         ted[s] = {}
         for slug in slugy:
             p = lide.get(slug)
@@ -94,6 +116,8 @@ def main():
             o = {k: p.get(k) for k in POLE}
             o["fakta"] = list(p.get("facts", [])) + [f"{x['name']}: {x['text']}" for x in p.get("side", [])]
             ted[s][slug] = o
+    for p in jednotvarnost([x[1:] for x in sorted(kresby, key=lambda x: x[0])]):
+        print(f"POZOR kresby: {p}. Rozvržení: tools/kresba.py, KOMPOZICE.")
     if chyby:
         return 2
     if "--schval" in sys.argv:

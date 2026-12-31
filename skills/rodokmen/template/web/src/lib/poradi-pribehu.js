@@ -30,6 +30,12 @@ export function poStoletich(poradi, nejmin = 3) {
   return [...out.map((x, i) => [i === 0 && out.length > 1 && x.do - x.od > 100 ? `Do roku ${out[1].od}` : `Od roku ${x.od}`, x.p]), ...(bez.length ? [['Další příběhy', bez]] : [])];
 }
 
+/** Rody čtyř prarodičů (předci 4–7, rody 8, 10, 12, 14), které mají v LINES popis: [{ q: prarodič, l: rod, s: příběh rodu, text }]. */
+export const rodovePribehy = (lineByK, pribehRodu, texty = {}) => [4, 5, 6, 7].filter((q) => lineByK[2 * q]).map((q) => {
+  const l = lineByK[2 * q], s = pribehRodu[l.k];
+  return { q, l, s, text: texty[l.k] || s?.lead || l.desc };
+});
+
 /** Kotva karty na rozcestníku: /pribehy/zlaty-gryf/ → p-zlaty-gryf. */
 export const kotvaPribehu = (href) => `p-${href.split('/').filter(Boolean).at(-1)}`;
 
