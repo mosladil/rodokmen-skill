@@ -11,13 +11,14 @@ Použití (z kořene projektu):
 
 Nic nestahuje. <návštěva> = datum a archiv, třeba 2027-01-11_zamrsk.
 """
-import hashlib, os, re, shutil, subprocess, sys
+import hashlib, os, re, subprocess, sys
 
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from v_datech import DATA, ROOT, kmen, prosty  # noqa: E402
+from vyrez import magick  # noqa: E402
 
 OBRAZKY = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff")
 MALA = 2000   # delší strana v px; pod ní drobné písmo celé strany nejde přečíst
@@ -80,11 +81,8 @@ def priprava(slova):
     return 0 if celkem else 1
 
 
-def magick(*a):
-    m = shutil.which("magick") or os.name != "nt" and shutil.which("convert")
-    if not m:
-        sys.exit("Chybí ImageMagick (macOS: brew install imagemagick, Windows: winget install ImageMagick.ImageMagick).")
-    r = subprocess.run([m, *a], capture_output=True, text=True)
+def obrazek(*a):
+    r = subprocess.run([magick(), *a], capture_output=True, text=True)
     if r.returncode:
         sys.exit(f"Obrázek nejde zpracovat: {r.stderr.strip()[:300]}")
     return r.stdout
@@ -114,8 +112,8 @@ def uloz(navsteva, kniha, strana, fotky, pozn):
         jmeno = f"{n:03d}_{zkratka(kniha)}_{zkratka(strana)}.jpg"
         cil = os.path.join(slozka, jmeno)
         # výřezy (vyrez.py, overit.py) počítají s narovnaným obrázkem; údaje z mobilu (poloha) v něm nezůstanou
-        magick(f, "-auto-orient", "-strip", "-quality", "95", cil)
-        w, h = map(int, magick(cil, "-format", "%w %h", "info:").split())
+        obrazek(f, "-auto-orient", "-strip", "-quality", "95", cil)
+        w, h = map(int, obrazek(cil, "-format", "%w %h", "info:").split())
         text = text.rstrip("\n") + "\n| " + " | ".join(
             x.replace("|", "/").replace("\n", " ") for x in (str(n), kniha, strana, jmeno, f"{w}×{h}", pozn or "")) + f" | {otisk} |\n"
         with open(seznam, "w", encoding="utf-8") as s:

@@ -33,6 +33,9 @@ Návod, jak na Monasterium.net najít nejstarší listiny o obci: zástavy, prod
 Narození, svatby a úmrtí předků, ke kterým chybí zápis. Nahoře jsou ty, u kterých známe rok i obec, pod nimi ty s přibližnými
 roky odhadnutými podle rodiny. Kde je po ruce kniha, vede na ni odkaz.
 
+Nahoře je **Co nejdřív potvrdit**: pravděpodobné vazby seřazené podle toho, kolik dalších předků na nich stojí. Kdyby se první z nich
+ukázala jako omyl, odpadne největší kus rodokmenu, proto má smysl začít u ní.
+
 ![Seznam chybějících zápisů](../fork/co-najit.jpg)
 
 - **Na webu:** Archiv → Co hledáme → Chybějící zápisy.
@@ -54,6 +57,22 @@ Najde jméno v libovolném pádu a upozorní, když ho měl i někdo jiný. Neč
 - **Na webu:** není, na webu hledá lupa v liště.
 - **Řekněte Claudovi:** „Co víme o Janu Novákovi?“ nebo „Hledali jsme už něco v Holicích?“
 - **Potřebuje:** nic, čte přímo data projektu.
+
+## Příbuzní rodiče
+
+Měl některý předek rodiče, kteří byli pokrevně příbuzní? V matrice to často napsané není. Claude porovná předky obou rodičů
+a vypíše i páry, kde příbuznost zmiňuje jen oddací zápis a společný předek se dá teprve hledat.
+
+- **Řekněte Claudovi:** „Měl některý náš předek příbuzné rodiče?“
+- **Potřebuje:** nic navíc, čím víc generací znáte, tím víc jde ověřit.
+
+## Prověrka stromu
+Jedna chybná vazba přivede do rodokmenu cizí rod. Claude projde strom od výchozí osoby zpět, u každé vazby dítě–rodič určí, jak je
+doložená a co jí odporuje, a slabé ověří v matrikách. Předka odpojí jen s vaším souhlasem.
+
+- **Na webu:** nic, jen se opraví stav a poznámky u předků.
+- **Řekněte Claudovi:** „Prověř strom od začátku.“
+- **Potřebuje:** pomohou rodné a oddací listy nejbližších generací.
 
 ## Stopy k návratu
 Archiv zrovna nejede, portál má denní limit, kniha je jen v knihovně. Claude takovou stopu zapíše i s důvodem a s tím, kdy ji

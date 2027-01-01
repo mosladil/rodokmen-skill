@@ -29,6 +29,7 @@ for f in os.listdir(os.path.join(KOREN, "template", "ukazka", "ilustrace")):
 # rozvržení kreseb: sousedi, víc než třetina stejných a okna; stará kresba bez kompozice je předmět vpředu
 s = lambda k, *d: kresba.scena("x", *d, kompozice=k)
 assert jednotvarnost([("a", s("predmet")), ("b", s("shora")), ("c", s("predmet"))]) == []
+assert jednotvarnost([("a", s("lide")), ("b", s("lide"))], rodu=1) == []   # příběh rodu a první krátký nestojí vedle sebe
 assert "a a b" in jednotvarnost([("a", s("predmet")), ("b", "<svg>")])[0]
 strida = [(str(i), s("predmet" if i % 2 else "rez")) for i in range(6)]
 assert len(jednotvarnost(strida)) == 2 and "3 z 6" in jednotvarnost(strida)[0]

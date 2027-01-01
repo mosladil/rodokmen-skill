@@ -4,7 +4,8 @@ import Prepinac from '../components/Prepinac.astro';
 import Base from '../layouts/Base.astro';
 import CoNajit from '../components/CoNajit.astro';
 import Znalost from '../components/Znalost.astro';
-import { people, toFind } from '../lib/data.js';
+import NejisteVazby from '../components/NejisteVazby.astro';
+import { people, toFind, vazby } from '../lib/data.js';
 const skupiny = [
   [1, 'Známe rok i obec', 'Tady stačí najít správnou knihu a projít jeden až tři roky.'],
   [2, 'Známe jen přibližné roky', 'Rozmezí je odhad podle dětí, svatby a úmrtí. Říká, kde začít, ne kdy se to stalo.'],
@@ -15,13 +16,19 @@ const NAJEDNOU = 40;
 <Base title="Chybějící zápisy">
   <Prepinac skupina="hledani" />
   <h1>Chybějící zápisy</h1>
-  <p class="lead">Narození, svatby a úmrtí předků, ke kterým nemáme zápis. Nahoře to nejsnazší.</p>
+  <p class="lead">{vazby.polozky.length > 0 ? 'Co potvrdit a které zápisy o předcích ještě chybí.' : 'Narození, svatby a úmrtí předků, ke kterým nemáme zápis. Nahoře to nejsnazší.'}</p>
+  {vazby.polozky.length > 0 && <>
+    <h2 id="vazby">Co nejdřív potvrdit <span class="muted small">({vazby.polozky.length})</span></h2>
+    <p class="muted">Doložená cesta vede k {vazby.dolozeno} z {vazby.celkem} předků. K ostatním vede aspoň jedna jen pravděpodobná vazba. Nahoře jsou ty, na kterých stojí nejvíc dalších předků: kdyby se ukázaly jako omyl, do rodokmenu by nepatřili.</p>
+    <NejisteVazby polozky={vazby.polozky.slice(0, 10)} />
+    {vazby.polozky.length > 10 && <details><summary>Ukázat dalších {vazby.polozky.length - 10}</summary><NejisteVazby polozky={vazby.polozky.slice(10)} /></details>}
+  </>}
   {skupiny.map((s) => <>
     <h2>{s.nadpis} <span class="muted small">({s.polozky.length})</span></h2>
     <p class="muted">{s.popis}</p>
     {[s.polozky.slice(0, NAJEDNOU), s.polozky.slice(NAJEDNOU)].map((cast, i) => cast.length > 0 && (i ? <details><summary>Ukázat dalších {cast.length}</summary><CoNajit polozky={cast} /></details> : <CoNajit polozky={cast} />))}
   </>)}
-  {!skupiny.length && <p>Teď nevíme o ničem, co by šlo hledat podle roku a obce.</p>}
+  {!skupiny.length && !vazby.polozky.length && <p>Teď nevíme o ničem, co by šlo hledat podle roku a obce.</p>}
   {n > 0 && <p class="muted">{n === 1 ? 'Další událost nemá' : `Dalších událostí bez zápisu: ${n}. Nemají`} zatím dost údajů, podle kterých by se dalo hledat.</p>}
   <Znalost />
 </Base>

@@ -2,7 +2,7 @@
 import IkonyUdalosti from '../components/IkonyUdalosti.astro';
 import Base from '../layouts/Base.astro';
 import { people, href } from '../lib/data.js';
-import { calendarEvents, showLiving } from '../lib/zivoty.js';
+import { calendarEvents } from '../lib/zivoty.js';
 
 // Jen události s přesným dnem a měsícem; žijící osoby (a svatby s nimi) vynechává calendarEvents().
 const events = calendarEvents().map((e) => ({

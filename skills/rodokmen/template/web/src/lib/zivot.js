@@ -1,5 +1,6 @@
 // Procházka životem (/zivot/<osoba>/): z časové osy, faktů a míst složí kroky, které jdou číst jeden po druhém.
 // Čisté funkce bez dat webu, test: tests/zivot/test_zivot.mjs. Nic se nedomýšlí: krok vznikne jen z datovaného údaje.
+import { velke } from './texty.js';
 import { skupinaFaktu } from './skupiny-faktu.js';
 import { vety } from './odkazy-pribehu.js';
 
@@ -35,7 +36,6 @@ const uzNezil = (text, jmeno) => new RegExp(`(?:zemřel(?:ého|é)|zesnul(?:ého
 const NENI_PRACE = /^(?:se|si|jí|mu|při|a|i|z|ze|jako|až)\s|křt|kmotr|kmotř|svěd[ek]|svědci|narodil|narozen|zemřel|svatb|oddán|sňat|vdala|oženil|pohřb/iu;
 /** Je obec jmenovaná v textu? Porovnává se začátek jména, aby prošlo i skloňování („v Lhotě“, „z Holic“). */
 const zminena = (nazev, text) => text.toLocaleLowerCase('cs').includes(nazev.toLocaleLowerCase('cs').slice(0, Math.max(3, nazev.length - (nazev.length > 5 ? 2 : 1))));
-const velke = (s) => (s ? s[0].toLocaleUpperCase('cs') + s.slice(1) : s);
 
 /** Datované události z práce a bydlení: „3. 9. 1912 odešel ze Lhoty“, „1925 kovář v Horní Lhotě“. */
 export function udalostiZFaktu(fakta) {

@@ -31,10 +31,50 @@ Zkušenost z jednoho projektu: 173 zápisů (9 pomocníků po 20, 2 na vazby, ov
 4. Každý nález ověř sám na snímku (třetí čtení). Z těch, které se týkají data, domu, jména nebo příbuzenství, udělej
    **stránku rozhodnutí** (po osobách; výřez + současná data + kontrolní čtení + volba opravit / ponechat / dohledat /
    jinak, s odkazem na lokální stránku knihy). **Data se mění až podle uložených rozhodnutí uživatele.**
+   Ostatní ověřená čtení (povolání, přídomky, doplněná slova) zapiš rovnou do přepisu; při opravě jména zkontroluj i přepis.
    Našel-li něco jen jeden ze dvou, není to slabší nález.
    Shoda kontrolora s daty stav `prob` na `doc` nemění – modely jsou příbuzné a mohou chybovat stejně.
-5. Zapiš do deníku, co se opravilo, co obstálo a co zůstalo otevřené; uživateli to stručně shrň. Nakonec označ zápisy
-   za zkontrolované: `python3 -I tools/naslepo.py <SLOŽKA> --hotovo`. Nedokončenou kontrolu takto neoznačuj.
+5. Každý nález skončí v přepisu, na stránce rozhodnutí, nebo v deníku jako zamítnutý či otevřený, nikdy jen v souhrnu
+   konverzace. Uživateli to stručně shrň a teprve pak označ zápisy za zkontrolované:
+   `python3 -I tools/naslepo.py <SLOŽKA> --hotovo`. Nedokončenou kontrolu takto neoznačuj.
+
+## Prověrka vazeb od výchozí osoby
+Kdy: uživatel chce ověřit správnost stromu, před zveřejněním webu, nebo když se některá vazba ukáže jako omyl. Dělá ji hlavní
+konverzace sama. Cíl: žádná větev nepokračuje omylem cizím rodem.
+
+**Zásady:** posuzuj vazbu dítě–rodič, ne osobu (i osoba s vlastním zápisem může být cizí), otcovství a mateřství zvlášť.
+Hledej, co vazbu vyvrací. Prověř i vazby vedené jako `doc`. Chyba zneplatní vše nad ní, proto jdi po generacích nahoru a nad
+neověřenou vazbou nepřidávej nové předky.
+
+**1. kolo, jen z toho, co už v projektu je.** Každá vazba dostane stupeň:
+
+| | |
+|---|---|
+| A | zápis jmenuje dítě i rodiče a je to jistě naše dítě (navazuje svatba, úmrtí, dům nebo manžel) |
+| B | přímý zápis chybí, drží ji aspoň dva nezávislé doklady a jmenovci jsou vyloučení |
+| C | jedna shoda, cizí soupis nebo strom, rodinné podání, nebo nevyloučený jmenovec |
+| D | něco jí odporuje |
+
+U každé se ptej:
+- Žil rodič, když má žít, a byl mrtvý, když ho zápis uvádí jako zemřelého?
+- Nezemřelo dítě z nalezeného křtu dřív, než se náš předek oženil? Není poblíž jiný křest téhož jména?
+- Sedí věk, dům, povolání, panství, vyznání a fara? Věk matky a odstup sourozenců? Nebyla mezitím jiná manželka?
+- Nepochází rodné příjmení jen ze svatby jiného páru stejných křestních jmen?
+- Neodporují si přepis, shrnutí a údaj u osoby? Nenašla něco už dřívější kontrola?
+
+Kmotři a svědci jsou jen podpůrná stopa. U nejbližších generací platí i rodné a oddací listy; co chybí, shrň do jednoho dotazu
+na uživatele. Roztřídí-li část vazeb skript, řekni kolik a namátkou ověř aspoň 20 jeho A v přepisech.
+
+**2. kolo, archivy.** Jen C a D, od nejbližší generace, v ní nejdřív vazba, na které stojí nejvíc předků
+(`python3 -I tools/vazby.py --vse`). Předem napiš, který zápis by ji potvrdil a který vyvrátil, a hledej oba. Po dvou
+neúspěšných cestách jdi na další; nedostupný zápis veď na žádost nebo badatelnu.
+
+**Co měnit:** poznámky a stav podle zjištění sám. Odpojení nebo výměnu předka navrhni uživateli s doklady pro i proti
+a počtem předků, kterých se týká, a proveď až po jeho souhlasu.
+
+**Výstup:** `pracovni/proverka_vazeb.md` (generace, dítě, rodič, stupeň, doklad, co chybí, kolik předků na ní stojí, výsledek)
+a průběh ve `STAV.md`. Příště prověř jen nové a změněné vazby a ty, které nejsou A. Uživateli řekni, kolik je A–D
+v každé generaci, kam až vede nepřerušená řada A a deset nejrizikovějších vazeb.
 
 ## Zadání pro malou kontrolu
 > Jsi nezávislý kontrolor rodokmenu v `<PROJEKT>`. Hledáš chyby, ne potvrzení. Piš česky.
@@ -62,9 +102,8 @@ Zkušenost z jednoho projektu: 173 zápisů (9 pomocníků po 20, 2 na vazby, ov
 > Body 1–4 ze zadání pro malou kontrolu (jen pro přidělená čísla zápisů). Pomocník na vazby místo nich dostane body 5–7:
 >
 > **5. Přímá linie.** Projdi `P` v `data/osoby.py` od výchozí osoby nahoru. U každé vazby rodič–dítě urči doklad
-> (klíč zápisu nebo dokument) a sílu: *přímý doklad* / *úsudek* / *jen rodina nebo cizí strom* / *bez dokladu*. Vypiš
-> vazby slabší než přímý doklad a ty s více kandidáty, a kolik předků nad nimi by padlo, kdyby byly špatně. Hledej
-> i nemožnosti: věk rodičů, dítě po smrti matky, stejná událost u dvou osob.
+> (klíč zápisu nebo dokument) a stupeň A–D podle 1. kola v `reference/kontroly.md` → Prověrka vazeb. Vypiš vazby
+> slabší než A a ty s více kandidáty, a kolik předků nad nimi by padlo, kdyby byly špatně.
 >
 > **6. Postup.** Projdi `data/research_log.md` po částech. Které výsledky „nenalezeno“, na nichž stojí další
 > rozhodnutí, nejsou doložené přečtenými snímky? Mohla být ves u jiné fary nebo příjmení psané jinak?

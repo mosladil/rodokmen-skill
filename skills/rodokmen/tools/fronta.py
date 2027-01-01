@@ -11,7 +11,7 @@ Body (vyšší = dřív):
 """
 import re, sys
 ns = {}
-exec(open("data/osoby.py", encoding="utf8").read(), ns)
+exec(open("data/osoby.py", encoding="utf-8-sig").read(), ns)
 P, LINES = ns["P"], ns["LINES"]
 UZAVRENE = set()          # čísla rodů (8–15), které uživatel uzavřel: bez nové stopy nehledat; seznam si uprav
 vse = "--vse" in sys.argv

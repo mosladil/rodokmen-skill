@@ -41,7 +41,7 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   nasazení (`nasadit`, `nasadit-cloudflare`, `pripravit-apache`, `deploy-caprover` volají `data -- --nasazeni`) žijící vždy
   vynechá, ať je přepínač jakkoli. Bez přepínačů má žijící na své stránce a u příbuzných jen jméno a rok narození; údaje, poznámka,
   zápisy a dokumenty se do webu vůbec nedostanou. Neplatí to pro volné texty (příběhy, kronika, zajímavosti): ty projdi sám. Kdo je žijící: poznámka „Žijící…“, nebo bez úmrtí a narozen v posledních 110 letech
-  (`web/src/lib/zivoty.js`); u předků bez zapsaného úmrtí se zeptej, jestli žijí, a doplň poznámku,
+  (`zije` v `tools/export_web.py`); u předků bez zapsaného úmrtí se zeptej, jestli žijí, a doplň poznámku,
   nebo „† datum neznámé“ (`npm run data` je vypíše).
 - **Žijící i na nasazeném webu:** `"zijici_na_webu": true` jen na výslovné přání majitele a jen u webu s přihlášením (bez něj ho
   export ignoruje). Předtím řekni, koho se to týká; o žijících dál jen základní údaje. Obě volby jsou bez zápisu vypnuté a platí
@@ -169,7 +169,7 @@ náhled. Řekni to uživateli hned při prvním zveřejnění.
   cz→c, rz→r, bez háčků a zdvojených písmen), jinak nikdy nezabere. Hlídá to `tests/pismo`.
 - **Cesta časem** (`/cesta/`): od výchozí osoby po jedné větvi k nejstaršímu předkovi. Vzniká sama; text kroku je začátek
   vyprávění z `data/vypraveni.md` (celé věty do 280 znaků), proto ať první věty obstojí samy.
-- **Co ještě najít** (`/co-najit/`): seznam z `tools/co_najit.py`, obnoví ho každé `npm run data`.
+- **Co ještě najít** (`/co-najit/`): seznam z `tools/co_najit.py`, nahoře nejisté vazby z `tools/vazby.py`, obnoví ho každé `npm run data`.
 - **Procházka životem** (`/zivot/<osoba>/`): vzniká sama z osy života, datovaných faktů o práci a bydlení a míst; jen s aspoň třemi
   kroky a ne u žijících. Chybný krok oprav v datech (fakt s rokem na začátku, shrnutí zápisu), ne na stránce.
 - **Menu** a přepínače pohledů jsou v `web/src/lib/menu.js`.

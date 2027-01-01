@@ -1,4 +1,5 @@
 // Co ukázat na úvodní stránce, spočítané z dat při každém sestavení. Bez dat webu, aby šlo zkoušet samostatně (tests/uvod).
+import { vzdalenost } from './cesta.js';
 
 /** Pořadové číslo dne: výběr na úvodu se podle něj střídá. */
 export const dnes = () => Math.floor(Date.now() / 864e5);
@@ -30,11 +31,10 @@ export function nejstarsiPredci(lide) {
   return { znamy: serazeni[0] ?? null, dolozeny: serazeni.find((p) => p.st === 'doc') ?? null };
 }
 
-const km = (a, b) => 111 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180));
 const median = (cisla) => cisla.sort((a, b) => a - b)[Math.floor(cisla.length / 2)];
 /** Rozdělí místa na ta kolem domova (do 500 km od středu) a daleká, aby kvůli jedné cestě za moře nebyla mapa na úvodu přes půl světa. */
 export function kolemDomova(mista) {
   if (!mista.length) return { blizko: [], daleko: [] };
   const stred = { lat: median(mista.map((p) => p.lat)), lon: median(mista.map((p) => p.lon)) };
-  return { blizko: mista.filter((p) => km(p, stred) <= 500), daleko: mista.filter((p) => km(p, stred) > 500) };
+  return { blizko: mista.filter((p) => vzdalenost(p, stred) <= 500), daleko: mista.filter((p) => vzdalenost(p, stred) > 500) };
 }

@@ -1,13 +1,18 @@
 """precteno.py: dotaz, co z svazku už je přečtené (vymyšlená data).
-Spuštění: python -I -X utf8 -m pytest tests/precteno/test_precteno.py -q"""
-import json, os, shutil, subprocess, sys
-
-import pytest
+Spuštění: python3 -I tests/precteno/test_precteno.py"""
+import json, os, pathlib, shutil, subprocess, sys, tempfile
 
 TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "skills", "rodokmen", "tools")
 DENIK = ("| # | datum | zdroj | rozsah | hledáno | výsledek | citace |\n|---|---|---|---|---|---|---|\n"
          "| 1 | 2026-12-01 | Matrika Xov Z IX 99 | sn. 97 | Novák | NENALEZENO-DOKLAD | - |\n"
          "| 2 | 2026-12-02 | Matrika Xov Z IX 99 | sn. 9 | Dvořák | nalezeno | - |\n")
+
+
+def pripady(seznam):
+    def oznac(f):
+        f.pripady = seznam
+        return f
+    return oznac
 
 
 def projekt(tmp_path):
@@ -121,7 +126,7 @@ def test_diary_row_shows_its_result(tmp_path):
     assert "NENALEZENO-DOKLAD" in out
 
 
-@pytest.mark.parametrize("soubor, snimek, jine", [
+@pripady([
     ("mza_1234/0058_vyrez_57.jpg", 58, 57),
     ("mza_1234/16_krest_1890.png", 16, 1890),
     ("mza_1234/s193_sn2.jpg", 2, 193),
@@ -161,7 +166,7 @@ def test_signature_ends_before_a_bracket(tmp_path):
     assert code == 0 and "(sign. Q IV 8)" in out and "# 7 " in out
 
 
-@pytest.mark.parametrize("svazky, radek, dotaz, kod", [
+@pripady([
     ({}, "mza_9999 sn. 5; zbývá mza_1234 sn. 40–60", ("mza_1234", "50"), 1),                       # zbývá před svazkem
     ({"a1": "Matrika A, sign. 12 (fara A)"}, "Matrika Jinde kniha 7, sn. 12", ("a1", "12"), 1),    # číslo není signatura
     ({"a1": "Matrika A, sign. 12 (fara A)"}, "Matrika A sign. 12, sn. 4", ("a1", "4"), 0),
@@ -176,3 +181,10 @@ def test_diary_row_belongs_to_the_right_volume(tmp_path, svazky, radek, dotaz, k
         f.write(f"| 8 | 2026-12-08 | {radek} | 1801 | x | nalezeno | - |\n")
     code, out = run(p, *dotaz)
     assert code == kod and "Traceback" not in out
+
+
+for jmeno, test in [x for x in globals().items() if x[0].startswith("test_")]:
+    for pripad in getattr(test, "pripady", [()]):
+        with tempfile.TemporaryDirectory() as d:
+            test(pathlib.Path(d), *pripad)
+print("Co je přečtené: OK")

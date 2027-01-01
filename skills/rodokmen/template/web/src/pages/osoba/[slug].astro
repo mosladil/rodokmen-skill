@@ -1,4 +1,5 @@
 ---
+import { puvodVeta } from '../../lib/puvod-ditete.js';
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
@@ -23,9 +24,10 @@ import { krest } from '../../lib/vira.js';
 import { coNevime } from '../../lib/nevime.js';
 import { osaSDobou } from '../../lib/deti-na-ose.js';
 import { sklon } from '../../lib/pocty.js';
+import { velke } from '../../lib/texty.js';
 import { jmenovci } from '../../lib/nositele.js';
 import { vztah, gen, strana } from '../../lib/strana.js';
-import { people, families, lineByK, records, dateKey, href, statusClass, toFind } from '../../lib/data.js';
+import { people, lineByK, records, dateKey, href, statusClass, toFind } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return Object.keys(people).map((slug) => ({ params: { slug } }));
@@ -55,7 +57,6 @@ const kdo = gen(p.k) > 4 ? `${vztah(p.k)} · ${gen(p.k)}. generace` : `${vztah(p
 // všechny známé děti a sourozenci, nejen ti v přímé linii
 const deti = detiOsoby(p);
 const sourozenci = detiPary({ otec: people[p.father], matka: people[p.mother], linie: [p] }).filter((d) => d.slug !== p.slug);
-const velke = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const bezRoku = (x) => String(x ?? '').replace(/\s*\((?:\d{4}(?:[–-]\d{4})?)\)\s*$/, '');   // rok už stojí vlevo na ose
 // na ose napřed co se stalo, zápis až pod tím; u příbuzných a ostatních zápisů říká víc jejich název
 // v zápisu o křtu bývá jako datum den narození; křest je pak v panelu
@@ -105,6 +106,7 @@ const casti = [
       <h3>Rodiče</h3>
       <p>{p.father ? <PersonLink slug={p.father} /> : <span class="muted">{p.fatherUnknown ? 'otec neuveden (nemanželské dítě)' : 'otec zatím neznámý'}</span>}</p>
       <p>{p.mother ? <PersonLink slug={p.mother} /> : <span class="muted">matka zatím neznámá</span>}</p>
+      {puvodVeta(p.puvod, p.sex) && <p class="small muted">{puvodVeta(p.puvod, p.sex)}</p>}
       {p.family && <p class="small"><a href={href.family(p.family)}>Jejich rodina →</a></p>}
     </div>
     {sourozenci.length > 0 && <div class:list={['card', 'k-sourozenci', { siroka: sourozenci.length > 6 }]}><h3>Sourozenci</h3><SeznamDeti lide={sourozenci} nevlastni prijmeni={p.name} /></div>}

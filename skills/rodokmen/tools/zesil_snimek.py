@@ -14,7 +14,10 @@ Vyzkoušeno na mikrofilmech gruntovních knih (17.–19. st.), matrikách, sčí
 místní kontrast (CLAHE), samotné roztažení kontrastu ani barevné kanály navíc nepomohly.
 Potřebuje ImageMagick (příkaz `magick`, na Linuxu stačí `convert`).
 """
-import glob, os, shutil, subprocess, sys
+import os, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I nepřidává složku skriptu
+from vyrez import magick  # noqa: E402
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -22,16 +25,6 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
 ODECTENI_POZADI = ["(", "+clone", "-blur", "0x25", ")", "-compose", "Divide_Src", "-composite"]
 ZTMAVENI_PISMA = ["-contrast-stretch", "1%x5%", "-sigmoidal-contrast", "6x92%"]
 ZESILENI = ["-colorspace", "Gray", *ODECTENI_POZADI, *ZTMAVENI_PISMA]
-
-
-def magick():
-    """Cesta k ImageMagicku; když chybí, skončí hned srozumitelnou hláškou."""
-    m = (shutil.which("magick") or next(iter(sorted(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe"))), None)
-         or (os.name != "nt" and shutil.which("convert")))   # ImageMagick 6 bez magick; na Windows je convert.exe jiný program
-    if not m:
-        sys.exit("Chybí ImageMagick (příkaz magick). Nainstaluj ho (macOS: brew install imagemagick, "
-                 "Windows: winget install ImageMagick.ImageMagick a restart Claude Code) a spusť nástroj znovu.")
-    return m
 
 
 def vyrez_argumenty(m, src, box):

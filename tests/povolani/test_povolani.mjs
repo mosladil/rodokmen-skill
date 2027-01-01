@@ -25,7 +25,7 @@ ma('porodní bába celým názvem', slovaPovolani(['povolání: porodní bába (
 const PRIKLADY = [
   // [povolání, začátek názvu skupiny]
   ['sedlák', 'Sedláci'], ['Bauer', 'Sedláci'], ['agricola', 'Sedláci'],
-  ['chalupník', 'Chalupníci'], ['Häusler', 'Chalupníci'], ['Gärtner', 'Chalupníci'], ['hortulanus', 'Chalupníci'],
+  ['chalupník', 'Chalupníci'], ['baráčník', 'Chalupníci'], ['Häusler', 'Chalupníci'], ['Gärtner', 'Chalupníci'], ['hortulanus', 'Chalupníci'],
   ['nádeník', 'Podruzi'], ['Tagelöhner', 'Podruzi'], ['Inwohner', 'Podruzi'], ['inquilinus', 'Podruzi'], ['Dienstmagd', 'Podruzi'],
   ['kovář', 'Kováři'], ['Hufschmied', 'Kováři'], ['faber ferrarius', 'Kováři'], ['faber', 'Kováři'],
   ['tkadlec', 'Tkalci'], ['Leinweber', 'Tkalci'], ['textor', 'Tkalci'],
@@ -38,7 +38,7 @@ const PRIKLADY = [
   ['řezník', 'Řezníci'], ['Fleischhauer', 'Řezníci'], ['pistor', 'Řezníci'],
   ['hostinský', 'Hostinští'], ['Gastwirt', 'Hostinští'], ['caupo', 'Hostinští'], ['Kaufmann', 'Hostinští'],
   ['voják', 'Vojáci'], ['Soldat', 'Vojáci'], ['miles', 'Vojáci'],
-  ['horník', 'Horníci'], ['Bergmann', 'Horníci'], ['Kohlenbrenner', 'Horníci'], ['carbonarius', 'Horníci'],
+  ['horník', 'Dělníci'], ['Bergmann', 'Dělníci'], ['Kohlenbrenner', 'Dělníci'], ['carbonarius', 'Dělníci'],
   ['hajný', 'Lesníci'], ['Förster', 'Lesníci'], ['Fischer', 'Lesníci'], ['venator', 'Lesníci'],
   ['pastýř', 'Šafáři'], ['Hirt', 'Šafáři'], ['Schafhirt', 'Šafáři'], ['opilio', 'Šafáři'],
   ['formán', 'Doprava'], ['Fuhrmann', 'Doprava'], ['auriga', 'Doprava'],
@@ -159,5 +159,14 @@ ma('„faber lignarius“ není mezi kováři', !skup(kam, 'faber lignarius').in
 
 const n = pocetSlov();
 console.log(`\nSkupin: ${SKUPINY.length}; slov česky ${n.cs}, německy ${n.de}, latinsky ${n.la}`);
+// stav (měšťan, výměnkář) se pozná i po sestavení s úpravami projektu
+ma('stav', sestavSkupiny({ skupiny: [{ nazev: 'Měšťané, šlechta a soukromníci', slova: ['zkouška'] }] }).filter((s) => s.stav).length === 2);
+{ const { kam } = zkus(['štěpař', 'půlláník', 'obecní sluha', 'fossor']);
+  ma('štěpař není držitel', skup(kam, 'štěpař').startsWith('Šafáři'), skup(kam, 'štěpař'));
+  ma('půlláník je sedlák', skup(kam, 'půlláník').startsWith('Sedláci'), skup(kam, 'půlláník'));
+  ma('obecní sluha není úředník', skup(kam, 'obecní sluha').startsWith('Podruzi'), skup(kam, 'obecní sluha'));
+  ma('fossor je nejednoznačný', !/Učitelé|Dělníci/.test(skup(kam, 'fossor')), skup(kam, 'fossor')); }
+for (const f of ['bydliště: Lhota, Kupeckého 5', 'narozen v rodině sedláka', 'dům čp. 5 držel sedlák Jan', 'kostel opravil kovář Malý']) ma('cizí povolání: ' + f, vlastniText(f) === '');
+ma('kostelník zůstává', vlastniText('kostelník ve Lhotě') !== '');
 console.log(chyby ? `\n${chyby} CHYB` : '\nVšechno prošlo.');
 process.exit(chyby ? 1 : 0);

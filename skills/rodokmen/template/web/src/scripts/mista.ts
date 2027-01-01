@@ -3,6 +3,7 @@
 // Zoom between the whole strip and one landscape, the decade scrubber with play, the village panel (side panel on
 // desktop, bottom sheet on phones), "show this person's places and moves". Geometry comes from map-core.ts, the
 // code the build used, so nothing jumps when the island starts. Motion follows the tokens.
+import { esc } from '../lib/texty.js';
 import { tileSvg, setup, BOUNDS, DECADES, FIT, KX, KY, fit, geometry, lineColor, okoli, placeState, placesOf, radii, routeState, type Cluster, type Geom, type MapData, type MapPlace, type View } from '../lib/map-core';
 
 const root = document.getElementById('mista');
@@ -22,7 +23,6 @@ function start(root: HTMLElement, d: MapData) {
     return Number.isFinite(n) ? (v.endsWith('ms') ? n : v.endsWith('s') ? n * 1000 : n) : dflt;
   };
   const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const esc = (v: unknown) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   /* ---------- one map view over a build-time <svg> ---------- */
   interface MapView { svg: SVGSVGElement; setState(st: State): void; goTo(pl: MapPlace[], pad: readonly number[], animate: boolean): void;

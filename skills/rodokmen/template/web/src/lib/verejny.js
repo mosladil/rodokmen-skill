@@ -1,10 +1,11 @@
 // Veřejný život z faktů: rychtář, starosta, legionář, strana. Zkouší se samostatně (tests/osoba/test_verejny.mjs).
 // Fakt „veřejný život: člen agrární strany (1924)“ se vypíše tak, jak je; úřady se poznají i z ostatních faktů o osobě samé.
+import { velke } from './texty.js';
+
 const URADY = ['rychtář', 'purkmistr', 'konšel', 'starosta', 'radní', 'zastupitel', 'poslanec', 'legionář'];
 const W = String.raw`(?<![\p{L}])`, K = String.raw`(?![\p{L}])`;
 // před úřadem ve stejné části věty mluví o někom jiném: „svědci Jan Nový, rychtář“, „kmotr Jan“, „syn Petra“
 const CIZI = /(?<!\p{L})(?:svědc|svědek|svědk|kmotř|kmotra|kmotr\s+(?:\p{L}|$)|otec|otce|syn\p{Ll}*\s|dcer|manžel|zeť|tchán|bratr|ženich|nevěst|poručník|družb|držel|oddal|křtil|soused\s)/iu;
-const velke = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Roky úřadu tak, jak je známe, přestávky se nezacelují: „1761–1762, 1771–1773“; víc než tři údaje „mezi 1721 a 1745“. */
 function rokyText(useky) {

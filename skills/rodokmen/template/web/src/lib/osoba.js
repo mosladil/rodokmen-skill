@@ -49,8 +49,18 @@ export const VZORCE = 'Vzorce v rodině', OSUDY = 'Osudy, které se opakovaly';
 const poradi = (t) => (t === VZORCE ? 0 : t === OSUDY ? 1 : 2);
 export const zajimavostiTemata = [...new Set(zaj.map((z) => z.tema).filter(Boolean))].sort((a, b) => poradi(a) - poradi(b))
   .map((tema) => ({ tema, polozky: zaj.filter((z) => z.tema === tema).map(naWeb) }));
+/** Má-li projekt výběr a k němu další kusy, je všechno na jedné stránce /zajimavosti/vse/ po stoletích. Rok: z nadpisu, z textu, jinak podle zmíněných lidí. */
+export const maVsechny = zajimavostiTemata.length > 0 && zaj.some((z) => !z.tema);
+const rokZ = (t) => Number(String(t ?? '').match(/(?<!\d)1[5-9]\d\d(?!\d)|(?<!\d)20\d\d(?!\d)/)?.[0]) || null;
+const rokKusu = (z) => rokZ(z.title) ?? rokZ(z.rada.map((r) => r.text).join(' ')) ?? rokZ(z.body.replace(/\]\([^)]*\)/g, '')) ?? [...z.mentions].map((s) => rokZ(people[s]?.years)).find(Boolean) ?? rokZ(z.rada[0]?.p.years);
+export const zajimavostiPoStoletich = () => {
+  const s = new Map();
+  zaj.map((z) => ({ ...naWeb(z), rok: rokKusu(z), jen: !z.tema && !z.owner })).sort((a, b) => (a.rok ?? 9999) - (b.rok ?? 9999))
+    .forEach((z) => { const c = z.rok && Math.floor((z.rok - 1) / 100) + 1; s.set(c, [...(s.get(c) ?? []), z]); });
+  return [...s];
+};
 /** Kde je zajímavost celá: ve výběru, jinak na stránce osoby, kterou otevírá. */
-const kde = (z) => (!zajimavostiTemata.length || z.tema || !z.owner || !people[z.owner] ? `/zajimavosti/#${z.id}` : `/osoba/${z.owner}/`);
+const kde = (z) => (maVsechny && !z.tema && !people[z.owner] ? `/zajimavosti/vse/#${z.id}` : !zajimavostiTemata.length || z.tema || !z.owner || !people[z.owner] ? `/zajimavosti/#${z.id}` : `/osoba/${z.owner}/`);
 export const zajimavostHref = (nadpis) => kde(zaj.find((z) => z.title === nadpis) ?? { tema: 'x', id: '' });
 
 /** Zajímavosti, které osoba otevírá (první odkaz na osobu), a odkazy na ostatní zmínky. */

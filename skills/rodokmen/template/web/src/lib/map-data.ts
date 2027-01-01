@@ -2,11 +2,13 @@
 // v které obci: narození, sňatek, úmrtí, bydliště s rokem). Nic se nedomýšlí; žijící lidé se na mapě neukazují.
 // Podle webu Matrika (lunashirley/rodokmen-matrika, MIT), upraveno pro data tohoto skillu.
 import site from '../data/site.json';
+import { pocet } from './pocty.js';
+import { isLiving } from './zivoty.js';
 import { decadeOf, DECADES, setup, type Cluster, type MapData, type MapPlace, type MapRoute } from './map-core';
 
 interface RawPlace { name: string; slug?: string; lat: number; lon: number; years?: [number, number] | null; hypothesis?: boolean;
   lines: { k: number; people: string[] }[] }
-interface RawEvent { p: string; pl: string; y: number; t: 'birth' | 'marriage' | 'death' | 'residence' }
+interface RawEvent { p: string; pl: string; y: number; t: 'birth' | 'marriage' | 'death' | 'residence'; asi?: boolean }   // asi = bydliště bez roku, rok je z jiného údaje osoby
 interface RawPerson { slug: string; name: string; years?: string; line?: number | null; rod?: number | null; living?: boolean; note?: string }
 
 const S = site as unknown as {
@@ -27,14 +29,13 @@ export const HOUSES: House[] = ((site as unknown as { houses?: { domy?: House[] 
 export const personName = (slug: string) => S.people[slug]?.name ?? slug;
 const EVENTS = S.events ?? [];
 const SHOW_LIVING = !!(site as unknown as { config?: { zijici?: boolean } }).config?.zijici;   // místní náhled se žijícími
-const living = (slug: string) => { const p = S.people[slug]; return !p || (!SHOW_LIVING && (!!p.living || /Žijící/.test(p.note ?? ''))); };
+const living = (slug: string) => { const p = S.people[slug]; return !p || (!SHOW_LIVING && isLiving(p)); };
 
-const cz = (n: number, one: string, few: string, many: string) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
-const nPeople = (n: number) => cz(n, 'člověk', 'lidé', 'lidí');
-const nAnc = (n: number) => cz(n, 'předek', 'předci', 'předků');
+const nPeople = (n: number) => pocet(n, 'člověk', 'lidé', 'lidí');
+const nAnc = (n: number) => pocet(n, 'předek', 'předci', 'předků');
 const inPlaces = (n: number) => `${n === 2 || n === 3 || n === 4 ? 've' : 'v'} ${n} ${n === 1 ? 'obci' : 'obcích'}`;
-const nLines = (n: number) => cz(n, 'rod', 'rody', 'rodů');
-export const nPlaces = (n: number) => cz(n, 'místo', 'místa', 'míst');
+const nLines = (n: number) => pocet(n, 'rod', 'rody', 'rodů');
+export const nPlaces = (n: number) => pocet(n, 'místo', 'místa', 'míst');
 
 let cache: MapData | null = null;
 
@@ -67,13 +68,13 @@ export function mapData(): MapData {
       byLine.get(k)!.push(pIx(s));
     }
     const segs = [...byLine.entries()].sort((a, b) => a[0] - b[0]).map(([k, w]) => ({ k, who: w }));
-    const ys = pres.map((x) => x.y).sort((a, b) => a - b);
+    const ys = pres.filter((x) => !x.asi).map((x) => x.y).sort((a, b) => a - b);
     const years: [number, number] | null = ys.length ? [ys[0], ys[ys.length - 1]] : null;
     return {
       slug, name: p.name, short: g?.kratce ?? p.name, cluster: g?.kraj ?? 'X', lat: p.lat, lon: p.lon, lab: g?.popisek ?? [13, 4],
       hyp: p.hypothesis || !years ? 1 : 0, n: segs.reduce((a, s) => a + s.who.length, 0), segs, years,
       decs: [...new Set(ys.map(decadeOf))].sort((a, b) => a - b),
-      evs: pres.map((x) => [pIx(x.p), x.y, x.t] as [number, number, string]),
+      evs: pres.map((x) => [pIx(x.p), x.y, x.asi ? 'kolem' : x.t] as [number, number, string]),
     };
   });
   for (const x of presence) {
@@ -106,11 +107,12 @@ export function mapData(): MapData {
     r.sign = places[r.from].slug < places[r.to].slug ? 1 : -1;
   }
 
-  const first = presence.length ? Math.min(...presence.map((x) => x.y)) : 1750;
+  const sRokem = presence.filter((x) => !x.asi);   // bydliště bez roku patří jen do celého období
+  const first = sRokem.length ? Math.min(...sRokem.map((x) => x.y)) : 1750;
   setup({ places, colors: {}, first });   // desetiletí podle dat dřív, než se podle nich počítá
-  for (const p of places) p.decs = [...new Set(presence.filter((x) => x.pl === p.slug).map((x) => decadeOf(x.y)))].sort((a, b) => a - b);
+  for (const p of places) p.decs = [...new Set(sRokem.filter((x) => x.pl === p.slug).map((x) => decadeOf(x.y)))].sort((a, b) => a - b);
   const perDec = DECADES.map((d) => {
-    const xs = presence.filter((x) => decadeOf(x.y) === d);
+    const xs = sRokem.filter((x) => decadeOf(x.y) === d);
     return { p: new Set(xs.map((x) => x.p)).size, v: new Set(xs.map((x) => x.pl)).size };
   });
   const cap = (head: string, p: number, v: number) => (p ? `${head}: ${nAnc(p)} ${inPlaces(v)}` : `${head}: nikdo doložen`);
@@ -127,7 +129,7 @@ export function mapData(): MapData {
   for (const p of places) {
     const nl = p.segs.filter((x) => x.k).length;
     s[`aria_${p.slug}`] = `${p.name}: ${p.n ? nPeople(p.n) : s.nobody}${p.hyp ? `, ${s.hyp}` : ''}`;
-    s[`sub_${p.slug}`] = [p.years ? `Doloženo ${p.years[0]} až ${p.years[1]}` : s.hyp, nPeople(p.n), nl ? nLines(nl) : ''].filter(Boolean).join(' · ');
+    s[`sub_${p.slug}`] = [p.years ? `Doloženo ${p.years[0]}${p.years[1] === p.years[0] ? '' : ` až ${p.years[1]}`}` : s.hyp, nPeople(p.n), nl ? nLines(nl) : ''].filter(Boolean).join(' · ');
   }
   for (const l of Object.values(S.lines)) s[`line_${l.k}`] = l.name;
 

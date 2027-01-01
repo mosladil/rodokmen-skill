@@ -271,6 +271,7 @@ Chystá-li se uživatel do archivu osobně, nebo píše „jsem v archivu“ či
 ### Nezávislá kontrola (nabídni po uzavřené větvi a u milníku)
 Jiný pomocník na silnějším modelu přečte zápisy naslepo, porovná je s daty a projde vazby rodič–dítě. Stojí to
 kredity, proto se nejdřív zeptej. Postup a zadání: `reference/kontroly.md`.
+Chce-li uživatel ověřit správnost celého stromu („prověř strom“, „sedí ty vazby?“), udělej prověrku vazeb (tamtéž).
 
 ### Kdy přestat
 Linie končí, když matriky mlčí (nemanželské dítě bez otce, shořelé knihy, chybějící svazky) nebo když jsi
@@ -280,7 +281,7 @@ větev. Průběžně aktualizuj `data/STAV.md` („Rozpracováno“), aby šlo k
 ## Fáze 3 – Zajímavosti a Příběh hlavního rodu
 Podrobně `reference/pribehy.md`. Tohle rodina na webu čte nejradši – nenechávej to na konec.
 - **Vyprávění u osob** (`data/vypraveni.md`): ke každému novému předkovi napiš pár čtivých vět, web je ukáže nahoře nad fakty.
-- **Zajímavosti** jsou výběr nejvýš 30 kousků, první **rodinné vzorce**, které se opakují přes generace. Po každém kole spusť
+- **Zajímavosti** mají na hlavní stránce výběr, první **rodinné vzorce**, které se opakují přes generace. Po každém kole spusť
   `python3 -I tools/zajimavosti.py vzorce` a `python3 -I tools/napady.py`, ověř v zápisech a řekni uživateli.
 - **Příběhy**: hlavní rod, jakmile má ~5 doložených generací, a samostatný příběh ke každé výjimečné souvislosti (mlýn, vojna,
   cesta za moře…), i zpětně. Krátké, s kresbou a dobovými obrázky; po každém nálezu je drž v souladu s daty.
@@ -365,6 +366,7 @@ Další nástroje (kontroly dat, texty u osob, žádosti, kniha, příbuznost, d
 | `mapa_knihy.py` | mapa knihy po vsích a montáž sloupce jmen (`matriky.md`) |
 | `precteno.py <svazek> [snímek]` | co je z knihy už přečtené (zápisy, deník, stažené snímky) |
 | `co_najit.py [<číslo nebo jméno>]` | které zápisy předků chybí, od nejsnazších: rok, obec, kniha (podklad pro další kolo hledání) |
+| `vazby.py` | nejisté vazby podle toho, kolik předků na nich stojí: co potvrdit dřív, než budeš hledat dál za nimi |
 | `pokryti.py <kniha> [<od>-<do>]` | které snímky knihy už někdo prošel, mezery a co se četlo víckrát |
 | `fary.py`, `knihy.py` | společné přehledy: ves → fara → archiv s dostupnými roky; pomůcky ke knihám (`data.md`) |
 | `folio.py` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |

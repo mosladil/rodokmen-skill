@@ -1,0 +1,28 @@
+---
+// Řádky seznamu „Co nejdřív potvrdit“: pravděpodobný předek, kolik předků na něm stojí a co je na něm nejisté (poznámka osoby).
+import Vztah from './Vztah.astro';
+import PersonLink from './PersonLink.astro';
+import { people } from '../lib/data.js';
+import { sklon } from '../lib/pocty.js';
+import { zacatek } from '../lib/vety.js';
+const { polozky } = Astro.props;
+---
+<ul class="nv">
+  {polozky.map(({ slug, pocet }) => (
+    <li>
+      <span class="nv-n"><b>{pocet}</b> {sklon(pocet, 'předek', 'předkové', 'předků')}</span>
+      <span><PersonLink slug={slug} /><small><Vztah rel={people[slug].rel} /></small></span>
+      <span class="nv-proc">{zacatek(people[slug].note)}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .nv { margin: 0 0 1rem; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .nv li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.6fr); gap: .2rem 1.2rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+  .nv-n { color: var(--muted); }
+  .nv-n b { color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .nv small { display: block; color: var(--muted); font-size: .85rem; }
+  .nv-proc { font-size: .95rem; }
+  @media (max-width: 640px) { .nv li { grid-template-columns: 1fr; } }
+</style>

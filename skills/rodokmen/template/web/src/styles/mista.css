@@ -55,7 +55,6 @@
 .m-lab[data-s="none"] { opacity: .38; }
 .m-lab.is-sel { font-weight: 700; fill: var(--accent); }
 .m-svg[data-hl] .m-lab { opacity: .5; }
-.m-lab-mini { font-size: var(--fs-meta); font-weight: 600; letter-spacing: var(--track-caps); text-transform: uppercase; fill: var(--ink-2); }
 
 .ar { pointer-events: none; opacity: 0; transition: opacity var(--dur-fade) var(--ease-enter); }
 .ar-line { fill: none; stroke-linecap: round; stroke-opacity: .92; }
@@ -74,9 +73,6 @@
 .nt-head { font-weight: 700; }
 
 .bx { cursor: pointer; outline: none; }
-.bx-rect { fill: transparent; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
-.bx.is-on .bx-rect { stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: none; opacity: 1; fill: var(--accent-wash); }
-.bx:focus-visible .bx-rect { stroke: var(--focus); stroke-width: 2.4; stroke-dasharray: none; opacity: 1; }
 
 .m-mini { position: relative; overflow: hidden; background: var(--paper); border-radius: var(--r-2); }
 .m-mini .m-svg { position: absolute; inset: 0; }
@@ -139,9 +135,6 @@
 .mista .m-vlist a { width: 100%; text-align: left; font: inherit; background: none; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; display: flow-root; cursor: pointer; color: var(--ink); min-height: var(--target); transition: background-color var(--dur-hover) var(--ease-enter); }
 .mista .m-vlist a:hover, .mista .m-vlist a.is-on { background: var(--sunk); border-color: var(--accent); }
 /* the picture floats, so the lead sentence runs on under it at full width on a phone */
-.mista .m-v-ph { float: left; width: 4rem; height: 4rem; margin: 2px var(--sp-3) var(--sp-1) 0; border-radius: var(--r-1); overflow: hidden; background: var(--sunk); }
-.mista .m-v-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.mista .m-v-ph.is-map img { transform: scale(2.4); }
 .mista .m-v-body { display: block; }
 .mista .m-v-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--sp-3); }
 .mista .m-v-name { font-weight: 600; }
@@ -150,7 +143,6 @@
 .mista .m-v-bar i { display: block; min-width: 2px; }
 .mista .m-v-lines { display: flex; margin-top: 6px; flex-wrap: wrap; gap: 0 var(--sp-3); font-size: var(--fs-meta); color: var(--ink-2); }
 .mista .m-v-lines i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
-.mista .m-v-lead { display: block; margin-top: var(--sp-1); font: 400 var(--fs-small)/1.45 var(--font-serif); color: var(--ink-2); }
 .mista .m-p-lead { margin: var(--sp-2) 0 0; font: 400 var(--fs-small)/1.5 var(--font-serif); color: var(--ink-2); }
 
 .mista .m-p-head { position: relative; padding-right: 44px; }
@@ -170,7 +162,7 @@
 .mista .m-group h4 { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; color: var(--ink); }
 .mista .m-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .mista .m-n { margin-left: auto; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.mista .m-group ul, .mista .m-stories { list-style: none; margin: 0; padding: 0; }
+.mista .m-group ul { list-style: none; margin: 0; padding: 0; }
 .mista .m-group li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--sp-2); border-top: 1px solid var(--rule); min-height: 40px; }
 .mista .m-person { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; padding-block: var(--sp-2); font-size: var(--fs-small); }
 .mista .m-person:hover { text-decoration-color: var(--accent); color: var(--accent); }
@@ -181,18 +173,6 @@
 .mista .m-pin[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
 .mista .m-muted { color: var(--ink-3); font-size: var(--fs-small); margin: var(--sp-2) 0; }
-.mista .m-houses { display: grid; gap: var(--sp-3); }
-.mista .m-house { display: grid; grid-template-columns: 112px 1fr; gap: var(--sp-3); margin: 0; align-items: start; }
-.mista .m-house img { width: 112px; height: 84px; object-fit: cover; border: 1px solid var(--rule); background: var(--sunk); display: block; }
-.mista .m-house figcaption { display: grid; gap: 2px; font-size: var(--fs-small); color: var(--ink-2); }
-.mista .m-house b { color: var(--ink); }
-.mista .m-house small { font-size: var(--fs-meta); color: var(--ink-3); }
-.mista .m-stories li { border-top: 1px solid var(--rule); padding: var(--sp-2) 0; display: grid; gap: var(--sp-1); }
-.mista .m-stories a { color: var(--accent); }
-.mista .m-quote { font-family: var(--font-serif); font-size: var(--fs-small); line-height: var(--lh-ui); color: var(--ink-2); }
-.mista .m-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
-.mista .m-photos figure { margin: 0; }
-.mista .m-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--rule); background: var(--sunk); display: block; }
 
 /* ---------- phone ---------- */
 @media (max-width: 767.98px) {
@@ -222,8 +202,6 @@
 .mista .m-grab { flex: none; height: 28px; cursor: grab; touch-action: none; display: grid; place-items: center; }
 .mista .m-grab::before { content: ""; width: 40px; height: 4px; border-radius: 2px; background: var(--rule-strong); opacity: .6; }
 .mista .m-sheet-body { overflow-y: auto; padding: 0 var(--sp-4) var(--sp-5); overscroll-behavior: contain; }
-/* the open button (components.css .open-row) is the foot: no padding under it, or it would stick short of the edge */
-.mista .m-sheet-body:has(> .open-row), .mista .m-desk .m-place:has(> .open-row) { padding-bottom: 0; }
 @media (min-width: 1100px) { .mista .m-sheet, .mista .m-scrim { display: none !important; } }
 @media (max-width: 1099.98px) {
   .mista .m-place { display: none; }
@@ -249,9 +227,7 @@
 .mista .m-vlist a { text-decoration: none; }
 .mista .m-listh { font-family: var(--font-sans); }
 .mista .m-open { margin: var(--sp-3) 0 0; font-size: var(--fs-small); }
-.mista .m-open a, .mista .m-hl a { color: var(--accent); }
-.mista .m-hl { list-style: none; margin: 0; padding: 0; }
-.mista .m-hl li { border-top: 1px solid var(--rule); padding: var(--sp-2) 0; font-size: var(--fs-small); color: var(--ink-2); }
+.mista .m-open a { color: var(--accent); }
 .lg-dash { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-dasharray: 3 2.4; }
 .lg-arc { fill: none; stroke: currentColor; stroke-width: 2; }
 .m-legend .mk-seg { stroke: var(--paper); stroke-width: .9; }

@@ -9,9 +9,9 @@ import { castTematu } from '../lib/souvisi.js';
 import { maStatistiky } from '../lib/stats.js';
 import { vetveZajimavosti } from '../lib/strana.js';
 import KartaZajimavosti from '../components/KartaZajimavosti.astro';
-import { zajimavosti, zajimavostiUvod, zajimavostiTemata, VZORCE, OSUDY } from '../lib/osoba.js';
+import { zajimavosti, zajimavostiUvod, zajimavostiTemata, maVsechny, VZORCE, OSUDY } from '../lib/osoba.js';
 import { doklady } from '../lib/doklady.js';
-import { lines, linesTitle, href, root } from '../lib/data.js';
+import { lines, linesTitle, href } from '../lib/data.js';
 // Karty bez řady lidí se skládají těsně pod sebe do nejvýš tří sloupců: každá jde do toho, který je zatím nejkratší (odhad výšky podle délky textu; při podobné výšce vlevo).
 const sloupcu = (n) => [0, 1, 2, 3, 2][n] ?? 3;
 function doSloupcu(polozky) {
@@ -44,6 +44,7 @@ function doSloupcu(polozky) {
             : <div class={`zaj-karty po-${sloupcu(t.polozky.length)}`}>{doSloupcu(t.polozky).map((karty) => <div class="zaj-sloupec">{karty.map(({ z, poradi }) => <KartaZajimavosti z={z} style={`order:${poradi}`} />)}</div>)}</div>}
         </section>
       ))}
+      {maVsechny && <p><a class="btn" href="/zajimavosti/vse/">Všechny zajímavosti ({zajimavosti.length}) →</a></p>}
     </>
   ) : (
   <div class="prose prose-full"><Fragment set:html={zajimavostiUvod} />{zajimavosti.map((z) => <section><h2 id={z.id}>{z.title}</h2><Fragment set:html={z.html} /><Doklady nadpis={z.title} zapisy={z.zapisy} /></section>)}</div>

@@ -12,8 +12,9 @@ Každý bod je postup, který model zvládne sám a který v jednom rodinném pr
    matky, obec původu otce). Křest bratra dal oba páry prarodičů, které sňatek nemenoval.
 4. **Věk jako filtr, ne jako fakt.** Věk ve sňatku byl u mladých nevěst „vylepšený“ (14½ → 17). Hledej rok narození
    v rozpětí −3 až +1 roku od uvedeného věku; u úmrtí ±5 let.
-5. **Pojmenovací zvyk.** První syn často po dědovi z otcovy strany, první dcera po babičce. Seznam dětí → odhad jmen
-   prarodičů → užší hledání v rejstříku.
+5. **Jména dětí prarodiče neprozradí.** Ve dvou rodokmenech nosilo některé dítě jméno prarodiče stejně často jako jméno náhodného
+   člověka té doby. Ani opakovaný kmotr neprozradí dívčí jméno matky, jen potvrdí, že jde o správnou rodinu.
+   Svatbu rodičů hledej nejdřív do pěti let před nejstarším známým dítětem (platilo v 9 z 10 případů).
 6. **Rozpory jako stopa.** Dvě různá jména matky u sourozenců znamenají
    druhé manželství, nevlastní dítě nebo jinou osobu – vždy prověř, nespojuj potichu.
 7. **Celá farnost najednou.** Kde je dobrovolnický rejstřík (Třeboň `rejstrik`) nebo farní index, vypiš všechny výskyty
@@ -33,7 +34,7 @@ Každý bod je postup, který model zvládne sám a který v jednom rodinném pr
 | Hřbitovy (BillionGraves, Hroby.cz, hřbitovy Brno) | data úmrtí, společné hroby | 1900+ |
 | Cizí rodokmeny (FamilySearch, Geni, MyHeritage) | jen jako nápověda, nikdy jako doklad | vše |
 | Paměť národa a podobné sbírky vzpomínek | život 20. století (Batanagar, 1951, srpen 1968) | 1900+ |
-| Strojové čtení rukopisů (HTR, Transkribus) | plný text celé knihy → hledání jmen bez listování | až budou modely pro kurent |
+| Strojové čtení rukopisů (HTR) | hrubý text dlouhých německých smluv 19. století; **jména, data a částky čte sebejistě špatně** (zkouška 1/2027: Kurrent Transcriber 1B, Fête) | jen hromadné čtení stovek stran; na matriky, češtinu kurentem a jednotlivé zápisy ne |
 
 ## C. Pravidla
 - Tisk, katastr i cizí stromy jsou **doplněk** – osoba se do `osoby.py` zapisuje jen na základě zápisu, ne podle zmínky

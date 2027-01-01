@@ -5,11 +5,11 @@
 //         2) boční příbuzní z volného textu (side) – jen ti, které text jednoznačně označuje za sourozence dítěte v linii;
 //            ostatní (nevlastní sourozenci, první manželky, hromadné zápisy…) se nedomýšlejí a vrací se v `nezarazeni`,
 //         3) nepovinný soubor data/rodiny.json (rodiny) – další osoby a svazky, formát v reference/data.md.
+import { bezDiakritiky } from './hledani.js';
 
 export const TYPY = ['manzelstvi', 'partnerstvi'];
 export const STAVY = ['soucasny', 'ukonceny', 'rozvod', 'ovdoveni'];
 
-const bezDiakritiky = (t) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const slug = (t) => bezDiakritiky(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Řaditelné datum RRRRMMDD (chybějící měsíc a den = 0), nebo null, když v textu není rok. */

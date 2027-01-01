@@ -1,4 +1,5 @@
 // Pořadí příběhů pro čtení po sobě a pro rozcestník. Bez dat webu, aby šlo zkoušet samostatně (tests/pribehy).
+import { pocet } from './pocty.js';
 
 /** Rok, kterým příběh začíná: první čtyřčíslí z „doba“ („1757–1795“, „asi 1649“), jinak null. */
 export const rokPribehu = (doba) => Number(String(doba ?? '').match(/\d{4}/)?.[0]) || null;
@@ -40,4 +41,4 @@ export const rodovePribehy = (lineByK, pribehRodu, texty = {}) => [4, 5, 6, 7].f
 export const kotvaPribehu = (href) => `p-${href.split('/').filter(Boolean).at(-1)}`;
 
 /** 1 příběh, 3 příběhy, 21 příběhů */
-export const pocetPribehu = (n) => `${n} ${n === 1 ? 'příběh' : n > 1 && n < 5 ? 'příběhy' : 'příběhů'}`;
+export const pocetPribehu = (n) => pocet(n, 'příběh', 'příběhy', 'příběhů');

@@ -1,5 +1,7 @@
 // Vyznání a křest z faktů osoby. Bez dat webu, ať jde zkoušet samostatně (tests/osoba/test_vira.mjs).
 // Hlavní je fakt „vyznání: římskokatolické (křest 1890), od 1922 bez vyznání, 1927 československé“; bez něj se vezme, co stojí jinde.
+import { velke } from './texty.js';
+
 const VIRY = [
   ['československé', /československ\S*\s+c[íi]rk|c[íi]rk\S*\s+československ|^\s*(?:\d{4}\s+)?českosloven/i], ['pravoslavné', /pravoslavn/i], ['židovské', /židov|izraelit|mojžíš/i],
   ['evangelické', /evangeli|luterán|augsbur|augšpur|helvet|reformovan|kalvín|protestant|českobratr/i], ['nekatolické', /nekatol/i],
@@ -34,7 +36,7 @@ export function vira(facts = []) {
     if (VYSTOUPIL.test(t) || /^(?:[\d. ]+)?přestup/i.test(t)) { if (!/jeho syn|její syn/i.test(t)) jinde.push(krok(casti(t).find((c) => /vystoup|přestup/i.test(c)) ?? t, false)); if (jinde.at(-1)) jinde.at(-1).rok ??= rokZ(t.replace(/\(č[^)]*\)|\(zápis[^)]*\)/g, '')); continue; }
     if (/^bez vyznání/i.test(t)) { jinde.push({ co: 'bez vyznání', rok: rokZ(t), zmena: true }); if (/c[íi]rkve se vrátil/i.test(t)) jinde.push({ co: 'zpět v církvi', rok: null, zmena: true }); continue; }
     const vlastni = /^[*×⚭]|^(?:\d\.?\s*)?[×⚭]|^křest\s+\d|^(?:po)?křtěn/i.test(t);
-    const c = vlastni ? t : casti(t.replace(/:/g, ',')).find((y) => /(?:^|\s)(?:ne)?katol(?:ík|ička|ický|ická)\b/i.test(y) && !/rodina|způsob/i.test(y) && !CIZI.test(y));
+    const c = vlastni ? t : casti(t.replace(/:/g, ',')).find((y) => /(?:^|\s)(?:ne)?katol(?:ík|ička|ický|ická)(?!\p{L})/iu.test(y) && !/rodina|způsob/i.test(y) && !CIZI.test(y));
     const co = c && druh(c);
     if (co && !(vlastni && co === 'katolické')) jinde.push({ co, rok: rokZ(t), zmena: false, kde: /[×⚭]/.test(t.slice(0, 4)) ? 'svatba ' : /^\*|k?křt|křest/i.test(t.slice(0, 8)) ? 'křest ' : '' });   // kostel, kde byla svatba, ještě není jistota
   }
@@ -47,7 +49,6 @@ export function vira(facts = []) {
   return out.filter((x, i) => x.co !== out[i - 1]?.co || x.tajne !== out[i - 1]?.tajne);
 }
 
-const velke = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Kroky jako krátké řádky: ["Katolické", "od 1922 bez vyznání", "od 1927 československé"]. */
 export const viraRadky = (kroky, sex) => kroky.map((x, i) => {
   if (x.co === 'z církve') return `${x.rok ? `${x.rok} v` : i ? 'v' : 'V'}ystoupil${sex === 'F' ? 'a' : ''} z církve`;

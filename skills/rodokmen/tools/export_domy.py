@@ -7,7 +7,7 @@ Volá se na konci tools/export_web.py (po zápisu site.json), jde ale spustit i 
 jinak název místa) – dům tedy vznikne jen v obci, která je na mapě webu.
 Dům se zobrazí, jen když se k němu váží aspoň 3 předci (MIN_PREDKU). Žijící osoby se nepočítají.
 Soubor domy.json se píše vždy (bez domů jako []), web pak stránku Domy nevytvoří a nenabídne v menu."""
-import datetime, json, os, re, sys, unicodedata
+import json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(HERE)   # stejně jako export_web.py: projekt a web
@@ -32,31 +32,8 @@ def year_of(text):
     return int(m[0]) if m else None
 
 
-def is_living(p, now):
-    """Stejné pravidlo jako isLiving() v web/src/lib/zivoty.js: žijící, nebo by ještě mohla žít (narozená před < 110 lety bez úmrtí)."""
-    facts = p.get("facts") or []
-    y = p.get("y") or ""
-    if re.match(r"Žijící", p.get("note") or "", re.I):
-        return True
-    has_death = any(f.startswith("†") for f in facts) or bool(re.search(r"[–†]", y))
-    if p.get("st") == "fam" and re.fullmatch(r"\*\s*\d{4}\s*", y) and not any(f.startswith("†") for f in facts):
-        if int(re.search(r"\d{4}", y).group()) > now - 110:
-            return True
-    by = None
-    for f in facts:
-        m = re.match(r"\*\s*(?:\(pokřtěn\)\s*)?(?:(?:před|po|asi|snad|kolem|≈)\s*)?(?:\d{1,2}\.\s*\d{1,2}\.\s*)?(\d{4})\b", f)
-        if m:
-            by = int(m.group(1))
-            break
-    if by is None:
-        m = re.search(r"\d{4}", y)
-        by = int(m.group()) if m else None
-    return not has_death and by is not None and by > now - 110
-
-
 def main():
     site = json.load(open(SITE, encoding="utf-8"))
-    now = datetime.date.today().year
     # delší/konkrétnější výrazy první (aby „Horní Lhota u města“ vyhrálo nad „Horní Lhota“)
     pats = []
     for pl in sorted(site.get("places", []), key=lambda x: -len(x.get("re") or x["name"])):
@@ -87,7 +64,7 @@ def main():
         return houses.setdefault(key, dict(slug=key, obec=obec, cp=cp, people={}, facts=[], records=[]))
 
     for slug, p in site["people"].items():
-        if is_living(p, now):
+        if p.get("living"):   # určuje export_web.py (zije)
             continue
         for f in p.get("facts", []):
             for obec, cp in find(f):

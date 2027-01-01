@@ -16,7 +16,7 @@ import { souvislost } from '../../lib/souvislosti.js';
 import PersonLink from '../../components/PersonLink.astro';
 import { stats, href } from '../../lib/data.js';
 import * as S from '../../lib/stats.js';
-import { sklon, barvaStoleti, rozsah, ROZDILY, kdySeBrali, kdyUmirali, nadpisPovolani } from '../../lib/pocty.js';
+import { sklon, barvaStoleti, rozsah, ROZDILY, kdySeBrali, kdyUmirali, nadpisPovolani, kratce, zDeseti, nadpisZustal, nejcastejsiZmeny } from '../../lib/pocty.js';
 
 // Stránka existuje jen při dostatku údajů (S.maStatistiky); jinak se nevygeneruje a není v menu.
 export function getStaticPaths() {
@@ -59,7 +59,7 @@ const CENT = (c) => `${c}. století`;
 const prof = S.professionsByCentury(vyber);
 const NEJVIC = 8;
 const profHl = prof.rows.slice(0, NEJVIC), profDal = prof.rows.slice(NEJVIC);
-const profBez = profHl.some((r) => r.vals.at(-1));
+const profBez = prof.rows.some((r) => r.vals.at(-1));
 const profSer = [...prof.stol.map((c) => ({ name: CENT(c), color: barvaStoleti(c) })), ...(profBez ? [{ name: 'století neznáme', color: '#ddd8cf' }] : [])];
 const bezZavorky = (t) => t.replace(/\s*\([^)]*\)/, '');
 
@@ -86,6 +86,13 @@ const nap = S.nameAfterParent(vyber);
 const um = S.deathMonths(vyber), kdyUm = kdyUmirali(um.mon);
 const svaty = S.namesBySaint(vyber), blizko = svaty.who[0].length;
 const vyz = S.faiths(vyber);
+const svob = S.detiSvobodnych(vyber);
+const OTEC = { prihlasil: 'otec se přihlásil', svatba: 'rodiče se později vzali', pozdeji: 'otec jen podle jiných zápisů', neuveden: 'otce neznáme' };
+const svobOtec = [['prihlasil', 'svatba'], ['pozdeji'], ['neuveden']].map((s) => svob.filter((x) => s.includes(x.otec)).length);
+const doma = S.kdoZustal(vyber), domaPodil = (r) => r.filter((x) => x.doma).length / r.length;
+const nejdal = [...doma.M, ...doma.F].sort((a, b) => b.km - a.km)[0];
+const poOtci = S.synPoOtci(vyber), poOtciSk = poOtci.skupiny.filter((r) => r.synove.length >= 3).slice(0, 5);
+const zmenyPovolani = nejcastejsiZmeny(poOtci.zmeny);
 const houses = S.maDomy ? S.houses(vyber).filter((h) => h.n >= 3 && h.span > 0).sort((a, b) => b.span - a.span || b.n - a.n) : [];
 const villages = S.villages(vyber);
 const kidsItems = [];
@@ -94,9 +101,9 @@ for (let n = 2; n <= Math.max(2, ...kids.map((k) => k.n)); n++) { const r = kids
 // které části mají dost údajů
 const show = {
   vzdalenost: dist.length >= MIN, kdy: wm.n >= MIN,
-  svatba: wedAge.M.length >= MIN && wedAge.F.length >= MIN, rozdil: gaps.length >= MIN,
+  svatba: wedAge.M.length >= MIN && wedAge.F.length >= MIN, rozdil: gaps.length >= MIN, svobodne: svob.length >= 3,
   rodice: parentAge.M.length >= MIN && parentAge.F.length >= MIN, deti: kids.length >= MIN,
-  profese: prof.known >= MIN, domy: houses.length >= 1, obce: villages.length >= 2,
+  profese: prof.known >= MIN, poOtci: poOtci.n >= 10, zustal: doma.M.length >= 10 && doma.F.length >= 10, domy: houses.length >= 1, obce: villages.length >= 2,
   zivot: lifeAll.length >= MIN, jmena: nap.sons >= MIN && nap.daus >= MIN,
   vyznani: vyz.jinak.length >= 3, umrti: um.n >= 20, svatek: svaty.n >= 30 && blizko - svaty.ocekavano >= 2.5 * Math.sqrt(svaty.ocekavano),   // jinak by to mohla být náhoda
 };
@@ -109,8 +116,8 @@ const cisla = [
   show.zivot && { n: lifeExt.high[0].age, co: `let, nejdelší život, ${lifeExt.high[0].p.name}`, kam: href.person(lifeExt.high[0].p.slug) },
 ].filter(Boolean);
 const celky = [
-  ['svatby', 'Svatba a rodina', 'prsteny', show.vzdalenost || show.kdy || show.svatba || show.rozdil || show.rodice || show.deti],
-  ['prace', 'Práce a domov', 'dum', show.profese || show.domy || show.obce],
+  ['svatby', 'Svatba a rodina', 'prsteny', show.vzdalenost || show.kdy || show.svatba || show.rozdil || show.rodice || show.deti || show.svobodne],
+  ['prace', 'Práce a domov', 'dum', show.profese || show.poOtci || show.zustal || show.domy || show.obce],
   ['zivoty', 'Život a jména', 'hodiny', show.zivot || show.umrti || show.jmena || show.svatek || show.vyznani],
 ].filter((c) => c[3]);
 // konkrétní osudy k číslům, jen z vybrané větve
@@ -193,6 +200,13 @@ const je = (id) => celky.some(([x]) => x === id);
   <Hist podSebou rows={buckets(parentAge, 15, 55, 5)} series={SER_MF} labelW="3.6rem" />
   </section>}
 
+  {show.svobodne && <section id="svobodne-matky" class="siroka">
+  <h3><Ikona jmeno="kolebka" /><span>{svob.length} {sklon(svob.length, 'předek se narodil', 'předkové se narodili', 'předků se narodilo')} svobodné matce</span></h3>
+  <p>{[[svobOtec[0], 'se otec přihlásil nebo si matku později vzal'], [svobOtec[1], 'ho máme jen podle jiných zápisů'], [svobOtec[2], 'otce neznáme']].filter(([n]) => n).map(([n, co]) => `U ${n} ${co}`).join(', ').replace(/, U/g, ', u')}. Od roku 1784 kněz zapsal otce, jen když se sám přihlásil. Prázdná kolonka tedy neznamená, že ho nikdo neznal.</p>
+  <ul class="svob">{svob.map((x) => <li><PersonLink slug={x.p.slug} /> <span class="muted">{OTEC[x.otec]}{x.poMatce && ', příjmení po matce'}</span></li>)}</ul>
+  <details class="vic"><summary>Jak se to počítá</summary><p>Jen předkové, u kterých to zápis říká. Skutečně jich mohlo být víc, u mnoha křest nemáme.</p></details>
+  </section>}
+
   </div><Osudy temata={souvisi('svatby')} /></>}
 
   {je('prace') && <><h2 id="prace" class="s-ikonou"><Ikona jmeno="dum" />Práce a domov</h2>
@@ -204,6 +218,24 @@ const je = (id) => celky.some(([x]) => x === id);
   <Hist rows={profHl.map((r) => ({ label: bezZavorky(r.name), vals: r.vals, who: r.people }))} series={profSer} labelW="min(19rem, 42%)" />
   {profDal.length > 0 && <details class="vic"><summary>{sklon(profDal.length, 'Další', 'Další', 'Dalších')} {profDal.length} {sklon(profDal.length, 'skupina', 'skupiny', 'skupin')}</summary><Hist rows={profDal.map((r) => ({ label: bezZavorky(r.name), vals: r.vals, who: r.people }))} series={profSer} labelW="min(19rem, 42%)" max={prof.rows[0].people.length} legenda={false} /></details>}
   <details class="vic"><summary>Jak se to počítá</summary><p>Z matrik, sčítání lidu a od rodiny. Kdo měl víc živností, je ve všech skupinách. Do století patří podle narození, i přibližného; kde ho neznáme, podle úmrtí nebo roku, kdy žili.</p></details>
+  </section>}
+
+  {show.poOtci && <section id="po-otci" class:list={{ siroka: !show.zustal }}>
+  <h3><Ikona jmeno="generace" /><span>{zDeseti(poOtci.stejne, poOtci.n)} synů se živilo tím, čím otec</span></h3>
+  {poOtciSk.length > 1 && <div class="dalka">
+    {poOtciSk.map((r) => <div class="dalka-r"><span>{kratce(r.name)}</span><span class="dalka-b"><i style={`width:${(r.stejne / r.synove.length) * 100}%;background:#a87a45`}></i><b>{r.stejne} z {r.synove.length}</b></span></div>)}
+  </div>}
+  {zmenyPovolani.length > 0 && <p>Nejčastější změna z otce na syna: {zmenyPovolani.map((x) => `${kratce(x.z)} → ${kratce(x.na)} (${x.who.length})`).join(', ')}.</p>}
+  <details class="vic"><summary>Jak se to počítá</summary><p>{poOtci.n} {sklon(poOtci.n, 'syn', 'synové', 'synů')}, u {sklon(poOtci.n, 'kterého', 'kterých', 'kterých')} známe povolání i u otce. Jen naši přímí předkové, sourozenci ne: statek často dostal jiný syn než náš předek. Kdo měl víc živností, tomu stačí jedna společná. Měšťan, výměnkář ani rychtář se nepočítá, to není živnost.</p></details>
+  </section>}
+
+  {show.zustal && <section id="zustal" class:list={{ siroka: !show.poOtci }}>
+  <h3><Ikona jmeno="cesta" /><span>{nadpisZustal(domaPodil(doma.M), domaPodil(doma.F))}</span></h3>
+  <div class="dalka">
+    {[['muži', doma.M, 0], ['ženy', doma.F, 1]].map(([kdo, r, i]) => <div class="dalka-r"><span>{kdo}<small>{r.length} {sklon(r.length, 'člověk', 'lidé', 'lidí')}</small></span><span class="dalka-b"><i style={`width:${domaPodil(r) * 100}%;background:${SER_MF[i].color}`}></i><b>{Math.round(domaPodil(r) * 100)} %</b></span></div>)}
+  </div>
+  <p>Tolik jich zemřelo v obci, kde se narodili. {nejdal.km >= 20 && <>Nejdál od rodiště zemřel{nejdal.p.sex === 'F' && 'a'} <PersonLink slug={nejdal.p.slug} /> ({nejdal.a.name} – {nejdal.b.name}, {cele(nejdal.km).toLocaleString('cs')} km).</>}</p>
+  <details class="vic"><summary>Jak se to počítá</summary><p>Jen předkové, u kterých známe obec narození i úmrtí. Kdo odešel a na stáří se vrátil, počítá se jako ten, kdo zůstal.</p></details>
   </section>}
 
   {show.domy && <section id="domy" class:list={{ siroka: !show.obce }}>
@@ -279,6 +311,8 @@ const je = (id) => celky.some(([x]) => x === id);
   section h3 { display: flex; gap: .6rem; align-items: flex-start; font: 1.35rem/1.3 var(--serif); margin: 0 0 .5rem; text-wrap: balance; }
   section h3 :global(.ikona) { margin-top: .05rem; }
   section p { margin: .4rem 0; }
+  .svob { columns: 19rem; column-gap: 2rem; list-style: none; margin: .8rem 0 .4rem; padding: 0; }
+  .svob li { break-inside: avoid; padding: .35rem 0; border-top: 1px solid var(--line); font-size: .95rem; }
   .viry { columns: 19rem; column-gap: 2rem; margin-top: .8rem; }
   .viry > div { break-inside: avoid; padding-bottom: .6rem; }
   .viry h4 { margin: 0 0 .3rem; font: 600 .95rem var(--sans); }

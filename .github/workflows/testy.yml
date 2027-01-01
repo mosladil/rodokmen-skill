@@ -1,9 +1,11 @@
-# Testy skillu u každého PR do main (fork): regresní testy tests/ a sestavení webu z ukázkových dat.
+# Testy skillu u každého PR do main a po každém nahrání do main (fork): regresní testy tests/ a sestavení webu z ukázkových dat.
 # Nic nestahuje z archivů; testy brzdy běží jen proti lokálním serverům.
 name: Testy skillu
 
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -109,6 +111,44 @@ jobs:
           zkus python3 -I tests/badatelna/test_badatelna.py
           zkus python3 -I tests/konverzace/test_konverzace.py
           zkus node tests/web/test_zamek.mjs
+          zkus python3 -I tests/chronologie/test_chronologie.py
+          zkus python3 -I tests/datumy/test_datumy.py
+          zkus python3 -I tests/deti/test_deti.py $T
+          zkus node tests/jmena/test_jmena.mjs
+          zkus python3 -I tests/kniha/test_kniha.py
+          zkus python3 -I tests/kontrola_dat/test_kontrola_dat.py
+          zkus python3 -I tests/kontrola/test_matka.py $T/kontrola.py
+          zkus python3 -I tests/kronika/test_kronika.py
+          zkus python3 -I tests/mapa/test_mapka_osoby.py
+          zkus python3 -I tests/naslepo/test_naslepo.py $T
+          zkus python3 -I tests/novinky/test_novinky.py
+          zkus node tests/osoba/test_doba.mjs
+          zkus node tests/osoba/test_nevime.mjs
+          zkus node tests/osoba/test_osoba.mjs
+          zkus node tests/osoba/test_puvod.mjs
+          zkus node tests/osoba/test_verejny.mjs
+          zkus node tests/osoba/test_vira.mjs
+          zkus node tests/pismo/test_pismo.mjs
+          zkus python3 -I tests/portafontium/test_amtsbuch.py $T
+          zkus node tests/povolani/test_povolani.mjs
+          zkus python3 -I tests/precteno/test_precteno.py
+          zkus python3 -I tests/pribehy/test_spolu.py
+          zkus python3 -I tests/pribuznost/test_pribuznost.py
+          zkus python3 -I tests/readme/test_readme.py
+          zkus python3 -I tests/vazby/test_vazby.py
+          zkus python3 -I tests/vypraveni/test_vypraveni.py $T/vypraveni.py
+          zkus python3 -I tests/web/test_adresy.py
+          zkus node tests/web/test_externi_mapa.mjs
+          zkus python3 -I tests/web/test_mista_udalosti.py
+          zkus python3 -I tests/web/test_mobil.py
+          zkus node tests/web/test_vety.mjs
+          zkus node tests/web/test_texty.mjs
+          zkus python3 -I tests/web/test_kdo_zije.py
+          zkus python3 -I tests/zadosti/test_mailto.py
+          zkus python3 -I tests/zadosti/test_zadosti.py
+          zkus node tests/zivot/test_zivot.mjs
+          zkus python3 -I tests/mapa/test_zamene_obci.py
+          zkus python3 -I tests/ci/test_seznam.py
           exit $rc
 
       - name: Ukázkový web (novy_projekt --ukazka, data, build)

@@ -66,10 +66,11 @@ def podoba(text, slozka):
     return out
 
 
-def jednotvarnost(kresby):
-    """Kresby v pořadí, v jakém stojí na stránce Příběhy: [(název, svg)]. Bez kompozice = stará kresba, předmět vpředu."""
+def jednotvarnost(kresby, rodu=0):
+    """Kresby v pořadí, v jakém stojí na stránce Příběhy: [(název, svg)], prvních `rodu` je v oddílu Příběhy rodů.
+    Bez kompozice = stará kresba, předmět vpředu."""
     r = [(n, (re.search(r'data-kompozice="(\w+)"', s) or [0, "predmet"])[1], 'class="okno"' in s) for n, s in kresby]
-    out = [f"{a[0]} a {b[0]} stojí vedle sebe a mají stejné rozvržení ({b[1]})" for a, b in zip(r, r[1:]) if a[1] == b[1]]
+    out = [f"{a[0]} a {b[0]} stojí vedle sebe a mají stejné rozvržení ({b[1]})" for i, (a, b) in enumerate(zip(r, r[1:]), 1) if a[1] == b[1] and i != rodu]
     if len(out) > 3:
         out = [f"vedle sebe stojí {len(out)} dvojic se stejným rozvržením, třeba {out[0].split(' stojí')[0]}"]
     for k in sorted({x[1] for x in r}):
@@ -86,7 +87,14 @@ def jednotvarnost(kresby):
 def main():
     site = nacti(os.path.join(ROOT, "web", "src", "data", "site.json"))
     lide = site["people"]
-    soubory = ["pribeh.md"] + [d["soubor"] for d in nacti(os.path.join(DATA, "web.json")).get("dalsi_pribehy", [])]
+    web = nacti(os.path.join(DATA, "web.json"))
+    dalsi = web.get("dalsi_pribehy", [])
+    soubory = ["pribeh.md"] + [d["soubor"] for d in dalsi]
+    # příběhy rodů čtyř prarodičů má web zvlášť nahoře (lib/stories.js), ostatní jdou podle doby
+    rody = {}
+    for s, rod in [("pribeh.md", (web.get("pribeh") or {}).get("rod", 8))] + [(d["soubor"], d.get("rod")) for d in dalsi if d.get("o_rodu")]:
+        if rod in (8, 10, 12, 14) and rod not in rody.values() and os.path.exists(os.path.join(DATA, s)):
+            rody[s] = rod
     ted, chyby, kresby = {}, 0, []
     for s in soubory:
         cesta = os.path.join(DATA, s)
@@ -105,7 +113,7 @@ def main():
         if m and os.path.exists(svg := os.path.join(DATA, "ilustrace", m[1])):
             rok = re.search(r"^doba:.*?(\d{4})", text, re.M)
             with open(svg, encoding="utf-8") as f:
-                kresby.append((int(rok[1]) if rok else 9999, m[1], f.read()))
+                kresby.append(((0, rody[s]) if s in rody else (1, int(rok[1]) if rok else 9999), m[1], f.read()))
         ted[s] = {}
         for slug in slugy:
             p = lide.get(slug)
@@ -116,7 +124,7 @@ def main():
             o = {k: p.get(k) for k in POLE}
             o["fakta"] = list(p.get("facts", [])) + [f"{x['name']}: {x['text']}" for x in p.get("side", [])]
             ted[s][slug] = o
-    for p in jednotvarnost([x[1:] for x in sorted(kresby, key=lambda x: x[0])]):
+    for p in jednotvarnost([x[1:] for x in sorted(kresby, key=lambda x: x[0])], sum(x[0][0] == 0 for x in kresby)):
         print(f"POZOR kresby: {p}. Rozvržení: tools/kresba.py, KOMPOZICE.")
     if chyby:
         return 2

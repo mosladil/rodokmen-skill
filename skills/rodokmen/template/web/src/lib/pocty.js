@@ -3,6 +3,9 @@
 /** Tvar podle počtu: sklon(2, 'dítě', 'děti', 'dětí') → „děti“. */
 export const sklon = (n, jeden, dva, pet) => (n === 1 ? jeden : n >= 2 && n <= 4 ? dva : pet);
 
+/** Počet i s tvarem: pocet(2, 'dítě', 'děti', 'dětí') → „2 děti“. */
+export const pocet = (n, ...tvary) => `${n} ${sklon(n, ...tvary)}`;
+
 /** Hranice sloupců po `step`, rozšířené tak, aby se do nich vešly všechny hodnoty. */
 export function rozsah(hodnoty, from, to, step) {
   const lo = Math.min(from, ...hodnoty.map((v) => Math.floor(v / step) * step));
@@ -41,6 +44,20 @@ export function nadpisPovolani(rows) {
   const [a, b] = rows.filter((r) => !/^ostatní/i.test(r.name));
   if (!a) return 'Čím se živili';
   return `Nejčastěji to byli ${kratce(a.name)}${b ? `${b.people.length === a.people.length ? ' a' : ', pak'} ${kratce(b.name)}` : ''}`;
+}
+
+/** Nejčastější změny povolání: aspoň dvakrát, nejvýš `nejvic` řádků; stejně časté se ukážou všechny, nebo žádná. */
+export function nejcastejsiZmeny(zmeny, nejvic = 4) {
+  const r = zmeny.filter((x) => x.who.length > 1);
+  return r.length > nejvic ? r.filter((x) => x.who.length > r[nejvic].who.length) : r;
+}
+
+/** Podíl slovy pro nadpis: 0.7 → „7 z 10“. */
+export const zDeseti = (cast, celek) => `${Math.round((cast / celek) * 10)} z 10`;
+
+/** Nadpis o tom, kdo zemřel v rodné obci; rozdíl pod deset procentních bodů se nevydává za rozdíl. */
+export function nadpisZustal(m, z) {
+  return Math.abs(m - z) < 0.1 ? 'Kdo zůstal v rodné obci' : m > z ? 'V rodné obci zůstávali spíš muži' : 'V rodné obci zůstávaly spíš ženy';
 }
 
 /** Barva století, na celém webu stejná: starší světlejší. Barvy dob (Kronika, Časová osa, Cesta časem) jsou něco jiného. */

@@ -5,10 +5,10 @@ Claude hledá předky v matrikách a staví rodinný web. Tady je popsané **jen
 co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/sarsonj/rodokmen-skill#readme).
 
-**Aktuální verze: 0.13.1+mos.27 (vydána 31. 12. 2026; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
+**Aktuální verze: 0.13.1+mos.28 (vydána 1. 1. 2027; fork nad 0.13.1, viz [FORK.md](FORK.md)).** Změny po verzích jsou
 v [CHANGELOG.md](CHANGELOG.md).
 
-[Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
+[Co je navíc](#co-je-navíc) · [Co říct Claudovi](#co-říct-claudovi) · [Pravidla navíc](#pravidla-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
 
 ![Úvodní stránka rodinného webu s předky po otci, příběhy a vějířem](docs/fork/uvod.jpg)
 
@@ -64,9 +64,11 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Hroby](docs/funkce/prameny.md#hroby) | zemřelí z hřbitovních pasportů obcí |
 | [Archivní fondy](docs/funkce/prameny.md#archivní-fondy) | který archiv má knihy a spisy k obci nebo panství |
 | [Staré listiny](docs/funkce/prameny.md#staré-listiny) | nejstarší listiny o obcích, hlavně klášterních |
-| [Co ještě najít](docs/funkce/prameny.md#co-ještě-najít) | chybějící zápisy od nejsnazších, s rokem, obcí a knihou |
+| [Co ještě najít](docs/funkce/prameny.md#co-ještě-najít) | chybějící zápisy od nejsnazších, a které nejisté vazby potvrdit nejdřív |
 | [Co je v knize přečtené](docs/funkce/prameny.md#co-je-v-knize-přečtené) | nečte se dvakrát totéž a je vidět, co zbývá |
 | [Co už víme](docs/funkce/prameny.md#co-už-víme) | vše o osobě, obci nebo zápisu během chvilky |
+| [Příbuzní rodiče](docs/funkce/prameny.md#příbuzní-rodiče) | u kterých předků byli rodiče pokrevně příbuzní, i když to v zápisu není |
+| [Prověrka stromu](docs/funkce/prameny.md#prověrka-stromu) | od výchozí osoby zpět ověří, že každý předek do rodokmenu opravdu patří |
 | [Stopy k návratu](docs/funkce/prameny.md#stopy-k-návratu) | co teď nejde prověřit se neztratí a má svůj čas |
 | [Knihy bez rejstříku](docs/funkce/prameny.md#knihy-bez-rejstříku) | správný rok se najde na pár stažení |
 | [Návštěva archivu](docs/funkce/prameny.md#návštěva-archivu) | co si objednat a na místě rada ke každé fotce z mobilu |
@@ -79,6 +81,42 @@ Každý název vede na popis s obrázkem, s tím, kde funkci najdete a co k ní 
 | [Vlastní web na Cloudflare](docs/funkce/sdileni.md#vlastní-web-na-cloudflare) | web zdarma na Cloudflare, za rodinnou otázkou a na vaší doméně |
 | [Přepínač rodokmenů](docs/funkce/sdileni.md#přepínač-rodokmenů) | víc rodokmenů v rodině propojených pod názvem webu |
 | [Žijící na webu](docs/funkce/sdileni.md#žijící-na-webu) | sami určíte, jestli o nich web ukáže víc než jméno a rok narození |
+
+## Co říct Claudovi
+Stačí napsat větu, přesné znění není potřeba.
+
+| Řekněte | Co Claude udělá |
+|---|---|
+| **Ověřit** | |
+| „Prověř strom od začátku.“ | u každé vazby dítě–rodič zjistí, čím je doložená a co jí odporuje, slabé ověří v matrikách |
+| „Zkontroluj nezávisle poslední zápisy.“ | jiný pomocník je přečte naslepo a porovná s daty, předem řekne spotřebu |
+| „Měl některý náš předek příbuzné rodiče?“ | najde společné předky i zmínky v oddacích zápisech |
+| **Hledat dál** | |
+| „Co se dá najít nejsnáz?“ | seřadí chybějící zápisy a nejisté vazby podle toho, co přinesou |
+| „Co víme o Janu Novákovi?“ | vypíše vše z dat i deníku, než začne hledat znovu |
+| „Co čeká na mě?“ | připomene odložené stopy a rozhodnutí |
+| „Připrav žádost matričnímu úřadu.“ | napíše koncept a hlídá odpověď, odesíláte ji vy |
+| „Připrav mi návštěvu archivu v Zámrsku.“ | sepíše, co objednat, a na místě radí ke každé fotce |
+| **Vyprávět** | |
+| „Co se v naší rodině opakuje?“ | najde rodinné vzorce a navrhne zajímavosti |
+| „Napiš příběh babiččina rodu.“ | sepíše příběh z doložených zápisů a nakreslí k němu obrázek |
+| „Napiš vyprávění k Janu Novákovi.“ | přidá na stránku předka pár čtivých vět |
+| **Web a úklid** | |
+| „Zveřejni web na Cloudflare.“ | nasadí web za rodinnou otázku |
+| „Ukliď staré konverzace.“ | uvolní místo na disku, text konverzací zůstane |
+
+## Pravidla navíc
+Podle nich Claude v tomto forku pracuje sám, nemusíte je připomínat. Odkaz vede na celé znění.
+
+- **Vazba, ne jen osoba.** I předek s vlastním zápisem může být cizí, proto se hodnotí každé spojení dítěte s rodičem
+  ([kontroly](skills/rodokmen/reference/kontroly.md)).
+- **Předky odpojuje jen s vaším souhlasem** a ukáže doklady pro i proti ([kontroly](skills/rodokmen/reference/kontroly.md)).
+- **Kontrola je hotová, až když je vyřízený každý nález,** ne když je vypsaný v konverzaci ([kontroly](skills/rodokmen/reference/kontroly.md)).
+- **Shoda jména nestačí.** Dvě osoby spojí jen dva nezávislé znaky, třeba dům a oba rodiče ([metodika](skills/rodokmen/reference/metodika.md)).
+- **„Nenalezeno“ jen s rozsahem,** tedy které roky a snímky jsou přečtené ([metodika](skills/rodokmen/reference/metodika.md)).
+- **Jména dětí prarodiče neprozradí.** Na dvou rodokmenech to nevycházelo lépe než náhoda ([souvislosti](skills/rodokmen/reference/souvislosti.md)).
+- **Nejdřív vlastní data, pak archiv.** Co už je v deníku přečtené, se znovu nestahuje ([návod](skills/rodokmen/SKILL.md)).
+- **Žádosti nikdy neposílá sám,** jen je připraví ([žádosti](skills/rodokmen/reference/zadosti.md)).
 
 ## Instalace
 V terminálu (potřebujete git):
@@ -94,6 +132,6 @@ aktualizovat, vaše data a vlastní úpravy zůstanou.
 
 ## Odkud co je
 Strom a Rozrod, stránky obcí, Domy předků, tištěnou knihu, podcast, animace a další nástroje napsali autoři jiných forků.
-Kdo co udělal a co je proti jejich verzi změněné, je ve [FORK.md](FORK.md).
+Z jejich práce vycházejí i některé pokyny a pravidla výše. Kdo co udělal a co je proti jejich verzi změněné, je ve [FORK.md](FORK.md).
 
 Licence [MIT](LICENSE), autor skillu je Jindřich Šaršon. Autoři převzatých částí jsou ve [FORK.md](FORK.md) a [NOTICE](NOTICE).

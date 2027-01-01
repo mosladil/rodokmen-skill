@@ -6,6 +6,42 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.28 – 1. 1. 2027
+
+**Nové**
+- **Příbuzní rodiče:** `tools/pribuznost.py` najde předky, jejichž rodiče byli pokrevně příbuzní. Nově vypíše i páry, kde příbuznost
+  zmiňuje jen oddací zápis a společného předka neznáme, nedoložené články a u kolika párů to nevíme.
+- **Všechny zajímavosti** jsou na jedné stránce po stoletích, s výběrem větve a hledáním. Přidávat jde bez omezení, na hlavní stránce
+  zůstává výběr, nově nejvýš 40 kusů.
+- **Co nejdřív potvrdit:** stránka Chybějící zápisy a nástroj `tools/vazby.py` řadí nejisté vazby podle toho, kolik předků na nich stojí.
+- **Statistiky:** kdo zemřel v rodné obci a kdo odešel, a kolik synů se živilo tím, čím otec.
+- **Děti svobodných matek** ve Statistikách: kteří předkové to byli, kdy se otec přihlásil a komu zůstalo příjmení po matce.
+- **Rodiče na stránce předka** řeknou, že se narodil před svatbou rodičů nebo po smrti otce.
+
+**Opravy**
+- „Otec zatím neznámý“ už web nepíše tam, kde otce neuvádí sám zápis.
+- Povolání ve Statistikách: ulice, kostel nebo dům v textu už nejsou povolání, půlláník patří k sedlákům, štěpař k zaměstnancům statku a obecní sluha k čeledi.
+- Vzdálenosti a rodné obce ve Statistikách se počítají ze stejných míst jako mapa. Dřív se ztrácely obce končící na „č“ a obec pohřbu
+  nebo farnosti se brala jako místo úmrtí. Statistiky se také sestaví rychleji.
+- ImageMagick 6 a Windows: srovnání domů na mapách a fotky z badatelny najdou program stejně jako výřezy.
+- Kdo žije nebo by mohl žít, rozhoduje na jednom místě (`export_web.py`), web i seznam Co ještě najít se jím řídí.
+- Sestavení webu už nespadne, když u člověka s méně častým povoláním neznáme ani rok narození.
+- Úmrtí manželky nebo tchána zapsané ve faktech už neplatí za úmrtí samotné osoby.
+- Odkazy v textech smí vést jen na web, e-mail nebo stránku rodokmenu.
+- Kontrola dat hlásí obce narození a úmrtí, které chybí na mapě. Vzdálenosti se bez nich počítaly špatně.
+- Kontrola dat hlásí i dvě obce, které si výrazy pro mapu pletou, a víceslovné obce (Dlouhá Lhota), které nepoznají ve skloňovaném tvaru.
+  Lidé odtud na mapě chyběli. Nově přidaná víceslovná obec už má výraz i pro skloňované tvary.
+- Mezi místa předka a na stránku Místa se už nedostane obec kmotra, svědka, vrchnosti ani kostela, kde byl jen u křtu, a „Rusek u Hradce“ už neplatí za Hradec.
+- Předek s bydlištěm bez roku („sedlák v Dolanech“) už na stránce Místa nechybí a rok po smrti z pozdějšího zápisu se k bydlišti nepíše.
+- Kontrola kreseb porovnává příběhy v pořadí, v jakém stojí na webu. Dřív hlásila stejné kresby vedle sebe i tam, kde vedle sebe nebyly.
+
+**Návody**
+- Podle jmen dětí už se neodhadují jména prarodičů. Na dvou rodokmenech to nevycházelo lépe než náhoda.
+- **Prověrka vazeb:** Claude projde strom od výchozí osoby zpět a u každé vazby dítě–rodič určí, jak je doložená a co jí odporuje.
+  Slabé pak ověří v matrikách. Stačí říct „Prověř strom“.
+- README má seznam vět, které stačí říct Claudovi, a pravidel, která jsou v tomto forku navíc.
+- Nezávislá kontrola čtení je hotová, až když je každý její nález vyřízený. Dřív se část ověřených čtení do přepisů nedostala.
+
 ## 0.13.1+mos.27 – 31. 12. 2026
 
 **Nové**

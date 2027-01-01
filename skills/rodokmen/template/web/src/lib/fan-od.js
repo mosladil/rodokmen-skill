@@ -2,6 +2,7 @@
 // Rozložení: úhel každého políčka závisí na tom, kolik místa potřebují jeho předci (hluboké větve se rozevřou),
 // proto je vějíř od osoby přehlednější než ořez celého vějíře a jde do hloubky až 14 generací.
 // Vstup: people = { "<Kekulého číslo>": { n: jméno, y: roky, st: stav, h: odkaz, t: kolikrát je ve stromě } }.
+import { esc } from './texty.js';
 
 const RINGS = [[0, 230], [230, 420], [420, 620], [620, 830], [830, 1030], [1030, 1270], [1270, 1490], [1490, 1690],
   [1690, 1860], [1860, 2020], [2020, 2170], [2170, 2310], [2310, 2430], [2430, 2570], [2570, 2700]];
@@ -16,7 +17,6 @@ const MAXF = { 5: 26, 6: 22, 7: 18, 8: 15, 9: 14, 10: 13, 11: 12, 12: 11, 13: 10
 const MINARC = { 3: [230, 130], 4: [190, 110] };   // nejmenší šířka oblouku (známý, neznámý) v px; jinde [26, 7]
 
 const gen = (k) => 31 - Math.clz32(k);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
 const pt = (r, a) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];

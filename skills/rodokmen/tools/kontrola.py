@@ -177,6 +177,61 @@ def research_log_stats(path):
 DALEKO_KM = 40
 
 
+def vyraz_obce(nazev):
+    """Výraz do mista.json → re, který obec najde i skloňovanou: „Dlouhá Lhota“ → „v Dlouhé Lhotě“. Používá ho i mista.py."""
+    jadro = re.split(r"[,(]", nazev)[0].strip()
+    slova = jadro.split()
+    if nazev == jadro and len(slova) < 2:
+        return re.escape(jadro[:5])
+    out, predlozka = [], False
+    for w in slova:
+        predlozka = predlozka or w in ("nad", "pod", "u", "v", "ve", "na", "při", "za", "okres")   # za ní se název už neskloňuje
+        kmen = re.sub(r"[aeiouyáéíýěůú]+$", "", w)
+        if predlozka:
+            out.append(re.escape(w))
+        elif w == "Ves":
+            out.append(r"V(?:es|s[ií]\w{0,2})")
+        elif w in ("Tři", "Dva", "Dvě"):
+            out.append(re.escape(w[:2]) + r"\w*")
+        else:
+            m = None if w[-1] in "ýáéí" else re.search(r"ec$|ek$|(?<=[^aeiouyáéíýěůú])k$", kmen)   # Hradec – Hradci, Lipky – Lipek
+            if m:
+                kmen = re.escape(kmen[:m.start()]) + ("e?c" if m[0] == "ec" else "e?[kc]")
+            else:
+                kmen = re.sub(r"ů(?=\w$)", "[ůo]", re.escape(kmen))   # Dvůr – Dvora
+                if w[-1] not in "ýáéí" and kmen[-1] in "krh":   # Hora – Hoře, Řeka – Řece
+                    kmen = kmen[:-1] + {"k": "[kc]", "r": "[rř]", "h": "[hz]"}[kmen[-1]]
+            out.append(kmen + r"(?:[aeiouyáéíýěůú]\w{0,2})?")
+    return r"\b" + " ".join(out) + r"\b"
+
+
+def zamene_obce(P, mista):
+    """Kde `re` z mista.json nesedí na text: (dvojice, které chytí totéž místo, obce, které ve skloňovaném tvaru nechytí nic)."""
+    vzory = {}
+    for n, e in mista.items():
+        try:
+            if "lat" in e and not e.get("hypoteza"):
+                vzory[n] = re.compile(e.get("re") or re.escape(n))
+        except re.error:   # hlásí kontrola míst
+            pass
+    siroke = {n: re.compile(vyraz_obce(n)) for n, rx in vzory.items() if rx.pattern in (n, re.escape(n)) and len(n.split()) > 1}
+    dvojice, nechycene = {}, {}
+    for k, p in sorted((k, p) for k, p in P.items() if isinstance(k, int)):
+        for f in p.get("f") or []:
+            hity = sorted((m.start(), m.end(), n) for n, rx in vzory.items() for m in rx.finditer(f) if m.end() > m.start())
+            for i, (a, b, n) in enumerate(hity):
+                for c, d, o in hity[i + 1:]:
+                    # „Újezd u Lhoty“ a „Lhota“ se nepletou: druhá obec stojí za předložkou
+                    if o != n and c < b and not re.search(r"\b(?:u|nad|pod|při|na|ve?|za) $", f[a:c]):
+                        slovo = f[a:max(b, d)] + re.match(r"\w*", f[max(b, d):])[0]
+                        dvojice.setdefault(tuple(sorted((n, o))), {}).setdefault(k, slovo)
+            for n, rx in siroke.items():
+                for m in rx.finditer(f):
+                    if not any(a < m.end() and m.start() < b for a, b, _ in hity) and not re.search(r"\b(?:u|fara|farnost[ií]?)\s+$", f[:m.start()]):
+                        nechycene.setdefault(n, {}).setdefault(k, m[0])
+    return dvojice, nechycene
+
+
 def vzdalene_obce(P, mista, muz, fary):
     """Obce předků (od 8), které jsou daleko od všech ostatních obcí osoby, jejích rodičů, partnera a dítěte."""
     body = {}
@@ -370,6 +425,24 @@ def main():
         warn.append(f"mapa: {len(bez_mista)} doložených předků nemá v údajích žádnou svou obec z data/mista.json ({seznam})"
                     " – přidej jejich obce: tools/mista.py pridej \"Obec\", pak tools/mista.py; když obec v zápisu"
                     " nejde určit, přidej číslo osoby do web.json → mapa_bez_obce_schvaleno")
+    mimo = []   # Statistiky počítají vzdálenosti jen z obcí na mapě
+    for k, p in sorted((k, p) for k, p in P.items() if isinstance(k, int) and p.get("st") != "unk" and k not in bez_obce_ok):
+        for f in p.get("f") or []:
+            m = re.match(r"[*†]\s*(?:\d{1,2}\.\s*\d{1,2}\.\s*)?\d{4}\s+([A-ZÁČĎÉĚÍĽŇÓŘŠŤÚŮÝŽ][^,;()]*)", f)
+            if m and vzory and not any(rx.search(m[1]) for rx in vzory):
+                uz = next((n for n in mista if n[:5].casefold() == m[1][:5].casefold()), None)   # obec tam je, jen ji výraz nechytil
+                mimo.append(f"{k} {m[1].strip()[:30]}" + (f" [je tam „{uz}“? uprav re]" if uz else ""))
+    if mimo:
+        warn.append(f"mapa: obec narození nebo úmrtí chybí v data/mista.json ({', '.join(mimo)}) – přidej ji: tools/mista.py pridej \"Obec\"")
+    dvojice, nechycene = zamene_obce(P, mista)
+    kde = lambda d: ", ".join(f"{k} „{t}“" for k, t in list(d.items())[:5]) + (" …" if len(d) > 5 else "")   # noqa: E731
+    for (a, b), d in dvojice.items():
+        warn.append(f"mapa: obce {a} a {b} chytí v textu totéž místo ({kde(d)}), osoba se pak může počítat k nesprávné – zpřesni "
+                    "`re` v data/mista.json (např. „Lípa“ × „Lípanec“: Líp(?!an))")
+    for n, d in nechycene.items():
+        warn.append(f"mapa: {n} je v textu ve tvaru, který `re` nechytí ({kde(d)}), na mapě proto chybí. Žili-li tam, "
+                    "dej v data/mista.json re: " + json.dumps(vyraz_obce(n), ensure_ascii=False)
+                    + "; byla-li to jen fara, napiš ve faktu „(fara …)“")
     daleko_ok = jload("web.json", {}).get("mapa_daleko_schvaleno") or []
     if not isinstance(daleko_ok, list):
         err.append("web.json: mapa_daleko_schvaleno má být seznam „číslo obec“, např. [\"72 Olomouc\"]")

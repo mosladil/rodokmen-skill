@@ -55,6 +55,13 @@ check("nesedí Content-Length", not cache.cely(JPG, len(JPG) + 1))
 check("HTML není obrázek", not cache.cely(b"<html>zablokovano</html>"))
 
 # 2) přes brzdu s lokálním serverem
+try:   # macOS adresu 127.0.0.2 sám nemá (alias na lo0); v CI na Linuxu test běží celý
+    ThreadingHTTPServer(("127.0.0.2", 0), H).server_close()
+except OSError:
+    if sys.platform != "darwin":
+        raise
+    print("PŘESKOČENO: chybí adresa 127.0.0.2 (sudo ifconfig lo0 alias 127.0.0.2; test brzdy chce i 127.0.0.3)")
+    sys.exit(0)
 s = ThreadingHTTPServer(("127.0.0.2", 0), H)
 threading.Thread(target=s.serve_forever, daemon=True).start()
 A = f"http://127.0.0.2:{s.server_address[1]}"

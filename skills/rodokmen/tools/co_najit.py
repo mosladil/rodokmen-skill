@@ -18,13 +18,16 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I složku nástroje sám nepřidá
 from chronologie import udalosti, zastupna  # noqa: E402
 from datumy import MAX, MIN, fakt, najdi  # noqa: E402
+try:
+    from export_web import zije  # noqa: E402
+except ImportError:
+    sys.exit("tools/export_web.py je ze starší verze (místně upravený?) a chybí v něm zije(). Převezmi do něj změny ze skillu: novy_projekt.py vypíše, které to jsou.")
 
 DRUHY = {"narozeni": ("N", "narození"), "snatek": ("O", "sňatek"), "umrti": ("Z", "úmrtí")}
 ZNAK = {"narozeni": "*", "snatek": "×", "umrti": "†"}
 V_NAZVU = {"N": r"narozen|křest|křt|rodný list", "O": r"sňat|oddac|oddan|svatb", "Z": r"úmrt|zemřel|pohř|parte"}
 V_KNIZE = {"N": r"\bN\b|(?i:naroz|křt|křest)", "O": r"\bO\b|(?i:oddan|svat|sňat)", "Z": r"\bZ\b|(?i:zemřel|úmrt|pohř)"}
 URAD = {"N": 100, "O": 75, "Z": 75}      # tak dlouho od posledního zápisu bývá kniha na matričním úřadě (zadosti.md)
-ZIVOT_LET = 110                          # stejná hranice jako v export_web.py
 HNED, UZKE = 2, 15                       # největší šířka rozmezí v letech
 V = "A-ZÁČĎÉĚÍĽĹŇÓŘŠŤÚŮÝŽÄÖÜ"
 
@@ -103,17 +106,6 @@ def seznam(P, SAME=None, zaznamy=(), svazky=None, dokumenty=(), denik=(), letos=
         k = SAME.get(k, k)
         return k if k in osoby else None
 
-    def zije(k):
-        pozn = (P[k].get("note") or "").strip().lower()
-        if pozn.startswith("žijící") or P[k].get("living"):
-            return True
-        if ud[k]["umrti"] or any(f.lstrip().startswith("†") for f in P[k].get("f", [])) or "†" in (P[k].get("y") or ""):
-            return False
-        nar = roky(ud[k]["narozeni"])[0]
-        if "žijící" in pozn and not (nar and letos - nar >= ZIVOT_LET):
-            return True
-        return letos - nar < ZIVOT_LET if nar else k < 8
-
     def ma_zapis(ks, druh, od, do):
         pism = DRUHY[druh][0]
         for k in ks:
@@ -168,7 +160,7 @@ def seznam(P, SAME=None, zaznamy=(), svazky=None, dokumenty=(), denik=(), letos=
                         urad=do is not None and do > letos - URAD[DRUHY[druh][0]], kniha=najdi_knihu(druh, obec, od, do), denik=v_deniku(k)))
 
     for k in sorted(osoby):
-        if k == 1 or zije(k):
+        if k == 1 or zije(P[k], k, letos):
             continue
         dite, zena = tady(k // 2), k % 2 == 1
         u, par = ud[k], tady(k ^ 1)
@@ -183,7 +175,7 @@ def seznam(P, SAME=None, zaznamy=(), svazky=None, dokumenty=(), denik=(), letos=
         pridej(k, "umrti", [(cb[0] if cb[0] is None or zena else cb[0] - 1, None), (svatba[0], None), (None, nar[1] + 95 if nar[1] else None),
                             (None, cb[1] + 75 if cb[1] else None)], [misto_ditete, kde[k]["snatek"], kde[k]["narozeni"]])
         if not zena or not par:   # sňatek jednou za pár
-            if not par or zije(par):
+            if not par or zije(P[par], par, letos):
                 continue
             nar_z = roky(ud[par]["narozeni"])
             pridej(k, "snatek", [posun(cb, -20, 1), (nar[0] + 16 if nar[0] else None, None), (nar_z[0] + 15 if nar_z[0] else None, None)],

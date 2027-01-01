@@ -46,7 +46,7 @@ tmp = tempfile.mkdtemp(prefix="deti_")
 try:
     os.makedirs(os.path.join(tmp, "tools"))
     os.makedirs(os.path.join(tmp, "data"))
-    for n in ("deti.py", "zapis.py", "kontrola.py"):
+    for n in ("deti.py", "zapis.py", "kontrola.py", "chronologie.py", "datumy.py"):
         shutil.copy(os.path.join(TOOLS, n), os.path.join(tmp, "tools", n))
     with open(os.path.join(tmp, "data", "osoby.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write(OSOBY)

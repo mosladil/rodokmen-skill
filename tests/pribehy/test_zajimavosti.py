@@ -48,7 +48,7 @@ zaj = z.oddily("# Z\n<!-- x -->\n## A\nTéma: Vzorce v rodině\nŘada: jan-maly 
 assert [(n, t) for n, t, _, _ in zaj] == [("A", "Vzorce v rodině"), ("B", "Jména"), ("C", ""), ("D", "")] and "Téma" not in zaj[0][2]
 h = "\n".join(z.kontrola(zaj, {}, {"josef": "Kovář Josef postavil kapličku nedaleko mlýna."}, {"jan-maly", "josef"}))
 assert all(x in h for x in ("neznámá osoba nikdo", "„B“ má 50 slov", "„C“ nemá téma ani osobu", "„D“ opakuje vyprávění")) and h.count("\n") == 3, h
-assert z.kontrola([("X", "", "text", "")] * 31, {}, {}, set())[0].startswith("31 zajímavostí a žádná")
+assert z.kontrola([("X", "", "text", "")] * 41, {}, {}, set())[0].startswith("41 zajímavostí a žádná")
 assert z.prijmeni({"n": "Jan Novák zvaný Mlynář"}) == z.prijmeni({"n": "Jan Novák starší"}) == "novak" and z.prijmeni({"n": "Jan Zejdl"}) == z.prijmeni({"n": "Jan Seidl"}) and z.prijmeni({"n": "Kateřina"}) == ""
 assert z.ciste_linie(RL, 0) == [[2 ** i for i in range(1, 12)]] and z.ciste_linie(RL, 1) == []
 RZ = z.Rodina({1: o("Jan Malý"), 2: o("Petr Malý"), 4: o("Josef Dlouhý"), 3: o("Anna Krátká")})

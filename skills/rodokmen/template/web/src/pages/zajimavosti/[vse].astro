@@ -1,0 +1,64 @@
+---
+// Všechny zajímavosti po stoletích, s výběrem větve (FiltrVetvi) a hledáním. Hlavní stránka Zajímavosti je z nich jen výběr.
+import Base from '../../layouts/Base.astro';
+import FiltrVetvi from '../../components/FiltrVetvi.astro';
+import ListaSekci from '../../components/ListaSekci.astro';
+import KartaZajimavosti from '../../components/KartaZajimavosti.astro';
+import { zajimavostiPoStoletich, maVsechny } from '../../lib/osoba.js';
+import { vetveZajimavosti } from '../../lib/strana.js';
+import { sklon } from '../../lib/pocty.js';
+export const getStaticPaths = () => (maVsechny ? [{ params: { vse: 'vse' } }] : []);
+const stoleti = zajimavostiPoStoletich();
+const nazev = (c) => (c ? `${c}. století` : 'Bez roku');
+const vse = stoleti.flatMap(([, p]) => p);
+---
+<Base title="Všechny zajímavosti">
+  <p class="small"><a href="/zajimavosti/">← Výběr toho nejlepšího</a></p>
+  <h1>Všechny zajímavosti</h1>
+  <div class="hledani zv-hledani" hidden data-pagefind-ignore><input type="search" placeholder="Jméno, obec, rok nebo slovo…" aria-label="Hledat v zajímavostech" autocomplete="off" /></div>
+  <FiltrVetvi vetve={vse.map(vetveZajimavosti)} />
+  <ListaSekci nazev="Století" sekce={stoleti.map(([c, p]) => ({ id: `stoleti-${c ?? 0}`, text: nazev(c), popis: `${p.length} ${sklon(p.length, 'zajímavost', 'zajímavosti', 'zajímavostí')}` }))} />
+  <p class="muted zv-nic" hidden>Nic takového tu není.</p>
+  {stoleti.map(([c, p]) => (
+    <section class="zaj-tema">
+      <h2 id={`stoleti-${c ?? 0}`}>{nazev(c)}</h2>
+      <div class="zv-karty">{p.map((z) => <div data-pagefind-ignore={z.jen ? undefined : ''}><KartaZajimavosti z={z} /></div>)}</div>
+    </section>
+  ))}
+</Base>
+<script>
+  import { bezDiakritiky, slova } from '../../lib/hledani.js';
+  import { pocet } from '../../lib/pocty.js';
+  const box = document.querySelector<HTMLElement>('.zv-hledani');
+  if (box) {
+    const q = box.querySelector('input')!, nic = document.querySelector<HTMLElement>('.zv-nic')!;
+    const odkazy = [...document.querySelectorAll<HTMLAnchorElement>('.lista-sekci a')];
+    const sekce = [...document.querySelectorAll<HTMLElement>('.zaj-tema')].map((el, i) => ({ el, odkaz: odkazy[i], karty: [...el.querySelectorAll<HTMLElement>('.zaj-karta')].map((k) => ({ k, s: bezDiakritiky(k.textContent) })) }));
+    // větev skrývá karty přes hidden (FiltrVetvi), hledání přes třídu; vidět je, co projde obojím
+    const ukaz = () => {
+      const w = slova(q.value);
+      let celkem = 0;
+      sekce.forEach(({ el, odkaz, karty }) => {
+        karty.forEach(({ k, s }) => k.classList.toggle('zv-ne', !w.every((h) => s.includes(h))));
+        const n = karty.filter(({ k }) => !k.hidden && !k.classList.contains('zv-ne')).length;
+        el.classList.toggle('zv-ne', !n);
+        if (odkaz) { odkaz.hidden = !n; odkaz.querySelector('small')!.textContent = pocet(n, 'zajímavost', 'zajímavosti', 'zajímavostí'); }
+        celkem += n;
+      });
+      nic.hidden = celkem > 0;
+    };
+    box.hidden = false;
+    q.addEventListener('input', ukaz);
+    addEventListener('vetev', ukaz);
+    ukaz();
+  }
+</script>
+<style is:global>
+  .zv-hledani { max-width: 44rem; }
+  .zv-hledani[hidden], .zaj-karta.zaj-karta.zaj-karta.zv-ne, .zaj-tema.zv-ne { display: none; }
+  .zv-karty { columns: 21rem; column-gap: 1.2rem; }
+  .zv-karty > div { break-inside: avoid; }
+  .zv-karty .zaj-karta:not([hidden], .zv-ne) { display: block; margin: 0 0 1.2rem; }
+  .zv-karty .zaj-osa { margin-top: 1rem; }
+  .zv-karty .zaj-rada.zaj-rada li { grid-template-columns: minmax(0, 1fr); }
+</style>

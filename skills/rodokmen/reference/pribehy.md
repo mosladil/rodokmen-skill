@@ -29,8 +29,9 @@ počítá kalendář, osu života i statistiky.
 - Ve starším projektu piš po generacích od nejmladších; velké množství rozděl na dávky a po každé spusť kontrolu.
 
 ## Zajímavosti: výběr toho, co překvapí
-Každá věc má jeden domov: velké téma příběh, drobnost ze života vyprávění osoby, na stránku Zajímavosti jen to, co zaujme
-i člověka mimo rodinu. Nejvýš **30 kousků**; přijde-li lepší, slabší z výběru vyřaď.
+Každá věc má jeden domov: velké téma příběh, drobnost ze života vyprávění osoby, zajímavost to, co z řady vybočuje.
+Přidávat jde bez omezení, všechny jsou na stránce Všechny zajímavosti (po stoletích, s hledáním) a u osob. Hlavní stránka je **výběr nejvýš
+40 kousků**, které zaujmou i člověka mimo rodinu; přijde-li lepší, slabšímu smaž `Téma:`, text nech.
 
 **1. Co se opakuje** je nejcennější a na stránce první:
 nemanželské děti a děti před svatbou, mrtvě narozené a brzy zemřelé děti, brzká ztráta rodiče, násilné smrti, druhé svatby, dvojčata, řemeslo,
@@ -68,7 +69,7 @@ Téma: Vzorce v rodině
 Pointa v první větě. Pak jedna dvě věty k souvislosti a odkaz na [celý příběh](/pribehy/skola/).
 ```
 - `Téma:` = je ve výběru. Přesně „Vzorce v rodině“ a „Osudy, které se opakovaly“, ostatní 3–5 témat podle rodiny (Láska a svatby, Nemoci a války,
-  Jména, Úřad a víra…). **Bez tématu** se ukáže jen u osoby, na kterou vede první odkaz; zprávy o místě bez osoby patří do kroniky.
+  Jména, Úřad a víra…). **Bez tématu** se ukáže u osoby, na kterou vede první odkaz, a mezi všemi; století pozná web z roku v nadpisu nebo textu; zprávy o místě bez osoby patří do kroniky.
 - `Řada:` = lidé, u kterých se to opakuje, od nejstaršího: `slug | co se u něj stalo`; u jednoho páru jen jeden z rodičů. Šipka je jen mezi rodičem a dítětem.
 - Nejvýš 45 slov, vzorec a osud 80; jedna až dvě osoby. Dál platí Jak psát, aby se to četlo.
 - Co stojí na zápisu, dostane výřez přesného místa (`data.md` → `zajimavosti_doklady.json`).

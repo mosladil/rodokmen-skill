@@ -9,34 +9,16 @@ export { parseFact };
 /** Žijící ve všech přehledech (web.json → zijici_na_webu, nebo zijici_lokalne jen v místním náhledu; viz export_web.py). */
 export const showLiving = !!config.zijici;
 
-/** Rok sestavení webu (pro odhad, kdo ještě může žít). */
-export const NOW = new Date().getFullYear();
-
-/** Žije, nebo by mohla žít? V takovém případě se osoba na těchto stránkách nezobrazuje. */
-export function isLiving(p) {
-  if (/^Žijící/i.test(p.note || '')) return true;
-  if (p.st === 'fam' && /^\*\s*\d{4}\s*$/.test(p.y || '') && !p.facts.some((f) => f.startsWith('†'))) {
-    const y = +p.y.match(/\d{4}/)[0];
-    if (y > NOW - 110) return true;
-  }
-  const hasDeath = p.facts.some((f) => f.startsWith('†')) || /[–†]/.test(p.y || '');
-  const by = birthYearGuess(p);
-  return !hasDeath && by !== null && by > NOW - 110;
-}
-
-function birthYearGuess(p) {
-  for (const f of p.facts) {
-    const r = parseFact(f);
-    if (r && r.t === 'b') return r.y;
-  }
-  const m = (p.y || '').match(/\d{4}/);
-  return m ? +m[0] : null;
-}
+/** Žije, nebo by mohla žít? Rozhoduje export_web.py (zije); poznámku mají skrytí žijící i v datech ze starší verze exportu. */
+export const isLiving = (p) => !!p.living || /^Žijící/i.test(p.note || '');
 
 /** Slugy osob, které žijí nebo by mohly žít – ty se na stránkách Jména a Kalendář nezobrazují. */
 export const living = showLiving ? new Set() : new Set(Object.values(people).filter(isLiving).map((p) => p.slug));
 
 // ---------- kalendář ----------
+
+/** Rok sestavení webu (odhad konce života). */
+const NOW = new Date().getFullYear();
 
 const facts = Object.fromEntries(Object.values(people).map((p) => [p.slug, p.facts.map((f) => ({ ...parseFact(f), text: f })).filter((r) => r.t)]));
 

@@ -4,13 +4,14 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/doby.css';
 import { href } from '../../lib/data.js';
+import { pocet } from '../../lib/pocty.js';
 import { SHOWN, FIRST, LAST, intro, howTo, title, byLine } from '../../lib/doby.js';
 
 const width = (e) => ((e.b - e.a + 1) / (LAST - FIRST + 1)) * 100;
 const ticks = [];
 for (let y = Math.ceil(FIRST / 50) * 50; y <= LAST; y += 50) ticks.push(y);
 const count = (e, t) => e.events.filter((x) => x.t === t).length;
-const vek = (x) => (x.age === 0 ? 'právě narozené dítě' : `${x.approx ? 'asi ' : ''}${x.age} ${x.age === 1 ? 'rok' : x.age < 5 ? 'roky' : 'let'}`);
+const vek = (x) => (x.age === 0 ? 'právě narozené dítě' : `${x.approx ? 'asi ' : ''}${pocet(x.age, 'rok', 'roky', 'let')}`);
 ---
 <Base title="Doby a události" wide>
   <h1>{title}</h1>

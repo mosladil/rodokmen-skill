@@ -8,6 +8,7 @@ assert.deepEqual(r(['vyznání: katolické (křest 1870), přestup k českoslove
 assert.deepEqual(r(['3. 3. 1931 vystoupila z církve, stejného dne jako manžel'], 'F'), ['1931 vystoupila z církve']);
 assert.deepEqual(r(['1652 zapsaná jako nekatolička'], 'F'), ['Nekatolické (1652)']);
 assert.deepEqual(r(['při sňatku 1850: 30 let, svobodný, katolík']), ['Katolické']);
+assert.deepEqual(r(['při sňatku 1850: 30 let, svobodný, katolický']), ['Katolické'], 'slovo končící českou hláskou');
 assert.deepEqual(r(['× 4. 5. 1822 Lhota, reformovaný kostel, Ida Vzorová']), ['Evangelické (svatba 1822)']);
 assert.deepEqual(r(['1779 pokřtěna dcera; katolická rodina', '5. 5. 1948 se ve sboru Církve československé oženil jeho syn', '1735 se u souseda scházeli tajní evangelíci']), [], 'cizí vyznání se nebere');
 assert.deepEqual(r(['vyznání: nejspíš tajně evangelické (výslech 1735)']), ['Nejspíš tajně evangelické (1735)']);

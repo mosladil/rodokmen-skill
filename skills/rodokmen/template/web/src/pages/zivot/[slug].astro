@@ -6,6 +6,7 @@ import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import Vyrez from '../../components/Vyrez.astro';
 import { people, records, href } from '../../lib/data.js';
+import { pocet } from '../../lib/pocty.js';
 import { living } from '../../lib/zivoty.js';
 import { doba } from '../../lib/osoba.js';
 import { postava } from '../../lib/postava.js';
@@ -20,7 +21,6 @@ const k = kroky(p.slug);
 const x = doba(p);
 const jmeno = p.name.split(' ')[0];
 const zena = p.sex === 'F';
-const let_ = (n) => (n === 1 ? 'rok' : n >= 2 && n <= 4 ? 'roky' : 'let');
 // místa v pořadí, jak je život potkal; krok bez vlastního místa zůstává na posledním známém
 const mista = [];
 let posledni = -1;
@@ -44,7 +44,7 @@ const obrazek = (s) => s.vlastni && !s.smrt && !s.obr && s.vek !== null && s.vek
           <section class:list={['zv-krok', { 'zv-rodina': !s.vlastni }]} id={`krok-${i + 1}`}>
             <p class="zv-rok">{s.rokText}{s.odstup > 0 && <span>{odstupText(s.odstup)}</span>}</p>
             <h2 tabindex="-1">{s.nadpis}{s.misto && !s.nadpis.startsWith('Práce') && <>, <a href={`/misto/${s.misto.slug}/`}>{s.misto.nazev}</a></>}</h2>
-            <p class="zv-meta">{[s.datum, s.vek !== null && s.vek > 0 && `${jmeno}: ${s.asi ? 'asi ' : ''}${s.vek} ${let_(s.vek)}`].filter(Boolean).join(' · ')}</p>
+            <p class="zv-meta">{[s.datum, s.vek !== null && s.vek > 0 && `${jmeno}: ${s.asi ? 'asi ' : ''}${pocet(s.vek, 'rok', 'roky', 'let')}`].filter(Boolean).join(' · ')}</p>
             <div class:list={['zv-telo', { 'zv-s-postavou': obrazek(s) }]}>
               {obrazek(s) && <div class="zv-postava" set:html={postava({ rok: s.rok, sex: p.sex, seed: p.slug, povolani: x?.povolani ?? [] })} />}
               {s.text && <p class="zv-text">{s.text}</p>}

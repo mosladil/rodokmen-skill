@@ -25,7 +25,6 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
   v městských knihách, ne jen v knihách panství.
 - **Pozůstalosti (po 1850 u soudního okresu)** jmenují dědice i v jiných okresech a ve Vídni. Fondy bývají
   vybírkové nebo skartované.
-- **Pojmenování:** první syn často po dědovi. Samo o sobě slabý doklad.
 - **Pomaďarštění a poněmčení jmen osob i míst:** Kováč → Kovács, Šimek → Schimek, Bytča = Nagybiccse; v maďarských
   pramenech příjmení před křestním jménem, v polských -owa místo -ová. Hledej všechny jazykové tvary.
 - **Místopisné slovníky:** Retrospektivní lexikon obcí, Historický lexikon obcí (ČR), Helységnévtár 1877/1913
@@ -157,8 +156,9 @@ novou cestu zapiš do `poznamky_pro_skill.md` a zkus ji u všech otevřených v�
 - **Soupisy duší** (*status animarum*), **biřmovací matriky** a **ohlášky** (*liber promulgationum*) zaplní mezeru, kde
   křestní nebo oddací kniha chybí.
 - **Originál a druhopis:** strana chybějící v jednom bývá ve druhém (jako pramen se ale počítají jednou).
-- **Dispens z příbuzenství → společný předek:** `python3 -I tools/pribuznost.py` vypíše stupeň příbuzenství u párů ve
-  stromu; `--pridej 350=140` vyzkouší domněnku předem, bez zápisu do dat. Sedí-li stupeň s dispensem, je to stopa, ne
+- **Příbuzní rodiče předka:** `python3 -I tools/pribuznost.py` najde páry se společným předkem i páry, kde o příbuznosti
+  mluví jen zápis: tam společného předka hledej. U ostatních platí „nevíme“, ne „příbuzní nebyli“.
+  `--pridej 350=140` vyzkouší domněnku předem, bez zápisu do dat. Sedí-li stupeň s dispensem, je to stopa, ne
   důkaz. Chybí-li dispens tam, kde by strom dával 3. nebo 4. stupeň, je to slabý protidoklad.
 - **Krizové roky:** úmrtí aspoň 1,8× víc než medián let y−2 až y+2 = epidemie nebo hlad; vysvětlí shluky úmrtí i mezery.
 - **Vzácné příjmení, které se do vsi přiženilo:** dřívější shluk téhož jména jinde ukáže faru původu.

@@ -39,7 +39,7 @@ P = {
   Názvy obcí ve faktech používá mapa (`mista.json` → `re`).
   Tvar: **`značka datum místo [čp. N], doplněk (poznámka)`** – doplněk vždy **za čárkou**: u sňatku partner
   (`× 1919 Ústí nad Orlicí, Josefa Pokorná`, bez místa `× 1919 Josefa Pokorná`, další údaj za další čárkou
-  `…, Josefa Pokorná, vdova`), u úmrtí příčina **vždy s „příčina:“** (`† 1850 Holice, příčina: cholera` – jen tak ji export GEDCOM dá do příčiny úmrtí, jiný doplněk jako věk je poznámka), u narození třeba `* 1890 Holice, nemanželský`.
+  `…, Josefa Pokorná, vdova`), u úmrtí příčina **vždy s „příčina:“** (`† 1850 Holice, příčina: cholera` – jen tak ji export GEDCOM dá do příčiny úmrtí, jiný doplněk jako věk je poznámka), u narození třeba `* 1890 Holice, nemanželský` (pak i `otec se k němu přihlásil`, `legitimován 1893`) nebo `pohrobek`: web z toho složí popisek u rodičů a Statistiky.
   Poznámka ke zdroji do závorky. Bez čárky export GEDCOM u obce mimo `mista.json` nepozná, kde obec končí.
   **Děti rodičů:** fakt `děti: Jan 1820, Marie 1822` (slovo „děti“, případně s upřesněním před dvojtečkou – `děti z 1. manželství:` –, pak
   dvojtečka a děti oddělené čárkou, každé jako **křestní jméno a rok narození**; za rok smí následovat poznámka v závorce).
@@ -172,7 +172,8 @@ projektu a výpis uvede i ostatní – zkontroluj okres, a když nesedí, dej do
 `mista.py` hledá jen sídla a pod seznamem upozorní, když našel něco jiného než obec (bar, ulici) nebo když je nový bod
 víc než 50 km od všech ostatních míst projektu (nejspíš jiná obec stejného jména). Kontrola mapy (`kontrola.py`) u
 předků bez obce vypíše v hranatých závorkách slova z faktů, která vypadají jako obec. Když je obec v `mista.json`,
-jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek`) – uprav výraz (`Přese?[kc]`).
+jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek`), uprav výraz (`Přese?[kc]`); u víceslovných obcí
+ho kontrola navrhne sama. Ohlásí i dvě obce, jejichž výrazy chytí totéž místo v textu (`Líp` × `Lípan`).
 Mapka na stránce osoby bere bydliště jen z vět o osobě samé („sedlák v Holicích č. 7“). Příbuzné, kmotry a svědky piš do
 vlastního údaje nebo za středník, jinak se obec za nimi nezapočítá.
 

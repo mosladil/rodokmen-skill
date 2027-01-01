@@ -154,8 +154,6 @@ th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
 .prose figure { margin: 1.2rem 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem; }
 .prose figure img { display: block; max-width: 100%; height: auto; border-radius: calc(var(--radius) / 2); }
 .prose figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
-.prose .foto-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; }
-.prose .foto-par figure { margin: 0; }
 .docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .docs img { display: block; width: 100%; height: 12rem; object-fit: cover; object-position: top; border-radius: 6px; }
 @media (max-width: 1000px) { .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -377,18 +375,6 @@ h2 + .podklad { margin-top: 0; border-top: 0; }
 .card-link:hover::after { opacity: 1; transform: translateX(3px); }
 .card-link h3 { padding-right: 1.4rem; }
 
-/* úvodní box: text + seznam příběhů vlevo, celá fotka vpravo (bez ořezu) */
-.uvod-pribehy { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
-.uvod-pribehy h3 { margin: 0 0 0.4rem; }
-.uvod-pribehy ul { margin: 0 0 0.4rem; padding-left: 1.1rem; }
-.uvod-pribehy li { margin: 0.35rem 0; }
-
-/* rozcestník příběhů */
-.pribehy-seznam { display: grid; gap: 1rem; margin-top: 1.2rem; }
-.pribeh-karta { border-left: 5px solid var(--c, #e0952f); }
-.pribeh-karta h2 { border: 0; margin: 0 0 0.3rem; }
-.pribeh-karta p { margin: 0.3rem 0 0.6rem; }
-.pribeh-karta .btn { align-self: flex-start; width: fit-content; }
 .zijici-pruh { margin: 0; padding: .35rem 1rem; background: #fff3cd; color: #6b4e00; border-bottom: 1px solid #e8d39a; font-size: .85rem; text-align: center; }
 /* Grafické části (strom, časová osa, mapy): nadpis a texty drží šířku stránky, samotný obrázek se na širokém monitoru
    roztáhne přes celé okno (s okrajem 1 rem). --vw nastavuje Base.astro (šířka okna bez posuvníku). */

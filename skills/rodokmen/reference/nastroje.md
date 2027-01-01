@@ -37,7 +37,7 @@ neobvyklý údaj odškrtni polem `overeno` (`reference/data.md`).
 | `dnes_domy.py` | k domu v `data/domy.json` s výřezem skici a třemi rohy (`mapa.georef`) stáhne z ČÚZK dnešní letecký snímek ve stejném rámci (posuvník tehdy/dnes na stránce obce) |
 | `mezery.py` | mapa mezer: kolik předků známe v každé generaci po čtvrtinách stromu, hranice výzkumu a díry (chybí jeden rodič) – podklad pro výběr další větve |
 | `datumy.py "text"` | ukáže, jak `chronologie.py` čte datum nebo `y` (rozmezí od–do) |
-| `pribuznost.py` | stupeň příbuzenství manželů ve stromu (k dispensu); `--pridej 350=140` vyzkouší ztotožnění bez zápisu do dat |
+| `pribuznost.py` | předci, jejichž rodiče byli příbuzní: podle stromu, podle dispensu, a kde to nevíme; `--prijmeni` přidá stopy, `--pridej 350=140` vyzkouší ztotožnění bez zápisu do dat |
 | `pribehy_kontrola.py [--schval]` | po `npm run data`: změny u osob z příběhů a co příběhu chybí (`pribehy.md`) |
 | `kresba.py dily`, `srovnani` | díly a styl kreseb k příběhům, všechny kresby vedle sebe (`pribehy.md` → Obrázky) |
 | `node web/scripts/povolani-kontrola.mjs [--schval]` | před nasazením: která povolání si web z faktů nově vyčetl a odkud |

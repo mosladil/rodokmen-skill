@@ -3,8 +3,9 @@
 import site from '../data/site.json';
 import { people, families, byK } from './data.js';
 import { living, parseFact, firstNames, showLiving } from './zivoty.js';
+import { vzdalenost } from './cesta.js';
 export { showLiving };
-import { sestavSkupiny, trid } from './povolani.js';
+import { sestavSkupiny, trid, slovaPovolani } from './povolani.js';
 import { zakladJmena } from './jmena.js';
 import { presneRoky } from './roky-zivota.js';
 import { vetve } from './strana.js';
@@ -200,6 +201,10 @@ export function faiths(v) {
     skupiny: [['Nekatolíci a evangelíci', s('nekatolické', 'evangelické')], ['Pravoslavní', s('pravoslavné')], ['Židé', s('židovské')], ['Církev československá', s('československé')], ['Bez vyznání nebo z církve vystoupili', s('bez vyznání', 'z církve')]].filter(([, a]) => a.length) };
 }
 
+// ---------- děti svobodných matek ----------
+/** Předci, kteří se narodili svobodné matce (puvod-ditete.js), od nejstaršího: { p, rok, otec, poMatce }. */
+export const detiSvobodnych = (v) => lide(v).filter((p) => p.puvod?.druh === 'svobodna').map((p) => ({ p, rok: rokOsoby(p), ...p.puvod })).sort((a, b) => (a.rok ?? 9999) - (b.rok ?? 9999));
+
 // ---------- jména ----------
 /** Kolikrát syn dostal jméno po otci a dcera po matce (první křestní jméno). */
 /** Úmrtí podle měsíců: lidé, u kterých známe den. */
@@ -291,45 +296,52 @@ export function professionsByCentury(v) {
   return { known: pr.known, stol, rows: pr.rows.map((r) => ({ ...r, vals: [...stol, null].map((c) => r.people.filter((s) => cent(s) === c).length) })) };
 }
 
-/** Rodiče podle století narození dítěte: průměrný věk otce a matky. */
-export function parentAgeByCentury() {
-  const pa = parentAge();
-  const out = {};
-  for (const [sex, arr] of [['M', pa.M], ['F', pa.F]]) {
-    for (const r of arr) {
-      const c = stoleti(r.cb);
-      (out[c] ??= { M: [], F: [] })[sex].push(r.age);
-    }
-  }
-  return out;
-}
-
 /** Největší rodiny: stejný počet jako v části Děti v rodině, seřazeno od nejpočetnějších; s druhým rodičem. */
 export const biggestFamilies = (v) => childrenCounts(v).map((r) => ({ ...r, partner: people[r.p.spouse] })).sort((a, b) => b.n - a.n);
 
 // ---------- vzdálenost rodných obcí ženicha a nevěsty ----------
-const mista = site.places.filter((pl) => !pl.hypothesis && pl.lat != null && pl.lon != null).map((pl) => ({ ...pl, rx: new RegExp(pl.re, 'i') }));
-/** Obec narození z faktu „* 11. 2. 1753 Lučiště (křest …)“ – místo z mapy, které je v textu za datem první (závorky „(fara …)“ se nečtou). */
-const rodneObce = new Map();
-function birthPlace(p) {
-  if (!rodneObce.has(p.slug)) rodneObce.set(p.slug, najdiRodnouObec(p));
-  return rodneObce.get(p.slug);
-}
-function najdiRodnouObec(p) {
-  for (const f of p.facts) {
-    if (!/^\*/.test(f)) continue;
-    const t = f.replace(/^\*\s*(?:\(pokřtěn\)\s*)?(?:(?:před|po|asi|snad|kolem|≈)\s*)?(?:\d{1,2}\.\s*\d{1,2}\.\s*)?\d{4}\s*/i, '').replace(/\([^)]*(?:\)|$)/g, ' ').slice(0, 60);
-    const hit = mista.map((pl) => ({ pl, i: t.search(pl.rx) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)[0];
-    if (hit) return hit.pl;
+const mista = Object.fromEntries(site.places.filter((pl) => !pl.hypothesis && pl.lat != null && pl.lon != null).map((pl) => [pl.slug, pl]));
+/** Obec narození a úmrtí z událostí, které v textu našel export (place_events v export_web.py): { birth: { slug: místo }, death: … }. */
+const obceUdalosti = { birth: {}, death: {} };
+for (const e of site.events ?? []) if (!e.okoli && obceUdalosti[e.t] && mista[e.pl]) obceUdalosti[e.t][e.p] ??= mista[e.pl];
+const birthPlace = (p) => obceUdalosti.birth[p.slug] ?? null;
+/** Kdo zemřel v rodné obci a kdo jinde: { M: [{ p, km, doma, a, b }], F: […] }; jen u koho známe obě obce. */
+export function kdoZustal(v) {
+  const out = { M: [], F: [] };
+  for (const p of lide(v)) {
+    const a = birthPlace(p), b = a && obceUdalosti.death[p.slug];
+    if (b) out[p.sex]?.push({ p, doma: a === b, km: a === b ? 0 : vzdalenost(a, b), a, b });
   }
-  return null;
+  return out;
 }
-const km = (a, b) => {
-  const R = 6371, rad = (x) => (x * Math.PI) / 180;
-  const dLa = rad(b.lat - a.lat), dLo = rad(b.lon - a.lon);
-  const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-};
+const FUNKCE = /rychtář|konšel|purkmistr|starost|radní|richter|judex|iudex|consul|schulthei|bürgermeister|gemeindevorsteher/iu;
+/** Živnosti všech osob podle skupin; stejné pro každý výběr, proto jen jednou za sestavení. */
+let zivnostiVsech;
+function zivnosti() {
+  if (zivnostiVsech) return zivnostiVsech;
+  const sk = new Map(), stav = new Set(skupiny.filter((s) => s.stav).map((s) => s.name));   // měšťan nebo výměnkář je stav, ne živnost
+  // rychtář nebo konšel byl obvykle hospodář zvolený do úřadu
+  const jenFunkce = (r, s) => { const w = slovaPovolani(people[s].facts, skupiny).filter((x) => r.rx.test(x.slovo)); return w.length > 0 && w.every((x) => FUNKCE.test(x.slovo)); };
+  for (const r of professions().rows) if (!stav.has(r.name)) for (const s of r.people) if (!jenFunkce(r, s)) sk.set(s, [...(sk.get(s) ?? []), r.name]);
+  return (zivnostiVsech = sk);
+}
+/** Povolání syna a otce po skupinách: { n, stejne, skupiny: [{ name, synove, stejne }], zmeny: [{ z, na, who }] }; syn „po otci“ má s otcem aspoň jednu společnou skupinu. */
+export function synPoOtci(v) {
+  const sk = zivnosti();
+  const podleOtce = new Map(), zmeny = new Map();
+  let n = 0, stejne = 0;
+  for (const p of lide(v)) {
+    const syn = sk.get(p.slug), otec = sk.get(p.father);
+    if (p.sex !== 'M' || !syn || !otec) continue;
+    const spolecna = otec.find((x) => syn.includes(x)), z = spolecna ?? otec[0];
+    const r = podleOtce.get(z) ?? { name: z, synove: [], stejne: 0 };
+    n += 1; r.synove.push(p.slug); podleOtce.set(z, r);
+    if (spolecna) { stejne += 1; r.stejne += 1; continue; }
+    const k = `${z}|${syn[0]}`;
+    zmeny.set(k, { z, na: syn[0], who: [...(zmeny.get(k)?.who ?? []), p.slug] });
+  }
+  return { n, stejne, skupiny: [...podleOtce.values()].sort((a, b) => b.synove.length - a.synove.length), zmeny: [...zmeny.values()].sort((a, b) => b.who.length - a.who.length) };
+}
 /** Páry, u nichž známe obec narození obou: { km, same, cent, father, mother, a, b }. */
 export function marriageDistances(v) {
   const out = [];
@@ -337,7 +349,7 @@ export function marriageDistances(v) {
     const a = birthPlace(m.father), b = birthPlace(m.mother);
     if (!a || !b) continue;
     const y = m.date?.y ?? (lifeYears(m.father).b !== null ? lifeYears(m.father).b + 27 : null);
-    out.push({ km: a === b ? 0 : km(a, b), same: a === b, cent: y === null ? null : stoleti(y), father: m.father, mother: m.mother, a, b });
+    out.push({ km: a === b ? 0 : vzdalenost(a, b), same: a === b, cent: y === null ? null : stoleti(y), father: m.father, mother: m.mother, a, b });
   }
   return out;
 }

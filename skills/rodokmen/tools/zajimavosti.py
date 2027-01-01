@@ -25,7 +25,7 @@ from datumy import MAX, MIN, Datum, fakt, najdi  # noqa: E402
 
 ROOT = os.environ.get("RODOKMEN_PROJEKT") or os.path.dirname(TOOLS)
 DATA = os.path.join(ROOT, "data")
-NEJVIC_VYBER, NEJVIC_SLOV, NEJVIC_SLOV_VZOREC = 30, 45, 80
+NEJVIC_VYBER, NEJVIC_SLOV, NEJVIC_SLOV_VZOREC = 40, 45, 80
 VZORCE, OSUDY = "Vzorce v rodině", "Osudy, které se opakovaly"   # témata, která jsou na webu první (web/src/lib/osoba.js)
 NA_CESTE = 245   # dní od svatby; dřív narozené dítě bylo při svatbě na cestě
 BENJAMINEK = 6   # let od předposledního dítěte, a aspoň dvakrát tolik, co mezi ostatními
@@ -909,7 +909,7 @@ def kontrola(zaj, pribehy, vypraveni, slugy, deti=None):
     if not vyber and len(zaj) > NEJVIC_VYBER:
         out.append(f"{len(zaj)} zajímavostí a žádná nemá řádek „Téma:“, na webu jsou všechny. Udělej výběr nejvýš {NEJVIC_VYBER} (reference/pribehy.md).")
     if len(vyber) > NEJVIC_VYBER:
-        out.append(f"ve výběru je {len(vyber)} zajímavostí, nejvýš {NEJVIC_VYBER}. Slabší přesuň k osobě (smaž řádek „Téma:“).")
+        out.append(f"ve výběru je {len(vyber)} zajímavostí, nejvýš {NEJVIC_VYBER}. Slabším smaž řádek „Téma:“, zůstanou na stránce Všechny zajímavosti a u osoby.")
     if vyber and len(zaj) > NEJVIC_VYBER and not any(z[1] == VZORCE for z in vyber):
         out.append(f"výběr nemá žádný rodinný vzorec: python3 -I tools/zajimavosti.py vzorce")
     videne = set()
@@ -939,7 +939,7 @@ def kontrola(zaj, pribehy, vypraveni, slugy, deti=None):
                 if pro:
                     out.append(f"„{nadpis}“ se nejspíš kryje s příběhem {pro[0]}: odkaž na něj, nebo zajímavost z výběru vyřaď")
         elif not o:
-            out.append(f"„{nadpis}“ nemá téma ani osobu, na webu není nikde vidět. Připoj ji k osobě nebo příběhu, nebo ji smaž.")
+            out.append(f"„{nadpis}“ nemá téma ani osobu, je jen na stránce Všechny zajímavosti. Patří-li k někomu, připoj ji k osobě nebo příběhu.")
         elif k and len(k & kmeny(vypraveni.get(o[0], ""))) >= .5 * len(k):
             out.append(f"„{nadpis}“ opakuje vyprávění osoby {o[0]}: co chybí, doplň do vyprávění a zajímavost smaž")
     return out

@@ -42,6 +42,13 @@ def server(adr):
     return s.server_address[1]
 
 
+try:   # macOS adresu 127.0.0.2 sám nemá (alias na lo0); v CI na Linuxu test běží celý
+    ThreadingHTTPServer(("127.0.0.2", 0), H).server_close()
+except OSError:
+    if sys.platform != "darwin":
+        raise
+    print("PŘESKOČENO: chybí adresa 127.0.0.2 (sudo ifconfig lo0 alias 127.0.0.2; test brzdy chce i 127.0.0.3)")
+    sys.exit(0)
 PA, PB = server("127.0.0.2"), server("127.0.0.3")
 A, B = f"http://127.0.0.2:{PA}", f"http://127.0.0.3:{PB}"
 tmp = tempfile.mkdtemp(prefix="slusne060_")

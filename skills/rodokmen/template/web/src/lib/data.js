@@ -1,7 +1,14 @@
 // Data exported from the research repo by tools/export_web.py (re-run `npm run data` after changes).
 import site from '../data/site.json';
+import { puvodDitete } from './puvod-ditete.js';
 
 export const { people, families, stats, issues, hypotheses, docs, config } = site;
+// dítě svobodné matky, u kterého zápis otce neuvádí: totéž jako zástupný záznam „otec neuveden“ v data/osoby.py
+for (const p of Object.values(people)) {
+  p.puvod = puvodDitete(p, people[p.father], people[p.mother]);
+  if (!p.father && p.puvod?.otec === 'neuveden') p.fatherUnknown = true;
+}
+for (const f of Object.values(families)) if (!f.father && people[f.child]?.fatherUnknown) f.fatherUnknown = true;
 /** Všechny rody včetně rodů ve větvích (LINES s číslem > 15, „sub“). */
 export const allLines = site.lines;
 /** Osm rodů pradědečků a prababiček (většina stránek pracuje jen s nimi). */
@@ -14,8 +21,11 @@ export const requests = site.requests ?? [];
 export const news = site.news ?? [];
 /** Zdroje pod příběhy (tools/zdroje_pribehu.py): { '': hlavní příběh, <slug>: [{ zapis } | { text }] }. */
 export const storySources = site.storySources ?? {};
-/** Co ještě najít (tools/co_najit.py): { polozky: [{ slug, partner, druh, roky, misto, asi, uroven, urad, kniha }], zbytek }. */
+/** Co ještě najít (tools/co_najit.py): { polozky: [{ slug, partner, druh, roky, misto, asi, uroven, urad, kniha }], zbytek, vazby }. */
 export const toFind = site.toFind ?? { polozky: [], zbytek: 0 };
+/** Nejisté vazby podle toho, kolik předků na nich stojí (tools/vazby.py): { celkem, dolozeno, polozky: [{ slug, pocet }] }. */
+export const vazby = { celkem: 0, dolozeno: 0, ...toFind.vazby, polozky: (toFind.vazby?.polozky ?? []).filter((x) => people[x.slug]) };
+export const maCoNajit = toFind.polozky.length > 0 || vazby.polozky.length > 0;
 export const requestsUpdated = site.requestsUpdated ?? '';
 /** Domy předků (web/src/data/domy.json vyrábí tools/export_domy.py; chybí-li soubor nebo je prázdný, stránka Domy se nevytvoří). */
 const domyFile = import.meta.glob('../data/domy.json', { eager: true });

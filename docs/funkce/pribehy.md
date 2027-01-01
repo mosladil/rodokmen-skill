@@ -58,15 +58,15 @@ za moře.
   vypíše kontrola příběhů.
 
 ## Rodinné vzorce a výběr zajímavostí
-Zajímavosti nejsou dlouhý seznam, ale nejvýš třicet krátkých kousků po tématech. První jsou vzorce, které se v rodině opakují přes
+Na stránce Zajímavosti je výběr nejvýš čtyřiceti krátkých kousků po tématech. První jsou vzorce, které se v rodině opakují přes
 generace: svatby kvůli dítěti, děti před svatbou, benjamínci, brzká ztráta rodiče, druhé svatby, řemeslo. U vzorce jsou vedle sebe lidé, kterých se týká.
 Hledají se i rodiny, které se znaly dávno před svatbou, třeba když tchyně nesla nevěstu ke křtu, kdo se dožil pravnoučat a dlouhá vdovství.
-Co potkalo různé rodiny, je zvlášť jako „Osudy, které se opakovaly“, aby to nevypadalo jako vlastnost rodu. Drobnosti
-zůstávají na stránkách osob.
+Co potkalo různé rodiny, je zvlášť jako „Osudy, které se opakovaly“, aby to nevypadalo jako vlastnost rodu. Přidávat
+jde bez omezení: stránka Všechny zajímavosti je má po stoletích, s výběrem větve a hledáním.
 
 ![Vzorec v rodině s řadou lidí](../fork/vzorce.jpg)
 
-- **Na webu:** Zajímavosti.
+- **Na webu:** Zajímavosti, dole Všechny zajímavosti.
 - **Řekněte Claudovi:** „Co se v naší rodině opakuje?“, „Kdo se u nás bral kvůli dítěti?“, „Které rodiny se znaly už před svatbou?“ nebo „Udělej ze zajímavostí výběr.“ Chybí-li data: „Kde máme neúplné rodiny?“
 - **Potřebuje:** data narození, svateb a úmrtí, čím víc generací, tím líp. Claude u vzorce spočítá, jestli to není jen náhoda.
 
@@ -88,7 +88,8 @@ na dceru několik generací po sobě. Johann se počítá k Janovi a Lidmila k L
 
 ## Statistiky podle rodu a století
 Kdy se brali, kolik měli dětí, jak daleko si chodili pro nevěstu, čím se živili, kdy se umíralo, jaká nosili jména a kolik dětí dostalo jméno
-po světci, který měl zrovna svátek. Uvidíte i předky, kteří nebyli katolíci nebo z církve vystoupili. Čísla i věty k nim se přepočtou
+po světci, který měl zrovna svátek. Uvidíte děti svobodných matek, kdo zůstal v rodné obci a kolik synů se živilo tím,
+čím otec, i předky, kteří nebyli katolíci nebo z církve vystoupili. Čísla i věty k nim se přepočtou
 pro celou rodinu, pro jednu větev nebo pro jedno století.
 
 ![Statistiky vybrané pro tatínkovu stranu](../fork/statistiky.jpg)

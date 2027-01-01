@@ -17,6 +17,9 @@ je nepočítá) a žijící děti (poznámka „Žijící“, nebo narozené př
 """
 import importlib.util, json, os, re, subprocess, sys, unicodedata
 from datetime import date
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I nepřidává složku skriptu
+from chronologie import zastupna  # noqa: E402
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -63,10 +66,6 @@ def zapis_modul():
 
 def bez_diakritiky(t):
     return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()
-
-
-def zastupna(p):
-    return p["n"].startswith(("otec neuveden", "matka neuvedena")) or p["n"] in ("", "?")
 
 
 def kresni(n):

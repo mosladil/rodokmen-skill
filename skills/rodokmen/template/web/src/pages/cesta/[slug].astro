@@ -7,6 +7,7 @@ import { people, lineByK, href, toFind } from '../../lib/data.js';
 import { doba } from '../../lib/osoba.js';
 import { postava } from '../../lib/postava.js';
 import { maZivot } from '../../lib/zivot-osoby.js';
+import { velke } from '../../lib/texty.js';
 import { doRoku, kmText, krokuText, mezitim, vzdalenost, zacatek } from '../../lib/cesta.js';
 import { konce, linie, living, obec, odkazCesty, rokNarozeni, rokText, rozcestnik, udalosti } from '../../lib/cesty.js';
 
@@ -25,7 +26,6 @@ const kroky = cesta.map((slug, i) => {
   return { p, x, misto, km: km && `${km} od místa ${drive.name}`, partner: vetev && s, vetev, text: living.has(slug) ? '' : zacatek(p.story),
     svet: i > 0 ? mezitim(udalosti, rokNarozeni(slug), rokNarozeni(cesta[i - 1]) ?? (i === 1 ? letos : null)) : [] };
 });
-const velke = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const posledni = people[konec];
 const chybi = toFind.polozky.some((x) => x.slug === konec || x.partner === konec);
 const rod = lineByK[posledni.rod ?? posledni.line];

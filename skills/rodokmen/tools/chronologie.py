@@ -2,7 +2,7 @@
 """Časová návaznost v rodokmenu: data narození, sňatku a úmrtí z data/osoby.py jako intervaly.
 
 Používá ho tools/kontrola.py (upozornění). Hlídá jen přímé předky (P), ne sourozence a příbuzné v SIDE.
-Převzato z PR originálu #201 (část z #76/#77); funkce radky(), rok(), zije() web forku nepoužívá.
+Převzato z PR originálu #201 (část z #76/#77).
 Samostatně: `python -I -X utf8 tools/chronologie.py` vypíše jen tato upozornění. Jen standardní knihovna.
 
 Data čte tools/datumy.py (společné pro všechny kontroly): každé datum je interval „nejdřív – nejpozději“ podle toho,
@@ -10,8 +10,7 @@ jak přesně je zapsané: „14. 2. 1890“ jeden den, „3/1867“ celý měsí
 „před 1740“ cokoli do konce roku 1740, „po 1921“ cokoli od roku 1921, „asi 1760–64“ rozmezí. Hlásí se jen rozpor,
 který platí pro všechna možná data. Ověřený neobvyklý údaj se odškrtne polem `overeno` u osoby (reference/data.md).
 """
-import calendar, os, re, sys
-from fractions import Fraction
+import os, re, sys
 from dataclasses import dataclass
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I nepřidává složku skriptu
@@ -184,40 +183,6 @@ def vek_v_zapisu(P, SAME=None):
                                     "Není křest nebo úmrtí jmenovce?", nejiste, (k,)))
             break
     return out
-
-
-def radky(P, SAME=None):
-    """Řádky časové osy [(pozice, hlavní číslo)]: otec nad dítětem, matka pod ním (průchod stromem in-order).
-
-    Předek v rodokmenu vícekrát (SAME = {alias: hlavní}) se na místě aliasu zopakuje i s celou větví předků
-    – stejně jako ve vějíři (fan_chart.py, #31). Zástupné osoby („otec neuveden“) řádek nemají.
-    """
-    SAME = SAME or {}
-    mapa = {k: k for k in P if isinstance(k, int) and k >= 1 and k not in SAME}
-    vlastni = sorted(mapa)
-    for a, c in sorted(SAME.items()):
-        for k in vlastni:
-            d = k.bit_length() - c.bit_length()
-            if d >= 0 and k >> d == c:
-                mapa.setdefault((a << d) | (k - (c << d)), k)
-
-    def poradi(k):   # pořadí uzlu k v nekonečném binárním stromu při průchodu in-order (mezery ve stromu nevadí)
-        g = k.bit_length() - 1
-        return Fraction(2 * (k - (1 << g)) + 1, 1 << (g + 1))
-    return [(k, mapa[k]) for k in sorted(mapa, key=poradi) if not zastupna(P[mapa[k]])]
-
-
-def rok(d):
-    """Desetinný rok pro kreslení osy (2. 7. 1890 ≈ 1890,5)."""
-    return d.year + (d.timetuple().tm_yday - 1) / (366 if calendar.isleap(d.year) else 365)
-
-
-def zije(p, ud, dnes):
-    """Žijící: poznámka „Žijící…“ (reference/soukromi.md), nebo bez úmrtí a narozen v posledních 100 letech."""
-    if (p.get("note") or "").startswith("Žijící"):
-        return True
-    b = ud.get("narozeni")
-    return ud.get("umrti") is None and b is not None and b.od != MIN and b.od.year >= dnes.year - 100
 
 
 def main():

@@ -5,6 +5,7 @@ import { ikonaUdalosti } from '../../lib/ikony.js';
 import Base from '../../layouts/Base.astro';
 import '../../styles/doby.css';
 import { href } from '../../lib/data.js';
+import { pocet } from '../../lib/pocty.js';
 import { ERAS, SHOWN, byLine, EVENT_WORD, EVENT_SIGN, lineColor } from '../../lib/doby.js';
 
 export function getStaticPaths() {
@@ -36,7 +37,7 @@ const prev = i > 0 ? SHOWN[i - 1] : null, next = i >= 0 ? SHOWN[i + 1] : null;
           <section class="doba-group">
             <h3><i style={`background:${g.color}`}></i>{g.name} <span class="muted">{g.people.length}</span></h3>
             <ul>
-              {g.people.map((x) => <li><a href={href.person(x.slug)}>{x.name}</a> <span class="muted">{x.age === 0 ? 'právě narozené dítě' : `${x.approx ? 'asi ' : ''}${x.age} ${x.age === 1 ? 'rok' : x.age < 5 ? 'roky' : 'let'}`} · {x.years}</span></li>)}
+              {g.people.map((x) => <li><a href={href.person(x.slug)}>{x.name}</a> <span class="muted">{x.age === 0 ? 'právě narozené dítě' : `${x.approx ? 'asi ' : ''}${pocet(x.age, 'rok', 'roky', 'let')}`} · {x.years}</span></li>)}
             </ul>
           </section>
         ))}

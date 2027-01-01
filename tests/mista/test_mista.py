@@ -200,6 +200,9 @@ radek = next((l for l in p.stdout.splitlines() if "mapa:" in l), "")
 ok("kontrola: hlásí osobu 1 bez obce", "1 Jan Novák" in radek and "2 Josef" not in radek, p.stdout + p.stderr)
 ok("kontrola: ukáže slova Přesece, Nové Vsi, Klikova, Ostrovce",
    all(s in radek for s in ("Přesece", "Nové Vsi", "Klikova", "Ostrovce")), radek)
+ok("kontrola: obec narození mimo mapu, podobnou nabídne", "1 Přesece čp. 4 [je tam „Přesek“? uprav re]" in p.stdout, p.stdout)
+vystup, _, _ = spust_mista({"Holice": {"re": "Holič", "lat": 50.0, "lon": 15.9}}, ["pridej", "Holitz", "--souradnice", "50.001,15.9"], {})
+ok("main: dvojí záznam téže obce", "Holitz je na stejném místě jako Holice" in vystup, vystup)
 
 print(f"\n{sum(vysledky)} z {len(vysledky)} v pořádku")
 sys.exit(0 if all(vysledky) else 1)

@@ -1,10 +1,10 @@
 // Obsluha Hledani.astro. Názvy hledá hned v /hledat.json (lib/hledani.js), text stránek potom přes Pagefind.
+import { esc } from '../lib/texty.js';
 import { hledej, platiNalez } from '../lib/hledani.js';
 import { kotvaNalezu } from '../lib/nalez.js';
 
 const SKUPINY = [['lide', 'Lidé', 8], ['rody', 'Rody', 4], ['mista', 'Místa a domy', 5], ['pribehy', 'Příběhy', 4]] as const;
 const TEXTY = [['pribehy', 'V příbězích a zajímavostech'], ['lide', 'Na stránkách lidí'], ['zapisy', 'V zápisech z matrik']] as const;
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 // úryvek s <mark> → odkaz přímo na to místo stránky
 const naMisto = (uryvek: string, q: string) => { const t = document.createElement('template'); t.innerHTML = uryvek;
   return kotvaNalezu([...t.content.childNodes].map((n) => ({ text: n.textContent ?? '', nalez: n.nodeName === 'MARK' })), q); };

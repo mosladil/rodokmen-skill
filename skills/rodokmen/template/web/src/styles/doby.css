@@ -17,7 +17,7 @@
 .doba-perex { font-family: var(--serif); margin: .4rem 0 .5rem; }
 .doba-rodina { margin: 0 0 .4rem; }
 .doba-lines { display: flex; flex-wrap: wrap; gap: .1rem .8rem; font-size: .85rem; color: var(--muted); margin-bottom: .3rem; }
-.doba-line i, .doba-group h3 i, .doba-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .35rem; vertical-align: .05rem; }
+.doba-line i, .doba-group h3 i { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .35rem; vertical-align: .05rem; }
 .doba-who { margin: .3rem 0 0; }
 
 .doba-detail h1 .doba-roky { font-size: 1.1rem; margin-left: .4rem; }
