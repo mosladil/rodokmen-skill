@@ -52,6 +52,17 @@ ma(w, "osoba 6 (Petr Kos): fakta mají narození 1799, ale y je prázdné")
 ma(w, "osoba 7 (Anna Kosová): rok 1930", ocekavam=False)                   # „(?)“ = nejistota přiznaná
 ma(w, "osoba 2 (Josef Novák): u sňatku", ocekavam=False)                   # „vdova“ patří nevěstě, ne jemu
 
+# svatba v pátek a sobotu před rokem 1900
+def patky(datum, nazev="Sňatek", druh="O", **osoba):
+    return kd.svatby_v_patek({8: dict(n="Jan Novák", r=["s"], **osoba)}, [dict(klic="s", druh=druh, datum=datum, nazev=nazev)])
+
+for cekam, popis, kolik in ((1, "pátek", patky("7. 1. 1780")), (1, "sobota", patky("8. 1. 1780")), (1, "nejisté čtení", patky("7. 1. 1780 (?)")), (0, "úterý", patky("11. 1. 1780")),
+                            (0, "po roce 1900", patky("6. 1. 1905")), (0, "jen rok", patky("1780")), (0, "křest", patky("7. 1. 1780", druh="N")),
+                            (0, "dispens", patky("7. 1. 1780", nazev="Dispens k sňatku")), (0, "nesmyslné datum", patky("31. 2. 1780")),
+                            (0, "ověřeno", patky("7. 1. 1780", overeno={"den-svatby": "znovu přečteno"}))):
+    VYSLEDKY.append((len(kolik) == cekam, f"den svatby: {popis} → {cekam} ({kolik})"))
+ma(kd.kontroly({8: dict(n="Jan Novák", r=["s"])}, [], [dict(klic="s", druh="O", datum="7. 1. 1780")], {}), "s (pátek 7. 1. 1780, osoba 8)")
+
 for y, cekam in (("* asi 1652–1657", (None, None)), ("asi 1688–1736", (None, 1736)), ("* asi 1633 – † 1716", (None, 1716)),
                  ("asi † 1995–2000", (None, None)), ("† 1736", (None, 1736)), ("1840–1900", (1840, 1900)), ("* 1840", (1840, None))):
     VYSLEDKY.append((kd.roky_y(y) == cekam, f"roky_y({y}) = {cekam}"))

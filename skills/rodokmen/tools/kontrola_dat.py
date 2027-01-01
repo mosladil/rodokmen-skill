@@ -10,8 +10,9 @@ Hlídá:
   4. osoba cituje v `r` zápis, který sám o sobě říká, že je jen kandidát – web ho ukáže jako doklad
   5. zastaralé věty („V matrice neověřeno“, „křest se nečetl“) u osoby, která už zápis má
   6. ženich nebo nevěsta je v přepisu sňatku „ledig/svobodný“, ale osoba má u téhož sňatku „vdovec/vdova“ (nebo naopak)
+  7. svatba v pátek nebo v sobotu před rokem 1900 – v tyto dny se skoro neoddávalo, datum je možná špatně přečtené
 """
-import json, os, re, sys
+import datetime, json, os, re, sys
 
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
@@ -70,8 +71,36 @@ def radky_snoubencu(orig):
     return out
 
 
+def svatby_v_patek(P, zaz):
+    """[(klíč zápisu, „pátek 3. 2. 1719“, čísla osob)] – svatby předků v pátek a sobotu 1600–1899 bez ověření v `overeno`."""
+    u = {}
+    for k, p in P.items():
+        for r in p.get("r") or []:
+            u.setdefault(r, []).append(k)
+    out = []
+    for z in zaz:
+        osoby = sorted(u.get(z.get("klic"), []))
+        m = re.fullmatch(r"\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(1[6-8]\d\d)\s*(?:\(\?\)\s*)?", str(z.get("datum", "")))
+        if z.get("druh") != "O" or not osoby or not m or re.search(r"dispen[sz]|prominut|ohlášk", f"{z['klic']} {z.get('nazev', '')}", re.I):
+            continue
+        if any("den-svatby" in (P[k].get("overeno") or {}) for k in osoby):
+            continue
+        try:
+            den = datetime.date(int(m[3]), int(m[2]), int(m[1])).weekday()
+        except ValueError:
+            continue
+        if den in (4, 5):
+            out.append((z["klic"], f"{'pátek' if den == 4 else 'sobota'} {z['datum'].strip()}", osoby))
+    return out
+
+
 def kontroly(P, SIDE, zaz, prep):
     warn = []
+    patky = svatby_v_patek(P, zaz)
+    if patky:   # jeden řádek za všechny, ať nezahltí ostatní nálezy
+        warn.append("svatby v pátek nebo v sobotu, kdy se skoro neoddávalo – přečti datum na snímku znovu (den, měsíc, není to datum "
+                    "ohlášek? u „tehož dne“ čti i zápis nad ním); platí-li, přidej k některé z uvedených osob do overeno: \"den-svatby\": \"proč údaj platí\": "
+                    + "; ".join(f"{klic} ({den}, osoba {', '.join(map(str, o))})" for klic, den, o in patky))
     zaz_k = {z.get("klic"): z for z in zaz}
     for k, p in sorted(P.items()):
         n = p.get("n")

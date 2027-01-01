@@ -29,7 +29,7 @@ Každý bod je postup, který model zvládne sám a který v jednom rodinném pr
 | Tereziánský / josefský / stabilní katastr, indikační skici | majitel podle čísla domu, výměra | 1750–1840 |
 | Sčítání lidu 1857–1921 | celá domácnost s daty a místy narození | 1857+ |
 | Pozemkové (gruntovní) knihy, urbáře | převody gruntů, výměnky, svatební smlouvy | 1700–1850 |
-| Obecní a školní kroniky | události obce, požáry, epidemie, padlí | 1900+ |
+| Obecní a školní kroniky (portál oblastního archivu, SOA Praha: eBadatelna → Archiválie) | události obce, požáry, epidemie, padlí, někdy soupis domů a obyvatel | 1900+ |
 | VHA – databáze padlých a legionářů, kmenové listy | vojáci 1. sv. války | narození 1860–1900 |
 | Hřbitovy (BillionGraves, Hroby.cz, hřbitovy Brno) | data úmrtí, společné hroby | 1900+ |
 | Cizí rodokmeny (FamilySearch, Geni, MyHeritage) | jen jako nápověda, nikdy jako doklad | vše |

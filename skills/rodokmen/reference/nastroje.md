@@ -17,7 +17,8 @@ jen vypíše příkazy. Zápis přes dvě stránky: `vyrez.py … --pripoj <druh
 ## Kontroly
 `tools/kontrola_dat.py` (volá ho `kontrola.py`, nebo samostatně)
 hlídá obsahové chyby: roky v `y` × fakta, roky z cizího stromu u `doc`, kandidátní zápis citovaný jako doklad,
-zastaralé věty („neověřeno“, „křest se nečetl“) a ženich „ledig“ v přepisu × „vdovec“ ve faktech.
+zastaralé věty („neověřeno“, „křest se nečetl“), ženich „ledig“ v přepisu × „vdovec“ ve faktech
+a svatby v pátek nebo v sobotu před rokem 1900 (datum možná špatně přečtené).
 `tools/chronologie.py` (také ho volá `kontrola.py`) hlídá časovou návaznost u přímých předků: věk rodičů, dítě po smrti
 rodiče, sňatek po úmrtí, věk zapsaný u úmrtí proti narození. Nález je důvod znovu ověřit ztotožnění (otec × syn stejného jména), ne přepsat rok. Ověřený
 neobvyklý údaj odškrtni polem `overeno` (`reference/data.md`).

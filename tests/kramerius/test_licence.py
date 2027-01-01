@@ -29,6 +29,9 @@ DOCS = {
                    "datum_str": "3.3.1920", "details": ["4 ##NormalPage"]},
 }
 VOLANI = []
+check("období v rok i datum_begin", all(kramerius.roky(f"text_ocr:Novák AND {p}:[1900 TO 1910]") ==
+      "text_ocr:Novák AND (rok:[1900 TO 1910] OR datum_begin:[1900 TO 1910])" for p in ("rok", "datum_begin")))
+check("jeden rok a dotaz bez období", kramerius.roky("rok:1905") == "(rok:1905 OR datum_begin:1905)" and kramerius.roky("text_ocr:rok") == "text_ocr:rok")
 
 
 def fake_dotaz(p):

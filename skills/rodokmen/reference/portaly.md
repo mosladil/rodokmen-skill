@@ -579,7 +579,7 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   – jména **německy** („Johann Nowak“, „Wenzel Dworschak“). Výřez místa: `tools/anno_snap.py <docId> "<dotaz>" pracovni/x.jpg`.
   ALEX a annoshow jsou za Cloudflare – neobcházet.
 - Kramerius NK ČR (Národní digitální knihovna – české noviny, ročenky, adresáře, sborníky):
-  `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'` – stránky s úryvky a **licencí**;
+  `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND rok:[1900 TO 1910]'` – stránky s úryvky a **licencí**;
   `kramerius.py tituly '<dotaz>'` (ve kterých titulech je obec či jméno nejčastěji – regionální noviny, adresáře),
   `kramerius.py stranka <uuid> '<výraz>'` (víc úryvků z jedné stránky, i neveřejné), `kramerius.py snimek <uuid> x.jpg`.
   Jen veřejná díla: `--verejna`.
@@ -589,6 +589,9 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   čtenář NK je otevře po přihlášení na ndk.cz („Přihlásit knihovním účtem / eduID“, souhlas s podmínkami zaškrtává
   uživatel sám); TERMINÁL – jen na počítačích v NK (případně žádost o kopii). Postup: úryvky nástrojem → stojí-li strana
   za to, `kramerius.py snimek`, a když ho server nevydá, otevřít `https://ndk.cz/uuid/<uuid>` v prohlížeči → přečíst → zapsat.
+  Hledání s `datum_begin` před verzí mos.29 vynechalo skoro všechny deníky a týdeníky: „nenalezeno“ z té doby zopakuj.
+  **Učitelé** v polovině 19. století: `root_title:Školník AND text_ocr:<ves>` (1852–1859) a pro královéhradeckou diecézi
+  `root_title:"ročenka pro učitelstvo" AND text_ocr:<ves>` (1864–1868). **Mlynáři** 1930: `root_title:"Seznam a mapa vodních děl" AND text_ocr:<obec>`.
   Hodnotné bývají **okresní noviny** (zprávy z obcí, spolky, dary) a **adresáře**: po obcích starosta a výbor, úředníci
   velkostatku, řemeslníci, hostinští, obchodníci. Víš-li, kde předek po roce 1900 žil, potvrdí povolání a že ještě žil. Jen
   v jednom díle: `kramerius.py 'text_ocr:(Příjmení AND Obec) AND root_pid:"uuid:<dílo>"'`. Veřejné jsou:
@@ -682,7 +685,10 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
     = patří k domu čp. 35.
     Žlutá stavba dřevěná, růžová zděná. Popisky bývají vzhůru nohama (výřez otoč o 180°). U měst bývá intravilán prázdný.
     Na web dej výřez se zakroužkovaným domem (u rodiny mívají staré mapy velký úspěch).
-- **Dnešní adresa domu** podle čísla popisného: RÚIAN (ČÚZK, vrstva AdresniMisto). Pozor, staré centrum mívá od 19. století
+- **Dnešní adresa domu** podle čísla popisného: RÚIAN (ČÚZK, vrstva AdresniMisto). Poloha bez prohlížeče (přes `slusne.py curl`):
+  `https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer`, `/11/query` s `nazev='<ves>'` dá kód části obce (stejnojmenné vsi
+  rozliš podle `obec`), `/2/query` s `castobce=<kód> AND cisladomovni='<čp>'&outSR=4326` souřadnice; platí
+  `typstavebnihoobjektukod` 1 (čp.), 2 je číslo evidenční. Pozor, staré centrum mívá od 19. století
   stejná čp., ale předměstí a vesnice čísla přečíslovávaly. Hodí se na „procházku po stopách předků“.
   Stavbu podle obce a čísla popisného najde i nahlizenidokn.cuzk.gov.cz (ověření adresy z dokladu); vlastník je za
   CAPTCHou a je to údaj o žijícím člověku – nezjišťuj ho.

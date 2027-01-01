@@ -3,8 +3,8 @@
 
 Použití (z kořene projektu; brzdu tools/slusne.py si nástroj načte sám):
   kramerius.py '<dotaz Solr>' [n] [--verejna]   -> stránky s nálezem: datum | titul | s. strana | LICENCE | uuid + úryvky
-        dotaz = Solr nad OCR, např. 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'
-                (slovo, "fráze", Novák*, AND/OR; root_title:"Název titulu", rok:[1930 TO 1938]); --verejna = jen veřejná díla
+        dotaz = Solr nad OCR, např. 'text_ocr:"Jan Novák" AND rok:[1900 TO 1910]'
+                (slovo, "fráze", Novák*, AND/OR; root_title:"Název titulu"); --verejna = jen veřejná díla
   kramerius.py stranka <uuid stránky> '<výraz>' -> víc úryvků z jedné stránky (i neveřejné); výraz = slovo, OR výrazů
   kramerius.py tituly '<dotaz Solr>' [n]        -> ve kterých titulech (novinách, adresářích…) je nejvíc stránek s nálezem
   kramerius.py licence <uuid>                    -> licence stránky a odkaz ke čtení na ndk.cz
@@ -57,6 +57,11 @@ def dotaz(params):
     return d
 
 
+def roky(q):
+    """Období v dotazu hledá v poli rok i datum_begin: datum_begin nemá většina čísel novin, rok zase dvouleté ročníky („1904-1905“)."""
+    return re.sub(r"\b(?:rok|datum_begin):(\[[^\]]*\]|\d{4}\b)", r"(rok:\1 OR datum_begin:\1)", q)
+
+
 def cist(s):
     s = re.sub(r"\s+", " ", s.replace("﻿", "")).strip()
     return s.replace("<em>", "«").replace("</em>", "»")
@@ -69,7 +74,7 @@ def strana(det):
 
 def hledej(q, n=30, frag=200, snip=3, verejna=False):
     """Stránky s nálezem: (celkem, [(datum, titul, strana, licence, uuid, [úryvky])])."""
-    p = {"q": q + " AND fedora.model:page" + (" AND dostupnost:public" if verejna else ""), "fl": POLE, "rows": n, "wt": "json", "hl": "true",
+    p = {"q": roky(q) + " AND fedora.model:page" + (" AND dostupnost:public" if verejna else ""), "fl": POLE, "rows": n, "wt": "json", "hl": "true",
          "hl.fl": "text_ocr", "hl.fragsize": frag, "hl.snippets": snip}
     d = dotaz(p)
     hl = d.get("highlighting", {})
@@ -82,7 +87,7 @@ def hledej(q, n=30, frag=200, snip=3, verejna=False):
 
 def tituly(q, n=15):
     """Tituly s nejvíc stránkami s nálezem (fazeta root_pid – root_title je v indexu dělený na slova)."""
-    p = {"q": q + " AND fedora.model:page", "rows": 0, "wt": "json", "facet": "true",
+    p = {"q": roky(q) + " AND fedora.model:page", "rows": 0, "wt": "json", "facet": "true",
          "facet.field": "root_pid", "facet.limit": n, "facet.mincount": 1}
     d = dotaz(p)
     f = d["facet_counts"]["facet_fields"]["root_pid"]

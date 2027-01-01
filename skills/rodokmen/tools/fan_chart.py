@@ -77,7 +77,7 @@ def years(y, zena=False):
         # neznámé narození: ukázat jen úmrtí („? – před 1743“ → „† před 1743“, „– po 1921“ → „žil 1921“)
         if re.search(r"\bpo\b", tail or y):
             return zil + ys[-1]
-        return "† " + ("před " if "před" in y else "") + umrti
+        return "† " + ("před " if "před" in y else "≈" if re.search(r"(asi|≈|~|kolem)\s*†?\s*\d{4}", y) else "") + umrti
     jiste = "?" if "(?)" in head else ""   # „1750 (?) – 1820“ → „1750?–1820“
     if len(ys) == 1:
         return approx + ys[0] + jiste + ("–?" if dash else "")

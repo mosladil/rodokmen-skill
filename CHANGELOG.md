@@ -6,6 +6,19 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.29 – 1. 1. 2027
+
+**Nové**
+- **Den svatby:** kontrola dat vypíše svatby předků v pátek nebo v sobotu před rokem 1900. V tyto dny se skoro neoddávalo, takže
+  datum je možná špatně přečtené. Ověřené datum se dá odškrtnout.
+
+**Opravy**
+- **Hledání v novinách (Kramerius) podle let** vynechávalo skoro všechny deníky a týdeníky. Hledání, která dřív nic nenašla, se vyplatí zopakovat.
+- Odhadnutý rok úmrtí („† asi 1918“) už vějíř neukazuje jako jistý.
+
+**Návody**
+- Učitelé v polovině 19. století a mlynáři roku 1930 v Krameriu, poloha domu podle čísla popisného.
+
 ## 0.13.1+mos.28 – 1. 1. 2027
 
 **Nové**
