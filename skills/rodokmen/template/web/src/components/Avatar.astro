@@ -1,0 +1,6 @@
+---
+// Kolečko u názvu webu: obrázek z web.json nebo portrét výchozí osoby, jinak vějíř předků.
+import { znak } from '../lib/znak.js';
+const { img, stred } = Astro.props;
+---
+{img ? <img class="avatar" src={`/img/${img}.jpg`} alt="" width="34" height="34" /> : <Fragment set:html={znak(stred)} />}

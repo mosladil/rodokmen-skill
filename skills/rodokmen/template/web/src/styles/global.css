@@ -28,7 +28,9 @@ img { max-width: 100%; height: auto; }
 
 .site-header { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.5rem 1.5rem; min-height: 4.6rem; padding: 0 max(1rem, (100% - 1400px) / 2 + 1rem); background: #3b2e22; }   /* obsah hlavičky začíná a končí tam, kde obsah stránky (main) */
 .site-header .brand { display: flex; align-items: center; gap: 0.65rem; color: #fbf3e6; font: 1.2rem/1.15 var(--serif); text-decoration: none; }
-.site-header .brand svg { flex: none; width: 2.1rem; height: 2.1rem; }
+.site-header .brand svg, .site-header .avatar, .nav-weby .web svg { flex: none; width: 2.1rem; height: 2.1rem; }
+.avatar { border-radius: 50%; object-fit: cover; object-position: 50% 20%; }   /* portrét na výšku: obličej bývá nahoře */
+.brand .avatar { box-shadow: 0 0 0 1.5px #cdbba4; }   /* tmavá fotka by v tmavé hlavičce splynula */
 .site-header .brand small { display: block; margin-bottom: 0.1rem; color: #cdbba4; font: 0.75rem/1.2 var(--sans); }
 
 main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }   /* stejná šířka jako úvod; užší okno stránku zúží samo */
@@ -269,6 +271,7 @@ main.full { max-width: none; padding: 0; }
 .nav-weby summary small { margin-bottom: 0.1rem; color: #cdbba4; font: 0.75rem/1.2 var(--sans); }
 .nav-weby summary small::after { content: ''; display: inline-block; width: 0.3rem; height: 0.3rem; margin: 0 0 0.12rem 0.45rem; border: solid #efb45f; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .nav-weby[open] summary small::after { margin-bottom: -0.05rem; transform: rotate(225deg); }
+@media (min-width: 1021px) { .nav-weby ul { width: max-content; max-width: 34rem; } }   /* název rodokmenu na jeden řádek */
 .nav-weby .web[aria-current]::after { content: '✓'; margin-left: auto; color: var(--accent); }
 @media (max-width: 1020px) {
   .site-header .brand:has(+ .nav-weby) { flex: none; }
@@ -484,7 +487,7 @@ html { scroll-padding-top: 100px; }
 .pribeh-bok .strana-text { margin: 0; }
 .pribeh-bok h2 { margin: 0.7rem 0 0.2rem; padding: 0; border: 0; font: 600 0.85rem var(--sans); color: var(--muted); }
 .pribeh-bok .cesta-k-nam { margin: 0; font-size: 0.9rem; }
-@media (max-width: 1099px) { .pribeh-bok.bez-cesty { display: none; } }
+@media (max-width: 1099px) { .pribeh-bok:not(:has(> :not(.pribeh-kde))) { display: none; } }   /* prázdný panel */
 @media (max-width: 1099px) { .pribeh-bok:has(.op-obr) { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; align-items: start; } .pribeh-bok .op-obr + .op-kdo { margin-top: 0; } }
 @media (min-width: 1100px) {
   .pribeh-hlava, .pribeh-telo { display: grid; grid-template-columns: minmax(0, 52rem) 19rem; justify-content: space-between; align-items: start; column-gap: 3rem; max-width: none; }
@@ -495,7 +498,7 @@ html { scroll-padding-top: 100px; }
   /* zastaví se níž než pás, takže nad ním plynule vznikne místo pro název a šipky a nic neposkočí */
   .pribeh-bok .pribeh-kde { display: block; position: absolute; left: -1px; right: -1px; bottom: calc(100% + 1rem); visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0.2s; }
   .lista-drzi .pribeh-kde { visibility: visible; opacity: 1; }
-  .pribeh-bok.bez-cesty { padding: 0; border: 0; }
+  .pribeh-bok:not(:has(> :not(.pribeh-kde))) { padding: 0; border: 0; }
   .pribeh-bok h2 { margin: 1.2rem 0 0.6rem; }
   .pribeh-bok > .cesta-k-nam { display: block; font-size: 0.95rem; }
   .pribeh-bok > .cesta-k-nam li { position: relative; padding: 0 0 0.55rem 1.4rem; }
@@ -529,6 +532,7 @@ html { scroll-padding-top: 100px; }
 .op-kresba .postava { display: block; height: 12.5rem; width: auto; max-width: 100%; margin: 0 auto; }
 .op-obr figcaption { margin-top: .4rem; font-size: .78rem; line-height: 1.4; text-align: center; color: var(--muted); }
 .op-obr + .op-kdo { margin-top: 1rem; }
+.pribeh-bok .op-obr:not(:has(+ .op-kdo)) { grid-column: 1 / -1; }   /* výchozí osoba nemá vedle obrázku cestu k nám */
 .op-vira { grid-column: 1 / -1; display: grid; gap: .45rem; margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--line); font-size: .9rem; line-height: 1.45; }
 @media (min-width: 1100px) { .op-kresba .postava { height: 9rem; } .op-obr img { max-height: 13rem; } .pribeh-bok .op-kdo h2 { margin: .7rem 0 .2rem; } }
 @media (min-width: 1100px) and (max-height: 999px) { .pribeh-bok:has(.op-vira):has(.op-obr) { display: grid; grid-template-columns: 6rem 1fr; gap: 0 .9rem; align-items: start; padding-block: .9rem; .op-obr svg { height: 7.5rem; } .op-obr img { height: 7.5rem; } .op-obr figcaption { display: none; } .op-kdo { margin: 0; } .op-vira { margin-top: .6rem; padding-top: .6rem; gap: .2rem; line-height: 1.35; } } }   /* ať se panel vejde i na notebook */

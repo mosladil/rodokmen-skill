@@ -50,6 +50,8 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   pod názvem webu. Stejný seznam dej do `web.json` všech projektů: `"rodokmeny": [{"nazev": "Rodokmen Dvořákových",
   "popis": "Předci Jany", "adresa": "https://dvorakovi.example.cz"}, …]`, vlastní web se pozná sám (doména nebo `nazev`).
   Nespuštěný web nech bez `adresa`, zatím se neukáže. Heslo má každý web svoje.
+- **Fotka u názvu webu a v přepínači:** `"avatar": "avatar_jana"` ve `web.json` i u položek `rodokmeny`, soubor `vyrezy/avatar_jana.jpg`
+  (čtvercový výřez obličeje, asi 240 px, v každém projektu). Jinak portrét výchozí osoby (`portret`), jinak vějíř.
 - `kontakt.jmeno` je ve 3. pádě („Napište Petrovi na …“).
 - **Přihlášení:** otázka, na kterou zná odpověď jen rodina (ne snadno dohledatelná na sociálních sítích).
   Odpověď se porovnává bez diakritiky a velkých písmen a musí obsahovat písmena nebo číslice z latinky (azbuka

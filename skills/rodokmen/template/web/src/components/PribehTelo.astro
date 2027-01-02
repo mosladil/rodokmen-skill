@@ -10,7 +10,7 @@ const { href, slug = '', rod, line, fm } = Astro.props;
 const k = predekPribehu(slug, rod);
 ---
 <div class="pribeh-telo">
-  <aside class:list={['pribeh-bok', { 'bez-cesty': !k }]} data-pagefind-ignore>
+  <aside class="pribeh-bok" data-pagefind-ignore>
     <div class="pribeh-kde"><PribehNav href={href} nazev={fm.title} doba={fm.doba} vPanelu /></div>
     {k && <Strana k={k} vice />}
     {k && strana(k) && gen(k) > 2 && <><h2>Cesta k nám</h2><CestaKNam k={k} kratka /></>}

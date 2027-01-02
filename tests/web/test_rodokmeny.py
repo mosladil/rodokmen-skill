@@ -1,6 +1,6 @@
 """export_web.py: přepínač rodokmenů (web.json → rodokmeny). Vymyšlené údaje, nic se nestahuje.
 Spuštění: python3 -I tests/web/test_rodokmeny.py"""
-import importlib.util, os
+import importlib.util, os, tempfile
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "skills", "rodokmen", "tools")
 spec = importlib.util.spec_from_file_location("export_web", os.path.join(TOOLS, "export_web.py"))
@@ -20,4 +20,9 @@ for spatne in ("dvorakovi.example.cz", "javascript:alert(1)", "https://a.cz/\"on
     except SystemExit:
         continue
     raise AssertionError(spatne)
+# avatar: jen obrázek, který ve vyrezy/ opravdu je; jméno s cestou neprojde
+with tempfile.TemporaryDirectory() as ew.VYREZY:
+    open(os.path.join(ew.VYREZY, "avatar_jan.jpg"), "w").close()
+    assert [ew.obrazek_avatar(x) for x in ("avatar_jan", "avatar_jan.jpg", "chybi", "../avatar_jan", None)] == ["avatar_jan", "avatar_jan", "", "", ""]
+    assert [r["avatar"] for r in ew.rodokmeny_pro_web({"nazev": A["nazev"], "rodokmeny": [dict(A, avatar="avatar_jan"), B]})] == ["avatar_jan", ""]
 print("rodokmeny: vše prošlo")

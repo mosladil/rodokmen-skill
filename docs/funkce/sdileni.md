@@ -20,6 +20,9 @@ webu a děti přejdou z jednoho do druhého. Každý zůstává samostatný, se 
 - **Řekněte Claudovi:** „Propoj náš web s rodokmenem Dvořákových na dvorakovi.example.cz.“
 - **Potřebuje:** stejný seznam `rodokmeny` ve `web.json` všech projektů. Web, který ještě neběží, zůstane bez adresy a zatím se neukáže.
 
+Místo barevného vějíře může být u názvu webu a v seznamu fotka toho, od koho rodokmen začíná. Stačí říct „Dej k názvu webu moji
+fotku“ a poslat ji. Má-li ten člověk v dokumentech portrét, použije se sám.
+
 ## Žijící na webu
 Žijící mají na webu jen jméno a rok narození. Když chcete, ukáže je web celé i s vyprávěním, a to buď jen u vás v počítači, nebo
 i na internetu.

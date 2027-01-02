@@ -86,7 +86,7 @@ const casti = [
       Podruhé jako {p.also.map((a) => zkratVztah(a.rel).kratce).join(', ')}.</p>
   )}
   <div class="pribeh-telo">
-  <aside class:list={['pribeh-bok', { 'bez-cesty': p.k === 1 && !p.portrait }]} data-pagefind-ignore>
+  <aside class="pribeh-bok" data-pagefind-ignore>
     <div class="pribeh-kde"><p class="pn-kde"><span>{[p.years, gen(p.k) <= 4 && velke(kdo)].filter(Boolean).join(' · ')}</span>{p.name}</p></div>
     <OsobaPanel p={p} osa={osa} />
   </aside>

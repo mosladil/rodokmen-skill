@@ -651,6 +651,15 @@ def cloudflare_files(cfg, digest):
           + json.dumps(wrangler, ensure_ascii=False, indent=2) + "\n")
 
 
+def obrazek_avatar(hodnota):
+    """Obrázek v kolečku u názvu webu: jméno souboru ve vyrezy/ bez .jpg. Prázdné = žádný."""
+    klic = str(hodnota or "").strip().removesuffix(".jpg")
+    if klic and not (re.fullmatch(r"[\w-]+", klic) and os.path.exists(os.path.join(VYREZY, klic + ".jpg"))):
+        print(f"POZOR: avatar „{klic}“ v data/web.json: obrázek vyrezy/{klic}.jpg není, na webu zůstane vějíř.")
+        return ""
+    return klic
+
+
 def rodokmeny_pro_web(cfg):
     """Přepínač v názvu webu (web.json → rodokmeny). Seznam smí být ve všech projektech stejný: vlastní web se pozná
     podle cloudflare.domena nebo názvu. Rodokmen bez adresy se zatím neukáže; kde by zbyl jen jeden, přepínač není."""
@@ -667,7 +676,8 @@ def rodokmeny_pro_web(cfg):
         if not adresa and not tady:
             print(f"Přepínač rodokmenů: „{nazev}“ zatím nemá adresu, na webu není.")
             continue
-        out.append({"nazev": nazev, "popis": (r.get("popis") or "").strip(), "adresa": "/" if tady else adresa, "tady": tady})
+        out.append({"nazev": nazev, "popis": (r.get("popis") or "").strip(), "adresa": "/" if tady else adresa, "tady": tady,
+                    "avatar": obrazek_avatar(r.get("avatar"))})
     return out if any(not r["tady"] for r in out) else []
 
 
@@ -899,6 +909,13 @@ def main():
     public_cfg = {k: v for k, v in cfg.items() if k != "prihlaseni"}
     public_cfg["maPribeh"] = has_story
     public_cfg["rodokmeny"] = rodokmeny_pro_web(cfg)
+    # avatar: vlastní obrázek z web.json → portrét výchozí osoby (dokumenty.json) → vějíř
+    vlastni = next((r for r in public_cfg["rodokmeny"] if r["tady"]), {})
+    public_cfg["avatar"] = (obrazek_avatar(cfg.get("avatar")) or vlastni.get("avatar")
+                            or next((d["img"] for d in docs_cfg if 1 in d.get("portret", [])), ""))
+    if vlastni:
+        vlastni["avatar"] = vlastni["avatar"] or public_cfg["avatar"]
+    avatary = sorted({a for a in [public_cfg["avatar"], *(r["avatar"] for r in public_cfg["rodokmeny"])] if a})
     # další příběhy (web.json → dalsi_pribehy: [{soubor, slug, menu, tlacitko, rod}]), soubory v data/
     public_cfg["dalsi_pribehy"] = [d for d in cfg.get("dalsi_pribehy", [])
                                    if os.path.exists(os.path.join(DATA, d["soubor"]))]
@@ -1074,7 +1091,7 @@ def main():
         for sub, src_dir in (("img", VYREZY), ("zdroje", ZDROJE)):
             dst_dir = os.path.join(WEB, "public", sub)
             os.makedirs(dst_dir, exist_ok=True)
-            for key in list(recs) + [d["img"] for d in docs_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []):
+            for key in list(recs) + [d["img"] for d in docs_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []) + avatary:
                 src = os.path.join(src_dir, key + ".jpg")
                 dst = os.path.join(dst_dir, key + ".jpg")
                 if not os.path.exists(src):

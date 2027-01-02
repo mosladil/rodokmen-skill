@@ -4,7 +4,8 @@ import Ikona from '../components/Ikona.astro';
 import Hledani from '../components/Hledani.astro';
 import NahledOsoby from '../components/NahledOsoby.astro';
 import { config, news, requests } from '../lib/data.js';
-import { znak, nazevDvema } from '../lib/znak.js';
+import { nazevDvema } from '../lib/znak.js';
+import Avatar from '../components/Avatar.astro';
 import { menu, patri, druhStranky } from '../lib/menu.js';
 import { hasStories } from '../lib/stories.js';
 import { maCasovouOsu } from '../lib/zivoty.js';
@@ -39,14 +40,14 @@ const [malyNazev, hlavniNazev] = nazevDvema(siteName);
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/" aria-label={`${siteName}, úvod`} title={rodokmeny.length ? 'Úvod' : undefined}><Fragment set:html={znak('#fbf3e6')} />{!rodokmeny.length && <span>{malyNazev && <small>{malyNazev}</small>}{hlavniNazev}</span>}</a>
+      <a class="brand" href="/" aria-label={`${siteName}, úvod`} title={rodokmeny.length ? 'Úvod' : undefined}><Avatar img={config.avatar} stred="#fbf3e6" />{!rodokmeny.length && <span>{malyNazev && <small>{malyNazev}</small>}{hlavniNazev}</span>}</a>
       {rodokmeny.length > 0 && (
         <details class="nav-group nav-weby" name="menu">
           <summary><span><small>{malyNazev || 'Rodokmen'}</small>{hlavniNazev}</span></summary>
           <ul>
             {rodokmeny.map((r) => {
               const Prvek = r.tady ? 'span' : 'a';   // tenhle web je jen označený, není kam přejít
-              return <li><Prvek class="web" href={r.tady ? undefined : r.adresa} aria-current={r.tady ? 'true' : undefined}><span>{nazevDvema(r.nazev)[1]}{r.popis && <small>{r.popis}</small>}</span></Prvek></li>;
+              return <li><Prvek class="web" href={r.tady ? undefined : r.adresa} aria-current={r.tady ? 'true' : undefined}><Avatar img={r.avatar} stred="#3b2e22" /><span>{nazevDvema(r.nazev)[1]}{r.popis && <small>{r.popis}</small>}</span></Prvek></li>;
             })}
           </ul>
         </details>

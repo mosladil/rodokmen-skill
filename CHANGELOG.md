@@ -6,6 +6,14 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.1+mos.30 – 2. 1. 2027
+
+**Nové**
+- **Fotka u názvu webu a v přepínači rodokmenů** místo barevného vějíře: vlastní obrázek, nebo sám portrét výchozí osoby.
+
+**Opravy**
+- Panel vpravo na stránce výchozí osoby bez portrétu měl obsah nalepený na okraj a na mobilu chyběl.
+
 ## 0.13.1+mos.29 – 1. 1. 2027
 
 **Nové**
